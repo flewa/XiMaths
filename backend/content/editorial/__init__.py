@@ -13,7 +13,12 @@ from .lot2 import EXERCISES as LOT2
 from .lot3 import EXERCISES as LOT3
 from .lot4 import EXERCISES as LOT4
 from .lot5 import EXERCISES as LOT5
+from .lot6 import EXERCISES as LOT6
+from .lot7 import EXERCISES as LOT7
+from .lot8 import EXERCISES as LOT8
 
 # Le lot 4 est écrit pour les prépas BCPST, ECG et B/L ; les autres y sont rattachés à la main.
 # Le lot 5 reprend des démonstrations classiques de MP, en énoncés seuls.
-EXERCISES = with_filieres(LOT1 + LOT2 + LOT3 + LOT5) + LOT4
+# Les lots 6, 7 et 8 (prépa première année, deuxième année, L3) donnent leurs niveaux
+# eux-mêmes, filières comprises.
+EXERCISES = with_filieres(LOT1 + LOT2 + LOT3 + LOT5) + LOT4 + LOT6 + LOT7 + LOT8
