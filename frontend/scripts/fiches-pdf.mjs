@@ -152,6 +152,10 @@ function document(note, size) {
 \newunicodechar{⟺}{\ensuremath{\Longleftrightarrow}}
 \newunicodechar{ℤ}{\ensuremath{\mathbb{Z}}}
 \newunicodechar{ℝ}{\ensuremath{\mathbb{R}}}
+\newunicodechar{ℚ}{\ensuremath{\mathbb{Q}}}
+\newunicodechar{ℕ}{\ensuremath{\mathbb{N}}}
+\newunicodechar{ℂ}{\ensuremath{\mathbb{C}}}
+\newunicodechar{√}{\ensuremath{\surd}}
 \newunicodechar{σ}{\ensuremath{\sigma}}
 \newunicodechar{π}{\ensuremath{\pi}}
 \newunicodechar{ő}{\H{o}}
