@@ -51,16 +51,16 @@ En $x = 1$ : $\ln 2 = \sum_{n \geq 1} \dfrac{(-1)^{n+1}}{n}$ et $\dfrac{\pi}{4} 
 
 ## Puissances
 
-Pour $\alpha \in \R \setminus \N$, rayon de convergence $1$, pour $|x| < 1$ :
+Pour $\alpha \in \R \setminus \N$, rayon de convergence $1$, pour $|x| < 1$, avec $\dbinom{\alpha}{n} = \dfrac{\alpha(\alpha - 1) \cdots (\alpha - n + 1)}{n!}$ :
 
 $$
-(1 + x)^\alpha = 1 + \sum_{n=1}^{+\infty} \frac{\alpha(\alpha - 1) \cdots (\alpha - n + 1)}{n!} x^n.
+(1 + x)^\alpha = \sum_{n=0}^{+\infty} \binom{\alpha}{n} x^n.
 $$
 
-Si $\alpha \in \N$, la somme est finie : c'est la formule du binôme, valable pour tout $x$. Deux cas fréquents :
+Si $\alpha \in \N$, la somme est finie : c'est la formule du binôme, valable pour tout $x$. Deux cas fréquents, pour $|x| < 1$ :
 
 $$
-\frac{1}{\sqrt{1 - x}} = \sum_{n=0}^{+\infty} \binom{2n}{n} \frac{x^n}{4^n}, \qquad \arcsin x = \sum_{n=0}^{+\infty} \binom{2n}{n} \frac{x^{2n+1}}{4^n (2n + 1)} \quad (|x| < 1).
+\frac{1}{\sqrt{1 - x}} = \sum_{n=0}^{+\infty} \binom{2n}{n} \frac{x^n}{4^n}, \qquad \arcsin x = \sum_{n=0}^{+\infty} \binom{2n}{n} \frac{x^{2n+1}}{4^n (2n + 1)}.
 $$
 
 ## Méthodes pour obtenir un développement

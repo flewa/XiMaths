@@ -43,8 +43,10 @@ Pour $a > 0$, $\arg(a + ib) \equiv \arctan \dfrac{b}{a}$ ; pour $a = 0$ et $b > 
 
 ## Formules de Moivre et d'Euler
 
+Pour $\theta \in \R$ et $n \in \Z$ :
+
 $$
-(\cos \theta + i \sin \theta)^n = \cos(n\theta) + i \sin(n\theta) \quad (n \in \Z), \qquad \cos \theta = \frac{e^{i\theta} + e^{-i\theta}}{2}, \qquad \sin \theta = \frac{e^{i\theta} - e^{-i\theta}}{2i}.
+(\cos \theta + i \sin \theta)^n = \cos(n\theta) + i \sin(n\theta), \qquad \cos \theta = \frac{e^{i\theta} + e^{-i\theta}}{2}, \qquad \sin \theta = \frac{e^{i\theta} - e^{-i\theta}}{2i}.
 $$
 
 **Angle moitié** : $e^{ia} + e^{ib} = 2\cos\left(\dfrac{a - b}{2}\right) e^{i(a + b)/2}$ et $e^{ia} - e^{ib} = 2i \sin\left(\dfrac{a - b}{2}\right) e^{i(a + b)/2}$. Utile pour $1 + e^{i\theta}$ et pour les sommes $\sum \cos(k\theta)$.

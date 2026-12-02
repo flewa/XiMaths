@@ -14,7 +14,7 @@ Tous les développements ci-dessous sont **en $0$**. Le cours : [Analyse asympto
 ## Exponentielle et fonctions hyperboliques
 
 $$
-e^x = 1 + x + \frac{x^2}{2} + \frac{x^3}{6} + \dots + \frac{x^n}{n!} + o(x^n) = \sum_{k=0}^{n} \frac{x^k}{k!} + o(x^n),
+e^x = \sum_{k=0}^{n} \frac{x^k}{k!} + o(x^n), \qquad e^x = 1 + x + \frac{x^2}{2} + \frac{x^3}{6} + o(x^3),
 $$
 
 $$
@@ -24,11 +24,11 @@ $$
 ## Fonctions trigonométriques
 
 $$
-\cos x = \sum_{k=0}^{n} \frac{(-1)^k x^{2k}}{(2k)!} + o\left(x^{2n+1}\right) = 1 - \frac{x^2}{2} + \frac{x^4}{24} + o(x^5),
+\cos x = \sum_{k=0}^{n} \frac{(-1)^k x^{2k}}{(2k)!} + o\left(x^{2n+1}\right), \qquad \cos x = 1 - \frac{x^2}{2} + \frac{x^4}{24} + o(x^5),
 $$
 
 $$
-\sin x = \sum_{k=0}^{n} \frac{(-1)^k x^{2k+1}}{(2k+1)!} + o\left(x^{2n+2}\right) = x - \frac{x^3}{6} + \frac{x^5}{120} + o(x^6),
+\sin x = \sum_{k=0}^{n} \frac{(-1)^k x^{2k+1}}{(2k+1)!} + o\left(x^{2n+2}\right), \qquad \sin x = x - \frac{x^3}{6} + \frac{x^5}{120} + o(x^6),
 $$
 
 $$
@@ -44,13 +44,13 @@ $$
 $$
 
 $$
-\ln(1 + x) = \sum_{k=1}^{n} \frac{(-1)^{k+1} x^k}{k} + o(x^n) = x - \frac{x^2}{2} + \frac{x^3}{3} + o(x^3), \qquad \ln(1 - x) = -\sum_{k=1}^{n} \frac{x^k}{k} + o(x^n).
+\ln(1 + x) = \sum_{k=1}^{n} \frac{(-1)^{k+1} x^k}{k} + o(x^n), \qquad \ln(1 + x) = x - \frac{x^2}{2} + \frac{x^3}{3} + o(x^3), \qquad \ln(1 - x) = -\sum_{k=1}^{n} \frac{x^k}{k} + o(x^n).
 $$
 
-Pour $\alpha \in \R$ :
+Pour $\alpha \in \R$, avec $\dbinom{\alpha}{k} = \dfrac{\alpha(\alpha - 1) \cdots (\alpha - k + 1)}{k!}$ :
 
 $$
-(1 + x)^\alpha = 1 + \alpha x + \frac{\alpha(\alpha - 1)}{2} x^2 + \dots + \frac{\alpha(\alpha - 1) \cdots (\alpha - n + 1)}{n!} x^n + o(x^n).
+(1 + x)^\alpha = \sum_{k=0}^{n} \binom{\alpha}{k} x^k + o(x^n), \qquad (1 + x)^\alpha = 1 + \alpha x + \frac{\alpha(\alpha - 1)}{2} x^2 + o(x^2).
 $$
 
 $$
@@ -62,7 +62,7 @@ $$
 On intègre le développement de la dérivée, en ajoutant la valeur en $0$ :
 
 $$
-\arctan x = \sum_{k=0}^{n} \frac{(-1)^k x^{2k+1}}{2k + 1} + o\left(x^{2n+2}\right) = x - \frac{x^3}{3} + \frac{x^5}{5} + o(x^6),
+\arctan x = \sum_{k=0}^{n} \frac{(-1)^k x^{2k+1}}{2k + 1} + o\left(x^{2n+2}\right), \qquad \arctan x = x - \frac{x^3}{3} + \frac{x^5}{5} + o(x^6),
 $$
 
 $$

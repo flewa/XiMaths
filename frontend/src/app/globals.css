@@ -297,6 +297,22 @@
   padding: 0.25rem 0;
 }
 
+/* Plusieurs égalités d'une même formule (séparées par \qquad, voir MathMarkdown) : côte à
+ * côte sur un écran large, l'une sous l'autre sur un téléphone. */
+.math-markdown .math-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  column-gap: 2em;
+  margin: 1em 0;
+}
+.math-markdown .math-row > .katex-display {
+  min-width: 0;
+  max-width: 100%;
+  margin: 0.15em 0;
+}
+
 /* Rappels de cours : sections, et encadrés pour les définitions et les théorèmes. */
 .course-note h2 {
   margin: 2.5rem 0 0.75rem;
