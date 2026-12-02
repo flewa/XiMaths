@@ -18,7 +18,7 @@ $$
 On passe d'une forme à l'autre par $a_n = c_n + c_{-n}$ et $b_n = i(c_n - c_{-n})$ pour $n \geq 1$, et $a_0 = 2c_0$. Les **sommes partielles** de la série de Fourier sont
 
 $$
-S_N(f)(x) = \sum_{n=-N}^{N} c_n e^{inx} = \frac{a_0}{2} + \sum_{n=1}^{N} \big(a_n \cos(nx) + b_n \sin(nx)\big).
+S_N(f)(x) = \sum_{n=-N}^{N} c_n e^{inx}, \qquad S_N(f)(x) = \frac{a_0}{2} + \sum_{n=1}^{N} (a_n \cos nx + b_n \sin nx).
 $$
 
 - Si $f$ est **paire**, $b_n = 0$ et $a_n = \dfrac{2}{\pi} \displaystyle \int_0^\pi f(t) \cos(nt) \, \mathrm{d}t$ ; si $f$ est **impaire**, $a_n = 0$ et $b_n = \dfrac{2}{\pi} \displaystyle \int_0^\pi f(t) \sin(nt) \, \mathrm{d}t$.
@@ -30,10 +30,10 @@ $$
 
 Sur l'espace des fonctions $2\pi$-périodiques continues par morceaux, on pose $\langle f, g \rangle = \dfrac{1}{2\pi} \displaystyle \int_{-\pi}^{\pi} f \, \overline{g}$. Les fonctions $e_n : t \mapsto e^{int}$, $n \in \Z$, forment une famille orthonormée, $c_n(f) = \langle f, e_n \rangle$, et $S_N(f)$ est la projection orthogonale de $f$ sur $\operatorname{Vect}(e_{-N}, \dots, e_N)$ : c'est le polynôme trigonométrique de degré $N$ le plus proche de $f$ en moyenne quadratique.
 
-> **Théorème (Parseval).** Pour $f$ continue par morceaux,
+> **Théorème (Parseval).** Pour $f$ continue par morceaux, avec $\|f\|_2^2 = \dfrac{1}{2\pi} \displaystyle \int_{-\pi}^{\pi} |f(t)|^2 \, \mathrm{d}t$ :
 >
 > $$
-> \frac{1}{2\pi} \int_{-\pi}^{\pi} |f(t)|^2 \, \mathrm{d}t = \sum_{n \in \Z} |c_n|^2 = \frac{|a_0|^2}{4} + \frac{1}{2} \sum_{n=1}^{+\infty} \left( |a_n|^2 + |b_n|^2 \right),
+> \|f\|_2^2 = \sum_{n \in \Z} |c_n|^2, \qquad \|f\|_2^2 = \frac{|a_0|^2}{4} + \frac{1}{2} \sum_{n=1}^{+\infty} \left( |a_n|^2 + |b_n|^2 \right),
 > $$
 >
 > et $S_N(f)$ converge vers $f$ en moyenne quadratique.

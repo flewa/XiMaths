@@ -17,13 +17,13 @@ On étudie la série $\sum u_n$, de sommes partielles $S_n = \sum_{k=0}^{n} u_k$
 
 ## Séries de référence
 
-$$
-\sum q^n \text{ converge} \iff |q| < 1, \qquad \sum_{n \geq 1} \frac{1}{n^\alpha} \text{ converge} \iff \alpha > 1 \quad \text{(Riemann)},
-$$
+Séries géométriques et séries de Riemann :
 
 $$
-\sum_{n \geq 2} \frac{1}{n^\alpha (\ln n)^\beta} \text{ converge} \iff \alpha > 1 \text{ ou } (\alpha = 1 \text{ et } \beta > 1) \quad \text{(Bertrand)}.
+\sum q^n \text{ converge} \iff |q| < 1, \qquad \sum_{n \geq 1} \frac{1}{n^\alpha} \text{ converge} \iff \alpha > 1.
 $$
+
+**Bertrand** : $\displaystyle \sum_{n \geq 2} \frac{1}{n^\alpha (\ln n)^\beta}$ converge si et seulement si $\alpha > 1$, ou $\alpha = 1$ et $\beta > 1$.
 
 Sommes à connaître : $\sum_{n \geq 0} q^n = \dfrac{1}{1 - q}$, $\sum_{n \geq 0} \dfrac{x^n}{n!} = e^x$, $\sum_{n \geq 1} \dfrac{1}{n^2} = \dfrac{\pi^2}{6}$, $\sum_{n \geq 1} \dfrac{(-1)^{n+1}}{n} = \ln 2$. La série harmonique diverge : $\sum_{k=1}^{n} \dfrac{1}{k} \sim \ln n$.
 

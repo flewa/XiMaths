@@ -7,10 +7,10 @@ notion: theoremes-limites
 
 ## Cadre et notations
 
-On observe $x_1, \dots, x_n$, réalisations de variables $X_1, \dots, X_n$ **indépendantes et de même loi** $P_\theta$, qui dépend d'un paramètre inconnu $\theta$ : c'est un **échantillon** de taille $n$. On note
+On observe $x_1, \dots, x_n$, réalisations de variables $X_1, \dots, X_n$ **indépendantes et de même loi** $P_\theta$, qui dépend d'un paramètre inconnu $\theta$ : c'est un **échantillon** de taille $n$. On note $\overline{X}_n$ la **moyenne empirique** et $S_n^2$ la **variance empirique corrigée** :
 
 $$
-\overline{X}_n = \frac{1}{n} \sum_{i=1}^{n} X_i \quad \text{(moyenne empirique)}, \qquad S_n^2 = \frac{1}{n - 1} \sum_{i=1}^{n} \left(X_i - \overline{X}_n\right)^2 \quad \text{(variance empirique corrigée)}.
+\overline{X}_n = \frac{1}{n} \sum_{i=1}^{n} X_i, \qquad S_n^2 = \frac{1}{n - 1} \sum_{i=1}^{n} \left(X_i - \overline{X}_n\right)^2.
 $$
 
 ## Estimateurs
