@@ -183,7 +183,7 @@ function document(note, size) {
 \begin{document}
 \begin{minipage}[t]{0.8\linewidth}
 {\small\color{corail}\textbf{XiMaths} · ${note.kind} · ${note.cycle}}\par\smallskip
-{\LARGE\bfseries ${texTitle(note.title)}\par}\smallskip
+{\LARGE\bfseries\raggedright\hyphenpenalty=10000 ${texTitle(note.title)}\par}\smallskip
 {\small ${tex(note.programs)}}
 \end{minipage}\hfill
 \begin{minipage}[t]{0.17\linewidth}\raggedleft
