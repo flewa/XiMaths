@@ -1,5 +1,5 @@
 """Textes de la rédaction : un fichier Markdown + LaTeX par texte. Les fiches de rappels sont
-dans notes/sup/ et notes/spe/ (le dossier donne le cycle), les démonstrations dans
+dans notes/sup/, notes/spe/ et notes/licence/ (le dossier donne le cycle), les démonstrations dans
 notes/demonstrations/ (niveau deuxième année). Le nom du fichier donne l'adresse
 (/rappels/<nom> ou /demonstrations/<nom>). Chaque fichier commence par un en-tête :
 
@@ -21,9 +21,14 @@ from dataclasses import dataclass
 from pathlib import Path
 
 NOTES_DIR = Path(__file__).resolve().parent / "notes"
-CYCLES = ("sup", "spe")
+CYCLES = ("sup", "spe", "lic")
 # Dossier, nature des textes qu'il contient, cycle.
-FOLDERS = (("sup", "fiche", "sup"), ("spe", "fiche", "spe"), ("demonstrations", "demonstration", "spe"))
+FOLDERS = (
+    ("sup", "fiche", "sup"),
+    ("spe", "fiche", "spe"),
+    ("licence", "fiche", "lic"),
+    ("demonstrations", "demonstration", "spe"),
+)
 STATUSES = ("au-programme", "preuve-hors-programme", "hors-programme")
 REQUIRED = {"titre", "programmes", "ordre"}
 KNOWN = REQUIRED | {"notion", "statut"}
@@ -91,7 +96,7 @@ def parse(text, *, slug, cycle, kind="fiche"):
 
 
 def load_sources(directory=NOTES_DIR):
-    """Tous les textes : fiches de sup, fiches de spé, puis démonstrations, chacun dans l'ordre
+    """Tous les textes : fiches de sup, de spé, de licence, puis démonstrations, chacun dans l'ordre
     de son sommaire."""
     sources = []
     for folder, kind, cycle in FOLDERS:

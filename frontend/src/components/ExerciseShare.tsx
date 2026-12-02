@@ -23,10 +23,23 @@ function targets(url: string, text: string, image: string) {
   ];
 }
 
-/** Partager un exercice hors de XiMaths. Sur téléphone, le premier bouton ouvre le menu de
- * partage de l'appareil (toutes les applications installées) ; les liens marchent partout. */
-export function ExerciseShare({ url, title, image }: { url: string; title: string; image: string }) {
-  const text = `${title} — un exercice de maths sur XiMaths`;
+/** Partager un exercice, une fiche ou une démonstration hors de XiMaths. Sur téléphone, le
+ * premier bouton ouvre le menu de partage de l'appareil (toutes les applications installées) ;
+ * les liens marchent partout. `event` nomme le clic dans la mesure d'audience. */
+export function ExerciseShare({
+  url,
+  title,
+  image,
+  what = "un exercice de maths",
+  event = "partage-exercice",
+}: {
+  url: string;
+  title: string;
+  image: string;
+  what?: string;
+  event?: string;
+}) {
+  const text = `${title} — ${what} sur XiMaths`;
   const [native, setNative] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -50,7 +63,7 @@ export function ExerciseShare({ url, title, image }: { url: string; title: strin
     <button
       type="button"
       onClick={copy}
-      data-umami-event="partage-exercice"
+      data-umami-event={event}
       data-umami-event-via="lien"
       className={pill}
     >
@@ -65,7 +78,7 @@ export function ExerciseShare({ url, title, image }: { url: string; title: strin
         <button
           type="button"
           onClick={() => navigator.share({ title, text, url }).catch(() => {})}
-          data-umami-event="partage-exercice"
+          data-umami-event={event}
           data-umami-event-via="appareil"
           className={pill}
         >
@@ -93,7 +106,7 @@ export function ExerciseShare({ url, title, image }: { url: string; title: strin
             href={target.href}
             target="_blank"
             rel="noopener noreferrer"
-            data-umami-event="partage-exercice"
+            data-umami-event={event}
             data-umami-event-via={target.name.toLowerCase()}
             className={pill}
           >
@@ -110,7 +123,7 @@ export function ExerciseShare({ url, title, image }: { url: string; title: strin
 function Live({ copied }: { copied: boolean }) {
   return (
     <span className="sr-only" aria-live="polite">
-      {copied ? "Lien de l'exercice copié." : ""}
+      {copied ? "Lien copié." : ""}
     </span>
   );
 }

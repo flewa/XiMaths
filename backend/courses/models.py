@@ -10,6 +10,7 @@ class CourseNote(models.Model):
     class Cycle(models.TextChoices):
         SUP = "sup", "Première année (sup)"
         SPE = "spe", "Deuxième année (spé)"
+        LICENCE = "lic", "Licence"
 
     class Kind(models.TextChoices):
         FICHE = "fiche", "Fiche de rappels"

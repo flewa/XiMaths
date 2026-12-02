@@ -31,6 +31,7 @@ const SIZES = [10, 9, 8];
 const FOLDERS = [
   { folder: "sup", base: "/rappels/", cycle: "Première année" },
   { folder: "spe", base: "/rappels/", cycle: "Deuxième année" },
+  { folder: "licence", base: "/rappels/", cycle: "Licence" },
   { folder: "demonstrations", base: "/demonstrations/", cycle: "Démonstration" },
 ];
 
@@ -48,7 +49,11 @@ function frontMatter(text) {
     text
       .slice(4, end)
       .split("\n")
-      .map((line) => line.split(/:\s*/, 2))
+      // Au premier deux-points seulement : un titre peut en contenir (« Probabilités : … »).
+      .map((line) => {
+        const colon = line.indexOf(":");
+        return colon < 0 ? [] : [line.slice(0, colon).trim(), line.slice(colon + 1).trim()];
+      })
       .filter((pair) => pair.length === 2),
   );
   return { fields, body: text.slice(end + 5) };

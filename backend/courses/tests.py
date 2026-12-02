@@ -100,7 +100,7 @@ class EditorialNotesTests(TestCase):
                 self.assertEqual(note.body.count("$$") % 2, 0, "un bloc $$ n'est pas fermé")
 
     def test_positions_are_distinct_within_a_cycle(self):
-        for kind, cycle in (("fiche", "sup"), ("fiche", "spe"), ("demonstration", "spe")):
+        for kind, cycle in (("fiche", "sup"), ("fiche", "spe"), ("fiche", "lic"), ("demonstration", "spe")):
             positions = [note.position for note in load_sources() if (note.kind, note.cycle) == (kind, cycle)]
             self.assertEqual(len(positions), len(set(positions)), (kind, cycle))
 
