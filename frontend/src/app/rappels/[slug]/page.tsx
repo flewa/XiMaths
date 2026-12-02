@@ -29,7 +29,9 @@ import { SHARE_IMAGE, SITE_URL } from "@/lib/site";
 // « résumé de cours » plutôt que « rappels ».
 function noteHeading(note: { slug: string; title: string }) {
   if (/^formulaire/i.test(note.title)) return note.title;
-  return isFormulaSheet(note) ? `${note.title} : formulaire` : `${note.title} : résumé de cours`;
+  const kind = isFormulaSheet(note) ? "formulaire" : "résumé de cours";
+  // Un titre qui a déjà son deux-points (« Analyse complexe : … ») prend un tiret.
+  return note.title.includes(" : ") ? `${note.title} — ${kind}` : `${note.title} : ${kind}`;
 }
 
 function describeNote(note: { slug: string; title: string; programs: string }, cycle: string) {

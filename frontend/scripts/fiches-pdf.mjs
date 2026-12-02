@@ -152,6 +152,10 @@ function document(note, size) {
 \newunicodechar{⟺}{\ensuremath{\Longleftrightarrow}}
 \newunicodechar{ℤ}{\ensuremath{\mathbb{Z}}}
 \newunicodechar{ℝ}{\ensuremath{\mathbb{R}}}
+\newunicodechar{ℚ}{\ensuremath{\mathbb{Q}}}
+\newunicodechar{ℕ}{\ensuremath{\mathbb{N}}}
+\newunicodechar{ℂ}{\ensuremath{\mathbb{C}}}
+\newunicodechar{√}{\ensuremath{\surd}}
 \newunicodechar{σ}{\ensuremath{\sigma}}
 \newunicodechar{π}{\ensuremath{\pi}}
 \newunicodechar{ő}{\H{o}}
@@ -183,7 +187,7 @@ function document(note, size) {
 \begin{document}
 \begin{minipage}[t]{0.8\linewidth}
 {\small\color{corail}\textbf{XiMaths} · ${note.kind} · ${note.cycle}}\par\smallskip
-{\LARGE\bfseries ${texTitle(note.title)}\par}\smallskip
+{\LARGE\bfseries\raggedright\hyphenpenalty=10000 ${texTitle(note.title)}\par}\smallskip
 {\small ${tex(note.programs)}}
 \end{minipage}\hfill
 \begin{minipage}[t]{0.17\linewidth}\raggedleft
