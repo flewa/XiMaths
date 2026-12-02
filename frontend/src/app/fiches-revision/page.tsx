@@ -71,6 +71,12 @@ export default async function RevisionSheetsPage() {
       notes: notes.filter((note) => note.cycle === "spe" && !isFormulaSheet(note)),
     },
     {
+      id: "licence",
+      title: "Résumés de cours de licence (L3)",
+      intro: "Topologie, intégrale de Lebesgue, groupes et anneaux, probabilités : le cours de L3, chapitre par chapitre.",
+      notes: notes.filter((note) => note.cycle === "lic" && !isFormulaSheet(note)),
+    },
+    {
       id: "demonstrations",
       title: "Démonstrations",
       intro: "Les grands théorèmes prouvés pas à pas : énoncé, idée, démonstration complète.",

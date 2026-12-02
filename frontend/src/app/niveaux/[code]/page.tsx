@@ -10,7 +10,6 @@ import { fetchCourseNotes, fetchDemonstrations, fetchExercises, fetchLevels, fet
 import { courseNotePath, demonstrationPath, forLevel } from "@/lib/course-notes";
 import { plural } from "@/lib/labels";
 import { LEVEL_INTROS, chapterPath, levelPath } from "@/lib/seo-pages";
-import { SHARE_IMAGE } from "@/lib/site";
 
 type Props = { params: Promise<{ code: string }>; searchParams?: Promise<{ voir?: string }> };
 
@@ -36,7 +35,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: heading(level),
     description,
     alternates: { canonical: levelPath(level.code) },
-    openGraph: { title: heading(level), description, url: levelPath(level.code), images: [SHARE_IMAGE] },
+    openGraph: { title: heading(level), description, url: levelPath(level.code) },
   };
 }
 

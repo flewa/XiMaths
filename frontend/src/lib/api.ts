@@ -487,7 +487,7 @@ export type CourseNoteSummary = {
   title: string;
   kind: "fiche" | "demonstration";
   status: ProofStatus;
-  cycle: "sup" | "spe";
+  cycle: "sup" | "spe" | "lic";
   /** Filières dont le programme couvre la fiche, par exemple « MP, PSI ». */
   programs: string;
   position: number;

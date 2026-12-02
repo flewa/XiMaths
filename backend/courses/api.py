@@ -41,9 +41,14 @@ class CourseNoteOut(CourseNoteSummaryOut):
 
 def visible_notes(user):
     """Toutes les fiches pour l'équipe (accès à l'admin) ; les publiées pour les autres."""
-    # La sup, puis la spé, chacune dans l'ordre de son sommaire.
-    first_year = Case(When(cycle=CourseNote.Cycle.SUP, then=Value(0)), default=Value(1), output_field=IntegerField())
-    notes = CourseNote.objects.select_related("topic").order_by(first_year, "position", "title")
+    # La sup, la spé, puis la licence, chacune dans l'ordre de son sommaire.
+    cycle_order = Case(
+        When(cycle=CourseNote.Cycle.SUP, then=Value(0)),
+        When(cycle=CourseNote.Cycle.SPE, then=Value(1)),
+        default=Value(2),
+        output_field=IntegerField(),
+    )
+    notes = CourseNote.objects.select_related("topic").order_by(cycle_order, "position", "title")
     if user.is_authenticated and user.is_staff:
         return notes
     return notes.filter(published_at__isnull=False)

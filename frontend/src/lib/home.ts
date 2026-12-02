@@ -72,13 +72,13 @@ export function homeHref(view: string, niveau: string | undefined) {
 }
 
 /** Rappels de cours à proposer : publiés, d'abord ceux des chapitres et notions du fil,
- * puis ceux du cycle du niveau déclaré (1re année : sup, 2e : spé). */
+ * puis ceux du cycle du niveau déclaré (1re année : sup, 2e : spé, 3e : licence). */
 export function suggestedNotes(
   notes: CourseNoteSummary[],
   { year, topics }: { year: number | null; topics: string[] },
   count = 3,
 ) {
-  const cycle = year === 1 ? "sup" : year === 2 ? "spe" : null;
+  const cycle = year === 1 ? "sup" : year === 2 ? "spe" : year === 3 ? "lic" : null;
   const rank = (note: CourseNoteSummary) =>
     (note.topic_name && topics.includes(note.topic_name) ? 0 : 2) + (cycle && note.cycle !== cycle ? 1 : 0);
   return notes

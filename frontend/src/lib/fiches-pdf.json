@@ -139,6 +139,13 @@
     "size": 10,
     "pages": 2
   },
+  "espaces-metriques": {
+    "hash": "02fc7fd00d50bd9b0cac44249acfa34ce847c05018a6e6b67175a6673812b7a1",
+    "path": "/rappels/espaces-metriques",
+    "engine": "latex",
+    "size": 10,
+    "pages": 2
+  },
   "espaces-prehilbertiens": {
     "hash": "8f9c395138508ec0bf547f498f77b206957ba4b22712293e981ce5bda5a3875a",
     "path": "/rappels/espaces-prehilbertiens",
@@ -181,9 +188,23 @@
     "size": 10,
     "pages": 1
   },
+  "groupes-anneaux-corps": {
+    "hash": "3784b004c1f3bf566e7d991fcc990ee187cace9f9a8776c6cda9e4fc9c647f96",
+    "path": "/rappels/groupes-anneaux-corps",
+    "engine": "latex",
+    "size": 10,
+    "pages": 2
+  },
   "inegalites-classiques": {
     "hash": "b7bef1db79af672b3692a02c3014c80646f824940a32a05e518633eecad78241",
     "path": "/rappels/inegalites-classiques",
+    "engine": "latex",
+    "size": 10,
+    "pages": 2
+  },
+  "integrale-lebesgue": {
+    "hash": "3977917f19440a46c5d4c1ed38ed5ba1876b74bf3ec281c5573d8ab910842975",
+    "path": "/rappels/integrale-lebesgue",
     "engine": "latex",
     "size": 10,
     "pages": 2
@@ -254,6 +275,13 @@
   "polynomes": {
     "hash": "64e282ff61cdb7c5eeec5c209d324767db4c07ba73c49584098bc318bfff1fde",
     "path": "/rappels/polynomes",
+    "engine": "latex",
+    "size": 10,
+    "pages": 2
+  },
+  "probabilites-densite-convergences": {
+    "hash": "f2261ed70627af050219171128cfe36f6408530e3ff5183677f7f268bf53fff1",
+    "path": "/rappels/probabilites-densite-convergences",
     "engine": "latex",
     "size": 10,
     "pages": 2

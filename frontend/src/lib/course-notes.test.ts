@@ -29,7 +29,7 @@ import {
 const NOTES = join(__dirname, "../../../backend/courses/notes");
 
 function notes() {
-  return ["sup", "spe", "demonstrations"].flatMap((cycle) =>
+  return ["sup", "spe", "licence", "demonstrations"].flatMap((cycle) =>
     readdirSync(join(NOTES, cycle))
       .filter((name) => name.endsWith(".md"))
       .map((name) => ({ name: `${cycle}/${name}`, text: readFileSync(join(NOTES, cycle, name), "utf8") })),

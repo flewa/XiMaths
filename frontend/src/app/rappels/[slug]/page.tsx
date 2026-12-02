@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 
 import { CourseNoteReview } from "@/components/CourseNotes";
+import { ExerciseShare } from "@/components/ExerciseShare";
 import { ApiUnavailable, logApiError } from "@/components/ExerciseMeta";
 import { JsonLd, breadcrumb } from "@/components/JsonLd";
 import { MathMarkdown } from "@/components/MathMarkdown";
@@ -35,8 +36,11 @@ function describeNote(note: { slug: string; title: string; programs: string }, c
   if (isFormulaSheet(note)) {
     return `${note.title} : toutes les formules à connaître en prépa ${cycle.toLowerCase()} et en licence (${note.programs}), avec leurs conditions de validité et les pièges fréquents.`;
   }
-  const licence = /\bL\d\b/.test(note.programs) ? " et de licence" : "";
-  return `${note.title} : résumé de cours de prépa ${cycle.toLowerCase()}${licence} (${note.programs}). Définitions, théorèmes avec leurs hypothèses exactes, formules, méthodes et pièges fréquents.`;
+  const level =
+    cycle === "Licence"
+      ? "licence"
+      : `prépa ${cycle.toLowerCase()}${/\bL\d\b/.test(note.programs) ? " et de licence" : ""}`;
+  return `${note.title} : résumé de cours de ${level} (${note.programs}). Définitions, théorèmes avec leurs hypothèses exactes, formules, méthodes et pièges fréquents.`;
 }
 
 type Props = { params: Promise<{ slug: string }> };
@@ -52,7 +56,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: courseNotePath(note.slug) },
-    openGraph: { title, description, url: courseNotePath(note.slug), images: [SHARE_IMAGE] },
+    openGraph: { title, description, url: courseNotePath(note.slug) },
     // Un brouillon n'est servi qu'à l'équipe ; il ne doit jamais être indexé.
     ...(note.published ? {} : { robots: { index: false, follow: false } }),
   };
@@ -117,6 +121,17 @@ export default async function CourseNotePage({ params }: Props) {
         {cycle.label} · {note.programs}
       </p>
       <PdfLink slug={note.slug} published={note.published} />
+      {note.published && (
+        <div className="print-hidden mt-3 flex flex-wrap gap-2">
+          <ExerciseShare
+            url={`${SITE_URL}${courseNotePath(note.slug)}`}
+            title={note.title}
+            image={`${SITE_URL}${SHARE_IMAGE.url}`}
+            what="une fiche de cours de maths"
+            event="partage-fiche"
+          />
+        </div>
+      )}
       {me?.is_staff && <CourseNoteReview slug={note.slug} published={note.published} />}
 
       <Outline items={parts} />

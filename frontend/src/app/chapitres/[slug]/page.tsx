@@ -19,7 +19,6 @@ import {
 import { courseNotePath, demonstrationPath } from "@/lib/course-notes";
 import { plural } from "@/lib/labels";
 import { chapterPath, levelPath, notionsOf, ofChapter, topicIntro } from "@/lib/seo-pages";
-import { SHARE_IMAGE } from "@/lib/site";
 
 type Props = { params: Promise<{ slug: string }>; searchParams?: Promise<{ voir?: string }> };
 
@@ -65,7 +64,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: heading,
     description,
     alternates: { canonical: chapterPath(topic.slug) },
-    openGraph: { title: heading, description, url: chapterPath(topic.slug), images: [SHARE_IMAGE] },
+    openGraph: { title: heading, description, url: chapterPath(topic.slug) },
     // Une notion encore vide n'a rien à proposer à un moteur.
     ...(exercises.length === 0 ? { robots: { index: false, follow: true } } : {}),
   };

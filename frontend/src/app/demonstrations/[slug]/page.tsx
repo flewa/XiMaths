@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 
 import { CourseNoteReview } from "@/components/CourseNotes";
+import { ExerciseShare } from "@/components/ExerciseShare";
 import { ApiUnavailable, logApiError } from "@/components/ExerciseMeta";
 import { JsonLd, breadcrumb } from "@/components/JsonLd";
 import { MathMarkdown } from "@/components/MathMarkdown";
@@ -39,7 +40,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: demonstrationPath(proof.slug) },
-    openGraph: { title, description, url: demonstrationPath(proof.slug), images: [SHARE_IMAGE] },
+    openGraph: { title, description, url: demonstrationPath(proof.slug) },
     // Un brouillon n'est servi qu'à l'équipe ; il ne doit jamais être indexé.
     ...(proof.published ? {} : { robots: { index: false, follow: false } }),
   };
@@ -104,6 +105,17 @@ export default async function DemonstrationPage({ params }: Props) {
         {status ? status.label : "Démonstration"} · niveau {proof.programs}
       </p>
       <PdfLink slug={proof.slug} published={proof.published} />
+      {proof.published && (
+        <div className="print-hidden mt-3 flex flex-wrap gap-2">
+          <ExerciseShare
+            url={`${SITE_URL}${demonstrationPath(proof.slug)}`}
+            title={proof.title}
+            image={`${SITE_URL}${SHARE_IMAGE.url}`}
+            what="une démonstration"
+            event="partage-demonstration"
+          />
+        </div>
+      )}
       {me?.is_staff && <CourseNoteReview slug={proof.slug} published={proof.published} noun="démonstration" />}
 
       <Outline items={parts} />

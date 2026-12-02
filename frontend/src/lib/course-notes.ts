@@ -3,6 +3,7 @@ import type { CourseNoteSummary, ProofStatus } from "./api";
 export const CYCLES = [
   { cycle: "sup", label: "Première année (sup)", short: "Sup" },
   { cycle: "spe", label: "Deuxième année (spé)", short: "Spé" },
+  { cycle: "lic", label: "Licence", short: "Licence" },
 ] as const;
 
 export function cycleOf(note: Pick<CourseNoteSummary, "cycle">) {
