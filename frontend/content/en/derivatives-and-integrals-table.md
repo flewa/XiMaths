@@ -8,7 +8,9 @@ description: Derivatives and antiderivatives of the standard functions, with the
 
 ## Setting and notation
 
-Each formula holds on every **interval** where the expressions are defined. An antiderivative is only given up to a constant: on an interval, two antiderivatives of the same function differ by a constant; on a union of disjoint intervals, the constant may change from one interval to the other. Throughout, $\alpha$ is a real number, $n$ a positive integer and $a$ a positive real number. We write $\operatorname{ch}$, $\operatorname{sh}$ and $\operatorname{th}$ for $\cosh$, $\sinh$ and $\tanh$.
+Each formula holds on every **interval** where the expressions are defined. An antiderivative is only given up to a constant: on an interval, two antiderivatives of the same function differ by a constant; on a union of disjoint intervals, the constant may change from one interval to the other. Throughout, $\alpha$ is a real number, $n$ a positive integer and $a$ a positive real number.
+
+The course: [Differentiation and convexity](/en/differentiation-and-convexity), [Integration on a closed interval](/en/integration-on-a-closed-interval) and [Elementary functions](/en/elementary-functions).
 
 ## Derivatives of the standard functions
 
@@ -29,9 +31,9 @@ a^x & a^x \ln a & \R \\[2.4ex]
 \arcsin x & \dfrac{1}{\sqrt{1 - x^2}} & (-1, 1) \\[2.4ex]
 \arccos x & -\dfrac{1}{\sqrt{1 - x^2}} & (-1, 1) \\[2.4ex]
 \arctan x & \dfrac{1}{1 + x^2} & \R \\[2.4ex]
-\operatorname{ch} x & \operatorname{sh} x & \R \\[2.4ex]
-\operatorname{sh} x & \operatorname{ch} x & \R \\[2.4ex]
-\operatorname{th} x & 1 - \operatorname{th}^2 x = \dfrac{1}{\operatorname{ch}^2 x} & \R
+\cosh x & \sinh x & \R \\[2.4ex]
+\sinh x & \cosh x & \R \\[2.4ex]
+\tanh x & 1 - \tanh^2 x = \dfrac{1}{\cosh^2 x} & \R
 \end{array}
 $$
 
@@ -68,8 +70,8 @@ e^{\lambda x} \ (\lambda \in \C^*) & \dfrac{e^{\lambda x}}{\lambda} & \R \\[2.4e
 \sin x & -\cos x & \R \\[2.4ex]
 \dfrac{1}{\cos^2 x} = 1 + \tan^2 x & \tan x & \left( -\dfrac{\pi}{2}, \dfrac{\pi}{2} \right) \ \text{(modulo } \pi) \\[2.4ex]
 \tan x & -\ln \lvert \cos x \rvert & \left( -\dfrac{\pi}{2}, \dfrac{\pi}{2} \right) \ \text{(modulo } \pi) \\[2.4ex]
-\operatorname{ch} x & \operatorname{sh} x & \R \\[2.4ex]
-\operatorname{sh} x & \operatorname{ch} x & \R \\[2.4ex]
+\cosh x & \sinh x & \R \\[2.4ex]
+\sinh x & \cosh x & \R \\[2.4ex]
 \dfrac{1}{1 + x^2} & \arctan x & \R \\[2.4ex]
 \dfrac{1}{a^2 + x^2} & \dfrac{1}{a} \arctan \dfrac{x}{a} & \R \\[2.4ex]
 \dfrac{1}{\sqrt{1 - x^2}} & \arcsin x & (-1, 1) \\[2.4ex]

@@ -12,6 +12,8 @@ Angles are in radians and $a, b, p, q, x$ denote real numbers. The tangent is de
 
 The functions $\cos$ and $\sin$ are $2\pi$-periodic, $\tan$ is $\pi$-periodic; $\cos$ is even, $\sin$ and $\tan$ are odd.
 
+The course: [Sums, inequalities and trigonometry](/en/sums-inequalities-and-trigonometry), [Complex numbers](/en/complex-numbers) and [Elementary functions](/en/elementary-functions).
+
 ## Exact values
 
 $$
