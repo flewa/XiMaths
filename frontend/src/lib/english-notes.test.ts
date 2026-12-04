@@ -49,6 +49,15 @@ describe("version anglaise des fiches", () => {
     expect(englishVersionOf("une-fiche-sans-traduction")).toBeNull();
   });
 
+  it("ne renvoie qu'à des pages anglaises qui existent", () => {
+    const slugs = new Set(notes.map((note) => note.slug));
+    for (const note of notes) {
+      for (const [, target] of note.body.matchAll(/\]\(\/en\/([^)#\s]+)\)/g)) {
+        expect(slugs.has(target), `${note.slug} → /en/${target}`).toBe(true);
+      }
+    }
+  });
+
   it("n'a que des formules que KaTeX rend en mode strict", () => {
     for (const note of notes) {
       for (const formula of formulas(note.body)) {
