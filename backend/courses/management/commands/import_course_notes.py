@@ -9,7 +9,7 @@ repasse en brouillon, pour être relue avant d'être publiée de nouveau.
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
-from courses.services import import_sources
+from courses.services import import_sources, retire_notes
 from courses.sources import load_sources
 
 
@@ -27,9 +27,12 @@ class Command(BaseCommand):
                 return
             with transaction.atomic():
                 created, updated, unpublished = import_sources(sources)
+                retired = retire_notes()
         except ValueError as error:
             raise CommandError(str(error)) from error
         line = f"Rappels de cours : {created} nouvelles, {updated} mises à jour."
         if unpublished:
             line += f" Repassées en brouillon (texte modifié) : {unpublished}."
+        if retired:
+            line += f" Retirées (en double) : {retired}."
         self.stdout.write(line)

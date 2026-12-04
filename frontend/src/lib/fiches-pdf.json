@@ -209,48 +209,6 @@
     "size": 10,
     "pages": 2
   },
-  "formulaire-criteres-convergence-series": {
-    "hash": "2d2bff6a11f84f0601bbe10ba7fa0be621f3bd8f0b25192591ca67a280c65f82",
-    "path": "/rappels/formulaire-criteres-convergence-series",
-    "engine": "latex",
-    "size": 10,
-    "pages": 2
-  },
-  "formulaire-developpements-limites": {
-    "hash": "f11ba376c2d45b0d43720c3a257c428c56c2736d98f52e37a22b501def4cbce1",
-    "path": "/rappels/formulaire-developpements-limites",
-    "engine": "latex",
-    "size": 10,
-    "pages": 2
-  },
-  "formulaire-integrales-generalisees": {
-    "hash": "9e95afabbf9303601070f84a9a40150e1f4285a840ae8ac2f89ec6eff0b8f088",
-    "path": "/rappels/formulaire-integrales-generalisees",
-    "engine": "latex",
-    "size": 10,
-    "pages": 2
-  },
-  "formulaire-lois-usuelles": {
-    "hash": "c7985c5b4dfaf3ce614c381c4cdc9ab6976b3d5ed38ab8fe48b7fd58bc6f8454",
-    "path": "/rappels/formulaire-lois-usuelles",
-    "engine": "latex",
-    "size": 10,
-    "pages": 2
-  },
-  "formulaire-nombres-complexes": {
-    "hash": "e8e22edf4c2c7abdacb0b5d76f80c85ee900e1c960a56446203438d1fce28966",
-    "path": "/rappels/formulaire-nombres-complexes",
-    "engine": "latex",
-    "size": 10,
-    "pages": 2
-  },
-  "formulaire-series-entieres": {
-    "hash": "21434e786d236e843c3a4077b9d9b6dca6f41a62119154c5c59276002b5121b4",
-    "path": "/rappels/formulaire-series-entieres",
-    "engine": "latex",
-    "size": 10,
-    "pages": 2
-  },
   "formulaire-trigonometrie": {
     "hash": "1a47b14257b5fefe9de194678e4e60a0f80465d090435a3b24ac5029bbf26656",
     "path": "/rappels/formulaire-trigonometrie",
@@ -454,15 +412,8 @@
     "size": 8,
     "pages": 2
   },
-  "series-familles-sommables": {
-    "hash": "77f7674e9d973bc1fdf93f258d4f0372c4bedd64159bf8f8dc9a89409abd5fe3",
-    "path": "/rappels/series-familles-sommables",
-    "engine": "latex",
-    "size": 10,
-    "pages": 2
-  },
   "series-numeriques": {
-    "hash": "1b93f2fe9d01e9a70356b610213b0fea3685b3edda24cb4d68bfddd1d5cd7b4a",
+    "hash": "25d73feaca731d4ae034f02ca41c0af2d193157a84b43151e7b6422a3105618f",
     "path": "/rappels/series-numeriques",
     "engine": "latex",
     "size": 10,

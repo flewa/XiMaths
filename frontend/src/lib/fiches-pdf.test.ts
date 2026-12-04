@@ -36,3 +36,14 @@ describe("fiches PDF", () => {
     expect(pdfPath("fiche-inconnue")).toBeNull();
   });
 });
+
+describe("fiches retirées", () => {
+  it("n'ont plus de PDF, et la fiche qui les remplace en a un", async () => {
+    const retired = (await import("./retired-notes.json")).default as Record<string, string>;
+    const manifest = (await import("./fiches-pdf.json")).default as Record<string, unknown>;
+    for (const [from, to] of Object.entries(retired)) {
+      expect(manifest[from], from).toBeUndefined();
+      expect(manifest[to], to).toBeDefined();
+    }
+  });
+});

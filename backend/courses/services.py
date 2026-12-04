@@ -3,6 +3,7 @@ from django.utils import timezone
 from catalog.models import Topic
 
 from .models import CourseNote
+from .sources import RETIRED
 
 
 def import_sources(sources):
@@ -42,6 +43,12 @@ def import_sources(sources):
         note.save()
         updated += 1
     return created, updated, unpublished
+
+
+def retire_notes():
+    """Supprime les fiches retirées (en double d'une autre). Renvoie le nombre supprimé."""
+    deleted, _ = CourseNote.objects.filter(slug__in=RETIRED).delete()
+    return deleted
 
 
 def publish(note, user):
