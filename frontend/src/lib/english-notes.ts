@@ -1,0 +1,79 @@
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+
+// Version anglaise des fiches les plus recherchées : des fichiers Markdown + LaTeX dans
+// content/en/, lus sur le serveur. Chaque texte nomme la fiche ou la démonstration française
+// qu'il traduit (`french`), pour que les deux pages se déclarent l'une l'autre à Google (hreflang).
+
+export type EnglishNote = {
+  slug: string;
+  title: string;
+  /** « sheet » : formulaire ou résumé de cours ; « proof » : démonstration. */
+  kind: "sheet" | "proof";
+  /** Slug de la fiche (/rappels/…) ou de la démonstration (/demonstrations/…) française. */
+  french: string;
+  levels: string;
+  description: string;
+  body: string;
+};
+
+const DIRECTORY = join(process.cwd(), "content/en");
+const FIELDS = ["title", "kind", "french", "levels", "description"] as const;
+
+/** Un texte lu depuis son fichier ; Error si l'en-tête est incomplet. */
+export function parseEnglishNote(slug: string, text: string): EnglishNote {
+  if (!text.startsWith("---\n")) throw new Error(`${slug} : l'en-tête manque.`);
+  const end = text.indexOf("\n---\n", 4);
+  if (end < 0) throw new Error(`${slug} : l'en-tête n'est pas fermé.`);
+  const fields: Record<string, string> = {};
+  for (const line of text.slice(4, end).split("\n")) {
+    // Au premier deux-points seulement : un titre peut en contenir.
+    const colon = line.indexOf(":");
+    if (colon > 0) fields[line.slice(0, colon).trim()] = line.slice(colon + 1).trim();
+  }
+  for (const field of FIELDS) {
+    if (!fields[field]) throw new Error(`${slug} : il manque « ${field} » dans l'en-tête.`);
+  }
+  if (fields.kind !== "sheet" && fields.kind !== "proof") throw new Error(`${slug} : « kind » vaut sheet ou proof.`);
+  return {
+    slug,
+    title: fields.title,
+    kind: fields.kind,
+    french: fields.french,
+    levels: fields.levels,
+    description: fields.description,
+    body: text.slice(end + 5).trim() + "\n",
+  };
+}
+
+/** Tous les textes anglais : les formulaires, puis les démonstrations, par titre. */
+export function englishNotes(): EnglishNote[] {
+  return readdirSync(DIRECTORY)
+    .filter((name) => name.endsWith(".md"))
+    .map((name) => parseEnglishNote(name.slice(0, -3), readFileSync(join(DIRECTORY, name), "utf8")))
+    .sort((a, b) => (a.kind === b.kind ? a.title.localeCompare(b.title, "en") : a.kind === "sheet" ? -1 : 1));
+}
+
+export function englishNote(slug: string) {
+  return englishNotes().find((note) => note.slug === slug) ?? null;
+}
+
+export function englishPath(slug: string) {
+  return `/en/${slug}`;
+}
+
+/** L'adresse de la page française que le texte traduit. */
+export function frenchPathOf(note: Pick<EnglishNote, "kind" | "french">) {
+  return note.kind === "proof" ? `/demonstrations/${note.french}` : `/rappels/${note.french}`;
+}
+
+/** L'adresse de la version anglaise d'une fiche ou démonstration française, s'il y en a une. */
+export function englishVersionOf(frenchSlug: string) {
+  const note = englishNotes().find((item) => item.french === frenchSlug);
+  return note ? englishPath(note.slug) : null;
+}
+
+/** Les deux langues d'une même page, pour les balises hreflang. */
+export function languages(note: Pick<EnglishNote, "slug" | "kind" | "french">) {
+  return { fr: frenchPathOf(note), en: englishPath(note.slug) };
+}

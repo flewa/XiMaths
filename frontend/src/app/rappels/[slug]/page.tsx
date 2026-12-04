@@ -22,6 +22,7 @@ import {
   noteData,
   outline,
 } from "@/lib/course-notes";
+import { englishVersionOf } from "@/lib/english-notes";
 import { chapterPath } from "@/lib/seo-pages";
 import { SHARE_IMAGE, SITE_URL } from "@/lib/site";
 
@@ -54,10 +55,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const cycle = cycleOf(note);
   const title = `${noteHeading(note)} (${note.programs})`;
   const description = describeNote(note, cycle.short);
+  const english = englishVersionOf(note.slug);
   return {
     title,
     description,
-    alternates: { canonical: courseNotePath(note.slug) },
+    alternates: {
+      canonical: courseNotePath(note.slug),
+      // La version anglaise, quand la fiche en a une : chaque langue déclare l'autre (hreflang).
+      ...(english ? { languages: { fr: courseNotePath(note.slug), en: english } } : {}),
+    },
     openGraph: { title, description, url: courseNotePath(note.slug) },
     // Un brouillon n'est servi qu'à l'équipe ; il ne doit jamais être indexé.
     ...(note.published ? {} : { robots: { index: false, follow: false } }),
@@ -132,6 +138,16 @@ export default async function CourseNotePage({ params }: Props) {
             what="une fiche de cours de maths"
             event="partage-fiche"
           />
+          {englishVersionOf(note.slug) && (
+            <Link
+              href={englishVersionOf(note.slug)!}
+              lang="en"
+              hrefLang="en"
+              className="inline-flex min-h-8 items-center px-1 text-sm text-body underline underline-offset-4 hover:text-ink"
+            >
+              English version
+            </Link>
+          )}
         </div>
       )}
       {me?.is_staff && <CourseNoteReview slug={note.slug} published={note.published} />}

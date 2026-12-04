@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 
 import { fetchSitemap } from "@/lib/api";
+import { englishNotes, englishPath, englishVersionOf, frenchPathOf } from "@/lib/english-notes";
 import { pdfPath } from "@/lib/fiches-pdf";
 import { chapterPath, levelPath } from "@/lib/seo-pages";
 import { SITE_URL } from "@/lib/site";
@@ -13,7 +14,20 @@ export const dynamic = "force-dynamic";
 const PAGES = ["", "/exercices", "/chapitres", "/defi", "/classements", "/badges", "/cgu", "/confidentialite", "/mentions-legales"];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const pages: MetadataRoute.Sitemap = PAGES.map((path) => ({ url: `${SITE_URL}${path}` }));
+  // Les pages anglaises sont des fichiers du site : elles n'attendent pas l'API. Chacune déclare
+  // la page française qu'elle traduit, et inversement plus bas.
+  const english: MetadataRoute.Sitemap = [
+    { url: `${SITE_URL}/en`, alternates: { languages: { fr: `${SITE_URL}/rappels`, en: `${SITE_URL}/en` } } },
+    ...englishNotes().map((note) => ({
+      url: `${SITE_URL}${englishPath(note.slug)}`,
+      alternates: { languages: { fr: `${SITE_URL}${frenchPathOf(note)}`, en: `${SITE_URL}${englishPath(note.slug)}` } },
+    })),
+  ];
+  const pages: MetadataRoute.Sitemap = [...PAGES.map((path) => ({ url: `${SITE_URL}${path}` })), ...english];
+  const translated = (path: string, slug: string) => {
+    const en = englishVersionOf(slug);
+    return en ? { alternates: { languages: { fr: `${SITE_URL}${path}`, en: `${SITE_URL}${en}` } } } : {};
+  };
   try {
     const { exercises, levels, topics, courseNotes, demonstrations } = await fetchSitemap();
     return [
@@ -30,11 +44,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ...[...courseNotes, ...demonstrations]
         .filter((note) => pdfPath(note.slug))
         .map((note) => ({ url: `${SITE_URL}${pdfPath(note.slug)}`, lastModified: note.updated_at })),
-      ...courseNotes.map((note) => ({ url: `${SITE_URL}/rappels/${note.slug}`, lastModified: note.updated_at })),
+      ...courseNotes.map((note) => ({
+        url: `${SITE_URL}/rappels/${note.slug}`,
+        lastModified: note.updated_at,
+        ...translated(`/rappels/${note.slug}`, note.slug),
+      })),
       ...(demonstrations.length > 0 ? [{ url: `${SITE_URL}/demonstrations` }] : []),
       ...demonstrations.map((note) => ({
         url: `${SITE_URL}/demonstrations/${note.slug}`,
         lastModified: note.updated_at,
+        ...translated(`/demonstrations/${note.slug}`, note.slug),
       })),
       ...exercises.map((exercise) => ({
         url: `${SITE_URL}/exercices/${exercise.id}`,
