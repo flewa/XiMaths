@@ -42,6 +42,7 @@ const FOOTER_LINKS = [
   { href: "/cgu", label: "Conditions" },
   { href: "/confidentialite", label: "Confidentialité" },
   { href: "/mentions-legales", label: "Mentions légales" },
+  { href: "/en", label: "English" },
 ];
 
 export default async function RootLayout({

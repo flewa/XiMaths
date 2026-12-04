@@ -226,3 +226,43 @@ class ApiTests(TestCase):
         self.assertTrue(self.client.get("/api/auth/me").json()["is_staff"])
         self.client.force_login(self.member)
         self.assertFalse(self.client.get("/api/auth/me").json()["is_staff"])
+
+
+class RetiredNotesTests(TestCase):
+    """Fiches retirées parce qu'elles en doublaient une autre."""
+
+    def test_two_notes_never_share_a_title(self):
+        titles = [source.title for source in load_sources()]
+        self.assertEqual(sorted({title for title in titles if titles.count(title) > 1}), [])
+
+    def test_a_retired_note_points_to_a_note_that_exists(self):
+        from .sources import RETIRED
+
+        slugs = {source.slug for source in load_sources()}
+        self.assertFalse(RETIRED.keys() & slugs)
+        self.assertLessEqual(set(RETIRED.values()), slugs)
+
+    def test_the_site_redirects_the_same_notes(self):
+        import json
+
+        from django.conf import settings
+
+        from .sources import RETIRED
+
+        path = Path(settings.BASE_DIR).parent / "frontend" / "src" / "lib" / "retired-notes.json"
+        self.assertEqual(json.loads(path.read_text(encoding="utf-8")), RETIRED)
+
+    def test_the_import_deletes_a_retired_note(self):
+        from io import StringIO
+
+        from django.core.management import call_command
+
+        from .sources import RETIRED
+
+        slug = next(iter(RETIRED))
+        CourseNote.objects.create(slug=slug, title="Doublon", cycle="sup", programs="MPSI", body="Texte.")
+        out = StringIO()
+        call_command("import_course_notes", stdout=out)
+        self.assertFalse(CourseNote.objects.filter(slug=slug).exists())
+        self.assertIn("Retirées (en double) : 1.", out.getvalue())
+

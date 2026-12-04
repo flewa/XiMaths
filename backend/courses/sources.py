@@ -29,6 +29,18 @@ FOLDERS = (
     ("licence", "fiche", "lic"),
     ("demonstrations", "demonstration", "spe"),
 )
+# Fiches retirées parce qu'elles doublaient une autre fiche : l'import les supprime, et le site
+# redirige leur adresse (et celle de leur PDF) vers la fiche qui les remplace. La même liste
+# est dans frontend/src/lib/retired-notes.json, lue par next.config.ts.
+RETIRED = {
+    "series-familles-sommables": "series-numeriques",
+    "formulaire-criteres-convergence-series": "series-numeriques",
+    "formulaire-nombres-complexes": "nombres-complexes",
+    "formulaire-developpements-limites": "developpements-limites",
+    "formulaire-series-entieres": "series-entieres",
+    "formulaire-integrales-generalisees": "integrales-generalisees",
+    "formulaire-lois-usuelles": "variables-aleatoires-discretes",
+}
 STATUSES = ("au-programme", "preuve-hors-programme", "hors-programme")
 REQUIRED = {"titre", "programmes", "ordre"}
 KNOWN = REQUIRED | {"notion", "statut"}
@@ -103,6 +115,9 @@ def load_sources(directory=NOTES_DIR):
         for path in sorted((directory / folder).glob("*.md")):
             sources.append(parse(path.read_text(encoding="utf-8"), slug=path.stem, cycle=cycle, kind=kind))
     slugs = [source.slug for source in sources]
+    revived = sorted(set(slugs) & RETIRED.keys())
+    if revived:
+        raise ValueError(f"Fiches retirées revenues : {', '.join(revived)}. Retire-les de RETIRED ou supprime le fichier.")
     duplicates = sorted({slug for slug in slugs if slugs.count(slug) > 1})
     if duplicates:
         raise ValueError(f"Fiches en double : {', '.join(duplicates)}.")

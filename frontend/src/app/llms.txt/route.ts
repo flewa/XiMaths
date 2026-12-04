@@ -1,4 +1,5 @@
 import { fetchSitemap } from "@/lib/api";
+import { englishNotes, englishPath } from "@/lib/english-notes";
 import { pdfPath } from "@/lib/fiches-pdf";
 import { plural } from "@/lib/labels";
 import { chapterPath, levelPath } from "@/lib/seo-pages";
@@ -30,6 +31,13 @@ export async function GET() {
     link("Démonstrations", "/demonstrations", "les grands théorèmes prouvés pas à pas"),
     link("Défi du jour", "/defi", "un exercice chronométré par niveau, chaque jour"),
   ];
+  lines.push(
+    "",
+    "## In English",
+    "",
+    link("Maths formula sheets and proofs", "/en"),
+    ...englishNotes().map((note) => link(note.title, englishPath(note.slug), note.levels)),
+  );
   try {
     const { levels, topics, courseNotes, demonstrations } = await fetchSitemap();
     lines.push("", "## Exercices par niveau", "", ...levels.map((level) => link(level.name, levelPath(level.code))));

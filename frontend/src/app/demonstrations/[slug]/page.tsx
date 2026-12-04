@@ -21,6 +21,7 @@ import {
   noteData,
   outline,
 } from "@/lib/course-notes";
+import { englishVersionOf } from "@/lib/english-notes";
 import { chapterPath } from "@/lib/seo-pages";
 import { SHARE_IMAGE, SITE_URL } from "@/lib/site";
 
@@ -36,10 +37,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!proof || proof.kind !== "demonstration") return { title: "Démonstrations" };
   const title = `${proof.title} : démonstration (${proof.programs})`;
   const description = describeProof(proof);
+  const english = englishVersionOf(proof.slug);
   return {
     title,
     description,
-    alternates: { canonical: demonstrationPath(proof.slug) },
+    alternates: {
+      canonical: demonstrationPath(proof.slug),
+      // La version anglaise, quand la démonstration en a une : chaque langue déclare l'autre.
+      ...(english ? { languages: { fr: demonstrationPath(proof.slug), en: english } } : {}),
+    },
     openGraph: { title, description, url: demonstrationPath(proof.slug) },
     // Un brouillon n'est servi qu'à l'équipe ; il ne doit jamais être indexé.
     ...(proof.published ? {} : { robots: { index: false, follow: false } }),
@@ -114,6 +120,16 @@ export default async function DemonstrationPage({ params }: Props) {
             what="une démonstration"
             event="partage-demonstration"
           />
+          {englishVersionOf(proof.slug) && (
+            <Link
+              href={englishVersionOf(proof.slug)!}
+              lang="en"
+              hrefLang="en"
+              className="inline-flex min-h-8 items-center px-1 text-sm text-body underline underline-offset-4 hover:text-ink"
+            >
+              English version
+            </Link>
+          )}
         </div>
       )}
       {me?.is_staff && <CourseNoteReview slug={proof.slug} published={proof.published} noun="démonstration" />}
