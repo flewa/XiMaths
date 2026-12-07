@@ -69,6 +69,13 @@
     "size": 10,
     "pages": 1
   },
+  "critere-des-series-alternees": {
+    "hash": "355d3c327cf62ddbc38add089633ccf2aa21b2f9c65b35601946a9244a692bf3",
+    "path": "/demonstrations/critere-des-series-alternees",
+    "engine": "latex",
+    "size": 10,
+    "pages": 1
+  },
   "decomposition-de-dunford": {
     "hash": "436767e2ea4592076d31634e53804c791c8e35f087eeda39b166410be2a4dfe9",
     "path": "/demonstrations/decomposition-de-dunford",
@@ -258,6 +265,13 @@
     "size": 10,
     "pages": 2
   },
+  "integrale-de-gauss": {
+    "hash": "26e90863625488067f2e1e203ba5ff2d439139c1cc33231e0520a3240e8c23b1",
+    "path": "/demonstrations/integrale-de-gauss",
+    "engine": "latex",
+    "size": 10,
+    "pages": 1
+  },
   "integrale-lebesgue": {
     "hash": "3977917f19440a46c5d4c1ed38ed5ba1876b74bf3ec281c5573d8ab910842975",
     "path": "/rappels/integrale-lebesgue",
@@ -296,6 +310,13 @@
   "lemme-d-abel-rayon-de-convergence": {
     "hash": "f119486ba459a6e5fcab420375faa4b8fb6adef7dfef09d700b1efccb3588813",
     "path": "/demonstrations/lemme-d-abel-rayon-de-convergence",
+    "engine": "latex",
+    "size": 10,
+    "pages": 1
+  },
+  "lemme-de-cesaro": {
+    "hash": "8695f0e0bf83d1c959a7c8e21a034d21862817b494a290677c2b65e8192d9f29",
+    "path": "/demonstrations/lemme-de-cesaro",
     "engine": "latex",
     "size": 10,
     "pages": 1
@@ -405,6 +426,13 @@
     "size": 10,
     "pages": 2
   },
+  "series-de-riemann": {
+    "hash": "c4624f26dddb3c9c17a809ec271f22dc9c6b4f830a61cee5a2b07cb0703b326f",
+    "path": "/demonstrations/series-de-riemann",
+    "engine": "latex",
+    "size": 10,
+    "pages": 1
+  },
   "series-entieres": {
     "hash": "ebe40eb516a50323724b69dc8fc8269679637fd5bd540e98a3088c3942e55aef",
     "path": "/rappels/series-entieres",
@@ -503,6 +531,13 @@
     "size": 10,
     "pages": 1
   },
+  "theoreme-de-lagrange-groupes": {
+    "hash": "47d2e96e720dc85fd89713959b4076c4f41a5596e5d8764dbcfb827c803bb34a",
+    "path": "/demonstrations/theoreme-de-lagrange-groupes",
+    "engine": "latex",
+    "size": 10,
+    "pages": 1
+  },
   "theoreme-de-rolle-et-accroissements-finis": {
     "hash": "0b028084644fc616790a8d303a35e7f1b94428f2b2d0fd4318bc06ffffaba0d6",
     "path": "/demonstrations/theoreme-de-rolle-et-accroissements-finis",
@@ -510,9 +545,30 @@
     "size": 10,
     "pages": 1
   },
+  "theoreme-de-schwarz": {
+    "hash": "b52e192d2feb5d34d354b039d202908c560018897de6afaf191b7501e64bc366",
+    "path": "/demonstrations/theoreme-de-schwarz",
+    "engine": "latex",
+    "size": 10,
+    "pages": 1
+  },
   "theoreme-de-weierstrass": {
     "hash": "e0a1de2cc18753a98004b687ef64ec345e0fd1cc2b38d961176585b64d0157d5",
     "path": "/demonstrations/theoreme-de-weierstrass",
+    "engine": "latex",
+    "size": 10,
+    "pages": 1
+  },
+  "theoreme-de-wilson": {
+    "hash": "01a3a9c88ec1199099be2135cf4234e05b2a63ee1d58a2ea40731d6ceba97fcf",
+    "path": "/demonstrations/theoreme-de-wilson",
+    "engine": "latex",
+    "size": 10,
+    "pages": 1
+  },
+  "theoreme-des-restes-chinois": {
+    "hash": "80bd304559725b2a6c7f828cb367423e8e4bbc29faacc20ebd1c09a35bcc8719",
+    "path": "/demonstrations/theoreme-des-restes-chinois",
     "engine": "latex",
     "size": 10,
     "pages": 1
