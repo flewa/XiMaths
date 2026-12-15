@@ -1,9 +1,9 @@
 ---
-title: Taylor's formula with integral remainder and the Taylor–Lagrange inequality
+title: Taylor's formula with integral remainder: proof
 kind: proof
 french: formule-de-taylor-reste-integral
 levels: First year of university (L1, MPSI)
-description: Proof of Taylor's theorem with integral remainder by induction and integration by parts, the Taylor–Lagrange inequality, and the application to the exponential series.
+description: Proof of Taylor's formula with integral remainder by induction and integration by parts, the Taylor–Lagrange inequality and the exponential series.
 ---
 
 ## Statement
@@ -56,3 +56,5 @@ $$
 - **Taylor–Young** only gives $f(b) = \sum_{k \leq n} \dfrac{f^{(k)}(a)}{k!}(b - a)^k + o\big((b - a)^n\big)$ as $b \to a$: a local result, used for Taylor expansions. Taylor–Lagrange and the integral remainder are **global**: they bound the error for every $b$.
 - The $\mathcal{C}^{n+1}$ hypothesis is needed to write the integral remainder; for the Taylor–Lagrange inequality, it is enough that $f$ be $n + 1$ times differentiable with $f^{(n+1)}$ bounded.
 - The formula also holds for complex-valued or vector-valued functions, unlike the Lagrange form of the remainder with an intermediate point $c$.
+
+See also: [Asymptotic analysis and Taylor expansions](/en/asymptotic-analysis-taylor-expansions) and [Rolle's theorem and the mean value theorem: proofs](/en/mean-value-theorem-proof).

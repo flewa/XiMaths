@@ -3,7 +3,7 @@ title: Real inner product spaces
 kind: sheet
 french: espaces-prehilbertiens
 levels: First and second year of university (L1, L2, MPSI)
-description: First-year summary on real inner product spaces: examples of inner products, norm, polarization, Cauchy–Schwarz and triangle inequality, orthogonality, Gram–Schmidt, orthonormal bases, orthogonal projection and distance to a hyperplane.
+description: First-year summary on real inner product spaces: norm, Cauchy–Schwarz, orthogonality, Gram–Schmidt, orthonormal bases and orthogonal projection.
 ---
 
 ## Setting and notation

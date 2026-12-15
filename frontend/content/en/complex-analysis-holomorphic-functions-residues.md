@@ -3,7 +3,7 @@ title: Complex analysis: holomorphic functions and residues
 kind: sheet
 french: analyse-complexe
 levels: Third year of university (L3)
-description: Complex analysis summary: holomorphic functions, Cauchy–Riemann equations, contour integrals, Cauchy's theorem and integral formula, Liouville, Laurent series, the residue theorem and real integrals.
+description: Complex analysis summary: holomorphic functions, Cauchy–Riemann, Cauchy's integral formula, Liouville, Laurent series and the residue theorem.
 ---
 
 ## Setting and notation

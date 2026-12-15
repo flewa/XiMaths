@@ -3,7 +3,7 @@ title: Asymptotic analysis and Taylor expansions
 kind: sheet
 french: developpements-limites
 levels: First year of university (L1, MPSI, PCSI)
-description: First-year summary on asymptotic analysis: little-o, big-O and equivalents, growth rates, Taylor expansions, Taylor–Young formula, standard expansions at 0, applications to tangents, asymptotes and extrema, asymptotic expansions and Stirling's formula.
+description: First-year summary of asymptotic analysis: little-o, big-O, equivalents, Taylor–Young formula, standard expansions at 0 and their applications.
 ---
 
 ## Setting and notation

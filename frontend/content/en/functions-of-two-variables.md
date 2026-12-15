@@ -3,7 +3,7 @@ title: Functions of two variables
 kind: sheet
 french: fonctions-deux-variables
 levels: First and second year of university (L1, L2, MPSI)
-description: Summary on real functions of two variables: open sets, continuity, partial derivatives, C1 functions, first-order expansion, tangent plane, gradient, chain rule, critical points and local extrema.
+description: Summary on functions of two variables: continuity, partial derivatives, C¹ functions, tangent plane, gradient, chain rule and local extrema.
 ---
 
 ## Setting and notation

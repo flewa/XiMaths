@@ -3,7 +3,7 @@ title: Limits and continuity
 kind: sheet
 french: limites-continuite
 levels: First year of university (L1, MPSI, PCSI)
-description: First-year summary on limits and continuity of real functions: epsilon-delta definition, sequential characterization, monotone limit theorem, intermediate value theorem, extreme value theorem, inverse function on an interval, uniform continuity and Heine's theorem.
+description: First-year summary on limits and continuity: epsilon-delta, sequential characterization, intermediate and extreme value theorems, uniform continuity.
 ---
 
 ## Setting and notation

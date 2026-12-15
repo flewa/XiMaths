@@ -3,7 +3,7 @@ title: Logic, sets and maps
 kind: sheet
 french: raisonnement-ensembles
 levels: First year of university (L1, MPSI)
-description: First-year summary on mathematical reasoning: quantifiers and negation, implication and contrapositive, proof by cases, contradiction, analysis-synthesis, induction, sets, injective, surjective and bijective maps, equivalence relations and order relations.
+description: First-year summary on proofs: quantifiers, contrapositive, contradiction, induction, sets, injective and surjective maps, equivalence relations.
 ---
 
 ## Setting and notation

@@ -1,9 +1,9 @@
 ---
-title: Differentiating the limit of a sequence of functions: theorem and proof
+title: Differentiating the limit of a sequence of functions: proof
 kind: proof
 french: derivation-suite-de-fonctions
 levels: Second year of university (L2, MP)
-description: Proof of the theorem on differentiating a limit: if the derivatives converge uniformly on compact intervals, the limit is continuously differentiable and can be differentiated term by term.
+description: Proof that if the derivatives converge uniformly, the limit of a sequence of functions is C¹ and can be differentiated term by term.
 ---
 
 ## Statement

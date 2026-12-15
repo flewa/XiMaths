@@ -3,7 +3,7 @@ title: Groups, rings and fields
 kind: sheet
 french: groupes-anneaux-corps
 levels: Second and third year of university (L2, L3)
-description: Abstract algebra summary: subgroups, order and Lagrange's theorem, cyclic groups, normal subgroups and quotients, group actions and Burnside, the symmetric group, ideals, principal rings and finite fields.
+description: Abstract algebra summary: Lagrange's theorem, cyclic groups, quotients, group actions and Burnside, the symmetric group, ideals and finite fields.
 ---
 
 ## Setting and notation

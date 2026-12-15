@@ -3,7 +3,7 @@ title: Infinite series and summable families
 kind: sheet
 french: series-numeriques
 levels: Second year of university (L2, MP)
-description: Summary on numerical series: divergence test, geometric and p-series, comparison tests, integral test, absolute convergence, ratio test, alternating series, Cauchy product, summable families and Fubini for double series.
+description: Summary on series: p-series, comparison and ratio tests, integral test, absolute convergence, alternating series, Cauchy product, summable families.
 ---
 
 ## Setting and notation

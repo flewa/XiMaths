@@ -3,7 +3,7 @@ title: Basel problem: proof that the sum of 1/n² is π²/6
 kind: proof
 french: probleme-de-bale
 levels: Second year of university (L2, MP)
-description: An elementary proof of Euler's result that the sum of the reciprocals of the squares equals π²/6, using de Moivre's formula, Vieta's formulas and a trigonometric squeeze.
+description: An elementary proof that the sum of 1/n² equals π²/6, using de Moivre's formula, Vieta's formulas and a trigonometric squeeze.
 ---
 
 ## Statement

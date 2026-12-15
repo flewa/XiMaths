@@ -3,7 +3,7 @@ title: Sequences and series of functions
 kind: sheet
 french: suites-series-fonctions
 levels: Second year of university (L2, MP)
-description: Summary on sequences and series of functions: pointwise, uniform and normal convergence, continuity of the limit, interchange of limits, integration and differentiation term by term, and Weierstrass approximation.
+description: Summary on sequences and series of functions: pointwise, uniform and normal convergence, interchange of limits, term-by-term integration.
 ---
 
 ## Setting and notation

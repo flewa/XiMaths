@@ -3,7 +3,7 @@ title: Rolle's theorem and the mean value theorem: proofs
 kind: proof
 french: theoreme-de-rolle-et-accroissements-finis
 levels: First year of university (L1, MPSI)
-description: Proofs of Rolle's theorem and of the mean value theorem, with the interior extremum lemma, the consequences (monotonicity, Lipschitz bound) and the counterexamples showing why each hypothesis matters.
+description: Proofs of Rolle's theorem and the mean value theorem, with their consequences and the counterexamples that show why each hypothesis matters.
 ---
 
 ## Statement
@@ -45,3 +45,5 @@ The function $g$ is continuous on $[a, b]$, differentiable on $(a, b)$, and $g(a
 - **Mean value inequality.** If $|f'| \leq M$ on $I$, then $|f(y) - f(x)| \leq M |y - x|$: $f$ is $M$-Lipschitz. This inequality still holds for complex-valued or vector-valued functions, whereas the equality fails for them.
 - **Rolle's theorem fails for complex-valued functions**: $t \mapsto e^{it}$ equals $1$ at $0$ and at $2\pi$, but its derivative $ie^{it}$ never vanishes.
 - The hypotheses matter: $x \mapsto |x|$ on $[-1, 1]$ takes the same value at both ends, but is not differentiable at $0$, and its derivative never vanishes.
+
+See also: [Differentiation and convexity](/en/differentiation-and-convexity) and [Taylor's formula with integral remainder: proof](/en/taylor-formula-with-integral-remainder-proof).

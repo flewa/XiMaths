@@ -1,9 +1,9 @@
 ---
-title: Continuous functions on a closed interval: extreme value theorem and Heine's theorem
+title: Extreme value theorem and Heine–Cantor theorem: proofs
 kind: proof
 french: bornes-atteintes-et-theoreme-de-heine
 levels: First year of university (L1, MPSI)
-description: Proofs that a continuous function on a closed bounded interval is bounded, attains its bounds (extreme value theorem) and is uniformly continuous (Heine–Cantor theorem), with Bolzano–Weierstrass.
+description: Proofs that a continuous function on a closed bounded interval is bounded, attains its bounds and is uniformly continuous (Heine–Cantor).
 ---
 
 ## Statement
@@ -39,3 +39,5 @@ By Bolzano–Weierstrass, a subsequence $(x_{\varphi(n)})$ converges to some $\e
 - **Why Heine matters.** It is the argument showing that a continuous function on a closed interval is Riemann integrable, and that it is a uniform limit of step functions or piecewise linear functions.
 - **Generalization.** Both statements hold for a continuous function on a **compact** subset of a metric space, with the same proof: the Bolzano–Weierstrass property is the sequential definition of compactness.
 - These are existence theorems: they do not say where the maximum is attained. To find it, study the interior critical points ($f'(x) = 0$) and the endpoints $a$ and $b$.
+
+See also: [Bolzano–Weierstrass theorem: statement and proof](/en/bolzano-weierstrass-theorem-proof) and [Limits and continuity](/en/limits-and-continuity).

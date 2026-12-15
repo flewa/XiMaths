@@ -3,7 +3,7 @@ title: Bolzano–Weierstrass theorem: statement and proof
 kind: proof
 french: theoreme-de-bolzano-weierstrass
 levels: First year of university (L1, MPSI)
-description: Proof of the Bolzano–Weierstrass theorem with the peak lemma (every real sequence has a monotone subsequence), its extension to ℂ and ℝⁿ, the bisection proof and why it fails in ℚ and in infinite dimension.
+description: Proof of the Bolzano–Weierstrass theorem with the peak lemma, the bisection proof, the extension to ℂ and ℝⁿ, and why it fails in ℚ.
 ---
 
 ## Statement
@@ -34,3 +34,5 @@ In both cases, $(u_n)$ has a monotone subsequence. If $(u_n)$ is bounded, this s
 - The theorem fails in $\Q$: the decimal approximations of $\sqrt{2}$ form a bounded sequence of rational numbers with no subsequence converging in $\Q$. It relies on the **completeness** of $\R$.
 - It fails in infinite dimension: in $\ell^2$, the sequence $(e_n)$ of basis vectors is bounded, but $\|e_n - e_m\| = \sqrt{2}$ for $n \neq m$, so no subsequence is Cauchy.
 - Consequence: a bounded sequence with a single accumulation point converges to it.
+
+See also: [Real numbers and sequences](/en/real-numbers-and-sequences) and [Extreme value theorem and Heine–Cantor theorem: proofs](/en/extreme-value-theorem-and-heine-theorem-proof).

@@ -3,7 +3,7 @@ title: Differentiation and convexity
 kind: sheet
 french: derivation
 levels: First year of university (L1, MPSI, PCSI)
-description: First-year summary on differentiation of real functions: derivative, rules, derivative of an inverse, local extrema, Rolle's theorem, mean value theorem, monotonicity, Leibniz formula, convex functions and Jensen's inequality.
+description: First-year summary on differentiation: rules, inverse functions, extrema, Rolle and the mean value theorem, Leibniz formula, convexity and Jensen.
 ---
 
 ## Setting and notation

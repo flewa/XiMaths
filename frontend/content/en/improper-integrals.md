@@ -3,7 +3,7 @@ title: Improper integrals
 kind: sheet
 french: integrales-generalisees
 levels: Second year of university (L2, MP)
-description: Summary on improper integrals: convergence at each endpoint, reference integrals, comparison tests for nonnegative functions, integrable functions and absolute convergence, integration by parts and change of variables.
+description: Summary on improper integrals: convergence at each endpoint, reference integrals, comparison tests, absolute convergence and change of variables.
 ---
 
 ## Setting and notation
@@ -62,3 +62,5 @@ The converse is false: the integral $\int_1^{+\infty} \frac{\sin t}{t} \, dt$ co
 - Computing $\lim_{A \to +\infty} \int_{-A}^{A} f$ instead of studying the two endpoints separately.
 - Integrating by parts when one of the terms diverges: do it on a closed interval $[x, y]$, then take the limit.
 - Using an asymptotic equivalent for a function whose sign is not constant.
+
+See also: [p-series and harmonic series: convergence proof](/en/p-series-and-harmonic-series-proof) and [Gaussian integral: proof that ∫ e^(−x²) dx = √π](/en/gaussian-integral-proof).

@@ -3,7 +3,7 @@ title: Banach fixed-point theorem (contraction mapping): proof
 kind: proof
 french: theoreme-du-point-fixe
 levels: Second year of university (L2, MP)
-description: Proof of the contraction mapping theorem in a finite-dimensional normed space: existence and uniqueness of the fixed point, convergence of the iterates with an explicit geometric error bound, and counterexamples.
+description: Proof of the contraction mapping theorem: existence and uniqueness of the fixed point, convergence of the iterates with a geometric error bound.
 ---
 
 ## Statement

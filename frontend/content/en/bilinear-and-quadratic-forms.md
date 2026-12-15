@@ -3,7 +3,7 @@ title: Bilinear forms and quadratic forms
 kind: sheet
 french: formes-quadratiques
 levels: Second and third year of university (L2, L3)
-description: Summary on real bilinear and quadratic forms: matrix and change of basis (congruence), polarization, Gauss reduction, Sylvester's law of inertia and signature, positive definite forms, extrema and conics.
+description: Summary of bilinear and quadratic forms: matrices and congruence, polarization, Gauss reduction, Sylvester's law of inertia and positive definite forms.
 ---
 
 ## Setting and notation

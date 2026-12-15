@@ -3,7 +3,7 @@ title: Differential calculus in several variables
 kind: sheet
 french: calcul-differentiel
 levels: Second year of university (L2, MP)
-description: Multivariable calculus summary: partial and directional derivatives, differential, C¹ functions, chain rule and Jacobian, gradient and critical points, Schwarz's theorem, Hessian matrix and second-order test for extrema.
+description: Multivariable calculus summary: partial derivatives, differential, chain rule and Jacobian, gradient, Schwarz's theorem, Hessian and extrema.
 ---
 
 ## Setting and notation
@@ -77,3 +77,5 @@ For $n = 2$, with $r = \frac{\partial^2 f}{\partial x^2}(a)$, $s = \frac{\partia
 - Concluding differentiability (or continuity) because the partial derivatives exist.
 - Looking for the extrema of a function on a closed set only among its critical points: the boundary must be studied too.
 - Concluding "local minimum" at a critical point where the Hessian is only positive semidefinite (with a zero eigenvalue): $(x, y) \mapsto x^2 - y^4$ has a positive semidefinite Hessian at $(0, 0)$ without having a minimum there.
+
+See also: [Clairaut–Schwarz theorem: symmetry of second derivatives](/en/symmetry-of-second-derivatives-proof) and [Functions of two variables](/en/functions-of-two-variables).

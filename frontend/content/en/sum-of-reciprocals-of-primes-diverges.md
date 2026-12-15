@@ -1,9 +1,9 @@
 ---
-title: The sum of the reciprocals of the primes diverges: Erdős's proof
+title: Sum of reciprocals of primes diverges: Erdős's proof
 kind: proof
 french: serie-des-inverses-des-premiers
 levels: Second year of university (L2, MP)
-description: Erdős's 1938 counting proof that the series of the reciprocals of the prime numbers diverges, with the order of growth log log x and the link with the prime number theorem.
+description: Erdős's 1938 counting proof that the sum of the reciprocals of the primes diverges, with its log log x growth and the prime number theorem.
 ---
 
 ## Statement
@@ -43,3 +43,5 @@ $$
 
 - **Order of growth.** More precisely, $\sum_{p \leq x} \frac{1}{p} = \ln \ln x + M + o(1)$, where $M \approx 0.2615$ is the Meissel–Mertens constant: the divergence is extremely slow.
 - **Link with the prime number theorem.** The number $\pi(x)$ of primes up to $x$ satisfies $\pi(x) \sim \frac{x}{\ln x}$ (Hadamard and de la Vallée Poussin, 1896), which gives $p_k \sim k \ln k$. By comparison with an integral, one recovers the divergence of $\sum \frac{1}{k \ln k}$, hence of $\sum \frac{1}{p_k}$.
+
+See also: [Infinitely many primes: Euclid's proof and factorization](/en/infinitely-many-primes-proof) and [p-series and harmonic series: convergence proof](/en/p-series-and-harmonic-series-proof).

@@ -36,3 +36,5 @@ $$
 
 - **Frequency interpretation.** If $X_i = \mathbf{1}_{A_i}$ indicates success in the $i$-th independent repetition of an experiment with success probability $p$, then $\frac{S_n}{n}$ is the success frequency, $m = p$ and $\sigma^2 = p(1 - p) \leq \frac{1}{4}$: $P\left( \left| \frac{S_n}{n} - p \right| \geq \varepsilon \right) \leq \frac{1}{4n\varepsilon^2}$. To guarantee an error of at most $0.01$ with probability at least $0.95$, $n = 50\,000$ repetitions are enough.
 - **Hypotheses.** The proof only uses pairwise uncorrelation, and bounded variances would suffice instead of a common distribution. The **strong** law of large numbers (almost sure convergence of $\frac{S_n}{n}$ to $m$) needs other tools.
+
+See also: [Probability spaces and discrete random variables](/en/probability-spaces-and-discrete-random-variables) and [Classic inequalities](/en/classic-inequalities).

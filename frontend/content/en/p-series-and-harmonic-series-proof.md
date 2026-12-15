@@ -1,9 +1,9 @@
 ---
-title: p-series and harmonic series: proof of convergence and divergence
+title: p-series and harmonic series: convergence proof
 kind: proof
 french: series-de-riemann
 levels: First and second year of university (L1, L2, MPSI, MP)
-description: Proof that the p-series sum of 1/n^p converges if and only if p > 1, by comparison with an integral, with the divergence of the harmonic series, the equivalent H(n) ~ ln n and the Euler–Mascheroni constant.
+description: Proof that the series of 1/n^p converges if and only if p > 1, by comparison with an integral, with H(n) ~ ln n and the Euler–Mascheroni constant.
 ---
 
 ## Statement

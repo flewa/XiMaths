@@ -3,7 +3,7 @@ title: Spectral theorem for real symmetric matrices: proof
 kind: proof
 french: theoreme-spectral
 levels: Second year of university (L2, MP)
-description: Proof of the real spectral theorem: a self-adjoint endomorphism of a Euclidean space has an orthonormal basis of eigenvectors, and every real symmetric matrix is orthogonally diagonalizable.
+description: Proof of the real spectral theorem: a self-adjoint endomorphism has an orthonormal basis of eigenvectors; symmetric matrices diagonalize orthogonally.
 ---
 
 ## Statement

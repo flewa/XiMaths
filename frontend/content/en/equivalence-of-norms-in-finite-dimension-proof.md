@@ -3,7 +3,7 @@ title: All norms are equivalent in finite dimension: proof
 kind: proof
 french: equivalence-des-normes
 levels: Second year of university (L2, MP)
-description: Proof that all norms on a finite-dimensional vector space are equivalent, by comparison with the sup norm and Bolzano–Weierstrass, with the consequences and a counterexample in infinite dimension.
+description: Proof that all norms on a finite-dimensional vector space are equivalent, by comparison with the sup norm, with a counterexample in infinite dimension.
 ---
 
 ## Statement
@@ -40,3 +40,5 @@ For $x \neq 0$, the vector $\frac{x}{N_\infty(x)}$ lies in $S$, so $N\left( \fra
 
 - **Consequences.** In finite dimension, convergence of a sequence, continuity of a function, and whether a subset is open, closed, bounded or compact do not depend on the norm. A sequence converges if and only if each of its coordinates in a basis converges; every linear map is continuous.
 - **False in infinite dimension.** On $\R[X]$, the norms $N_1\left( \sum a_k X^k \right) = \sum |a_k|$ and $N_\infty\left( \sum a_k X^k \right) = \max |a_k|$ are not equivalent: for $P_n = 1 + X + \dots + X^n$, $N_1(P_n) = n + 1$ while $N_\infty(P_n) = 1$.
+
+See also: [Normed vector spaces and topology](/en/normed-vector-spaces) and [Bolzano–Weierstrass theorem: statement and proof](/en/bolzano-weierstrass-theorem-proof).

@@ -1,9 +1,9 @@
 ---
-title: Additive subgroups of the real numbers are cyclic or dense: proof
+title: Additive subgroups of ℝ are cyclic or dense: proof
 kind: proof
 french: sous-groupes-additifs-de-r
 levels: Second year of university (L2, MP)
-description: Proof that every subgroup of (R, +) is either of the form aZ or dense in R, with the corollary that Z + αZ is dense exactly when α is irrational, and the density of {cos n}.
+description: Proof that every subgroup of (ℝ, +) is aℤ or dense in ℝ, with the corollary that ℤ + αℤ is dense exactly when α is irrational.
 ---
 
 ## Statement

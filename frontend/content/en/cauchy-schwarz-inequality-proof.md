@@ -3,7 +3,7 @@ title: Cauchy–Schwarz inequality: statement and proof
 kind: proof
 french: inegalite-de-cauchy-schwarz
 levels: First year of university (L1, MPSI)
-description: Proof of the Cauchy–Schwarz inequality in an inner product space with the discriminant of a quadratic, the equality case, the versions for sums and integrals, and the triangle inequality as a consequence.
+description: Proof of the Cauchy–Schwarz inequality with the discriminant of a quadratic, the equality case, and the versions for sums and integrals.
 ---
 
 ## Statement
@@ -52,3 +52,5 @@ that is $\langle x, y \rangle^2 \leq \|x\|^2 \|y\|^2$. Taking square roots, $|\l
 - Without absolute values, $\langle x, y \rangle = \|x\| \, \|y\|$ holds if and only if one of the vectors is a **nonnegative** multiple of the other.
 - For a Hermitian inner product on a complex vector space the statement still holds; in the proof, replace $\lambda$ by $\lambda e^{i\theta}$, with $\theta$ chosen so that $e^{-i\theta}\langle x, y \rangle$ is a nonnegative real number.
 - The proof only uses the **positivity** of the inner product: the inequality holds for any positive semidefinite symmetric bilinear form, for instance $(X, Y) \mapsto E(XY)$ for random variables, which gives $|\operatorname{Cov}(X, Y)| \leq \sigma(X) \sigma(Y)$.
+
+See also: [Real inner product spaces](/en/real-inner-product-spaces) and [Classic inequalities](/en/classic-inequalities).

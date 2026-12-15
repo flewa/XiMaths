@@ -3,7 +3,7 @@ title: Linear differential equations of first and second order
 kind: sheet
 french: equations-differentielles
 levels: First year of university (L1, MPSI, PCSI)
-description: Summary on linear ODEs: first-order equations and variation of the constant, superposition, second-order equations with constant coefficients, characteristic equation, real solutions and particular solutions for exponential and polynomial right-hand sides.
+description: Summary on linear ODEs of first and second order: variation of the constant, characteristic equation and particular solutions for common right-hand sides.
 ---
 
 ## Setting and notation
@@ -55,3 +55,5 @@ Let $p, q \in \K$ and $(E) : y'' + p y' + q y = f(x)$, with homogeneous equation
 - Writing real solutions with complex constants, or the other way round.
 - Forgetting the factor $x^k$ when the coefficient $m$ of the right-hand side is a root of the characteristic equation.
 - Fitting the constants of an initial value problem on the homogeneous solution alone, before adding the particular solution.
+
+See also: [Linear differential systems and second-order equations](/en/linear-differential-systems) and [Nonlinear ODEs: Picard–Lindelöf and maximal solutions](/en/cauchy-lipschitz-theorem-maximal-solutions).

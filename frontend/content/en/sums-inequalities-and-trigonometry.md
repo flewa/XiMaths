@@ -3,7 +3,7 @@ title: Sums, inequalities and trigonometry
 kind: sheet
 french: calcul-algebrique
 levels: First year of university (L1, MPSI)
-description: First-year summary on algebraic computation: sigma notation, telescoping sums, change of index, double sums, binomial coefficients, Gaussian elimination, inequalities, absolute value, floor function and trigonometric formulas and equations.
+description: First-year summary on algebraic computation: sigma notation, telescoping and double sums, binomial coefficients, inequalities and trigonometry.
 ---
 
 ## Setting and notation

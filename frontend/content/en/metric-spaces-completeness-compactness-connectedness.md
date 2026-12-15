@@ -3,7 +3,7 @@ title: Metric spaces: completeness, compactness, connectedness
 kind: sheet
 french: espaces-metriques
 levels: Third year of university (L3)
-description: Metric spaces summary: open and closed sets, continuity and uniform continuity, Cauchy sequences and completeness, Banach fixed point, Baire, compactness (Borel–Lebesgue, Bolzano–Weierstrass, Heine) and connectedness.
+description: Metric spaces summary: open and closed sets, completeness, Banach fixed point, Baire, compactness (Borel–Lebesgue, Heine) and connectedness.
 ---
 
 ## Setting and notation

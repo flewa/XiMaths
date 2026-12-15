@@ -3,7 +3,7 @@ title: Probability: continuous distributions and limit theorems
 kind: sheet
 french: probabilites-densite-convergences
 levels: Second and third year of university (L2, L3)
-description: Probability summary: distribution functions, densities (uniform, exponential, normal, gamma, Cauchy), expectation and variance, convolution, characteristic functions, modes of convergence, Borel–Cantelli, the law of large numbers and the central limit theorem.
+description: Probability summary: densities (uniform, exponential, normal), expectation, convolution, modes of convergence, law of large numbers and CLT.
 ---
 
 ## Setting and notation

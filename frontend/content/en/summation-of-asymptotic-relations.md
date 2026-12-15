@@ -3,7 +3,7 @@ title: Summation of asymptotic relations for series: proof
 kind: proof
 french: sommation-des-relations-de-comparaison
 levels: Second year of university (L2, MP)
-description: Proof of the summation theorem for little-o, big-O and asymptotic equivalence between series: tails in the convergent case, partial sums in the divergent case, with Cesàro's theorem as a corollary.
+description: Proof of the summation theorem for o, O and equivalents between series: tails when they converge, partial sums when they diverge, and Cesàro.
 ---
 
 ## Statement
@@ -55,3 +55,5 @@ The constant $C$ does not depend on $n$; since $V_n \to +\infty$, there is $N' \
 - **Cesàro's theorem.** If $u_n \to \ell \in \C$, then $\frac{1}{n} \sum_{k=1}^{n} u_k \to \ell$. Indeed $u_n - \ell = o(1)$, and $\sum 1$ diverges: $\sum_{k=1}^{n} (u_k - \ell) = o(n)$.
 - **Example.** $\frac{1}{k} \sim \ln(k + 1) - \ln k$, the general term of a divergent series with nonnegative terms whose partial sums are $\ln(n + 1)$. Hence $\sum_{k=1}^{n} \frac{1}{k} \sim \ln(n + 1) \sim \ln n$.
 - **The sign of $v_n$ matters.** For $u_n = \frac{(-1)^n}{\sqrt{n}} + \frac{1}{n}$ and $v_n = \frac{(-1)^n}{\sqrt{n}}$, we have $u_n \sim v_n$, but $\sum v_n$ converges while $\sum u_n$ diverges.
+
+See also: [Cesàro lemma (Cesàro mean): proof](/en/cesaro-lemma-proof) and [Infinite series and summable families](/en/infinite-series-and-summable-families).

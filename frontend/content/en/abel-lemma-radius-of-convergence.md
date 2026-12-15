@@ -1,9 +1,9 @@
 ---
-title: Abel's lemma and the radius of convergence of a power series: proof
+title: Abel's lemma and radius of convergence: proof
 kind: proof
 french: lemme-d-abel-rayon-de-convergence
 levels: Second year of university (L2, MP)
-description: Proof of Abel's lemma and of the radius of convergence theorem for power series: absolute convergence inside the disc, divergence outside, normal convergence on smaller closed discs.
+description: Proof of Abel's lemma and the radius of convergence of a power series: absolute convergence inside the disc, divergence outside, normal convergence.
 ---
 
 ## Statement
@@ -49,3 +49,5 @@ The bound does not depend on $z$ and is the general term of a convergent geometr
 - **On the circle $|z| = R$, anything can happen.** $\sum z^n$ diverges at every point of the unit circle; $\sum \frac{z^n}{n^2}$ converges absolutely at every point; $\sum \frac{z^n}{n}$ converges at every point except $z = 1$.
 - **The convergence is not normal on the open disc in general**: for $\sum z^n$, $\sup_{|z| < 1} |z^n| = 1$. This is why one works on the closed discs $\overline{D}(0, r)$, $r < R$; continuity of the sum on the open disc follows, since every point of the open disc lies inside one of them.
 - **In practice:** if $\left| \frac{a_{n+1}}{a_n} \right| \to \ell \in [0, +\infty]$, then $R = \frac{1}{\ell}$ (ratio test), with the conventions $\frac{1}{0} = +\infty$ and $\frac{1}{+\infty} = 0$.
+
+See also: [Power series](/en/power-series) and [Abel's theorem on the radial limit of a power series: proof](/en/abel-theorem-radial-limit-proof).

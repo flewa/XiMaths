@@ -3,7 +3,7 @@ title: Polynomials and rational functions
 kind: sheet
 french: polynomes
 levels: First year of university (L1, MPSI, PCSI)
-description: First-year summary on polynomials: degree, Euclidean division, roots and multiplicity, Taylor formula, factorization over C and R, Vieta's formulas, Lagrange interpolation, gcd in K[X] and partial fraction decomposition of rational functions.
+description: First-year summary on polynomials: division, roots and multiplicity, factorization over ℂ and ℝ, Vieta, Lagrange interpolation and partial fractions.
 ---
 
 ## Setting and notation

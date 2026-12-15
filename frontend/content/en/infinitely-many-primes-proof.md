@@ -1,9 +1,9 @@
 ---
-title: There are infinitely many primes: Euclid's proof and prime factorization
+title: Infinitely many primes: Euclid's proof and factorization
 kind: proof
 french: nombres-premiers-infinite-et-decomposition
 levels: First year of university (L1, MPSI)
-description: Euclid's proof that there are infinitely many prime numbers, with the existence of a prime divisor and the fundamental theorem of arithmetic (existence and uniqueness of prime factorization).
+description: Euclid's proof that there are infinitely many primes, with the existence of a prime divisor and the fundamental theorem of arithmetic.
 ---
 
 ## Statement
@@ -38,3 +38,5 @@ Now suppose $n = p_1 p_2 \cdots p_s = q_1 q_2 \cdots q_t$, two products of prime
 - The same idea shows that there are infinitely many primes congruent to $3$ modulo $4$, using $4 p_1 \cdots p_k - 1$.
 - Much more is true: the sum of the reciprocals of the primes, $\sum \dfrac{1}{p}$, diverges.
 - Uniqueness of factorization is not obvious: in the ring $\Z[i\sqrt{5}]$, $6 = 2 \times 3 = (1 + i\sqrt{5})(1 - i\sqrt{5})$ gives two different factorizations into irreducibles.
+
+See also: [Number theory in the integers](/en/number-theory-in-the-integers) and [Sum of reciprocals of primes diverges: Erdős's proof](/en/sum-of-reciprocals-of-primes-diverges).

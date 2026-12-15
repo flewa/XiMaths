@@ -3,7 +3,7 @@ title: Rank–nullity theorem: statement and proof
 kind: proof
 french: theoreme-du-rang
 levels: First year of university (L1, MPSI)
-description: Proof of the rank–nullity theorem with a complement of the kernel, its matrix form, the characterization of isomorphisms in finite dimension, and counterexamples in infinite dimension.
+description: Proof of the rank–nullity theorem with a complement of the kernel, its matrix form, isomorphisms in finite dimension and counterexamples.
 ---
 
 ## Statement
@@ -36,3 +36,5 @@ So $v$ is an isomorphism from $S$ onto $\operatorname{Im} u$. In particular $\op
 - **Isomorphisms.** If $\dim E = \dim F$ is finite, then $u$ injective $\iff$ $u$ surjective $\iff$ $u$ bijective. For a square matrix, a left inverse (or a right inverse) is enough for it to be invertible.
 - **It fails in infinite dimension.** On $\K[X]$, differentiation $P \mapsto P'$ is surjective but not injective, and $P \mapsto XP$ is injective but not surjective.
 - The theorem does not say that $\ker u$ and $\operatorname{Im} u$ are complementary when $F = E$: for $u : (x, y) \mapsto (y, 0)$ on $\R^2$, $\ker u = \operatorname{Im} u = \R \times \{0\}$.
+
+See also: [Vector spaces and linear maps](/en/vector-spaces-and-linear-maps) and [Matrices](/en/matrices).

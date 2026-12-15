@@ -75,6 +75,17 @@ class ControlTests(unittest.TestCase):
         self.write("checks/theoreme-de-wilson.py", "")
         self.assertEqual(controle.check(path), ([], []))
 
+    def test_a_see_also_line_needs_no_computation_check(self):
+        before = ENGLISH.format(title="Wilson's theorem: proof", description="d" * 130)
+        links = "\nSee also: [Fermat's little theorem](/en/fermats-little-theorem-proof).\n"
+        path = self.write("en/wilson-theorem-proof.md", before + links)
+        with mock.patch.object(controle, "previous_version", return_value=before):
+            self.assertEqual(controle.check(path, base="origin/main"), ([], []))
+        path = self.write("en/wilson-theorem-proof.md", before.replace("## Statement", "## Statement\n\n$7! = 5040$") + links)
+        with mock.patch.object(controle, "previous_version", return_value=before):
+            errors, _ = controle.check(path, base="origin/main")
+        self.assertTrue(any("seo/verifications/theoreme-de-wilson.py" in error for error in errors))
+
     def test_search_title_and_description_have_bounds(self):
         self.write("checks/theoreme-de-wilson.py", "")
         extra = "titre_seo: " + "t" * 61 + "\ndescription: trop courte\n"

@@ -3,7 +3,7 @@ title: Complex numbers and trigonometry
 kind: sheet
 french: nombres-complexes
 levels: First year of university (L1, MPSI, PCSI)
-description: First-year summary on complex numbers: conjugate and modulus, triangle inequality, complex exponential, Euler and de Moivre formulas, half-angle technique, linearization, n-th roots, quadratic equations and plane geometry with complex numbers.
+description: First-year summary on complex numbers: modulus, complex exponential, Euler and de Moivre formulas, linearization, n-th roots and quadratic equations.
 ---
 
 ## Setting and notation

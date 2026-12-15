@@ -3,7 +3,7 @@ title: Table of derivatives and antiderivatives
 kind: sheet
 french: derivees-primitives-usuelles
 levels: First year of university (L1, MPSI, PCSI)
-description: Derivatives and antiderivatives of the standard functions, with their domains, the rules for sums, products, quotients and compositions, integration by parts and substitution, and the common mistakes.
+description: Table of derivatives and antiderivatives of the standard functions with their domains, the rules, integration by parts and substitution.
 ---
 
 ## Setting and notation

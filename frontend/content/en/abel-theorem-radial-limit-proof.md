@@ -3,7 +3,7 @@ title: Abel's theorem on the radial limit of a power series: proof
 kind: proof
 french: theoreme-d-abel-radial
 levels: Second year of university (L2, MP)
-description: Proof of Abel's theorem: if a power series converges at the endpoint of its interval of convergence, its sum tends to the value of the series there. Applications to ln 2 and π/4.
+description: Proof of Abel's theorem: if a power series converges at an endpoint, its sum tends to the value of the series there. Applied to ln 2 and π/4.
 ---
 
 ## Statement

@@ -3,7 +3,7 @@ title: Proof that √2 is irrational
 kind: proof
 french: irrationalite-de-racine-de-2
 levels: First year of university (L1, MPSI)
-description: Proof that the square root of 2 is irrational, by contradiction with a fraction in lowest terms, then the general case √n and a second proof by infinite descent.
+description: Proof that √2 is irrational by contradiction with a fraction in lowest terms, then the general case √n and a second proof by infinite descent.
 ---
 
 ## Statement
@@ -37,3 +37,5 @@ Hence $2$ divides both $p$ and $q$, which contradicts the fact that $\dfrac{p}{q
 - **Another proof, by infinite descent.** If $\sqrt{2} = \dfrac{p}{q}$ with $q \geq 1$ as small as possible, then $\sqrt{2} = \dfrac{2q - p}{p - q}$, and $1 < \sqrt{2} < 2$ gives $0 < p - q < q$: a smaller denominator, a contradiction.
 - The same method shows that $\sqrt[3]{2}$, $\sqrt{3}$ or $\log_{10} 2$ are irrational; for $\log_{10} 2 = \dfrac{p}{q}$ we would get $10^p = 2^q$, which is impossible since $5$ divides the left-hand side and not the right-hand side.
 - There are "many more" irrational numbers than rational ones: $\Q$ is countable, $\R \setminus \Q$ is not, and both are dense in $\R$.
+
+See also: [e and π are irrational: proofs](/en/irrationality-of-e-and-pi-proof) and [Bézout's identity and Euclid's lemma: proofs](/en/bezout-identity-and-euclid-lemma-proof).

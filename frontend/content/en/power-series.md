@@ -3,7 +3,7 @@ title: Power series
 kind: sheet
 french: series-entieres
 levels: Second year of university (L2, MP)
-description: Power series summary: Abel's lemma and radius of convergence, ratio test and comparison, sum and Cauchy product, term-by-term differentiation and integration, analytic functions, standard expansions and methods.
+description: Power series summary: radius of convergence, ratio test, Cauchy product, term-by-term differentiation and integration, standard expansions and methods.
 ---
 
 ## Setting and notation

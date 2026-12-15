@@ -3,7 +3,7 @@ title: Standard sums and products
 kind: sheet
 french: sommes-usuelles
 levels: First year of university (L1, MPSI, PCSI)
-description: Formula sheet of standard sums: sums of powers of integers, geometric sums, binomial coefficients and Vandermonde, telescoping sums, standard products, trigonometric sums and double sums.
+description: Formula sheet of standard sums: powers of integers, geometric sums, binomial coefficients, telescoping sums, products and trigonometric sums.
 ---
 
 ## Setting and notation

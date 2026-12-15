@@ -3,7 +3,7 @@ title: Binomial theorem: two proofs
 kind: proof
 french: formule-du-binome-de-newton
 levels: First year of university (L1, MPSI)
-description: Proof of the binomial theorem by induction with Pascal's rule and by counting, in any ring when the two terms commute, with classic sums and the generalized binomial series.
+description: Two proofs of the binomial theorem, by induction with Pascal's rule and by counting, valid in any ring when the two terms commute, with classic sums.
 ---
 
 ## Statement
@@ -52,3 +52,5 @@ using the convention $\dbinom{n}{-1} = \dbinom{n}{n+1} = 0$. By Pascal's rule th
 - **The hypothesis $ab = ba$ is essential.** For matrices, $(A + B)^2 = A^2 + AB + BA + B^2$, which equals $A^2 + 2AB + B^2$ only if $A$ and $B$ commute. Typical use: $(I_n + N)^k$ with $N$ nilpotent, since $I_n$ commutes with everything.
 - **Pascal's triangle.** Pascal's rule computes the coefficients row by row: $1$; $1, 1$; $1, 2, 1$; $1, 3, 3, 1$; $1, 4, 6, 4, 1$.
 - **Generalization.** For any real $\alpha$, $(1 + x)^\alpha = \sum_{k \geq 0} \dfrac{\alpha(\alpha - 1) \cdots (\alpha - k + 1)}{k!} x^k$ for $|x| < 1$: a power series, which does not terminate when $\alpha \notin \N$.
+
+See also: [Standard sums and products](/en/standard-sums-and-products) and [Combinatorics: counting](/en/combinatorics-counting).

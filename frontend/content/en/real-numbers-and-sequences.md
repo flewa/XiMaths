@@ -3,7 +3,7 @@ title: Real numbers and sequences
 kind: sheet
 french: suites-numeriques
 levels: First year of university (L1, MPSI, PCSI)
-description: First-year summary on real numbers and sequences: supremum, density of the rationals, convergence, squeeze theorem, monotone convergence, adjacent sequences, subsequences, Bolzano–Weierstrass, linear recurrences and sequences defined by u(n+1) = f(u(n)).
+description: First-year summary on real numbers and sequences: supremum, squeeze theorem, monotone convergence, Bolzano–Weierstrass and recursive sequences.
 ---
 
 ## Setting and notation

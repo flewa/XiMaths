@@ -1,9 +1,9 @@
 ---
-title: Nonlinear differential equations: Cauchy–Lipschitz theorem and maximal solutions
+title: Nonlinear ODEs: Picard–Lindelöf and maximal solutions
 kind: sheet
 french: equations-differentielles-non-lineaires
 levels: Third year of university (L3)
-description: Summary on nonlinear ODEs: integral form, Cauchy–Lipschitz (Picard–Lindelöf) existence and uniqueness, maximal solutions, blow-up, Grönwall's lemma, separable, autonomous and Bernoulli equations.
+description: Summary on nonlinear ODEs: Cauchy–Lipschitz (Picard–Lindelöf) theorem, maximal solutions, blow-up, Grönwall's lemma and separable equations.
 ---
 
 ## Setting and notation

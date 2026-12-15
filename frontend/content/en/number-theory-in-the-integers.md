@@ -3,7 +3,7 @@ title: Number theory in the integers
 kind: sheet
 french: arithmetique
 levels: First year of university (L1, MPSI)
-description: First-year summary on elementary number theory in Z: Euclidean division, gcd and Euclid's algorithm, Bézout's identity, Gauss's lemma, lcm, prime numbers and factorization, p-adic valuations, congruences, inverses modulo n and Fermat's little theorem.
+description: First-year summary on number theory: gcd and Euclid's algorithm, Bézout, Gauss's lemma, primes and factorization, congruences and Fermat's theorem.
 ---
 
 ## Setting and notation

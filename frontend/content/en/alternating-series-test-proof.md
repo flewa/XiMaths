@@ -1,9 +1,9 @@
 ---
-title: Alternating series test (Leibniz criterion): proof and error bound
+title: Alternating series test (Leibniz): proof and error bound
 kind: proof
 french: critere-des-series-alternees
 levels: First and second year of university (L1, L2, MP)
-description: Proof of the alternating series test with adjacent sequences, with the bound on the remainder, the alternating harmonic series and a counterexample showing that the decreasing assumption is needed.
+description: Proof of the alternating series test with adjacent sequences, the bound on the remainder, and a counterexample showing why decreasing is needed.
 ---
 
 ## Statement

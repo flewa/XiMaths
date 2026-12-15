@@ -1,9 +1,9 @@
 ---
-title: Diagonalizability and annihilating polynomials with simple roots: proof
+title: Diagonalizability and polynomials with simple roots: proof
 kind: proof
 french: diagonalisabilite-polynome-annulateur
 levels: Second year of university (L2, MP)
-description: Proof that an endomorphism is diagonalizable if and only if it is annihilated by a split polynomial with simple roots, if and only if its minimal polynomial is split with simple roots.
+description: Proof that an endomorphism is diagonalizable if and only if it is annihilated by a split polynomial with simple roots, via its minimal polynomial.
 ---
 
 ## Statement
