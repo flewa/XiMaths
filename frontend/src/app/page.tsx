@@ -30,12 +30,17 @@ import {
   fetchProgress,
 } from "@/lib/api";
 import { ALL_LEVELS, HOME_VIEWS, dayLabel, homeHref, homeView, suggestedNotes, todayChallenge } from "@/lib/home";
-import { SITE_URL, SOCIAL_PROFILES } from "@/lib/site";
+import { SITE_DESCRIPTION, SITE_URL, SOCIAL_PROFILES } from "@/lib/site";
+
+// Moins de 60 caractères : au-delà, Google coupe le titre dans ses résultats.
+const HOME_TITLE = "XiMaths · Exercices de maths du supérieur, L1 à M2 et prépa";
 
 export const metadata: Metadata = {
-  title: { absolute: "XiMaths · Exercices de maths du supérieur, de la L1 au M2 et en prépa" },
+  title: { absolute: HOME_TITLE },
   // Le fil filtré par niveau (?niveau=) ou par vue (?vue=) reste la même page pour un moteur de recherche.
   alternates: { canonical: "/" },
+  // L'objet openGraph d'une page remplace celui du gabarit : on reprend ses champs, plus l'adresse.
+  openGraph: { siteName: "XiMaths", locale: "fr_FR", type: "website", title: HOME_TITLE, description: SITE_DESCRIPTION, url: "/" },
 };
 
 // Nom du site et logo dans les résultats de recherche.
