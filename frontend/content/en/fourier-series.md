@@ -3,7 +3,7 @@ title: Fourier series: coefficients, Parseval, Dirichlet
 kind: sheet
 french: series-de-fourier
 levels: Second and third year of university (L2, L3)
-description: Fourier series summary: complex and real coefficients, Parseval's identity, Dirichlet's theorem, normal convergence, Fejér, classic computations of ζ(2) and ζ(4), and the heat equation.
+description: Fourier series summary: coefficients, Parseval's identity, Dirichlet's theorem, normal convergence, Fejér, and the computations of ζ(2) and ζ(4).
 ---
 
 ## Setting and notation

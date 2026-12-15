@@ -3,7 +3,7 @@ title: Kernel decomposition lemma (primary decomposition): proof
 kind: proof
 french: lemme-des-noyaux
 levels: Second year of university (L2, MP)
-description: Proof of the kernel decomposition lemma: for pairwise coprime polynomials, the kernel of P(u) is the direct sum of the kernels of the factors, with projections that are polynomials in u.
+description: Proof of the kernel decomposition lemma: for pairwise coprime polynomials, ker P(u) is the direct sum of the kernels, with polynomial projections.
 ---
 
 ## Statement

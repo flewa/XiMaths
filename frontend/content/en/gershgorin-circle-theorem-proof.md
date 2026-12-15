@@ -3,7 +3,7 @@ title: Gershgorin circle theorem: statement and proof
 kind: proof
 french: disques-de-gershgorin
 levels: Second year of university (L2, MP)
-description: Proof of the Gershgorin circle theorem locating the eigenvalues of a complex matrix in discs, with diagonally dominant matrices, the column version and a worked example.
+description: Proof of the Gershgorin circle theorem locating the eigenvalues of a complex matrix in discs, with diagonally dominant matrices and an example.
 ---
 
 ## Statement
@@ -41,3 +41,5 @@ Dividing by $|x_i| > 0$ gives $|\lambda - a_{ii}| \leq R_i$: $\lambda \in \overl
 - **Strictly diagonally dominant matrices.** If $|a_{ii}| > R_i$ for every $i$, then $0$ lies in no disc, so $0$ is not an eigenvalue: $A$ is **invertible**. This criterion is used for the matrices coming from the discretization of differential equations.
 - **Column version.** $A$ and $A^\top$ have the same eigenvalues; one can also use the radii $C_j = \sum_{i \neq j} |a_{ij}|$, computed on the columns, and keep the better of the two localizations.
 - **Example.** For $A = \begin{pmatrix} 4 & 1 & 0 \\ 1 & 4 & 1 \\ 0 & 1 & 4 \end{pmatrix}$, the discs are centered at $4$ with radii $1$, $2$, $1$: all eigenvalues lie in $[2, 6]$ (they are real since $A$ is real symmetric). In particular $A$ is invertible, and even positive definite. Its eigenvalues are $4$ and $4 \pm \sqrt{2}$.
+
+See also: [Eigenvalues, diagonalization and triangularization](/en/eigenvalues-and-diagonalization) and [Matrices](/en/matrices).

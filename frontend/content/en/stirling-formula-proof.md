@@ -3,7 +3,7 @@ title: Stirling's formula: proof with Wallis integrals
 kind: proof
 french: formule-de-stirling
 levels: First and second year of university (L1, L2, MPSI)
-description: A complete proof of Stirling's formula n! ~ √(2πn)(n/e)^n, with a telescoping series for the existence of the constant and Wallis integrals to identify √(2π).
+description: A complete proof of Stirling's formula n! ~ √(2πn)(n/e)^n, with a telescoping series for the constant and Wallis integrals to identify √(2π).
 ---
 
 ## Statement
@@ -70,3 +70,5 @@ Step 2 also gives $W_{2p} \sim \sqrt{\frac{\pi}{4p}} = \frac{\sqrt{\pi}}{2\sqrt{
 
 - The computation of step 1 gives more: $\ln u_n = L + \sum_{k \geq n} \left( \frac{1}{12k^2} + O\left( \frac{1}{k^3} \right) \right) = L + \frac{1}{12n} + O\left( \frac{1}{n^2} \right)$, hence $n! = \sqrt{2\pi n} \left( \frac{n}{e} \right)^n \left( 1 + \frac{1}{12n} + O\left( \frac{1}{n^2} \right) \right)$.
 - **Applications.** $\binom{2n}{n} \sim \frac{4^n}{\sqrt{\pi n}}$; the probability that a simple random walk returns to $0$ at time $2n$ is $\binom{2n}{n} 4^{-n} \sim \frac{1}{\sqrt{\pi n}}$, the general term of a divergent series.
+
+See also: [Standard limits and asymptotic equivalents](/en/standard-limits-and-asymptotic-equivalents) and [Gaussian integral: proof that ∫ e^(−x²) dx = √π](/en/gaussian-integral-proof).

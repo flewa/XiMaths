@@ -3,7 +3,7 @@ title: Probability spaces and discrete random variables
 kind: sheet
 french: variables-aleatoires-discretes
 levels: Second year of university (L2, MP)
-description: Summary on countable probability: σ-algebras, continuity of probability, law of total probability, discrete random variables, expectation and variance, geometric and Poisson distributions, generating functions, Markov, Chebyshev and the weak law of large numbers.
+description: Summary on discrete probability: σ-algebras, total probability, expectation, variance, geometric and Poisson laws, generating functions, Chebyshev.
 ---
 
 ## Setting and notation

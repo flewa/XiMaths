@@ -78,6 +78,20 @@ class SourceTests(TestCase):
         with self.assertRaisesMessage(ValueError, "réservé aux démonstrations"):
             source(PROOF, slug="lemme-des-noyaux")
 
+    def test_an_article_may_state_its_place_in_the_programme(self):
+        article = source(PROOF.replace("statut: au-programme\n", ""), slug="lemme-des-noyaux", kind="article")
+        self.assertEqual((article.kind, article.status), ("article", ""))
+        self.assertEqual(source(PROOF, slug="lemme-des-noyaux", kind="article").status, "au-programme")
+        with self.assertRaisesMessage(ValueError, "statut"):
+            source(PROOF.replace("au-programme", "facultatif"), slug="lemme-des-noyaux", kind="article")
+
+    def test_articles_have_their_own_folder(self):
+        with tempfile.TemporaryDirectory() as directory:
+            (Path(directory) / "articles").mkdir()
+            (Path(directory) / "articles" / "methode-du-pivot.md").write_text(NOTE)
+            loaded = load_sources(Path(directory))
+        self.assertEqual([(note.slug, note.kind) for note in loaded], [("methode-du-pivot", "article")])
+
     def test_search_engines_may_get_their_own_title_and_summary(self):
         header = "notion: series-entieres\ntitre_seo: Séries entières : cours et rayon de convergence\ndescription: Résumé.\n"
         note = source(NOTE.replace("notion: series-entieres\n", header))
@@ -112,7 +126,7 @@ class EditorialNotesTests(TestCase):
                 self.assertEqual(note.body.count("$$") % 2, 0, "un bloc $$ n'est pas fermé")
 
     def test_positions_are_distinct_within_a_cycle(self):
-        for kind, cycle in (("fiche", "sup"), ("fiche", "spe"), ("fiche", "lic"), ("demonstration", "spe")):
+        for kind, cycle in (("fiche", "sup"), ("fiche", "spe"), ("fiche", "lic"), ("demonstration", "spe"), ("article", "spe")):
             positions = [note.position for note in load_sources() if (note.kind, note.cycle) == (kind, cycle)]
             self.assertEqual(len(positions), len(set(positions)), (kind, cycle))
 
@@ -244,6 +258,15 @@ class ApiTests(TestCase):
         self.assertEqual(self.client.get("/api/course-notes/lemme-des-noyaux").json()["kind"], "demonstration")
         self.assertEqual(self.client.get("/api/course-notes?kind=roman").status_code, 400)
 
+    def test_articles_are_listed_apart(self):
+        import_sources([source(PROOF, slug="lemme-des-noyaux", kind="article")])
+        self.client.force_login(self.admin)
+        self.client.post("/api/course-notes/lemme-des-noyaux/publish")
+        self.client.logout()
+        self.assertEqual(self.client.get("/api/course-notes?kind=demonstration").json(), [])
+        listed = self.client.get("/api/course-notes?kind=article").json()
+        self.assertEqual([(note["slug"], note["kind"]) for note in listed], [("lemme-des-noyaux", "article")])
+
     def test_me_tells_the_site_who_is_staff(self):
         self.client.force_login(self.admin)
         self.assertTrue(self.client.get("/api/auth/me").json()["is_staff"])
@@ -351,3 +374,10 @@ class IndexNowTests(TestCase):
         with mock.patch("courses.indexnow.notify_later") as notify_later:
             services.publish(CourseNote.objects.get(), admin)
         notify_later.assert_called_once_with(["/demonstrations/lemme-des-noyaux"])
+
+    def test_an_article_has_its_own_address(self):
+        from .services import public_path
+
+        self.assertEqual(public_path(CourseNote(slug="methode", kind="article")), "/articles/methode")
+        self.assertEqual(public_path(CourseNote(slug="lemme", kind="demonstration")), "/demonstrations/lemme")
+        self.assertEqual(public_path(CourseNote(slug="series", kind="fiche")), "/rappels/series")

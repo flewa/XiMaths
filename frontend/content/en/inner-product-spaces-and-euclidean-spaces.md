@@ -3,7 +3,7 @@ title: Inner product spaces and Euclidean spaces
 kind: sheet
 french: espaces-euclidiens
 levels: Second year of university (L2, MP)
-description: Summary on real inner product spaces: Cauchy–Schwarz, polarization, Gram–Schmidt, orthogonal projection and distance, Riesz representation, orthogonal matrices, self-adjoint endomorphisms and the spectral theorem.
+description: Summary on inner product spaces: Cauchy–Schwarz, Gram–Schmidt, orthogonal projection, orthogonal matrices, self-adjoint maps, spectral theorem.
 ---
 
 ## Setting and notation

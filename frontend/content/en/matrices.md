@@ -3,7 +3,7 @@ title: Matrices
 kind: sheet
 french: calcul-matriciel
 levels: First year of university (L1, MPSI, PCSI)
-description: First-year summary on matrices: matrix product, elementary matrices, binomial formula, matrix of a linear map, invertible matrices, change of basis, similar matrices, trace, rank and linear systems.
+description: First-year summary on matrices: matrix product, invertible matrices, matrix of a linear map, change of basis, similar matrices, trace, rank and systems.
 ---
 
 ## Setting and notation

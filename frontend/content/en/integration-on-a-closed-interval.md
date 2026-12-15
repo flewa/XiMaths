@@ -3,7 +3,7 @@ title: Integration on a closed interval
 kind: sheet
 french: calcul-integral
 levels: First year of university (L1, MPSI, PCSI)
-description: First-year summary on integration on a closed bounded interval: piecewise continuous functions, properties of the integral, Riemann sums, fundamental theorem of calculus, integration by parts, substitution, Taylor formulas and standard antiderivatives.
+description: First-year summary on integration: properties of the integral, Riemann sums, fundamental theorem of calculus, integration by parts and substitution.
 ---
 
 ## Setting and notation

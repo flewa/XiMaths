@@ -59,8 +59,8 @@ def text_for(address):
     if len(parts) != 2:
         return None
     folder, slug = parts
-    if folder == "demonstrations":
-        candidates = [NOTES / "demonstrations" / f"{slug}.md"]
+    if folder in ("demonstrations", "articles"):
+        candidates = [NOTES / folder / f"{slug}.md"]
     elif folder == "rappels":
         candidates = [NOTES / cycle / f"{slug}.md" for cycle in ("sup", "spe", "licence")]
     elif folder == "en":
@@ -77,8 +77,8 @@ def address_for(path):
         return None
     if path.parent == ENGLISH:
         return f"{SITE}/en/{path.stem}"
-    if path.parent == NOTES / "demonstrations":
-        return f"{SITE}/demonstrations/{path.stem}"
+    if path.parent in (NOTES / "demonstrations", NOTES / "articles"):
+        return f"{SITE}/{path.parent.name}/{path.stem}"
     if path.parent.parent == NOTES:
         return f"{SITE}/rappels/{path.stem}"
     return None

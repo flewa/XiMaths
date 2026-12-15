@@ -1,9 +1,9 @@
 ---
-title: Schwarz's theorem (Clairaut's theorem): symmetry of second derivatives
+title: Clairaut–Schwarz theorem: symmetry of second derivatives
 kind: proof
 french: theoreme-de-schwarz
 levels: Second year of university (L2, MP)
-description: Proof that mixed partial derivatives are equal for a function of class C², using the mean value theorem twice on a second difference, with the classic counterexample and the symmetry of the Hessian matrix.
+description: Proof that mixed partial derivatives of a C² function are equal, with the mean value theorem on a second difference and the classic counterexample.
 ---
 
 ## Statement
@@ -59,3 +59,5 @@ As $(h, k) \to (0, 0)$, both points tend to $(a, b)$, since the $\theta$'s lie i
 - **The continuity assumption matters.** For $f(x, y) = \dfrac{xy (x^2 - y^2)}{x^2 + y^2}$ and $f(0, 0) = 0$, we find $\partial_x f(0, y) = -y$ and $\partial_y f(x, 0) = x$, so $\partial_y \partial_x f(0, 0) = -1$ and $\partial_x \partial_y f(0, 0) = 1$. The second derivatives exist but are not continuous at $(0, 0)$.
 - **Hessian matrix.** For $f$ of class $\mathcal{C}^2$ on an open subset of $\R^n$, the theorem says that the Hessian matrix $\left( \frac{\partial^2 f}{\partial x_i \, \partial x_j} \right)$ is symmetric: the spectral theorem applies, which is used to study critical points.
 - **Necessary condition.** If a vector field $(P, Q)$ of class $\mathcal{C}^1$ is the gradient of a function $f$, then $f$ is of class $\mathcal{C}^2$ and the theorem gives $\frac{\partial P}{\partial y} = \frac{\partial Q}{\partial x}$. A field that does not satisfy this equality is therefore not a gradient.
+
+See also: [Differential calculus in several variables](/en/differential-calculus-several-variables) and [Functions of two variables](/en/functions-of-two-variables).

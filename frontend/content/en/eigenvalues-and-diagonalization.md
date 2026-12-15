@@ -3,7 +3,7 @@ title: Eigenvalues, diagonalization and triangularization
 kind: sheet
 french: reduction
 levels: Second year of university (L2, MP)
-description: Linear algebra summary: invariant subspaces, eigenvalues and eigenspaces, characteristic polynomial, criteria for diagonalization and triangularization, Cayley–Hamilton, minimal polynomial, kernel lemma and nilpotent endomorphisms.
+description: Linear algebra summary: eigenvalues, characteristic polynomial, diagonalization and triangularization, Cayley–Hamilton and the minimal polynomial.
 ---
 
 ## Setting and notation

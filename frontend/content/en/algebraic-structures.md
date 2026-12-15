@@ -3,7 +3,7 @@ title: Algebraic structures: groups, rings and fields
 kind: sheet
 french: structures-algebriques
 levels: First year of university (L1, MPSI)
-description: First-year summary on algebraic structures: binary operations, groups and subgroups, homomorphisms, kernel and image, rings, units, integral domains, fields, subrings and ring homomorphisms.
+description: First-year summary of algebraic structures: groups and subgroups, homomorphisms, kernel and image, rings, units, integral domains and fields.
 ---
 
 ## Setting and notation

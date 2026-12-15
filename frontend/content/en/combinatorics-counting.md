@@ -3,7 +3,7 @@ title: Combinatorics: counting
 kind: sheet
 french: denombrement
 levels: First year of university (L1, MPSI)
-description: Counting summary: cardinality of finite sets, union, complement and product, tuples, arrangements, permutations and combinations, combinatorial proofs and how to choose the right model.
+description: Counting summary: unions, products, tuples, arrangements, permutations and combinations, combinatorial proofs and how to choose the right model.
 ---
 
 ## Setting and notation

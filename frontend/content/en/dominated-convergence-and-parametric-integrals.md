@@ -3,7 +3,7 @@ title: Dominated convergence and integrals depending on a parameter
 kind: sheet
 french: integrales-a-parametre
 levels: Second year of university (L2, MP)
-description: Summary on the dominated convergence theorem, term-by-term integration, continuity and differentiation under the integral sign with local domination, and the Gamma function.
+description: Summary on dominated convergence: term-by-term integration, continuity and differentiation under the integral sign, and the Gamma function.
 ---
 
 ## Setting and notation
@@ -80,3 +80,5 @@ $$
 - Bounding $|f(x, t)|$ by a function that still depends on $x$: that is not a domination.
 - Dominating $f$ instead of $\frac{\partial f}{\partial x}$ when differentiating.
 - Looking for a domination on all of $J$ when it only exists on closed bounded subintervals: local domination is enough, and it is often the only one possible (for instance for $\Gamma$ near $0$).
+
+See also: [Gaussian integral: proof that ∫ e^(−x²) dx = √π](/en/gaussian-integral-proof) and [Lebesgue integral and convergence theorems](/en/lebesgue-integral-convergence-theorems).

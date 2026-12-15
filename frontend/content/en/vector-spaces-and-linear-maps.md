@@ -3,7 +3,7 @@ title: Vector spaces and linear maps
 kind: sheet
 french: applications-lineaires
 levels: First year of university (L1, MPSI, PCSI)
-description: First-year summary on linear algebra: subspaces, direct sums, linearly independent and spanning families, bases, dimension, Grassmann formula, linear maps, kernel and image, rank-nullity theorem, projections, linear forms, hyperplanes and affine subspaces.
+description: First-year summary on linear algebra: subspaces, direct sums, bases and dimension, linear maps, kernel and image, rank–nullity, projections.
 ---
 
 ## Setting and notation

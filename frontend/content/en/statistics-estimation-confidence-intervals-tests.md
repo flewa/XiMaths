@@ -1,9 +1,9 @@
 ---
-title: Statistics: estimation, confidence intervals and hypothesis tests
+title: Statistics: estimation, confidence intervals and tests
 kind: sheet
 french: statistiques
 levels: Second and third year of university (L2, L3)
-description: Statistics summary: sample mean and variance, bias and mean squared error, method of moments, maximum likelihood, confidence intervals for a mean or a proportion, hypothesis tests, p-values and the chi-squared test.
+description: Statistics summary: bias and mean squared error, maximum likelihood, confidence intervals for a mean or a proportion, hypothesis tests and p-values.
 ---
 
 ## Setting and notation
@@ -56,3 +56,5 @@ Example: is a coin fair? Over $n = 400$ tosses, we get $220$ heads. Under $H_0 :
 - Not rejecting $H_0$ does not prove $H_0$: the test may simply lack power.
 - Divide by $n - 1$, not by $n$, to estimate the variance without bias.
 - The width of a confidence interval decreases like $\dfrac{1}{\sqrt{n}}$: to halve it, you need four times as many observations.
+
+See also: [Weak law of large numbers: proof with Chebyshev's inequality](/en/weak-law-of-large-numbers-proof) and [Probability: continuous distributions and limit theorems](/en/continuous-random-variables-and-limit-theorems).

@@ -19,6 +19,7 @@ import {
   frenchSpacing,
   neighbours,
   noteData,
+  notePath,
   outline,
 } from "@/lib/course-notes";
 import { englishVersionOf } from "@/lib/english-notes";
@@ -64,8 +65,8 @@ export default async function DemonstrationPage({ params }: Props) {
       fetchTopics(),
     ]);
     if (!proof) notFound();
-    // Une fiche de rappels a sa propre adresse.
-    if (proof.kind !== "demonstration") permanentRedirect(courseNotePath(proof.slug));
+    // Une fiche de rappels ou un article a sa propre adresse.
+    if (proof.kind !== "demonstration") permanentRedirect(notePath(proof));
     // La fiche du même chapitre, pour revoir le cours autour du théorème.
     const notes = proof.topic ? await fetchCourseNotes(proof.topic) : [];
     const exercises = topics.find((topic) => topic.slug === proof.topic)?.exercises ?? 0;

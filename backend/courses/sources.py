@@ -1,7 +1,9 @@
 """Textes de la rédaction : un fichier Markdown + LaTeX par texte. Les fiches de rappels sont
 dans notes/sup/, notes/spe/ et notes/licence/ (le dossier donne le cycle), les démonstrations dans
-notes/demonstrations/ (niveau deuxième année). Le nom du fichier donne l'adresse
-(/rappels/<nom> ou /demonstrations/<nom>). Chaque fichier commence par un en-tête :
+notes/demonstrations/ (niveau deuxième année), les articles dans notes/articles/ (les textes que
+la routine SEO ajoute, voir seo/PROCEDURE.md ; leur cycle ne sert pas). Le nom du fichier donne
+l'adresse (/rappels/<nom>, /demonstrations/<nom> ou /articles/<nom>). Chaque fichier commence
+par un en-tête :
 
     ---
     titre: Séries entières
@@ -12,7 +14,8 @@ notes/demonstrations/ (niveau deuxième année). Le nom du fichier donne l'adres
 
 `notion` (facultatif) est le chapitre ou la notion du site où le texte publié est proposé.
 Une démonstration ajoute `statut` : au-programme, preuve-hors-programme ou hors-programme,
-sa place par rapport au programme de prépa (MPSI, MP).
+sa place par rapport au programme de prépa (MPSI, MP) ; un article peut l'ajouter quand il
+démontre un théorème. Pour un article, `ordre` est son numéro : le plus grand est le plus récent.
 
 `titre_seo` et `description` (facultatifs) sont le titre et le résumé que voient les moteurs
 de recherche, à la place de ceux que le site compose. Ils ne touchent pas au texte : les
@@ -32,6 +35,7 @@ FOLDERS = (
     ("spe", "fiche", "spe"),
     ("licence", "fiche", "lic"),
     ("demonstrations", "demonstration", "spe"),
+    ("articles", "article", "spe"),
 )
 # Fiches retirées parce qu'elles doublaient une autre fiche : l'import les supprime, et le site
 # redirige leur adresse (et celle de leur PDF) vers la fiche qui les remplace. La même liste
@@ -104,8 +108,10 @@ def parse(text, *, slug, cycle, kind="fiche"):
     status = fields.get("statut", "")
     if kind == "demonstration" and status not in STATUSES:
         raise ValueError(f"{slug} : « statut » doit valoir {', '.join(STATUSES)}.")
+    if kind == "article" and status and status not in STATUSES:
+        raise ValueError(f"{slug} : « statut », s'il est là, doit valoir {', '.join(STATUSES)}.")
     if kind == "fiche" and status:
-        raise ValueError(f"{slug} : « statut » est réservé aux démonstrations.")
+        raise ValueError(f"{slug} : « statut » est réservé aux démonstrations et aux articles.")
     seo_title = fields.get("titre_seo", "")
     description = fields.get("description", "")
     if len(seo_title) > SEO_TITLE_MAX:
@@ -128,8 +134,8 @@ def parse(text, *, slug, cycle, kind="fiche"):
 
 
 def load_sources(directory=NOTES_DIR):
-    """Tous les textes : fiches de sup, de spé, de licence, puis démonstrations, chacun dans l'ordre
-    de son sommaire."""
+    """Tous les textes : fiches de sup, de spé, de licence, démonstrations, puis articles, chacun
+    dans l'ordre de son sommaire."""
     sources = []
     for folder, kind, cycle in FOLDERS:
         for path in sorted((directory / folder).glob("*.md")):

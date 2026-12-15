@@ -3,7 +3,7 @@ title: Fermat's little theorem: two proofs
 kind: proof
 french: petit-theoreme-de-fermat
 levels: First and second year of university (L1, L2, MPSI)
-description: Two proofs of Fermat's little theorem, by induction with the binomial theorem and by permuting the nonzero residues, with Euler's theorem, a worked example, pseudoprimes and RSA.
+description: Two proofs of Fermat's little theorem, with the binomial theorem and by permuting residues, plus Euler's theorem, a worked example and RSA.
 ---
 
 ## Statement
@@ -45,3 +45,5 @@ Since $(p - 1)!$ is coprime to $p$, it can be cancelled: $a^{p-1} \equiv 1 \pmod
 - **Euler's theorem.** In group-theoretic terms, $(\Z/p\Z)^\times$ has $p - 1$ elements and Lagrange's theorem gives part 2. More generally, if $\gcd(a, n) = 1$, then $a^{\varphi(n)} \equiv 1 \pmod{n}$, where $\varphi(n)$ is the number of integers in $\{1, \dots, n\}$ coprime to $n$.
 - **The converse is false.** $341 = 11 \times 31$ is not prime, and yet $2^{340} \equiv 1 \pmod{341}$: it is a base-$2$ pseudoprime. The Fermat test does not prove primality, but it is a fast first filter.
 - **Cryptography.** RSA encryption relies on Euler's theorem for $n = pq$: if $ed \equiv 1$ modulo $(p - 1)(q - 1)$, then $(m^e)^d \equiv m \pmod{n}$.
+
+See also: [Wilson's theorem: proof that (p − 1)! ≡ −1 mod p](/en/wilson-theorem-proof) and [Lagrange's theorem in group theory: proof](/en/lagrange-theorem-group-theory-proof).

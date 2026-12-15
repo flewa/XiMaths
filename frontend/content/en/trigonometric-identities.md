@@ -3,7 +3,7 @@ title: Trigonometric identities
 kind: sheet
 french: formulaire-trigonometrie
 levels: First year of university (L1, MPSI, PCSI)
-description: Every trigonometric identity to know: exact values, symmetries, addition, double-angle, product-to-sum and sum-to-product formulas, half-angle tangent, equations, with their conditions of validity.
+description: Every trigonometric identity to know: exact values, addition, double-angle and product-to-sum formulas, half-angle tangent, with their conditions.
 ---
 
 ## Setting and notation

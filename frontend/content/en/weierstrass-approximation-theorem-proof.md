@@ -1,9 +1,9 @@
 ---
-title: Weierstrass approximation theorem: proof with Bernstein polynomials
+title: Weierstrass approximation theorem: Bernstein proof
 kind: proof
 french: theoreme-de-weierstrass
 levels: Second year of university (L2, MP)
-description: Bernstein's proof of the Weierstrass approximation theorem: every continuous function on a closed interval is a uniform limit of explicit polynomials, via a binomial variance estimate.
+description: Bernstein's proof of the Weierstrass theorem: every continuous function on a closed interval is a uniform limit of explicit polynomials.
 ---
 
 ## Statement

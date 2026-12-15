@@ -11,7 +11,8 @@ Erreurs (le contrôle échoue) :
 - aucun lien vers une autre page du site ;
 - reste de brouillon (TODO, lorem, « à compléter »…) ;
 - corps du texte changé sans script de vérification des calculs (seo/verifications/<nom>.py,
-  au nom du texte français).
+  au nom du texte français). Une ligne « Voir aussi : » ou « See also: » de liens vers d'autres
+  pages n'est pas un calcul : l'ajouter ou la changer ne demande pas de script.
 
 Avertissements : tournures creuses, qu'on retire sauf exception justifiée.
 """
@@ -34,6 +35,7 @@ TITLE_MAX = 60  # Le site ajoute « · XiMaths » ; Google coupe vers 60 à 65 c
 DESCRIPTION_RANGE = (110, 160)
 DRAFT = re.compile(r"\bTODO\b|\bXXX\b|\blorem\b|à compléter|\[citation|\bTBD\b", re.IGNORECASE)
 INTERNAL_LINK = re.compile(r"\]\(/[a-z]")
+SEE_ALSO = re.compile(r"^[*_]*(?:voir aussi|see also)\b", re.IGNORECASE)
 HOLLOW = {
     "fr": ["il est essentiel", "il est important de noter", "il convient de noter", "il est crucial",
            "dans cet article", "plongeons", "n'hésitez pas", "le secret", "incontournable",
@@ -54,6 +56,11 @@ def split(text):
         if colon:
             fields[key.strip()] = value.strip()
     return fields, body
+
+
+def substance(body):
+    """Le corps sans ses lignes « Voir aussi » / « See also » : ce que la vérification des calculs couvre."""
+    return "\n".join(line for line in body.strip().splitlines() if not SEE_ALSO.match(line.strip())).strip()
 
 
 def previous_version(path, base):
@@ -114,7 +121,7 @@ def check(path, base=None):
         if phrase in lowered:
             warnings.append(f"tournure creuse : « {phrase} ».")
     before = previous_version(path, base)
-    body_changed = before is None or split(before)[1] != body
+    body_changed = before is None or substance(split(before)[1]) != substance(body)
     if body_changed and french and not (CHECKS / f"{french}.py").exists():
         errors.append(
             f"le texte a changé : il faut un script qui vérifie ses calculs, seo/verifications/{french}.py "

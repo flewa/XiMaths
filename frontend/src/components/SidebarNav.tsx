@@ -42,7 +42,7 @@ type Item = {
   hot?: boolean;
 };
 
-function itemsFor(account: NavAccount | null): Item[] {
+function itemsFor(account: NavAccount | null, articles: boolean): Item[] {
   const items: Item[] = [
     {
       href: "/",
@@ -76,6 +76,17 @@ function itemsFor(account: NavAccount | null): Item[] {
       label: "Démonstrations",
       match: (path) => path.startsWith("/demonstrations"),
     },
+    // Seulement quand il y en a : sinon, l'entrée mènerait à une page vide.
+    ...(articles
+      ? [
+          {
+            href: "/articles",
+            icon: "article" as IconName,
+            label: "Articles",
+            match: (path: string) => path.startsWith("/articles"),
+          },
+        ]
+      : []),
   ];
   if (account) {
     items.push(
@@ -312,10 +323,13 @@ export function SidebarContent({
   account,
   levels,
   topics,
+  articles = false,
 }: {
   account: NavAccount | null;
   levels: Level[];
   topics: Topic[];
+  /** Des articles sont visibles : le menu les propose. */
+  articles?: boolean;
 }) {
   const pathname = usePathname();
   return (
@@ -337,7 +351,7 @@ export function SidebarContent({
 
       <nav aria-label="Navigation principale">
         <ul>
-          {itemsFor(account).map((item) => {
+          {itemsFor(account, articles).map((item) => {
             const active = item.match(pathname);
             return (
               <li key={item.href}>
@@ -411,10 +425,12 @@ export function MobileBar({
   account,
   levels,
   topics,
+  articles = false,
 }: {
   account: NavAccount | null;
   levels: Level[];
   topics: Topic[];
+  articles?: boolean;
 }) {
   const pathname = usePathname();
   // Le tiroir reste ouvert sur la page où on l'a ouvert : changer de page le referme.
@@ -502,7 +518,7 @@ export function MobileBar({
             >
               <Icon name="close" size={18} />
             </button>
-            <SidebarContent account={account} levels={levels} topics={topics} />
+            <SidebarContent account={account} levels={levels} topics={topics} articles={articles} />
           </div>
         </>
       )}

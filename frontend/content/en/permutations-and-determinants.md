@@ -3,7 +3,7 @@ title: Permutations and determinants
 kind: sheet
 french: determinants
 levels: First year of university (L1, MPSI, PCSI)
-description: First-year summary on the symmetric group and determinants: cycles, transpositions, signature, multilinear alternating definition, properties, cofactor expansion, adjugate matrix, Vandermonde determinant and determinant of an endomorphism.
+description: First-year summary on permutations and determinants: cycles, signature, properties, cofactor expansion, adjugate matrix and Vandermonde determinant.
 ---
 
 ## Setting and notation

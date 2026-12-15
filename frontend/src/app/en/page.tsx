@@ -19,6 +19,7 @@ export default function EnglishIndexPage() {
   const groups = [
     { id: "sheets", title: "Formula sheets", notes: notes.filter((note) => note.kind === "sheet") },
     { id: "proofs", title: "Proofs of classic theorems", notes: notes.filter((note) => note.kind === "proof") },
+    { id: "articles", title: "Articles", notes: notes.filter((note) => note.kind === "article") },
   ].filter((group) => group.notes.length > 0);
 
   return (

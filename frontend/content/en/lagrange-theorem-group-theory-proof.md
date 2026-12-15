@@ -3,7 +3,7 @@ title: Lagrange's theorem in group theory: proof
 kind: proof
 french: theoreme-de-lagrange-groupes
 levels: Second year of university (L2, MP)
-description: Proof that the order of a subgroup, and the order of an element, divide the order of a finite group, with the short proof for abelian groups, the proof by cosets, and the corollaries of Fermat and Euler.
+description: Proof that the order of a subgroup and of an element divide the order of a finite group, by cosets, with the corollaries of Fermat and Euler.
 ---
 
 ## Statement

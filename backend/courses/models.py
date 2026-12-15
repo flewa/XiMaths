@@ -3,9 +3,10 @@ from django.db import models
 
 
 class CourseNote(models.Model):
-    """Texte de cours écrit par la rédaction (courses/notes/) : une fiche de rappels, ou la
-    démonstration d'un théorème. Seule l'équipe le voit tant qu'il n'est pas publié : un
-    admin le relit, puis le publie."""
+    """Texte de cours écrit par la rédaction (courses/notes/) : une fiche de rappels, la
+    démonstration d'un théorème, ou un article (les textes que la routine SEO ajoute, voir
+    seo/PROCEDURE.md). Seule l'équipe le voit tant qu'il n'est pas publié : un admin le relit,
+    puis le publie."""
 
     class Cycle(models.TextChoices):
         SUP = "sup", "Première année (sup)"
@@ -15,6 +16,7 @@ class CourseNote(models.Model):
     class Kind(models.TextChoices):
         FICHE = "fiche", "Fiche de rappels"
         DEMONSTRATION = "demonstration", "Démonstration"
+        ARTICLE = "article", "Article"
 
     class Status(models.TextChoices):
         """Place d'une démonstration par rapport au programme de prépa (MPSI, MP)."""
@@ -25,7 +27,7 @@ class CourseNote(models.Model):
 
     kind = models.CharField(max_length=20, choices=Kind.choices, default=Kind.FICHE)
     status = models.CharField(
-        max_length=30, choices=Status.choices, blank=True, help_text="Démonstrations seulement : place au programme."
+        max_length=30, choices=Status.choices, blank=True, help_text="Démonstrations (facultatif pour un article) : place au programme."
     )
     slug = models.SlugField(max_length=100, unique=True)
     title = models.CharField(max_length=200)

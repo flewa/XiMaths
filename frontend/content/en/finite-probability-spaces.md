@@ -3,7 +3,7 @@ title: Probability on a finite sample space
 kind: sheet
 french: probabilites-univers-fini
 levels: First year of university (L1, MPSI, PCSI)
-description: First-year summary on finite probability: probability measures, conditional probability, law of total probability, Bayes' formula, independence, random variables, expectation, variance, standard distributions, covariance, Markov and Chebyshev inequalities.
+description: First-year summary on finite probability: conditional probability, Bayes' formula, independence, expectation, variance and standard distributions.
 ---
 
 ## Setting and notation

@@ -8,7 +8,7 @@ import { VerifyBanner } from "@/components/AccountControls";
 import { AudienceTracker } from "@/components/Audience";
 import { BottomNav } from "@/components/BottomNav";
 import { MobileBar, SidebarContent, type NavAccount } from "@/components/SidebarNav";
-import { canReview, fetchLevels, fetchMe, fetchTopics, isTeam, nullOnError } from "@/lib/api";
+import { canReview, fetchArticles, fetchLevels, fetchMe, fetchTopics, isTeam, nullOnError } from "@/lib/api";
 import { CONTACT_EMAIL } from "@/lib/legal";
 import { chaptersOf } from "@/lib/seo-pages";
 import { DEFAULT_THEME, SITE_DESCRIPTION, SITE_URL, SOCIAL_PROFILES, THEME_COOKIE, type Theme } from "@/lib/site";
@@ -52,12 +52,16 @@ export default async function RootLayout({
 }>) {
   // Thème choisi dans les réglages ; sans choix, le sombre.
   const theme = ((await cookies()).get(THEME_COOKIE)?.value ?? DEFAULT_THEME) as Theme;
-  const [me, levels, topics] = await Promise.all([
+  const [me, levels, topics, articles] = await Promise.all([
     fetchMe().catch(nullOnError),
     fetchLevels().catch(() => []),
     fetchTopics()
       .then(chaptersOf)
       .catch(() => []),
+    // Le menu ne propose les articles qu'une fois le premier publié (ou en brouillon pour l'équipe).
+    fetchArticles()
+      .then((list) => list.length > 0)
+      .catch(() => false),
   ]);
   const account: NavAccount | null = me && {
     username: me.username,
@@ -90,9 +94,9 @@ export default async function RootLayout({
             L'accueil du visiteur (.landing) n'a pas de barre latérale : une seule colonne. */}
         <div className="min-h-screen lg:grid lg:grid-cols-[252px_minmax(0,1fr)] lg:bg-[linear-gradient(90deg,var(--sidebar)_252px,var(--canvas)_252px)] lg:group-has-[.landing]/page:block lg:group-has-[.landing]/page:bg-none">
           <aside aria-label="Barre latérale" className="thin-scroll sticky top-0 hidden h-screen overflow-y-auto bg-sidebar lg:block lg:group-has-[.landing]/page:hidden">
-            <SidebarContent account={account} levels={levels} topics={topics} />
+            <SidebarContent account={account} levels={levels} topics={topics} articles={articles} />
           </aside>
-          <MobileBar account={account} levels={levels} topics={topics} />
+          <MobileBar account={account} levels={levels} topics={topics} articles={articles} />
           {/* Une page qui contient .page-wide (l'accueil) prend plus de largeur, pied de page compris. */}
           <div className="min-w-0">
             {me && !me.email_verified && <VerifyBanner email={me.email} />}

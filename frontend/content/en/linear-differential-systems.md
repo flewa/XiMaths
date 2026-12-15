@@ -3,7 +3,7 @@ title: Linear differential systems and second-order equations
 kind: sheet
 french: systemes-differentiels-lineaires
 levels: Second year of university (L2, MP)
-description: Summary on linear differential systems X' = A(t)X + B(t): existence and uniqueness, structure of solutions, matrix exponential, constant coefficients, second-order equations, Wronskian and variation of parameters.
+description: Summary on linear differential systems X' = AX + B: existence and uniqueness, matrix exponential, Wronskian and variation of parameters.
 ---
 
 ## Setting and notation
@@ -63,3 +63,5 @@ The determinant of this system in $(\lambda_1', \lambda_2')$ is the Wronskian, w
 - Applying the linear Cauchy–Lipschitz theorem to $\alpha(t) y'' + \beta(t) y' + \gamma(t) y = \delta(t)$ on an interval where $\alpha$ vanishes: the equation must first be put in normalized form.
 - Writing $e^{A + B} = e^A e^B$ for matrices that do not commute.
 - Concluding that two solutions form a basis because they are not proportional at one point: a nonzero Wronskian is needed.
+
+See also: [Linear differential equations of first and second order](/en/linear-differential-equations) and [Nonlinear ODEs: Picard–Lindelöf and maximal solutions](/en/cauchy-lipschitz-theorem-maximal-solutions).

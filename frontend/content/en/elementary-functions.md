@@ -3,7 +3,7 @@ title: Elementary functions
 kind: sheet
 french: fonctions-usuelles
 levels: First year of university (L1, MPSI)
-description: Summary on elementary functions: logarithm, exponential and real powers, growth rates, inverse trigonometric functions (arcsin, arccos, arctan) and their derivatives, hyperbolic functions and complex-valued functions.
+description: Summary on elementary functions: logarithm, exponential and powers, growth rates, arcsin, arccos, arctan and their derivatives, hyperbolic functions.
 ---
 
 ## Setting and notation
@@ -74,3 +74,5 @@ $$
 - Writing $x^\alpha$ for $x < 0$ and non-integer $\alpha$.
 - Believing that $\arccos$ is odd: $\arccos(-x) = \pi - \arccos x$.
 - Writing $\cosh^2 - \sinh^2 = -1$ or confusing it with $\cos^2 + \sin^2 = 1$.
+
+See also: [Table of derivatives and antiderivatives](/en/derivatives-and-integrals-table) and [Standard limits and asymptotic equivalents](/en/standard-limits-and-asymptotic-equivalents).

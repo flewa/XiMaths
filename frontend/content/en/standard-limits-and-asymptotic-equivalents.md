@@ -3,7 +3,7 @@ title: Standard limits and asymptotic equivalents
 kind: sheet
 french: limites-equivalents-usuels
 levels: First year of university (L1, MPSI, PCSI)
-description: Formula sheet of standard limits and equivalents: growth rates, limits at 0 and at infinity, equivalents at 0, Stirling and the harmonic series, rules for computing with equivalents and the classic mistakes.
+description: Formula sheet of standard limits and equivalents: growth rates, equivalents at 0, Stirling, rules for computing with equivalents and classic mistakes.
 ---
 
 ## Setting and notation

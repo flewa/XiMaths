@@ -3,7 +3,7 @@ title: Chinese remainder theorem: proof and worked example
 kind: proof
 french: theoreme-des-restes-chinois
 levels: Second year of university (L2, MP)
-description: Proof of the Chinese remainder theorem for two coprime moduli, as a system of congruences and as a ring isomorphism, with the explicit solution from Bézout's identity, Sunzi's example and the multiplicativity of Euler's totient.
+description: Proof of the Chinese remainder theorem for coprime moduli, as congruences and as a ring isomorphism, with the explicit solution from Bézout.
 ---
 
 ## Statement
@@ -37,3 +37,5 @@ $$
 - **Several moduli.** By induction, the theorem extends to integers $n_1, \dots, n_r$ that are **pairwise** coprime: $\Z/n_1 \cdots n_r\Z \simeq \Z/n_1\Z \times \dots \times \Z/n_r\Z$.
 - **Euler's totient.** A ring isomorphism maps units onto units, so $(\Z/mn\Z)^\times$ is in bijection with $(\Z/m\Z)^\times \times (\Z/n\Z)^\times$, and Euler's totient satisfies $\varphi(mn) = \varphi(m) \varphi(n)$ for coprime $m$ and $n$. With $\varphi(p^k) = p^k - p^{k-1}$, this gives $\varphi(n) = n \prod_{p \mid n} \left( 1 - \frac{1}{p} \right)$.
 - **The assumption matters.** Without it, the system may have no solution: $x \equiv 0 \pmod{2}$ and $x \equiv 1 \pmod{4}$ are incompatible.
+
+See also: [Bézout's identity and Euclid's lemma: proofs](/en/bezout-identity-and-euclid-lemma-proof) and [Number theory in the integers](/en/number-theory-in-the-integers).

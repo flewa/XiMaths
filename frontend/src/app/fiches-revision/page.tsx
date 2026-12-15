@@ -5,7 +5,7 @@ import { ApiUnavailable, logApiError } from "@/components/ExerciseMeta";
 import { Icon } from "@/components/Icon";
 import { JsonLd, breadcrumb } from "@/components/JsonLd";
 import { type CourseNoteSummary, fetchCourseNotes, fetchDemonstrations } from "@/lib/api";
-import { courseNotePath, demonstrationPath, isFormulaSheet } from "@/lib/course-notes";
+import { isFormulaSheet, notePath } from "@/lib/course-notes";
 import { pdfPath } from "@/lib/fiches-pdf";
 
 export const metadata: Metadata = {
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 type Group = { id: string; title: string; intro: string; notes: CourseNoteSummary[] };
 
 function Row({ note }: { note: CourseNoteSummary }) {
-  const href = note.kind === "demonstration" ? demonstrationPath(note.slug) : courseNotePath(note.slug);
+  const href = notePath(note);
   return (
     <li className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-hairline py-3">
       <span className="min-w-0 flex-1">

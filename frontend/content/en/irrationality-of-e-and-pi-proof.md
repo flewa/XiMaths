@@ -62,3 +62,5 @@ For $n$ large enough, $I_n$ is an integer strictly between $0$ and $1$: a contra
 
 - The same method as for $e$ shows that $e$ is not a root of a degree-$2$ polynomial with integer coefficients either. Showing that $e$ and $\pi$ are **transcendental** (roots of no nonzero polynomial with integer coefficients) takes much more: Hermite (1873) for $e$, Lindemann (1882) for $\pi$, which settles squaring the circle.
 - It is still unknown whether $e + \pi$ or $e \pi$ is irrational.
+
+See also: [Proof that √2 is irrational](/en/proof-that-sqrt-2-is-irrational) and [Density of the rationals and of the irrationals in ℝ: proof](/en/density-of-rationals-in-reals-proof).

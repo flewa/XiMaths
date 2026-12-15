@@ -1,9 +1,9 @@
 ---
-title: Dunford (Jordan–Chevalley) decomposition: statement and proof
+title: Jordan–Chevalley (Dunford) decomposition: proof
 kind: proof
 french: decomposition-de-dunford
 levels: Second year of university (L2, MP)
-description: Proof of the Dunford decomposition, also called the Jordan–Chevalley decomposition: every endomorphism with a split characteristic polynomial is uniquely the sum of a diagonalizable and a nilpotent endomorphism that commute.
+description: Proof that every endomorphism with a split characteristic polynomial is uniquely the sum of a diagonalizable and a nilpotent part that commute.
 ---
 
 ## Statement

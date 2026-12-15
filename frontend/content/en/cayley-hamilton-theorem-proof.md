@@ -3,7 +3,7 @@ title: Cayley–Hamilton theorem: statement and proof
 kind: proof
 french: cayley-hamilton
 levels: Second year of university (L2, MP)
-description: A complete proof of the Cayley–Hamilton theorem with cyclic subspaces and companion matrices, the classic false proof to avoid, and the consequences for the minimal polynomial and the inverse matrix.
+description: A complete proof of the Cayley–Hamilton theorem with cyclic subspaces and companion matrices, and the classic false proof to avoid.
 ---
 
 ## Statement
@@ -59,3 +59,5 @@ This holds for every $x \in E$: $\chi_u(u) = 0$.
 
 - **Classic trap:** "$\chi_A(A) = \det(A I_n - A) = \det(0) = 0$" is wrong. In $\chi_A(X) = \det(X I_n - A)$, one cannot substitute a matrix for $X$ inside the determinant: $\chi_A(A)$ is a matrix, $\det(0)$ a scalar.
 - **Consequences.** The minimal polynomial divides $\chi_u$, so its degree is at most $n$, and the eigenvalues are exactly its roots. For $A$ invertible, $\chi_A(A) = 0$ expresses $A^{-1}$ as a polynomial in $A$: if $\chi_A = X^n + \dots + c_1 X + c_0$ with $c_0 = (-1)^n \det A \neq 0$, then $A^{-1} = -\frac{1}{c_0} \left( A^{n-1} + \dots + c_1 I_n \right)$.
+
+See also: [Eigenvalues, diagonalization and triangularization](/en/eigenvalues-and-diagonalization) and [Kernel decomposition lemma (primary decomposition): proof](/en/kernel-decomposition-lemma-proof).

@@ -3,7 +3,7 @@ title: Lebesgue integral and convergence theorems
 kind: sheet
 french: integrale-lebesgue
 levels: Third year of university (L3)
-description: Lebesgue integration summary: σ-algebras and measures, measurable functions, monotone convergence, Fatou's lemma, dominated convergence, parametric integrals, Fubini–Tonelli, change of variables and comparison with the Riemann integral.
+description: Lebesgue integration summary: measures, measurable functions, monotone and dominated convergence, Fatou's lemma, Fubini–Tonelli, change of variables.
 ---
 
 ## Setting and notation
@@ -75,3 +75,5 @@ A Riemann-integrable function on $[a, b]$ is Lebesgue-integrable, with the same 
 - The dominating function $g$ must not depend on $n$ (nor on $t$ for a parametric integral).
 - Without integrability of $|f|$, the two iterated integrals may differ: for $f(x, y) = \dfrac{x^2 - y^2}{(x^2 + y^2)^2}$ on $(0, 1]^2$, they equal $\dfrac{\pi}{4}$ and $-\dfrac{\pi}{4}$.
 - $\dfrac{\sin x}{x}$ has a convergent improper integral on $(0, +\infty)$, but is not Lebesgue-integrable.
+
+See also: [Dominated convergence and integrals depending on a parameter](/en/dominated-convergence-and-parametric-integrals) and [Improper integrals](/en/improper-integrals).

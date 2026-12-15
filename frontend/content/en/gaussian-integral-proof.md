@@ -3,7 +3,7 @@ title: Gaussian integral: proof that ∫ e^(−x²) dx = √π
 kind: proof
 french: integrale-de-gauss
 levels: Second year of university (L2, MP)
-description: A proof of the Gaussian integral without double integrals, using an integral depending on a parameter and differentiation under the integral sign, with the polar coordinates proof, the normal distribution and Γ(1/2) = √π.
+description: Proof that the integral of e^(−x²) equals √π with a parameter integral and differentiation under the integral sign, plus the polar coordinates proof.
 ---
 
 ## Statement

@@ -65,7 +65,8 @@ def staff_note(request, slug):
 
 @router.get("/course-notes", response=list[CourseNoteSummaryOut])
 def list_course_notes(request, topic: str | None = None, kind: str = CourseNote.Kind.FICHE):
-    """Les fiches de rappels, ou avec `kind=demonstration` les démonstrations."""
+    """Les fiches de rappels, ou avec `kind=demonstration` les démonstrations, `kind=article`
+    les articles."""
     if kind not in CourseNote.Kind.values:
         raise HttpError(400, "Nature de texte inconnue.")
     notes = visible_notes(request.user).filter(kind=kind)

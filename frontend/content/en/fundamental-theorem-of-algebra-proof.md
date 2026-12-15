@@ -3,7 +3,7 @@ title: Fundamental theorem of algebra (d'Alembert–Gauss): proof
 kind: proof
 french: theoreme-de-d-alembert-gauss
 levels: First year of university (L1, MPSI)
-description: An elementary proof that every non-constant complex polynomial has a root: the modulus attains a minimum by Bolzano–Weierstrass, and d'Alembert's lemma shows that this minimum is zero.
+description: An elementary proof that every non-constant complex polynomial has a root, with Bolzano–Weierstrass and d'Alembert's lemma.
 ---
 
 ## Statement

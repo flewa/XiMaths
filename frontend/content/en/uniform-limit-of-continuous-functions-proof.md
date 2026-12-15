@@ -3,7 +3,7 @@ title: A uniform limit of continuous functions is continuous: proof
 kind: proof
 french: continuite-limite-uniforme
 levels: Second year of university (L2, MP)
-description: The epsilon-over-three proof that a uniform limit of continuous functions is continuous, why pointwise convergence is not enough, and the local version used for the zeta function.
+description: The epsilon-over-three proof that a uniform limit of continuous functions is continuous, and why pointwise convergence is not enough.
 ---
 
 ## Statement
@@ -39,3 +39,5 @@ The first term is bounded **because** the integer $N$ works for all points of $A
 - **Pointwise convergence is not enough.** The functions $f_n : x \mapsto x^n$ are continuous on $[0, 1]$ and converge pointwise to the function equal to $0$ on $[0, 1)$ and to $1$ at $1$: the limit is not continuous. By contraposition, the convergence is not uniform on $[0, 1]$.
 - **Local version.** Continuity is a local property: it is enough for the convergence to be uniform on a neighborhood of each point, for instance on every closed bounded interval contained in an interval $I$, for the limit to be continuous on $I$. This is how one proves that $\zeta : s \mapsto \sum_{n \geq 1} n^{-s}$ is continuous on $(1, +\infty)$, with normal convergence on each $[a, +\infty)$, $a > 1$, but not on the whole of $(1, +\infty)$.
 - The same argument gives the theorem for functions taking values in a finite-dimensional normed vector space.
+
+See also: [Sequences and series of functions](/en/sequences-and-series-of-functions) and [Differentiating the limit of a sequence of functions: proof](/en/differentiating-the-limit-of-a-sequence-of-functions).

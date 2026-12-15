@@ -3,7 +3,7 @@ title: Wilson's theorem: proof that (p − 1)! ≡ −1 mod p
 kind: proof
 french: theoreme-de-wilson
 levels: First and second year of university (L1, L2, MPSI, MP)
-description: Proof of Wilson's theorem, an integer p ≥ 2 is prime if and only if (p − 1)! ≡ −1 mod p, by pairing each residue with its inverse, with the converse, a proof with polynomials and why it is not a practical primality test.
+description: Proof of Wilson's theorem, p is prime if and only if (p − 1)! ≡ −1 mod p, by pairing residues with their inverses, with a proof using polynomials.
 ---
 
 ## Statement

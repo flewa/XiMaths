@@ -1,9 +1,9 @@
 ---
-title: Bézout's identity and Euclid's lemma (Gauss's lemma): proofs
+title: Bézout's identity and Euclid's lemma: proofs
 kind: proof
 french: theoreme-de-bezout-et-lemme-de-gauss
 levels: First year of university (L1, MPSI)
-description: Proof of Bézout's identity with the subgroup of integer combinations, the characterization of coprime integers and Euclid's (Gauss's) lemma, with the extended Euclidean algorithm and all solutions.
+description: Proof of Bézout's identity, the characterization of coprime integers and Euclid's lemma, with the extended Euclidean algorithm and all solutions.
 ---
 
 ## Statement

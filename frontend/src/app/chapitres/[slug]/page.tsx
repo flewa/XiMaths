@@ -10,13 +10,14 @@ import {
   type ExerciseSummary,
   type Level,
   type Topic,
+  fetchArticles,
   fetchCourseNotes,
   fetchDemonstrations,
   fetchExercises,
   fetchLevels,
   fetchTopics,
 } from "@/lib/api";
-import { courseNotePath, demonstrationPath } from "@/lib/course-notes";
+import { articlePath, courseNotePath, demonstrationPath, newestFirst } from "@/lib/course-notes";
 import { plural } from "@/lib/labels";
 import { chapterPath, levelPath, notionsOf, ofChapter, topicIntro } from "@/lib/seo-pages";
 
@@ -89,18 +90,19 @@ export default async function ChapterPage({ params, searchParams }: Props) {
   try {
     const found = await load(slug);
     if (!found) notFound();
-    const [exercises, levels, courseNotes, proofs] = await Promise.all([
+    const [exercises, levels, courseNotes, proofs, articles] = await Promise.all([
       fetchExercises(undefined, "recent", found.topic.slug),
       fetchLevels(),
       fetchCourseNotes(found.topic.slug),
       fetchDemonstrations(found.topic.slug),
+      fetchArticles(found.topic.slug).then(newestFirst),
     ]);
-    data = { ...found, exercises, levels, courseNotes, proofs };
+    data = { ...found, exercises, levels, courseNotes, proofs, articles };
   } catch (error) {
     logApiError(error);
     return <ApiUnavailable />;
   }
-  const { topic, parent, topics, exercises, levels, courseNotes, proofs } = data;
+  const { topic, parent, topics, exercises, levels, courseNotes, proofs, articles } = data;
   const reached = levelsOf(exercises, levels);
   const trail: [string, string][] = [
     ["Accueil", "/"],
@@ -146,6 +148,14 @@ export default async function ChapterPage({ params, searchParams }: Props) {
           <Link key={proof.slug} href={demonstrationPath(proof.slug)} className={chipLinkClass}>
             {proof.title}
             {!proof.published && <span className="ml-1 text-mute">brouillon</span>}
+          </Link>
+        ))}
+      </ChipRow>
+      <ChipRow label="Articles" count={articles.length}>
+        {articles.map((article) => (
+          <Link key={article.slug} href={articlePath(article.slug)} className={chipLinkClass}>
+            {article.title}
+            {!article.published && <span className="ml-1 text-mute">brouillon</span>}
           </Link>
         ))}
       </ChipRow>

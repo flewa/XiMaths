@@ -3,7 +3,7 @@ title: Normed vector spaces and topology
 kind: sheet
 french: espaces-vectoriels-normes
 levels: Second year of university (L2, MP)
-description: Summary on normed vector spaces: norms and equivalent norms, convergent sequences, open and closed sets, closure and density, continuity of linear maps, compactness, path-connectedness and the intermediate value theorem.
+description: Summary on normed vector spaces: equivalent norms, open and closed sets, density, continuous linear maps, compactness and path-connectedness.
 ---
 
 ## Setting and notation
