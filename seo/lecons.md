@@ -1,0 +1,15 @@
+# Leçons de la routine
+
+Ce que les passages ont appris, du plus récent au plus ancien. Deux ou trois lignes datées par
+passage ; on retire ce qui n'est plus vrai.
+
+- 2026-12-15 — Les textes français arrivent en brouillon : après un déploiement, ils renvoient
+  une erreur 404 tant que le propriétaire ne les a pas publiés dans l'admin. Les pages anglaises
+  sont en ligne dès le déploiement. Vérifier les deux (`opportunites.py urls --verifier`).
+- 2026-12-15 — `sympy.summation` répond ζ(1/2) pour Σ 1/√n, qui diverge : ne jamais s'en servir
+  pour prouver une convergence ou une divergence.
+- 2026-12-07 — Une ligne de formule qui commence par `|` est prise pour un tableau (test
+  backend) : écrire `\lvert … \rvert`.
+- 2026-12-07 — Changer l'en-tête d'un texte français change son empreinte : régénérer son PDF.
+- Le propriétaire ne veut pas de doublons : deux pages sur le même sujet, même sous deux angles,
+  se fusionnent.

@@ -2,13 +2,15 @@ from django.utils import timezone
 
 from catalog.models import Topic
 
+from . import indexnow
 from .models import CourseNote
 from .sources import RETIRED
 
 
 def import_sources(sources):
     """Crée ou met à jour les fiches. Un texte changé repasse en brouillon : l'admin relit
-    ce qu'il publie. Renvoie le décompte (créées, mises à jour, repassées en brouillon)."""
+    ce qu'il publie. Le titre et le résumé pour les moteurs de recherche ne sont pas le texte :
+    les changer laisse la fiche en ligne. Renvoie le décompte (créées, mises à jour, repassées en brouillon)."""
     topics = {topic.slug: topic for topic in Topic.objects.all()}
     unknown = sorted({source.topic for source in sources if source.topic and source.topic not in topics})
     if unknown:
@@ -24,6 +26,8 @@ def import_sources(sources):
             "body": source.body,
             "kind": source.kind,
             "status": source.status,
+            "seo_title": source.seo_title,
+            "description": source.description,
             "source_hash": source.digest,
         }
         note = CourseNote.objects.filter(slug=source.slug).first()
@@ -51,10 +55,18 @@ def retire_notes():
     return deleted
 
 
+def public_path(note):
+    """L'adresse du texte sur le site."""
+    folder = "demonstrations" if note.kind == CourseNote.Kind.DEMONSTRATION else "rappels"
+    return f"/{folder}/{note.slug}"
+
+
 def publish(note, user):
     note.published_at = timezone.now()
     note.published_by = user
     note.save(update_fields=["published_at", "published_by", "updated_at"])
+    # Bing lit la page tout de suite au lieu d'attendre son prochain passage.
+    indexnow.notify_later([public_path(note)])
 
 
 def unpublish(note):

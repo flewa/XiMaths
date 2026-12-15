@@ -13,6 +13,10 @@ notes/demonstrations/ (niveau deuxième année). Le nom du fichier donne l'adres
 `notion` (facultatif) est le chapitre ou la notion du site où le texte publié est proposé.
 Une démonstration ajoute `statut` : au-programme, preuve-hors-programme ou hors-programme,
 sa place par rapport au programme de prépa (MPSI, MP).
+
+`titre_seo` et `description` (facultatifs) sont le titre et le résumé que voient les moteurs
+de recherche, à la place de ceux que le site compose. Ils ne touchent pas au texte : les
+changer ne repasse pas une fiche publiée en brouillon (voir seo/PROCEDURE.md).
 """
 
 import hashlib
@@ -43,7 +47,10 @@ RETIRED = {
 }
 STATUSES = ("au-programme", "preuve-hors-programme", "hors-programme")
 REQUIRED = {"titre", "programmes", "ordre"}
-KNOWN = REQUIRED | {"notion", "statut"}
+KNOWN = REQUIRED | {"notion", "statut", "titre_seo", "description"}
+# Au-delà, Google coupe le titre ou le résumé (voir aussi seo/controle.py, plus strict).
+SEO_TITLE_MAX = 70
+DESCRIPTION_MAX = 200
 SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 
 
@@ -58,12 +65,17 @@ class Source:
     body: str
     kind: str = "fiche"
     status: str = ""
+    seo_title: str = ""
+    description: str = ""
 
     @property
     def digest(self):
         fields = (self.cycle, self.title, self.programs, str(self.position), self.topic or "", self.body)
         if self.kind != "fiche":
             fields += (self.kind, self.status)
+        # Seulement s'ils sont là : l'empreinte des autres textes ne bouge pas.
+        if self.seo_title or self.description:
+            fields += ("seo", self.seo_title, self.description)
         return hashlib.sha256("\x1f".join(fields).encode()).hexdigest()
 
 
@@ -94,6 +106,12 @@ def parse(text, *, slug, cycle, kind="fiche"):
         raise ValueError(f"{slug} : « statut » doit valoir {', '.join(STATUSES)}.")
     if kind == "fiche" and status:
         raise ValueError(f"{slug} : « statut » est réservé aux démonstrations.")
+    seo_title = fields.get("titre_seo", "")
+    description = fields.get("description", "")
+    if len(seo_title) > SEO_TITLE_MAX:
+        raise ValueError(f"{slug} : « titre_seo » dépasse {SEO_TITLE_MAX} caractères.")
+    if len(description) > DESCRIPTION_MAX:
+        raise ValueError(f"{slug} : « description » dépasse {DESCRIPTION_MAX} caractères.")
     return Source(
         slug=slug,
         cycle=cycle,
@@ -104,6 +122,8 @@ def parse(text, *, slug, cycle, kind="fiche"):
         body=body.strip() + "\n",
         kind=kind,
         status=status,
+        seo_title=seo_title,
+        description=description,
     )
 
 

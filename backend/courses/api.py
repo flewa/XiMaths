@@ -37,6 +37,9 @@ class CourseNoteSummaryOut(Schema):
 class CourseNoteOut(CourseNoteSummaryOut):
     body: str
     published_at: datetime | None
+    # Pour les moteurs de recherche ; vides, le site compose titre et résumé.
+    seo_title: str
+    description: str
 
 
 def visible_notes(user):

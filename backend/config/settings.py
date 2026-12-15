@@ -21,6 +21,8 @@ ALLOWED_HOSTS = os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").sp
 
 # Le front appelle l'API via son proxy /api : l'origine du navigateur est celle du front.
 FRONTEND_URL = os.environ.get("FRONTEND_URL", "http://localhost:3000")
+# Prévenir Bing (IndexNow, voir courses/indexnow.py) des textes publiés : en production seulement.
+INDEXNOW_ENABLED = not DEBUG and FRONTEND_URL.startswith("https://")
 CSRF_TRUSTED_ORIGINS = os.environ.get(
     "CSRF_TRUSTED_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000"
 ).split(",")

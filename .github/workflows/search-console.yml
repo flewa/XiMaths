@@ -1,0 +1,47 @@
+name: Relevé Search Console
+
+# Chaque nuit, les chiffres de Google Search Console (seo/search_console.py), gardés 14 jours
+# comme « artifact » de ce workflow : la routine SEO les télécharge (seo/PROCEDURE.md).
+# Sans le secret GSC_SERVICE_ACCOUNT_JSON, le workflow ne fait rien.
+
+on:
+  schedule:
+    - cron: "23 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  releve:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Secret en place ?
+        id: secret
+        env:
+          GSC: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}
+        run: |
+          if [ -n "$GSC" ]; then
+            echo "present=oui" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=non" >> "$GITHUB_OUTPUT"
+            echo "::notice::Pas encore de secret GSC_SERVICE_ACCOUNT_JSON : rien à relever (voir seo/PROCEDURE.md)."
+          fi
+      - uses: actions/checkout@v4
+        if: steps.secret.outputs.present == 'oui'
+      - uses: actions/setup-python@v5
+        if: steps.secret.outputs.present == 'oui'
+        with:
+          python-version: "3.13"
+      - if: steps.secret.outputs.present == 'oui'
+        run: pip install "google-auth>=2.30,<3" "requests>=2.32,<3"
+      - if: steps.secret.outputs.present == 'oui'
+        env:
+          GSC_SERVICE_ACCOUNT_JSON: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}
+        run: python seo/search_console.py seo/donnees/search-console.json
+      - uses: actions/upload-artifact@v4
+        if: steps.secret.outputs.present == 'oui'
+        with:
+          name: search-console
+          path: seo/donnees/search-console.json
+          retention-days: 14

@@ -43,6 +43,9 @@ class CourseNote(models.Model):
         help_text="Chapitre ou notion du site : la fiche publiée y est proposée.",
     )
     body = models.TextField(help_text="Markdown et LaTeX, comme les énoncés.")
+    # Ce que voient les moteurs de recherche, s'ils sont remplis ; sinon le site les compose.
+    seo_title = models.CharField(max_length=70, blank=True, help_text="Titre pour les moteurs de recherche.")
+    description = models.CharField(max_length=200, blank=True, help_text="Résumé pour les moteurs de recherche.")
     # Empreinte du fichier importé : l'import ne réécrit la fiche que si le fichier a changé.
     source_hash = models.CharField(max_length=64, blank=True)
     published_at = models.DateTimeField(null=True, blank=True)

@@ -25,6 +25,22 @@ if ! git diff --quiet "$avant" HEAD -- Caddyfile; then
 fi
 # Exercices ajoutés à la rédaction depuis la dernière fois ; les autres ne bougent pas.
 docker compose -f docker-compose.prod.yml --env-file .env.prod exec -T backend python manage.py import_exercises
+# Pages anglaises ajoutées ou changées : Bing les lit sans attendre (IndexNow, voir
+# backend/courses/indexnow.py). Les textes français le préviennent, eux, quand on les publie.
+cle=$(grep -oE '^KEY = "[0-9a-f]{32}"' backend/courses/indexnow.py | cut -d'"' -f2 || true)
+domaine=$(grep '^SITE_DOMAIN=' .env.prod | tail -n 1 | cut -d= -f2- || true)
+pages=$(git diff --name-only --diff-filter=AM "$avant" HEAD -- frontend/content/en | sed -n 's#^frontend/content/en/\(.*\)\.md$#\1#p')
+if [ -n "$cle" ] && [ -n "$domaine" ] && [ -n "$pages" ]; then
+  adresses=$(printf '"https://%s/en/%s"\n' $(printf "$domaine %s " $pages) | paste -sd, -)
+  if printf '{"host":"%s","key":"%s","keyLocation":"https://%s/%s.txt","urlList":[%s]}' \
+      "$domaine" "$cle" "$domaine" "$cle" "$adresses" \
+      | curl -fsS -m 20 -o /dev/null -X POST -H 'Content-Type: application/json; charset=utf-8' \
+        --data @- https://api.indexnow.org/indexnow; then
+    echo "Bing prévenu : $(printf '%s\n' $pages | wc -l) page(s) anglaise(s)."
+  else
+    echo "[!] IndexNow n'a pas répondu ; Bing passera de lui-même."
+  fi
+fi
 docker image prune -f >/dev/null
 # Mesure d'audience pas encore en route : on la lance, une fois (voir deploy/statistiques.sh).
 if ! grep -q '^UMAMI_WEBSITE_ID=.' .env.prod; then

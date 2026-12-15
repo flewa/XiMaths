@@ -35,8 +35,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const proof = await fetchCourseNote(slug).catch(nullOnError);
   if (!proof || proof.kind !== "demonstration") return { title: "Démonstrations" };
-  const title = `${proof.title} : démonstration (${proof.programs})`;
-  const description = describeProof(proof);
+  // Titre et résumé choisis pour Google quand le texte en a (en-tête titre_seo, description).
+  const title = proof.seo_title || `${proof.title} : démonstration (${proof.programs})`;
+  const description = proof.description || describeProof(proof);
   const english = englishVersionOf(proof.slug);
   return {
     title,
