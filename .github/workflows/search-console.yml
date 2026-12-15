@@ -3,11 +3,22 @@ name: Relevé Search Console
 # Chaque nuit, les chiffres de Google Search Console (seo/search_console.py), gardés 14 jours
 # comme « artifact » de ce workflow : la routine SEO les télécharge (seo/PROCEDURE.md).
 # Sans le secret GSC_SERVICE_ACCOUNT_JSON, le workflow ne fait rien.
+#
+# Lancé à la main (« Run workflow »), il fait aussi, au choix, les deux étapes qui rendent le
+# compte de service propriétaire validé du site quand la Search Console refuse de l'ajouter
+# comme utilisateur (seo/verification_google.py) : « jeton », puis « validation » une fois
+# le fichier de validation déployé.
 
 on:
   schedule:
     - cron: "23 3 * * *"
   workflow_dispatch:
+    inputs:
+      etape:
+        description: "releve (chaque nuit), ou jeton puis validation (voir seo/PROCEDURE.md)"
+        type: choice
+        options: [releve, jeton, validation]
+        default: releve
 
 permissions:
   contents: read
@@ -20,12 +31,18 @@ jobs:
         id: secret
         env:
           GSC: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}
+          ETAPE: ${{ inputs.etape || 'releve' }}
         run: |
           if [ -n "$GSC" ]; then
             echo "present=oui" >> "$GITHUB_OUTPUT"
           else
             echo "present=non" >> "$GITHUB_OUTPUT"
             echo "::notice::Pas encore de secret GSC_SERVICE_ACCOUNT_JSON : rien à relever (voir seo/PROCEDURE.md)."
+            # Lancé à la main pour la validation, l'absence de secret est une erreur à voir.
+            if [ "$ETAPE" != releve ]; then
+              echo "::error::Il faut d'abord le secret GSC_SERVICE_ACCOUNT_JSON (Settings, Secrets and variables, Actions, Repository secrets)."
+              exit 1
+            fi
           fi
       - uses: actions/checkout@v4
         if: steps.secret.outputs.present == 'oui'
@@ -35,13 +52,18 @@ jobs:
           python-version: "3.13"
       - if: steps.secret.outputs.present == 'oui'
         run: pip install "google-auth>=2.30,<3" "requests>=2.32,<3"
-      - if: steps.secret.outputs.present == 'oui'
+      - if: steps.secret.outputs.present == 'oui' && (inputs.etape || 'releve') == 'releve'
         env:
           GSC_SERVICE_ACCOUNT_JSON: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}
         run: python seo/search_console.py seo/donnees/search-console.json
       - uses: actions/upload-artifact@v4
-        if: steps.secret.outputs.present == 'oui'
+        if: steps.secret.outputs.present == 'oui' && (inputs.etape || 'releve') == 'releve'
         with:
           name: search-console
           path: seo/donnees/search-console.json
           retention-days: 14
+      - if: steps.secret.outputs.present == 'oui' && (inputs.etape || 'releve') != 'releve'
+        env:
+          GSC_SERVICE_ACCOUNT_JSON: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}
+          ETAPE: ${{ inputs.etape }}
+        run: python seo/verification_google.py "$ETAPE"

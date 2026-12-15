@@ -244,6 +244,23 @@ extérieur, et demanderait un bandeau de consentement pour ses fonctions avancé
       fichier JSON. Puis supprimer le fichier de l'ordinateur. Cette clé ne passe jamais par la
       conversation avec Claude.
    6. Onglet « Actions », « Relevé Search Console », « Run workflow » : le relevé doit passer.
+
+   **Si la Search Console refuse l'adresse** (« adresse e-mail introuvable ») : c'est un bug
+   de Google, connu depuis avril 2026, sur les comptes de service récents. Le compte de
+   service prouve alors lui-même qu'il gère le site, et devient propriétaire validé de la
+   propriété `https://ximaths.fr/` (le relevé, lui, ne demande que la lecture) :
+   1. Dans Google Cloud, activer aussi « Google Site Verification API ».
+   2. « Run workflow » avec l'étape `jeton` : le résumé du run donne le nom et le contenu du
+      fichier de validation, à mettre dans `frontend/public/` (une PR), puis déployer.
+   3. « Run workflow » avec l'étape `validation` : Google lit le fichier ; le résumé doit
+      montrer `https://ximaths.fr/ : siteOwner`. Le fichier reste en place
+      (`frontend/public/googlef8d8ddacdb9448d9.html`) : s'il disparaît, Google retire la
+      validation.
+   4. « Run workflow » avec l'étape `releve` (celle de chaque nuit) : le relevé doit passer.
+
+   Le compte de service apparaît alors dans « Utilisateurs et autorisations » comme
+   propriétaire validé. Pour le retirer : supprimer le fichier de validation du site, puis
+   annuler sa validation depuis la liste des propriétaires de la Search Console.
 2. **Bing Webmaster Tools** (bing.com/webmasters) : se connecter, « Importer depuis Google
    Search Console ». IndexNow est déjà branché.
 3. **La routine** : une tâche programmée de Claude Code qui lance un passage, avec pour
