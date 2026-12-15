@@ -23,3 +23,6 @@ next-env.d.ts
 # Système
 .DS_Store
 Thumbs.db
+
+# Relevé Search Console (seo/search_console.py) : jamais dans le dépôt.
+seo/donnees/

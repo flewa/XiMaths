@@ -1,0 +1,38 @@
+# Banque de sujets
+
+Des pistes, pas des commandes : chacune se prouve par les suggestions de recherche de Google
+et se vérifie contre les textes existants (un sujet, une page) avant d'être écrite. La
+routine raye ce qu'elle a traité et ajoute ce qu'elle découvre.
+
+## Le calendrier des étudiants
+
+| Période | Ce qu'ils cherchent |
+| --- | --- |
+| Décembre – janvier | Partiels du premier semestre (L1, L2) ; premiers concours blancs en prépa. Suites, limites, continuité, dérivation, intégration, récurrence. |
+| Février – mars | Concours blancs ; début du second semestre de L1 (algèbre linéaire, intégration). |
+| Avril – mai | Écrits des concours (X-ENS, Mines-Ponts, Centrale, CCINP) ; partiels du second semestre. Démonstrations « à savoir refaire ». |
+| Juin – juillet | Oraux : exercices classiques d'oral ; rattrapages. |
+| Juillet – août | Préparer l'entrée en prépa ou en licence : ce qu'il faut savoir de terminale, premiers chapitres. |
+| Septembre – novembre | Rentrée : logique, ensembles, récurrence, sommes (sup) ; réduction, séries (spé) ; premiers DS. |
+
+## Démonstrations qui manquent
+
+- Théorème de la limite monotone et suites adjacentes (sup, L1)
+- Théorème de la bijection continue (sup, L1)
+- Théorème de Darboux : une dérivée vérifie la propriété des valeurs intermédiaires (L1, L2)
+- Convergence des sommes de Riemann (sup, L1)
+- Formule de Leibniz pour la dérivée n-ième d'un produit (sup, L1)
+- Déterminant de Vandermonde (sup, L1)
+- Non-dénombrabilité de ℝ : l'argument diagonal de Cantor (L1, L2)
+- Théorème de Cantor-Bernstein (L1, L2)
+- Inégalités de Hölder et de Minkowski (L2, L3)
+- Critère d'Eisenstein (L2, L3)
+- Théorème de Cauchy sur les groupes finis (L2, L3)
+- Théorème de Liouville et principe du maximum (L3, analyse complexe)
+- Inégalités de Markov et de Bienaymé-Tchebychev (spé, L2) : vérifier d'abord la loi faible des grands nombres, qui les utilise
+
+## Déjà traités ailleurs : ne pas en faire une page
+
+- Intégrales de Wallis : dans la formule de Stirling.
+- Formulaires (DL, séries entières, intégrales généralisées, lois usuelles, nombres complexes) :
+  dans les fiches du chapitre (voir `RETIRED` dans `backend/courses/sources.py`).

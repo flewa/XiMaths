@@ -39,3 +39,21 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+
+  # Routine SEO (seo/PROCEDURE.md) : ses scripts, les calculs des textes refaits par la
+  # machine (seo/verifications/), et les règles des textes ajoutés ou changés par la PR.
+  seo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install "sympy>=1.13,<2"
+      - run: python -m unittest discover -s seo/tests
+      - run: python seo/verifier.py
+      - name: Règles des textes ajoutés ou changés
+        if: github.event_name == 'pull_request'
+        run: python seo/controle.py --base origin/${{ github.base_ref }}

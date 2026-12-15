@@ -53,8 +53,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const note = await fetchCourseNote(slug).catch(nullOnError);
   if (!note) return { title: "Rappels de cours" };
   const cycle = cycleOf(note);
-  const title = `${noteHeading(note)} (${note.programs})`;
-  const description = describeNote(note, cycle.short);
+  // Titre et résumé choisis pour Google quand le texte en a (en-tête titre_seo, description).
+  const title = note.seo_title || `${noteHeading(note)} (${note.programs})`;
+  const description = note.description || describeNote(note, cycle.short);
   const english = englishVersionOf(note.slug);
   return {
     title,

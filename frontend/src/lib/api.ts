@@ -502,6 +502,9 @@ export type CourseNote = CourseNoteSummary & {
   /** Markdown et LaTeX. */
   body: string;
   published_at: string | null;
+  /** Titre et résumé pour les moteurs de recherche ; vides, le site les compose. */
+  seo_title: string;
+  description: string;
 };
 
 /** Données publiques, lues sans cookie de session. */

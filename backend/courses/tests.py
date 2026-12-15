@@ -78,6 +78,18 @@ class SourceTests(TestCase):
         with self.assertRaisesMessage(ValueError, "réservé aux démonstrations"):
             source(PROOF, slug="lemme-des-noyaux")
 
+    def test_search_engines_may_get_their_own_title_and_summary(self):
+        header = "notion: series-entieres\ntitre_seo: Séries entières : cours et rayon de convergence\ndescription: Résumé.\n"
+        note = source(NOTE.replace("notion: series-entieres\n", header))
+        self.assertEqual((note.seo_title, note.description), ("Séries entières : cours et rayon de convergence", "Résumé."))
+        # Sans eux, l'empreinte des textes déjà importés ne change pas.
+        self.assertNotEqual(note.digest, source().digest)
+        self.assertEqual(source().digest, source(NOTE).digest)
+        with self.assertRaisesMessage(ValueError, "titre_seo"):
+            source(NOTE.replace("notion: series-entieres\n", "notion: series-entieres\ntitre_seo: " + "x" * 71 + "\n"))
+        with self.assertRaisesMessage(ValueError, "description"):
+            source(NOTE.replace("notion: series-entieres\n", "notion: series-entieres\ndescription: " + "x" * 201 + "\n"))
+
     def test_two_files_with_the_same_name_are_refused(self):
         with tempfile.TemporaryDirectory() as directory:
             for cycle in ("sup", "spe"):
@@ -155,6 +167,15 @@ class ImportTests(TestCase):
         self.assertTrue(note.published)
         self.assertEqual(note.position, 4)
 
+    def test_a_new_search_title_keeps_the_note_published(self):
+        import_sources([source()])
+        CourseNote.objects.update(published_at="2026-11-01T10:00:00Z")
+        header = "notion: series-entieres\ntitre_seo: Séries entières : rayon de convergence\ndescription: Le cours.\n"
+        self.assertEqual(import_sources([source(NOTE.replace("notion: series-entieres\n", header))]), (0, 1, 0))
+        note = CourseNote.objects.get()
+        self.assertTrue(note.published)
+        self.assertEqual((note.seo_title, note.description), ("Séries entières : rayon de convergence", "Le cours."))
+
     def test_an_unknown_topic_stops_the_import(self):
         with self.assertRaisesMessage(ValueError, "inconnues"):
             import_sources([source(NOTE.replace("notion: series-entieres", "notion: alchimie"))])
@@ -185,7 +206,9 @@ class ApiTests(TestCase):
         self.client.force_login(self.admin)
         listed = self.client.get("/api/course-notes").json()
         self.assertEqual([(note["slug"], note["published"]) for note in listed], [("polynomes", False), ("series-entieres", False)])
-        self.assertIn("Rayon de convergence", self.client.get("/api/course-notes/series-entieres").json()["body"])
+        detail = self.client.get("/api/course-notes/series-entieres").json()
+        self.assertIn("Rayon de convergence", detail["body"])
+        self.assertEqual((detail["seo_title"], detail["description"]), ("", ""))
         published = self.client.post("/api/course-notes/series-entieres/publish").json()
         self.assertTrue(published["published"])
         self.assertEqual(CourseNote.objects.get(slug="series-entieres").published_by, self.admin)
@@ -266,3 +289,65 @@ class RetiredNotesTests(TestCase):
         self.assertFalse(CourseNote.objects.filter(slug=slug).exists())
         self.assertIn("Retirées (en double) : 1.", out.getvalue())
 
+
+
+class IndexNowTests(TestCase):
+    """Bing est prévenu des textes publiés (IndexNow), en production seulement."""
+
+    def test_the_key_is_published_at_the_root_of_the_site(self):
+        from django.conf import settings
+
+        from .indexnow import KEY
+
+        path = Path(settings.BASE_DIR).parent / "frontend" / "public" / f"{KEY}.txt"
+        self.assertEqual(path.read_text(encoding="utf-8").strip(), KEY)
+
+    def test_nothing_is_sent_outside_production(self):
+        from unittest import mock
+
+        from . import indexnow
+
+        with mock.patch("urllib.request.urlopen") as urlopen:
+            self.assertFalse(indexnow.notify(["/demonstrations/theoreme-de-wilson"]))
+        urlopen.assert_not_called()
+
+    def test_the_engine_gets_the_full_addresses(self):
+        import json
+        from unittest import mock
+
+        from django.test import override_settings
+
+        from . import indexnow
+
+        response = mock.MagicMock(status=202)
+        response.__enter__.return_value = response
+        with override_settings(INDEXNOW_ENABLED=True, FRONTEND_URL="https://ximaths.fr"), mock.patch(
+            "urllib.request.urlopen", return_value=response
+        ) as urlopen:
+            self.assertTrue(indexnow.notify(["/rappels/series-entieres"]))
+        payload = json.loads(urlopen.call_args.args[0].data)
+        self.assertEqual(payload["host"], "ximaths.fr")
+        self.assertEqual(payload["urlList"], ["https://ximaths.fr/rappels/series-entieres"])
+        self.assertEqual(payload["keyLocation"], f"https://ximaths.fr/{indexnow.KEY}.txt")
+
+    def test_a_refusal_never_stops_the_publication(self):
+        from unittest import mock
+
+        from django.test import override_settings
+
+        from . import indexnow
+
+        with override_settings(INDEXNOW_ENABLED=True), mock.patch("urllib.request.urlopen", side_effect=OSError("hors ligne")):
+            with self.assertLogs("courses.indexnow", "WARNING"):
+                self.assertFalse(indexnow.notify(["/rappels/series-entieres"]))
+
+    def test_publishing_a_note_tells_the_engine(self):
+        from unittest import mock
+
+        from . import services
+
+        import_sources([source(PROOF, slug="lemme-des-noyaux", kind="demonstration")])
+        admin = make_user("admin", is_staff=True, email_verified_at="2026-01-01T00:00:00Z")
+        with mock.patch("courses.indexnow.notify_later") as notify_later:
+            services.publish(CourseNote.objects.get(), admin)
+        notify_later.assert_called_once_with(["/demonstrations/lemme-des-noyaux"])
