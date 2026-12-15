@@ -28,25 +28,54 @@ $$
 G(x) = \left( \int_0^x e^{-t^2} \, dt \right)^2, \qquad F(x) = \int_0^1 \frac{e^{-x^2 (1 + t^2)}}{1 + t^2} \, dt.
 $$
 
-**Dérivée de $G$.** La fonction $t \mapsto e^{-t^2}$ est continue, donc $x \mapsto \int_0^x e^{-t^2} \, dt$ est de classe $\mathcal{C}^1$, de dérivée $x \mapsto e^{-x^2}$. Ainsi $G'(x) = 2 e^{-x^2} \int_0^x e^{-t^2} \, dt$.
+### Étape 1 : dérivée de $G$
 
-**Dérivée de $F$.** La fonction $h : (x, t) \mapsto \frac{e^{-x^2 (1 + t^2)}}{1 + t^2}$ est continue sur $\R \times [0, 1]$, et sa dérivée partielle $\frac{\partial h}{\partial x}(x, t) = -2x \, e^{-x^2 (1 + t^2)}$ aussi. Pour $|x| \leq a$, on a $\left| \frac{\partial h}{\partial x}(x, t) \right| \leq 2a$, fonction intégrable sur le segment $[0, 1]$. Le théorème de dérivation sous le signe intégrale montre que $F$ est de classe $\mathcal{C}^1$ sur $\R$, avec
+La fonction $t \mapsto e^{-t^2}$ est continue, donc $x \mapsto \int_0^x e^{-t^2} \, dt$ est de classe $\mathcal{C}^1$, de dérivée $x \mapsto e^{-x^2}$. Ainsi
+
+$$
+G'(x) = 2 e^{-x^2} \int_0^x e^{-t^2} \, dt.
+$$
+
+### Étape 2 : dérivée de $F$
+
+Soit $h(x, t) = \dfrac{e^{-x^2 (1 + t^2)}}{1 + t^2}$.
+
+- $h$ et $\dfrac{\partial h}{\partial x}(x, t) = -2x \, e^{-x^2 (1 + t^2)}$ sont continues sur $\R \times [0, 1]$.
+- Domination : pour $|x| \leq a$, $\left| \dfrac{\partial h}{\partial x}(x, t) \right| \leq 2a$, fonction intégrable sur le segment $[0, 1]$.
+
+Par le théorème de dérivation sous le signe intégrale, $F$ est de classe $\mathcal{C}^1$ sur $\R$, et
 
 $$
 F'(x) = -2x \, e^{-x^2} \int_0^1 e^{-x^2 t^2} \, dt.
 $$
 
-Pour $x > 0$, le changement de variable $u = xt$ donne $x \int_0^1 e^{-x^2 t^2} \, dt = \int_0^x e^{-u^2} \, du$, donc $F'(x) = -2 e^{-x^2} \int_0^x e^{-u^2} \, du = -G'(x)$. Pour $x = 0$, $F'(0) = 0 = G'(0)$.
-
-**La somme est constante.** Ainsi $(F + G)' = 0$ sur l'intervalle $[0, +\infty[$, et $F + G$ y est constante, égale à
+**Lien avec $G'$.** Pour $x > 0$, le changement de variable $u = xt$ donne
 
 $$
-F(0) + G(0) = \int_0^1 \frac{dt}{1 + t^2} + 0 = \arctan 1 = \frac{\pi}{4}.
+x \int_0^1 e^{-x^2 t^2} \, dt = \int_0^x e^{-u^2} \, du, \qquad \text{donc} \qquad F'(x) = -2 e^{-x^2} \int_0^x e^{-u^2} \, du = -G'(x).
 $$
 
-**Passage à la limite.** Pour $x \geq 0$ et $t \in [0, 1]$, $0 \leq h(x, t) \leq \frac{e^{-x^2}}{1 + t^2}$, donc $0 \leq F(x) \leq \frac{\pi}{4} e^{-x^2}$, et $F(x) \to 0$ quand $x \to +\infty$. Par conséquent $G(x) \to \frac{\pi}{4}$.
+Pour $x = 0$, $F'(0) = 0 = G'(0)$.
 
-La fonction $x \mapsto \int_0^x e^{-t^2} \, dt$ est positive et croissante sur $[0, +\infty[$, et son carré $G$ tend vers $\frac{\pi}{4}$ : elle tend donc vers $\sqrt{\frac{\pi}{4}} = \frac{\sqrt{\pi}}{2}$. L'intégrale converge et vaut $\frac{\sqrt{\pi}}{2}$. Par parité de $t \mapsto e^{-t^2}$, l'intégrale sur $\R$ vaut $\sqrt{\pi}$.
+### Étape 3 : la somme est constante
+
+$(F + G)' = 0$ sur l'intervalle $[0, +\infty[$, donc $F + G$ y est constante :
+
+$$
+\forall x \geq 0, \quad F(x) + G(x) = F(0) + G(0) = \int_0^1 \frac{dt}{1 + t^2} + 0 = \arctan 1 = \frac{\pi}{4}.
+$$
+
+### Étape 4 : passage à la limite
+
+Pour $x \geq 0$ et $t \in [0, 1]$, $0 \leq h(x, t) \leq \dfrac{e^{-x^2}}{1 + t^2}$, donc
+
+$$
+0 \leq F(x) \leq \frac{\pi}{4} e^{-x^2} \xrightarrow[x \to +\infty]{} 0, \qquad \text{d'où} \qquad G(x) \xrightarrow[x \to +\infty]{} \frac{\pi}{4}.
+$$
+
+La fonction $x \mapsto \int_0^x e^{-t^2} \, dt$ est positive et croissante sur $[0, +\infty[$, et son carré $G$ tend vers $\frac{\pi}{4}$ : elle tend donc vers $\sqrt{\frac{\pi}{4}} = \frac{\sqrt{\pi}}{2}$.
+
+L'intégrale converge et vaut $\frac{\sqrt{\pi}}{2}$. Par parité de $t \mapsto e^{-t^2}$, l'intégrale sur $\R$ vaut $\sqrt{\pi}$.
 
 ## Remarques
 

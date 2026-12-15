@@ -23,9 +23,9 @@ export default async function ArticlesPage() {
     return <ApiUnavailable />;
   }
   const { articles, me } = data;
-  // Rien de publié, et pas de l'équipe : la page n'existe pas encore pour ce visiteur.
-  if (articles.length === 0) notFound();
   const review = me?.is_staff ?? false;
+  // Aucun article visible et pas de l'équipe : la page n'existe pas encore pour ce visiteur.
+  if (articles.length === 0 && !review) notFound();
   const drafts = articles.filter((article) => !article.published).length;
 
   return (
@@ -38,6 +38,13 @@ export default async function ArticlesPage() {
         <p className="mt-6 rounded-lg bg-accent-soft px-3 py-2 text-sm text-accent-text">
           {drafts} {drafts > 1 ? "articles en brouillon, visibles" : "article en brouillon, visible"} de
           l&apos;équipe seulement. Ouvre-les, relis-les, puis publie-les depuis leur page.
+        </p>
+      )}
+
+      {articles.length === 0 && (
+        <p className="mt-6 rounded-lg bg-surface-card px-3 py-2 text-sm text-body">
+          Aucun article pour l&apos;instant. Les prochains arriveront ici en brouillon, visibles de l&apos;équipe
+          seulement ; les visiteurs verront cette page dès le premier article publié.
         </p>
       )}
 

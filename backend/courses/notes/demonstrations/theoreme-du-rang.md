@@ -22,13 +22,31 @@ Ce que $u$ « écrase » est le noyau. Sur un supplémentaire du noyau, $u$ ne p
 
 ## Démonstration
 
-Comme $E$ est de dimension finie, le sous-espace $\operatorname{Ker} u$ admet un supplémentaire $S$ : $E = \operatorname{Ker} u \oplus S$, d'où $\dim E = \dim \operatorname{Ker} u + \dim S$. Soit $v : S \to \operatorname{Im} u$ la restriction de $u$ à $S$, à l'arrivée dans $\operatorname{Im} u$ ; elle est linéaire.
+Comme $E$ est de dimension finie, $\operatorname{Ker} u$ admet un supplémentaire $S$ :
 
-*$v$ est injective.* Si $x \in S$ et $v(x) = u(x) = 0$, alors $x \in \operatorname{Ker} u \cap S = \{0\}$.
+$$
+E = \operatorname{Ker} u \oplus S, \qquad \text{d'où} \qquad \dim E = \dim \operatorname{Ker} u + \dim S.
+$$
 
-*$v$ est surjective.* Soit $y \in \operatorname{Im} u$ : $y = u(x)$ avec $x \in E$. On décompose $x = k + s$ avec $k \in \operatorname{Ker} u$ et $s \in S$. Alors $y = u(k) + u(s) = u(s) = v(s)$.
+Soit $v : S \to \operatorname{Im} u$ la restriction de $u$ à $S$, à l'arrivée dans $\operatorname{Im} u$ ; elle est linéaire.
 
-Ainsi $v$ est un isomorphisme de $S$ sur $\operatorname{Im} u$. En particulier $\operatorname{Im} u$ est de dimension finie, et $\operatorname{rg} u = \dim \operatorname{Im} u = \dim S = \dim E - \dim \operatorname{Ker} u$.
+**$v$ est injective.** Soit $x \in S$ tel que $v(x) = 0$. Alors $u(x) = 0$, donc
+
+$$
+x \in \operatorname{Ker} u \cap S = \{0\}.
+$$
+
+**$v$ est surjective.** Soit $y \in \operatorname{Im} u$ : $y = u(x)$ avec $x \in E$. On décompose $x = k + s$, avec $k \in \operatorname{Ker} u$ et $s \in S$. Alors
+
+$$
+y = u(k) + u(s) = u(s) = v(s).
+$$
+
+**Conclusion.** $v$ est un isomorphisme de $S$ sur $\operatorname{Im} u$. En particulier, $\operatorname{Im} u$ est de dimension finie, et
+
+$$
+\operatorname{rg} u = \dim \operatorname{Im} u = \dim S = \dim E - \dim \operatorname{Ker} u.
+$$
 
 ## Remarques
 
@@ -36,3 +54,5 @@ Ainsi $v$ est un isomorphisme de $S$ sur $\operatorname{Im} u$. En particulier $
 - **Caractérisation des isomorphismes.** Si $\dim E = \dim F$ est finie, alors $u$ injective $\iff$ $u$ surjective $\iff$ $u$ bijective. Pour une matrice carrée, il suffit d'un inverse à gauche (ou à droite) pour qu'elle soit inversible.
 - **C'est faux en dimension infinie.** Sur $\K[X]$, la dérivation $P \mapsto P'$ est surjective mais pas injective, et $P \mapsto XP$ est injective mais pas surjective.
 - Le théorème du rang ne dit pas que $\operatorname{Ker} u$ et $\operatorname{Im} u$ sont supplémentaires quand $F = E$ : pour $u : (x, y) \mapsto (y, 0)$ sur $\R^2$, on a $\operatorname{Ker} u = \operatorname{Im} u = \R \times \{0\}$.
+
+Voir aussi : [Espaces vectoriels et applications linéaires](/rappels/applications-lineaires) et [Matrices](/rappels/calcul-matriciel).

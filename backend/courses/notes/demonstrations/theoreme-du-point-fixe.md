@@ -25,17 +25,43 @@ Les pas $x_{n+1} - x_n$ décroissent au moins comme une suite géométrique de r
 
 ## Démonstration
 
-**Existence.** Par récurrence, $\|x_{n+1} - x_n\| = \|f(x_n) - f(x_{n-1})\| \leq k \|x_n - x_{n-1}\|$, donc
+Soient $x_0 \in F$ et $(x_n)$ la suite définie par $x_{n+1} = f(x_n)$ ; elle reste dans $F$, puisque $f(F) \subset F$.
+
+### Étape 1 : existence
+
+**Les pas décroissent géométriquement.** Pour $n \geq 1$,
 
 $$
-\|x_{n+1} - x_n\| \leq k^n \|x_1 - x_0\| \qquad \text{pour tout } n \in \N.
+\|x_{n+1} - x_n\| = \|f(x_n) - f(x_{n-1})\| \leq k \|x_n - x_{n-1}\|,
 $$
 
-La série $\sum (x_{n+1} - x_n)$ converge donc absolument (comparaison avec une série géométrique, $0 \leq k < 1$). Dans un espace de dimension finie, une série absolument convergente converge : la suite de ses sommes partielles, $x_n - x_0$, converge, donc $(x_n)$ converge vers un certain $\ell \in E$. Comme $F$ est fermé et que tous les $x_n$ sont dans $F$, on a $\ell \in F$. Enfin, $f$ est lipschitzienne donc continue, et en passant à la limite dans $x_{n+1} = f(x_n)$, on obtient $\ell = f(\ell)$.
+donc, par récurrence :
 
-**Unicité.** Si $\ell$ et $\ell'$ sont deux points fixes, $\|\ell - \ell'\| = \|f(\ell) - f(\ell')\| \leq k \|\ell - \ell'\|$, donc $(1 - k) \|\ell - \ell'\| \leq 0$, et $\ell = \ell'$ car $k < 1$.
+$$
+\forall n \in \N, \quad \|x_{n+1} - x_n\| \leq k^n \|x_1 - x_0\|.
+$$
 
-**Vitesse.** Pour $n \in \N$, $\ell - x_n = \sum_{p=n}^{+\infty} (x_{p+1} - x_p)$, donc
+**La suite converge.**
+
+- La série $\sum (x_{n+1} - x_n)$ converge absolument, par comparaison avec une série géométrique ($0 \leq k < 1$).
+- Dans un espace de dimension finie, une série absolument convergente converge : la suite de ses sommes partielles, $x_n - x_0$, converge, donc $(x_n)$ converge vers un certain $\ell \in E$.
+- $F$ est fermé et tous les $x_n$ sont dans $F$ : $\ell \in F$.
+
+**La limite est un point fixe.** $f$ est lipschitzienne, donc continue. En passant à la limite dans $x_{n+1} = f(x_n)$, on obtient $\ell = f(\ell)$.
+
+### Étape 2 : unicité
+
+Si $\ell$ et $\ell'$ sont deux points fixes :
+
+$$
+\|\ell - \ell'\| = \|f(\ell) - f(\ell')\| \leq k \|\ell - \ell'\| \implies (1 - k) \|\ell - \ell'\| \leq 0 \implies \ell = \ell',
+$$
+
+car $k < 1$.
+
+### Étape 3 : vitesse
+
+Pour $n \in \N$, $\ell - x_n = \sum_{p=n}^{+\infty} (x_{p+1} - x_p)$, donc
 
 $$
 \|x_n - \ell\| \leq \sum_{p=n}^{+\infty} \|x_{p+1} - x_p\| \leq \|x_1 - x_0\| \sum_{p=n}^{+\infty} k^p = \frac{k^n}{1 - k} \, \|x_1 - x_0\|.
@@ -48,3 +74,5 @@ $$
   - $F$ fermé : $x \mapsto \frac{x}{2}$ est contractante de $]0, 1]$ dans $]0, 1]$, sans point fixe dans $]0, 1]$.
 - **En pratique**, pour une fonction réelle dérivable sur un intervalle fermé stable $I$, on obtient $k$ en majorant $|f'|$ par une constante $k < 1$ sur $I$ (inégalité des accroissements finis). Exemple : $\cos$ envoie $[0, 1]$ dans $[\cos 1, 1] \subset [0, 1]$ et $|\cos'| = |\sin| \leq \sin 1 < 1$ sur $[0, 1]$ ; l'équation $\cos x = x$ a donc une unique solution dans $[0, 1]$, limite de toute suite $x_{n+1} = \cos x_n$ issue de $[0, 1]$.
 - **Applications.** Le théorème de Cauchy-Lipschitz et le théorème d'inversion locale se démontrent avec ce théorème, dans un espace de fonctions de dimension infinie mais complet.
+
+Voir aussi : [Théorème de Rolle et égalité des accroissements finis](/demonstrations/theoreme-de-rolle-et-accroissements-finis) et [Espaces vectoriels normés](/rappels/espaces-vectoriels-normes).

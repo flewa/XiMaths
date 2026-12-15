@@ -18,25 +18,55 @@ Pour $\alpha > 0$, la fonction $t \mapsto \frac{1}{t^\alpha}$ décroît : chaque
 
 ## Démonstration
 
-**Cas $\alpha \leq 0$.** Le terme général $\frac{1}{n^\alpha} = n^{-\alpha}$ vaut $1$ ou tend vers $+\infty$ : il ne tend pas vers $0$, et la série diverge grossièrement.
+On note $S_n = \sum_{k=1}^{n} \frac{1}{k^\alpha}$.
 
-**Encadrement, pour $\alpha > 0$.** La fonction $f : t \mapsto t^{-\alpha}$ est décroissante sur $]0, +\infty[$. Pour $k \geq 1$ et $t \in [k, k+1]$, $f(k+1) \leq f(t) \leq f(k)$ ; en intégrant sur $[k, k+1]$ :
+### Cas $\alpha \leq 0$
+
+Le terme général $\frac{1}{n^\alpha} = n^{-\alpha}$ vaut $1$ ou tend vers $+\infty$ : il ne tend pas vers $0$, et la série diverge grossièrement.
+
+### Encadrement par une intégrale, pour $\alpha > 0$
+
+La fonction $f : t \mapsto t^{-\alpha}$ est décroissante sur $]0, +\infty[$. Pour $k \geq 1$ et $t \in [k, k+1]$, $f(k+1) \leq f(t) \leq f(k)$ ; en intégrant sur $[k, k+1]$ :
 
 $$
 \frac{1}{(k+1)^\alpha} \leq \int_k^{k+1} \frac{dt}{t^\alpha} \leq \frac{1}{k^\alpha}.
 $$
 
-On somme la seconde inégalité pour $k$ de $1$ à $n$, et la première pour $k$ de $1$ à $n - 1$. Avec $S_n = \sum_{k=1}^{n} \frac{1}{k^\alpha}$ :
+On somme la seconde inégalité pour $k$ de $1$ à $n$, et la première pour $k$ de $1$ à $n - 1$ :
 
 $$
 \int_1^{n+1} \frac{dt}{t^\alpha} \leq S_n \leq 1 + \int_1^{n} \frac{dt}{t^\alpha}. \qquad (1)
 $$
 
-**Cas $0 < \alpha \leq 1$.** Si $\alpha = 1$, le minorant vaut $\ln(n+1)$ ; si $\alpha < 1$, il vaut $\frac{(n+1)^{1-\alpha} - 1}{1 - \alpha}$. Dans les deux cas, il tend vers $+\infty$, donc $S_n \to +\infty$ : la série diverge.
+### Cas $0 < \alpha \leq 1$
 
-**Cas $\alpha > 1$.** Le majorant vaut $1 + \frac{1 - n^{1-\alpha}}{\alpha - 1} \leq 1 + \frac{1}{\alpha - 1}$. La suite $(S_n)$ est croissante (les termes sont positifs) et majorée, donc elle converge : la série converge.
+Le minorant de $(1)$ vaut
 
-**Équivalent de $H_n$.** Pour $\alpha = 1$, l'encadrement $(1)$ s'écrit $\ln(n+1) \leq H_n \leq 1 + \ln n$. En divisant par $\ln n$ pour $n \geq 2$, les deux bornes tendent vers $1$, puisque $\ln(n+1) = \ln n + \ln\left( 1 + \frac{1}{n} \right)$. Donc $H_n \sim \ln n$.
+$$
+\int_1^{n+1} \frac{dt}{t^\alpha} = \begin{cases} \ln(n+1) & \text{si } \alpha = 1, \\[1ex] \dfrac{(n+1)^{1-\alpha} - 1}{1 - \alpha} & \text{si } \alpha < 1. \end{cases}
+$$
+
+Dans les deux cas, il tend vers $+\infty$, donc $S_n \to +\infty$ : la série diverge.
+
+### Cas $\alpha > 1$
+
+Le majorant de $(1)$ vérifie
+
+$$
+1 + \int_1^{n} \frac{dt}{t^\alpha} = 1 + \frac{1 - n^{1-\alpha}}{\alpha - 1} \leq 1 + \frac{1}{\alpha - 1}.
+$$
+
+La suite $(S_n)$ est croissante (les termes sont positifs) et majorée : elle converge, et la série converge.
+
+### Équivalent de $H_n$
+
+Pour $\alpha = 1$, l'encadrement $(1)$ s'écrit
+
+$$
+\ln(n+1) \leq H_n \leq 1 + \ln n.
+$$
+
+On divise par $\ln n$, pour $n \geq 2$. Comme $\ln(n+1) = \ln n + \ln\left( 1 + \frac{1}{n} \right)$, les deux bornes tendent vers $1$. Donc $H_n \sim \ln n$.
 
 ## Remarques
 

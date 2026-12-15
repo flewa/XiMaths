@@ -18,15 +18,43 @@ On montre d'abord que **toute** suite réelle a une sous-suite monotone, en rega
 
 ## Démonstration
 
-Soit $(u_n)$ une suite réelle. On dit que l'indice $n$ est un **pic** si $u_n \geq u_m$ pour tout $m > n$ : aucun terme ultérieur ne dépasse $u_n$.
+Soit $(u_n)$ une suite réelle. On dit que l'indice $n$ est un **pic** si
 
-**Premier cas : il y a une infinité de pics.** On les range dans l'ordre croissant, $n_0 < n_1 < n_2 < \cdots$. Comme $n_k$ est un pic et $n_{k+1} > n_k$, on a $u_{n_k} \geq u_{n_{k+1}}$ : la sous-suite $(u_{n_k})$ est décroissante.
+$$
+\forall m > n, \quad u_n \geq u_m :
+$$
 
-**Second cas : il n'y a qu'un nombre fini de pics.** Il existe alors un indice $N$ au-delà duquel aucun indice n'est un pic. On pose $n_0 = N$. Comme $n_0$ n'est pas un pic, il existe $n_1 > n_0$ tel que $u_{n_1} > u_{n_0}$. Comme $n_1 > N$ n'est pas un pic non plus, il existe $n_2 > n_1$ tel que $u_{n_2} > u_{n_1}$, et ainsi de suite : on construit par récurrence une suite d'indices strictement croissante $(n_k)$ telle que $(u_{n_k})$ soit strictement croissante.
+aucun terme ultérieur ne dépasse $u_n$.
 
-Dans les deux cas, $(u_n)$ a une sous-suite monotone. Si $(u_n)$ est bornée, cette sous-suite est monotone et bornée, donc convergente par le théorème de la limite monotone (qui repose sur l'existence de la borne supérieure dans $\R$).
+### Étape 1 : une sous-suite monotone
 
-**Extension à $\C$ et à $\R^n$.** Soit $(z_n)$ une suite bornée de $\C$. Les suites $(\operatorname{Re} z_n)$ et $(\operatorname{Im} z_n)$ sont bornées. On extrait de la première une sous-suite convergente $(\operatorname{Re} z_{\varphi(n)})$, puis de $(\operatorname{Im} z_{\varphi(n)})$ une sous-suite convergente $(\operatorname{Im} z_{\varphi(\psi(n))})$. Alors $(z_{\varphi(\psi(n))})$ converge, car ses deux parties convergent. On procède de même coordonnée par coordonnée dans $\R^n$ ; toutes les normes y étant équivalentes, le résultat vaut pour chacune.
+**Premier cas : une infinité de pics.** On les range dans l'ordre croissant, $n_0 < n_1 < n_2 < \cdots$. Comme $n_k$ est un pic et $n_{k+1} > n_k$ :
+
+$$
+u_{n_k} \geq u_{n_{k+1}} :
+$$
+
+la sous-suite $(u_{n_k})$ est décroissante.
+
+**Second cas : un nombre fini de pics.** Il existe un indice $N$ au-delà duquel aucun indice n'est un pic. On pose $n_0 = N$.
+
+- $n_0$ n'est pas un pic : il existe $n_1 > n_0$ tel que $u_{n_1} > u_{n_0}$.
+- $n_1 > N$ n'est pas un pic : il existe $n_2 > n_1$ tel que $u_{n_2} > u_{n_1}$.
+- Et ainsi de suite : on construit par récurrence une suite d'indices strictement croissante $(n_k)$ telle que $(u_{n_k})$ soit strictement croissante.
+
+### Étape 2 : convergence
+
+Dans les deux cas, $(u_n)$ a une sous-suite monotone. Si $(u_n)$ est bornée, cette sous-suite est monotone et bornée, donc convergente par le théorème de la limite monotone, qui repose sur l'existence de la borne supérieure dans $\R$.
+
+### Extension à $\C$ et à $\R^n$
+
+Soit $(z_n)$ une suite bornée de $\C$ ; les suites $(\operatorname{Re} z_n)$ et $(\operatorname{Im} z_n)$ sont bornées.
+
+- On extrait de la première une sous-suite convergente $(\operatorname{Re} z_{\varphi(n)})$.
+- On extrait de $(\operatorname{Im} z_{\varphi(n)})$ une sous-suite convergente $(\operatorname{Im} z_{\varphi(\psi(n))})$.
+- Alors $(z_{\varphi(\psi(n))})$ converge, car ses deux parties convergent.
+
+On procède de même coordonnée par coordonnée dans $\R^n$ ; toutes les normes y étant équivalentes, le résultat vaut pour chacune.
 
 ## Remarques
 
@@ -34,3 +62,5 @@ Dans les deux cas, $(u_n)$ a une sous-suite monotone. Si $(u_n)$ est bornée, ce
 - Le théorème est faux dans $\Q$ : les approximations décimales de $\sqrt{2}$ forment une suite bornée de rationnels sans sous-suite convergente dans $\Q$. Il repose sur la **complétude** de $\R$.
 - Il est faux en dimension infinie : dans $\ell^2$, la suite $(e_n)$ des vecteurs de base est bornée, mais $\|e_n - e_m\| = \sqrt{2}$ pour $n \neq m$, donc aucune sous-suite n'est de Cauchy.
 - Conséquence : une suite bornée qui n'a qu'une seule valeur d'adhérence converge vers elle.
+
+Voir aussi : [Nombres réels et suites numériques](/rappels/suites-numeriques) et [Fonctions continues sur un segment : bornes atteintes et théorème de Heine](/demonstrations/bornes-atteintes-et-theoreme-de-heine).
