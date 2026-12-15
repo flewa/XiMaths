@@ -480,12 +480,12 @@ export type SitemapEntry = { id: number; updated_at: string };
 /** Place d'une démonstration par rapport au programme de MP ; vide pour une fiche. */
 export type ProofStatus = "" | "au-programme" | "preuve-hors-programme" | "hors-programme";
 
-/** Fiche de rappels de cours de prépa, ou démonstration d'un théorème. Non publiée, seule
- * l'équipe la voit. */
+/** Fiche de rappels de cours de prépa, démonstration d'un théorème, ou article (les textes
+ * ajoutés par la routine SEO). Non publié, seule l'équipe le voit. */
 export type CourseNoteSummary = {
   slug: string;
   title: string;
-  kind: "fiche" | "demonstration";
+  kind: "fiche" | "demonstration" | "article";
   status: ProofStatus;
   cycle: "sup" | "spe" | "lic";
   /** Filières dont le programme couvre la fiche, par exemple « MP, PSI ». */
@@ -517,14 +517,15 @@ async function getPublic<T>(path: string): Promise<T> {
 /** Ce que liste le plan du site : exercices publiés, niveaux, chapitres et rappels de cours
  * publiés (lus sans session : jamais les brouillons). */
 export async function fetchSitemap() {
-  const [exercises, levels, topics, courseNotes, demonstrations] = await Promise.all([
+  const [exercises, levels, topics, courseNotes, demonstrations, articles] = await Promise.all([
     getPublic<SitemapEntry[]>("/sitemap"),
     getPublic<Level[]>("/levels"),
     getPublic<Topic[]>("/topics"),
     getPublic<CourseNoteSummary[]>("/course-notes"),
     getPublic<CourseNoteSummary[]>("/course-notes?kind=demonstration"),
+    getPublic<CourseNoteSummary[]>("/course-notes?kind=article"),
   ]);
-  return { exercises, levels, topics, courseNotes, demonstrations };
+  return { exercises, levels, topics, courseNotes, demonstrations, articles };
 }
 
 /** Rappels de cours (ou démonstrations) visibles du visiteur : publiés, plus les brouillons
@@ -539,6 +540,10 @@ export async function fetchCourseNotes(topic?: string, kind: CourseNoteSummary["
 
 export function fetchDemonstrations(topic?: string) {
   return fetchCourseNotes(topic, "demonstration");
+}
+
+export function fetchArticles(topic?: string) {
+  return fetchCourseNotes(topic, "article");
 }
 
 export function fetchCourseNote(slug: string) {

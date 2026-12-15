@@ -18,9 +18,20 @@ export function demonstrationPath(slug: string) {
   return `/demonstrations/${slug}`;
 }
 
-/** L'adresse d'un texte de cours selon sa nature : fiche de rappels ou démonstration. */
+export function articlePath(slug: string) {
+  return `/articles/${slug}`;
+}
+
+/** L'adresse d'un texte de cours selon sa nature : fiche de rappels, démonstration ou article. */
 export function notePath(note: Pick<CourseNoteSummary, "slug" | "kind">) {
-  return note.kind === "demonstration" ? demonstrationPath(note.slug) : courseNotePath(note.slug);
+  if (note.kind === "demonstration") return demonstrationPath(note.slug);
+  if (note.kind === "article") return articlePath(note.slug);
+  return courseNotePath(note.slug);
+}
+
+/** Les articles, du plus récent au plus ancien : leur numéro (« ordre ») croît avec le temps. */
+export function newestFirst<T extends Pick<CourseNoteSummary, "position">>(articles: T[]) {
+  return [...articles].sort((a, b) => b.position - a.position);
 }
 
 /** Place d'une démonstration par rapport au programme de prépa (MPSI, MP), telle qu'on
@@ -133,7 +144,13 @@ export function aboutTopics<T extends Pick<CourseNoteSummary, "topic">>(notes: T
   return slugs.flatMap((slug) => notes.filter((note) => note.topic === slug));
 }
 
-/** Données schema.org d'une fiche ou d'une démonstration : ce qu'elle enseigne, à quel niveau. */
+const RESOURCE_TYPES: Record<CourseNoteSummary["kind"], string> = {
+  fiche: "Résumé de cours",
+  demonstration: "Démonstration",
+  article: "Article",
+};
+
+/** Données schema.org d'une fiche, d'une démonstration ou d'un article : ce qu'il enseigne, à quel niveau. */
 export function noteData(
   note: Pick<CourseNoteSummary, "title" | "kind" | "programs" | "topic" | "topic_name" | "updated_at"> & {
     published_at?: string | null;
@@ -147,7 +164,7 @@ export function noteData(
     description,
     url: `${siteUrl}${url}`,
     inLanguage: "fr",
-    learningResourceType: note.kind === "demonstration" ? "Démonstration" : "Résumé de cours",
+    learningResourceType: RESOURCE_TYPES[note.kind],
     educationalLevel: programList(note),
     ...(note.topic_name ? { about: { "@type": "Thing", name: note.topic_name, ...(topicUrl ? { url: topicUrl } : {}) } } : {}),
     isAccessibleForFree: true,

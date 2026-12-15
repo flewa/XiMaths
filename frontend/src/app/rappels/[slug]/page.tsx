@@ -11,15 +11,26 @@ import { Outline } from "@/components/Outline";
 import { PdfLink } from "@/components/PdfLink";
 import { PracticeInvite, practiceLabel } from "@/components/PracticeInvite";
 import { PrintSource } from "@/components/PrintSource";
-import { fetchCourseNote, fetchCourseNotes, fetchDemonstrations, fetchMe, fetchTopics, nullOnError } from "@/lib/api";
 import {
+  fetchArticles,
+  fetchCourseNote,
+  fetchCourseNotes,
+  fetchDemonstrations,
+  fetchMe,
+  fetchTopics,
+  nullOnError,
+} from "@/lib/api";
+import {
+  articlePath,
   courseNotePath,
   cycleOf,
   demonstrationPath,
   frenchSpacing,
   isFormulaSheet,
   neighbours,
+  newestFirst,
   noteData,
+  notePath,
   outline,
 } from "@/lib/course-notes";
 import { englishVersionOf } from "@/lib/english-notes";
@@ -82,17 +93,19 @@ export default async function CourseNotePage({ params }: Props) {
       fetchTopics(),
     ]);
     if (!note) notFound();
-    // Une démonstration a sa propre adresse.
-    if (note.kind === "demonstration") permanentRedirect(demonstrationPath(note.slug));
-    // Les démonstrations du même chapitre, pour aller plus loin que le rappel.
-    const proofs = note.topic ? await fetchDemonstrations(note.topic) : [];
+    // Une démonstration ou un article a sa propre adresse.
+    if (note.kind !== "fiche") permanentRedirect(notePath(note));
+    // Les démonstrations et les articles du même chapitre, pour aller plus loin que le rappel.
+    const [proofs, articles] = note.topic
+      ? await Promise.all([fetchDemonstrations(note.topic), fetchArticles(note.topic).then(newestFirst)])
+      : [[], []];
     const exercises = topics.find((topic) => topic.slug === note.topic)?.exercises ?? 0;
-    data = { note, notes, me, proofs, exercises };
+    data = { note, notes, me, proofs, articles, exercises };
   } catch (error) {
     logApiError(error);
     return <ApiUnavailable />;
   }
-  const { note, notes, me, proofs, exercises } = data;
+  const { note, notes, me, proofs, articles, exercises } = data;
   // Un visiteur voit l'invitation à s'entraîner ; un membre, le simple lien.
   const invite = !me && exercises > 0;
   const cycle = cycleOf(note);
@@ -162,7 +175,7 @@ export default async function CourseNotePage({ params }: Props) {
       {note.topic && note.topic_name && invite && (
         <PracticeInvite topic={note.topic} topicName={note.topic_name} exercises={exercises} slug={note.slug} />
       )}
-      {note.topic && note.topic_name && (!invite || proofs.length > 0) && (
+      {note.topic && note.topic_name && (!invite || proofs.length > 0 || articles.length > 0) && (
         <div className={`${invite ? "mt-4" : "mt-10"} space-y-2 rounded-xl bg-surface-soft px-5 py-4`}>
           {!invite && (
             <p>
@@ -175,6 +188,13 @@ export default async function CourseNotePage({ params }: Props) {
             <p key={proof.slug}>
               <Link href={demonstrationPath(proof.slug)} className="font-medium text-ink underline underline-offset-4">
                 Démonstration : {proof.title}
+              </Link>
+            </p>
+          ))}
+          {articles.map((article) => (
+            <p key={article.slug}>
+              <Link href={articlePath(article.slug)} className="font-medium text-ink underline underline-offset-4">
+                Article : {article.title}
               </Link>
             </p>
           ))}

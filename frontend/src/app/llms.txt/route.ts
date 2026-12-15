@@ -39,7 +39,7 @@ export async function GET() {
     ...englishNotes().map((note) => link(note.title, englishPath(note.slug), note.levels)),
   );
   try {
-    const { levels, topics, courseNotes, demonstrations } = await fetchSitemap();
+    const { levels, topics, courseNotes, demonstrations, articles } = await fetchSitemap();
     lines.push("", "## Exercices par niveau", "", ...levels.map((level) => link(level.name, levelPath(level.code))));
     const chapters = topics.filter((topic) => topic.parent === null && topic.exercises > 0);
     lines.push(
@@ -65,6 +65,14 @@ export async function GET() {
         "## Démonstrations",
         "",
         ...demonstrations.map((proof) => link(proof.title, `/demonstrations/${proof.slug}`, proof.programs)),
+      );
+    }
+    if (articles.length > 0) {
+      lines.push(
+        "",
+        "## Articles",
+        "",
+        ...articles.map((article) => link(article.title, `/articles/${article.slug}`, article.programs)),
       );
     }
   } catch {

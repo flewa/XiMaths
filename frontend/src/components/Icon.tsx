@@ -6,6 +6,8 @@ const PATHS = {
   book: <path d="M10 5.5C8.5 4.3 6.3 4 3.5 4.25v11c2.8-.25 5 .05 6.5 1.25 1.5-1.2 3.7-1.5 6.5-1.25v-11C13.7 4 11.5 4.3 10 5.5zm0 0v11" />,
   // Une page et sa coche : un théorème démontré.
   proof: <path d="M5 3.5h10v13H5zM7.5 10.25l1.75 1.75 3.25-3.5" />,
+  // Une page et ses lignes de texte : un article.
+  article: <path d="M5 3.5h10v13H5zM7.5 7h5M7.5 10h5M7.5 13h3" />,
   timer: (
     <>
       <circle cx="10" cy="11" r="6.25" />

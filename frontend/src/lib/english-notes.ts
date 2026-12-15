@@ -8,9 +8,10 @@ import { join } from "node:path";
 export type EnglishNote = {
   slug: string;
   title: string;
-  /** « sheet » : formulaire ou résumé de cours ; « proof » : démonstration. */
-  kind: "sheet" | "proof";
-  /** Slug de la fiche (/rappels/…) ou de la démonstration (/demonstrations/…) française. */
+  /** « sheet » : formulaire ou résumé de cours ; « proof » : démonstration ; « article » : article. */
+  kind: "sheet" | "proof" | "article";
+  /** Slug de la fiche (/rappels/…), de la démonstration (/demonstrations/…) ou de l'article
+   * (/articles/…) français. */
   french: string;
   levels: string;
   description: string;
@@ -19,6 +20,8 @@ export type EnglishNote = {
 
 const DIRECTORY = join(process.cwd(), "content/en");
 const FIELDS = ["title", "kind", "french", "levels", "description"] as const;
+// Dans cet ordre sur la page /en.
+const KINDS: EnglishNote["kind"][] = ["sheet", "proof", "article"];
 
 /** Un texte lu depuis son fichier ; Error si l'en-tête est incomplet. */
 export function parseEnglishNote(slug: string, text: string): EnglishNote {
@@ -34,11 +37,11 @@ export function parseEnglishNote(slug: string, text: string): EnglishNote {
   for (const field of FIELDS) {
     if (!fields[field]) throw new Error(`${slug} : il manque « ${field} » dans l'en-tête.`);
   }
-  if (fields.kind !== "sheet" && fields.kind !== "proof") throw new Error(`${slug} : « kind » vaut sheet ou proof.`);
+  if (!KINDS.includes(fields.kind as EnglishNote["kind"])) throw new Error(`${slug} : « kind » vaut sheet, proof ou article.`);
   return {
     slug,
     title: fields.title,
-    kind: fields.kind,
+    kind: fields.kind as EnglishNote["kind"],
     french: fields.french,
     levels: fields.levels,
     description: fields.description,
@@ -46,12 +49,12 @@ export function parseEnglishNote(slug: string, text: string): EnglishNote {
   };
 }
 
-/** Tous les textes anglais : les formulaires, puis les démonstrations, par titre. */
+/** Tous les textes anglais : les formulaires, les démonstrations, puis les articles, par titre. */
 export function englishNotes(): EnglishNote[] {
   return readdirSync(DIRECTORY)
     .filter((name) => name.endsWith(".md"))
     .map((name) => parseEnglishNote(name.slice(0, -3), readFileSync(join(DIRECTORY, name), "utf8")))
-    .sort((a, b) => (a.kind === b.kind ? a.title.localeCompare(b.title, "en") : a.kind === "sheet" ? -1 : 1));
+    .sort((a, b) => KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind) || a.title.localeCompare(b.title, "en"));
 }
 
 export function englishNote(slug: string) {
@@ -64,7 +67,8 @@ export function englishPath(slug: string) {
 
 /** L'adresse de la page française que le texte traduit. */
 export function frenchPathOf(note: Pick<EnglishNote, "kind" | "french">) {
-  return note.kind === "proof" ? `/demonstrations/${note.french}` : `/rappels/${note.french}`;
+  const folder = { sheet: "rappels", proof: "demonstrations", article: "articles" }[note.kind];
+  return `/${folder}/${note.french}`;
 }
 
 /** L'adresse de la version anglaise d'une fiche ou démonstration française, s'il y en a une. */

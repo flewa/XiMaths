@@ -10,7 +10,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   const note = englishNote(slug);
   if (!note) return fallbackCard();
   return ogCard({
-    eyebrow: note.kind === "proof" ? "Proof" : "Formula sheet",
+    eyebrow: { sheet: "Formula sheet", proof: "Proof", article: "Article" }[note.kind],
     title: note.title,
     detail: note.levels,
   });

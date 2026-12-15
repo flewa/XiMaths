@@ -35,7 +35,7 @@ describe("version anglaise des fiches", () => {
 
   it("traduit chacune une fiche ou une démonstration française qui existe, une seule fois", () => {
     for (const note of notes) {
-      const folders = note.kind === "proof" ? ["demonstrations"] : ["sup", "spe", "licence"];
+      const folders = { proof: ["demonstrations"], article: ["articles"], sheet: ["sup", "spe", "licence"] }[note.kind];
       expect(folders.some((folder) => existsSync(join(NOTES, folder, `${note.french}.md`))), note.slug).toBe(true);
     }
     expect(new Set(notes.map((note) => note.french)).size).toBe(notes.length);
@@ -73,7 +73,15 @@ describe("version anglaise des fiches", () => {
     expect(() => parseEnglishNote("x", "---\ntitle: X\n---\nBody")).toThrow(/kind/);
     expect(() =>
       parseEnglishNote("x", "---\ntitle: X\nkind: essay\nfrench: y\nlevels: L1\ndescription: D\n---\nBody"),
-    ).toThrow(/sheet ou proof/);
+    ).toThrow(/sheet, proof ou article/);
+  });
+
+  it("relie un article anglais à l'article français", () => {
+    const note = parseEnglishNote(
+      "pivot-method",
+      "---\ntitle: Pivot method\nkind: article\nfrench: methode-du-pivot\nlevels: L1\ndescription: D\n---\nBody",
+    );
+    expect(frenchPathOf(note)).toBe("/articles/methode-du-pivot");
   });
 
   it("garde un titre qui contient un deux-points", () => {

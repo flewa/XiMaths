@@ -29,7 +29,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     return en ? { alternates: { languages: { fr: `${SITE_URL}${path}`, en: `${SITE_URL}${en}` } } } : {};
   };
   try {
-    const { exercises, levels, topics, courseNotes, demonstrations } = await fetchSitemap();
+    const { exercises, levels, topics, courseNotes, demonstrations, articles } = await fetchSitemap();
     return [
       ...pages,
       // Les pages d'entrée : ce que cherchent les élèves (« exercices MPSI », « exercices de probabilités »).
@@ -54,6 +54,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         url: `${SITE_URL}/demonstrations/${note.slug}`,
         lastModified: note.updated_at,
         ...translated(`/demonstrations/${note.slug}`, note.slug),
+      })),
+      ...(articles.length > 0 ? [{ url: `${SITE_URL}/articles` }] : []),
+      ...articles.map((note) => ({
+        url: `${SITE_URL}/articles/${note.slug}`,
+        lastModified: note.updated_at,
+        ...translated(`/articles/${note.slug}`, note.slug),
       })),
       ...exercises.map((exercise) => ({
         url: `${SITE_URL}/exercices/${exercise.id}`,

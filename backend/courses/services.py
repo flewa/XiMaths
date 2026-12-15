@@ -55,10 +55,12 @@ def retire_notes():
     return deleted
 
 
+FOLDERS = {CourseNote.Kind.DEMONSTRATION: "demonstrations", CourseNote.Kind.ARTICLE: "articles"}
+
+
 def public_path(note):
     """L'adresse du texte sur le site."""
-    folder = "demonstrations" if note.kind == CourseNote.Kind.DEMONSTRATION else "rappels"
-    return f"/{folder}/{note.slug}"
+    return f"/{FOLDERS.get(note.kind, 'rappels')}/{note.slug}"
 
 
 def publish(note, user):

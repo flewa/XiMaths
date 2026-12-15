@@ -36,7 +36,7 @@ class AddressTests(unittest.TestCase):
         self.assertEqual(op.text_for(f"{SITE}/demonstrations/theoreme-de-wilson").name, "theoreme-de-wilson.md")
         self.assertEqual(op.text_for(f"{SITE}/rappels/arithmetique").parent.name, "sup")
         self.assertEqual(op.text_for(f"{SITE}/en/wilson-theorem-proof").parent, op.ENGLISH)
-        for address in ("/", "/exercices/12", "/chapitres/suites", "/demonstrations/inconnue"):
+        for address in ("/", "/exercices/12", "/chapitres/suites", "/demonstrations/inconnue", "/articles/inconnu"):
             self.assertIsNone(op.text_for(f"{SITE}{address}"))
 
     def test_files_map_back_to_their_address(self):
@@ -48,7 +48,17 @@ class AddressTests(unittest.TestCase):
             op.address_for("backend/courses/notes/demonstrations/theoreme-de-wilson.md"),
             f"{SITE}/demonstrations/theoreme-de-wilson",
         )
+        self.assertEqual(
+            op.address_for("backend/courses/notes/articles/methode-du-pivot.md"),
+            f"{SITE}/articles/methode-du-pivot",
+        )
         self.assertIsNone(op.address_for("frontend/src/app/page.tsx"))
+
+    def test_an_article_maps_to_its_file(self):
+        with tempfile.TemporaryDirectory() as directory, mock.patch.object(op, "NOTES", Path(directory)):
+            (Path(directory) / "articles").mkdir()
+            (Path(directory) / "articles" / "methode-du-pivot.md").write_text("---\n---\n")
+            self.assertEqual(op.text_for(f"{SITE}/articles/methode-du-pivot").parent.name, "articles")
 
 
 class CandidateTests(unittest.TestCase):

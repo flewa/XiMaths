@@ -46,6 +46,7 @@ class ControlTests(unittest.TestCase):
         self.directory = tempfile.TemporaryDirectory()
         root = Path(self.directory.name)
         (root / "notes" / "demonstrations").mkdir(parents=True)
+        (root / "notes" / "articles").mkdir()
         (root / "en").mkdir()
         (root / "checks").mkdir()
         self.root = root
@@ -64,6 +65,14 @@ class ControlTests(unittest.TestCase):
         errors, _ = controle.check(path)
         self.assertTrue(any("seo/verifications/theoreme-de-wilson.py" in error for error in errors))
         self.write("checks/theoreme-de-wilson.py", "assert 721 == 7 * 103\n")
+        self.assertEqual(controle.check(path), ([], []))
+
+    def test_an_article_is_checked_like_a_proof(self):
+        article = PROOF.format(extra="").replace("statut: hors-programme\n", "")
+        path = self.write("notes/articles/theoreme-de-wilson.md", article)
+        errors, _ = controle.check(path)
+        self.assertTrue(any("seo/verifications/theoreme-de-wilson.py" in error for error in errors))
+        self.write("checks/theoreme-de-wilson.py", "")
         self.assertEqual(controle.check(path), ([], []))
 
     def test_search_title_and_description_have_bounds(self):

@@ -115,20 +115,29 @@ Section « Titres à réécrire » : bien placés, mais moins de 60 % du taux de
 
 ### 5. Écrire le texte
 
-- Démonstration : `backend/courses/notes/demonstrations/<nom>.md`, en-tête `titre`,
-  `programmes`, `statut`, `ordre` (le suivant), `notion` (une notion du site), puis
-  `## Énoncé`, `## Idée`, `## Démonstration`, `## Remarques`. Fiche : dans `sup/`, `spe/` ou
-  `licence/`.
+- **Un texte neuf de la routine est un article** : `backend/courses/notes/articles/<nom>.md`,
+  servi à `/articles/<nom>`, rangé dans la page Articles (du plus récent au plus ancien) et
+  proposé sur la page de sa notion. Les rubriques Rappels de cours et Démonstrations restent
+  celles de la rédaction : la routine y refait des pages existantes (étapes 2 et 3), elle n'y
+  en ajoute pas. Le propriétaire l'a demandé ; aucune page ne dit comment les articles sont
+  écrits.
+- En-tête d'un article : `titre`, `programmes`, `ordre` (le plus grand numéro des articles,
+  plus un : c'est l'ordre de parution), `notion` (une notion du site, obligatoire), et `statut`
+  seulement si l'article démontre un théorème. Une démonstration garde le plan `## Énoncé`,
+  `## Idée`, `## Démonstration`, `## Remarques` ; une méthode, `## Le problème`, `## La
+  méthode`, `## Exemple corrigé`, `## Pièges`.
 - Conventions françaises : `\ [p]` pour les congruences, `]a, b[`, virgule décimale `0{,}5772`,
   macros du site (`\R`, `\Z`, `\N`, `\K`…). Pas de ligne qui commence par `|`, pas de tableau.
 - Le `statut` (au programme ou non) se vérifie dans les **programmes officiels** des classes
   préparatoires (Bulletin officiel), pas de mémoire.
-- Version anglaise : `frontend/content/en/<nom-anglais>.md` (`title`, `kind`, `french`,
-  `levels`, `description`), sections `## Statement`, `## Idea`, `## Proof`, `## Remarks`,
-  conventions anglaises (`\pmod{n}`, `(a, b)`, point décimal).
+- Version anglaise : `frontend/content/en/<nom-anglais>.md` (`title`, `kind: article`,
+  `french`, `levels`, `description`), sections `## Statement`, `## Idea`, `## Proof`,
+  `## Remarks` pour une démonstration, conventions anglaises (`\pmod{n}`, `(a, b)`, point
+  décimal).
 - Aussi long que la preuve le demande, pas plus. Deux liens au moins vers d'autres pages du
   site (le chapitre d'exercices, les démonstrations voisines).
-- PDF : `cd frontend && npm run fiches-pdf` (une ou deux pages).
+- Pas de PDF pour un article (les PDF sont ceux des fiches et des démonstrations ; après la
+  refonte de l'une d'elles : `cd frontend && npm run fiches-pdf`).
 
 ### 6. Vérifier les maths
 

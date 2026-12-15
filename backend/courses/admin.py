@@ -12,7 +12,7 @@ class CourseNoteAdmin(admin.ModelAdmin):
     readonly_fields = ("slug", "source_hash", "published_at", "published_by", "created_at", "updated_at")
     actions = ["publish", "unpublish"]
 
-    @admin.action(description="Publier les fiches ou démonstrations choisies")
+    @admin.action(description="Publier les fiches, démonstrations ou articles choisis")
     def publish(self, request, queryset):
         for note in queryset:
             services.publish(note, request.user)

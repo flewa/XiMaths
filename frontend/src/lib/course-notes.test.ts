@@ -19,6 +19,7 @@ import {
   frenchSpacing,
   isFormulaSheet,
   neighbours,
+  newestFirst,
   notePath,
   outline,
   programList,
@@ -79,6 +80,18 @@ describe("frenchSpacing", () => {
       "Soit $x \\in \\{ y : y > 0 \\}$\u00a0: alors\u00a0; vrai\u00a0? oui\u00a0!",
     );
     expect(frenchSpacing("> $$\n> a : b\n> $$\nFin :")).toBe("> $$\n> a : b\n> $$\nFin\u00a0:");
+  });
+});
+
+describe("articles", () => {
+  it("ont leur propre adresse", () => {
+    expect(notePath({ slug: "methode-du-pivot", kind: "article" })).toBe("/articles/methode-du-pivot");
+  });
+
+  it("se lisent du plus récent au plus ancien, sans changer la liste reçue", () => {
+    const list = [{ position: 1, slug: "a" }, { position: 3, slug: "c" }, { position: 2, slug: "b" }];
+    expect(newestFirst(list).map((item) => item.slug)).toEqual(["c", "b", "a"]);
+    expect(list.map((item) => item.slug)).toEqual(["a", "c", "b"]);
   });
 });
 

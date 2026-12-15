@@ -15,6 +15,8 @@ export function generateStaticParams() {
   return englishNotes().map((note) => ({ slug: note.slug }));
 }
 
+const KIND_LABELS = { sheet: "Formula sheet", proof: "Proof", article: "Article" } as const;
+
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -40,7 +42,7 @@ export default async function EnglishNotePage({ params }: Props) {
   const { slug } = await params;
   const note = englishNote(slug);
   if (!note) notFound();
-  const section = note.kind === "proof" ? "Proofs" : "Formula sheets";
+  const section = { sheet: "Formula sheets", proof: "Proofs", article: "Articles" }[note.kind];
 
   return (
     <article lang="en" className="print-sheet">
@@ -57,7 +59,7 @@ export default async function EnglishNotePage({ params }: Props) {
             description: note.description,
             url: `${SITE_URL}${englishPath(note.slug)}`,
             inLanguage: "en",
-            learningResourceType: note.kind === "proof" ? "Proof" : "Formula sheet",
+            learningResourceType: KIND_LABELS[note.kind],
             educationalLevel: note.levels,
             isAccessibleForFree: true,
             translationOfWork: { "@type": "LearningResource", url: `${SITE_URL}${frenchPathOf(note)}`, inLanguage: "fr" },
