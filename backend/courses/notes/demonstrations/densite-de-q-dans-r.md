@@ -18,19 +18,63 @@ On choisit un dénominateur $q$ assez grand pour que le pas $\dfrac{1}{q}$ soit 
 
 ## Démonstration
 
-**Propriété d'Archimède.** Pour tout réel $\varepsilon > 0$ et tout réel $A$, il existe un entier $n$ tel que $n\varepsilon > A$. Sinon, l'ensemble $\{n\varepsilon : n \in \N\}$ serait majoré ; soit $M$ sa borne supérieure. Alors $M - \varepsilon$ ne le majore pas : $n\varepsilon > M - \varepsilon$ pour un certain $n$, donc $(n + 1)\varepsilon > M$, contradiction. C'est ici que sert l'existence de la borne supérieure dans $\R$.
+### Étape 1 : propriété d'Archimède
 
-**Un rationnel entre $x$ et $y$.** Comme $y - x > 0$, la propriété d'Archimède donne un entier $q \geq 1$ tel que $q(y - x) > 1$. Posons $p = \lfloor qx \rfloor + 1$, où $\lfloor \cdot \rfloor$ est la partie entière. Par définition de la partie entière,
+$$
+\forall \varepsilon > 0, \quad \forall A \in \R, \quad \exists n \in \N, \quad n\varepsilon > A.
+$$
+
+Sinon, l'ensemble $\{n\varepsilon : n \in \N\}$ serait majoré ; soit $M$ sa borne supérieure. Alors $M - \varepsilon$ ne le majore pas :
+
+$$
+\exists n \in \N, \quad n\varepsilon > M - \varepsilon, \qquad \text{donc} \qquad (n + 1)\varepsilon > M,
+$$
+
+ce qui contredit la définition de $M$. C'est ici que sert l'existence de la borne supérieure dans $\R$.
+
+### Étape 2 : un rationnel entre $x$ et $y$
+
+Comme $y - x > 0$, la propriété d'Archimède donne un entier $q \geq 1$ tel que $q(y - x) > 1$. On pose
+
+$$
+p = \lfloor qx \rfloor + 1,
+$$
+
+où $\lfloor \cdot \rfloor$ est la partie entière. Par définition de la partie entière,
 
 $$
 p - 1 \leq qx < p, \qquad \text{donc} \qquad qx < p \leq qx + 1 < qx + q(y - x) = qy.
 $$
 
-En divisant par $q > 0$ : $x < \dfrac{p}{q} < y$, et $r = \dfrac{p}{q}$ est rationnel.
+En divisant par $q > 0$ :
 
-**Un irrationnel entre $x$ et $y$.** On applique ce qui précède à $x - \sqrt{2} < y - \sqrt{2}$ : il existe un rationnel $r$ tel que $x - \sqrt{2} < r < y - \sqrt{2}$. Alors $s = r + \sqrt{2}$ vérifie $x < s < y$, et $s$ est irrationnel : sinon $\sqrt{2} = s - r$ serait rationnel, ce qui est faux.
+$$
+x < \frac{p}{q} < y,
+$$
 
-**Suites.** Pour $x \in \R$ et $n \geq 1$, on choisit un rationnel $r_n$ dans $\left] x - \dfrac{1}{n}, x \right[$ : alors $r_n \to x$. De même avec des irrationnels. Explicitement, $r_n = \dfrac{\lfloor 10^n x \rfloor}{10^n}$, la troncature décimale de $x$, est une suite de rationnels qui tend vers $x$, puisque $0 \leq x - r_n < 10^{-n}$.
+et $r = \dfrac{p}{q}$ est rationnel.
+
+### Étape 3 : un irrationnel entre $x$ et $y$
+
+L'étape 2, appliquée à $x - \sqrt{2} < y - \sqrt{2}$, donne un rationnel $r$ tel que
+
+$$
+x - \sqrt{2} < r < y - \sqrt{2}.
+$$
+
+Alors $s = r + \sqrt{2}$ vérifie $x < s < y$, et $s$ est irrationnel : sinon $\sqrt{2} = s - r$ serait rationnel, ce qui est faux.
+
+### Étape 4 : suites
+
+Pour $x \in \R$ et $n \geq 1$, on choisit un rationnel $r_n \in \left] x - \dfrac{1}{n}, x \right[$ : alors $r_n \to x$. De même avec des irrationnels.
+
+Explicitement, la troncature décimale
+
+$$
+r_n = \frac{\lfloor 10^n x \rfloor}{10^n}
+$$
+
+est une suite de rationnels qui tend vers $x$, puisque $0 \leq x - r_n < 10^{-n}$.
 
 ## Remarques
 

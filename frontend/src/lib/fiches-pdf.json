@@ -21,11 +21,11 @@
     "pages": 2
   },
   "bornes-atteintes-et-theoreme-de-heine": {
-    "hash": "0fc9b6ec2772e18065bebcbe35b1883fa374209ab178a6d8f44b08b4c983e1bd",
+    "hash": "6fd6f0b8324e476186a1b07cc112cd164ea95a0b62c80c82f11915f28661d812",
     "path": "/demonstrations/bornes-atteintes-et-theoreme-de-heine",
     "engine": "latex",
     "size": 10,
-    "pages": 1
+    "pages": 2
   },
   "calcul-algebrique": {
     "hash": "76dc2bc18701cb9c26a9d3504304bea121512820695928cebb4200076589b12a",
@@ -56,32 +56,32 @@
     "pages": 2
   },
   "cayley-hamilton": {
-    "hash": "67a144b914073166f973892fb49e8ff0bf9cfa4832e37a57ae7226a47841f95b",
+    "hash": "2b0bd9528f558869c419d1365a9fb8f8e6786ea33b6d2c635abd42216176ef60",
     "path": "/demonstrations/cayley-hamilton",
     "engine": "latex",
     "size": 10,
-    "pages": 1
+    "pages": 2
   },
   "continuite-limite-uniforme": {
-    "hash": "f5f58a716fbf56a60ca6ceb287aaf0b41ec651990da1215bda093f9d268ed150",
+    "hash": "b88c8892227d5ec9b213a6e8325cb03778794ac7e50000f495487c2d4e3bff77",
     "path": "/demonstrations/continuite-limite-uniforme",
     "engine": "latex",
     "size": 10,
     "pages": 1
   },
   "critere-des-series-alternees": {
-    "hash": "355d3c327cf62ddbc38add089633ccf2aa21b2f9c65b35601946a9244a692bf3",
+    "hash": "4f84d7461b3ce59464a6cbf3bd1668f86ac936f121d24bf7a6f2d9515a5ce72c",
     "path": "/demonstrations/critere-des-series-alternees",
     "engine": "latex",
     "size": 10,
     "pages": 1
   },
   "decomposition-de-dunford": {
-    "hash": "436767e2ea4592076d31634e53804c791c8e35f087eeda39b166410be2a4dfe9",
+    "hash": "e846297722836dadc5edc20d22d8c87ae710cb0ffbdb00a50dc89042f37ee742",
     "path": "/demonstrations/decomposition-de-dunford",
     "engine": "latex",
     "size": 10,
-    "pages": 1
+    "pages": 2
   },
   "denombrement": {
     "hash": "ed0bf08e886ce437fe4b31c860cfcdff77b097c54cf82944ae6f4a7da44998aa",
@@ -91,11 +91,11 @@
     "pages": 1
   },
   "densite-de-q-dans-r": {
-    "hash": "7ec26bb4aa48f2e9bf0f8b0df07127ea84231ce14df3cf1aafab46f2183a5098",
+    "hash": "e54e35eb71f9d3df8aaa35b6ed28c9ab10e841ed24ddebecb881b738f7f6a403",
     "path": "/demonstrations/densite-de-q-dans-r",
     "engine": "latex",
     "size": 10,
-    "pages": 1
+    "pages": 2
   },
   "derivation": {
     "hash": "e8597099dcfd454dfa27775780372e9328e7adf1b5d1b9d4111a8ce6088fbc48",
@@ -105,11 +105,11 @@
     "pages": 2
   },
   "derivation-suite-de-fonctions": {
-    "hash": "6c6f4d922eef018ce9679f3db9565e9d5fabfa9935ab9789e0554a1678ff02b9",
+    "hash": "fde498ab50d84bd0742974741392d5cce802a6fd1801a2a57a7c106a88f79ea1",
     "path": "/demonstrations/derivation-suite-de-fonctions",
     "engine": "latex",
     "size": 10,
-    "pages": 1
+    "pages": 2
   },
   "derivees-primitives-usuelles": {
     "hash": "a03b0a3f43a5f72b0b254132645083032390f7e4ced61f929793aa4d91348a62",
@@ -133,14 +133,14 @@
     "pages": 2
   },
   "diagonalisabilite-polynome-annulateur": {
-    "hash": "1206a31a1f4bd01ba8ef8a787d3adc5726d7dfb05b4ba8f721c043d843abf74a",
+    "hash": "1ff5308376c16e3a5f6b14daa54600653e95037630eb3ae7e5f23284e39091ce",
     "path": "/demonstrations/diagonalisabilite-polynome-annulateur",
     "engine": "latex",
     "size": 10,
     "pages": 1
   },
   "disques-de-gershgorin": {
-    "hash": "1e776d9e00927424cb66d03b514f83bccff9b9619edee512370d785575cc1cf7",
+    "hash": "9a67f5e2978745f86467e6524540ddcd42e17c0519379936bc496db2466d6c84",
     "path": "/demonstrations/disques-de-gershgorin",
     "engine": "latex",
     "size": 10,
@@ -161,7 +161,7 @@
     "pages": 2
   },
   "equivalence-des-normes": {
-    "hash": "c9531e0f126155865c1d0f9d56bd96c43375253faf8bcc7d9d85ef25e22f1adb",
+    "hash": "1ea3d1504fad67c05201eade59144b4876dcc9f346060682be5e29836c981179",
     "path": "/demonstrations/equivalence-des-normes",
     "engine": "latex",
     "size": 10,
@@ -224,25 +224,25 @@
     "pages": 2
   },
   "formule-de-stirling": {
-    "hash": "a0278148ccc060be1933aa9846225339acad6f122b64793aaafd89576d7dee23",
+    "hash": "5bc763a9a0c0c5b0e31da176d9bfc3c8ebdea997830d01db13baea78f0500152",
     "path": "/demonstrations/formule-de-stirling",
     "engine": "latex",
     "size": 10,
-    "pages": 1
+    "pages": 2
   },
   "formule-de-taylor-reste-integral": {
-    "hash": "22ee461f8d5f8699a22fdd756b1d4182098901ca690f5a3713a72555aabec229",
+    "hash": "de380d7a824be9241ab6380b2b7da9937d8b87cc827043d350e3858c0e0d4118",
     "path": "/demonstrations/formule-de-taylor-reste-integral",
     "engine": "latex",
     "size": 10,
-    "pages": 1
+    "pages": 2
   },
   "formule-du-binome-de-newton": {
-    "hash": "1c4aa4c0c174c2e068f570015a44275eb2b37bf217d00ed45be5fe9c19c25ec0",
+    "hash": "0df4cd780b5b65650a95fce42ed48645cc1a94221471caad2fc41184bb1ad090",
     "path": "/demonstrations/formule-du-binome-de-newton",
     "engine": "latex",
     "size": 10,
-    "pages": 1
+    "pages": 2
   },
   "groupes-anneaux-corps": {
     "hash": "3784b004c1f3bf566e7d991fcc990ee187cace9f9a8776c6cda9e4fc9c647f96",
@@ -252,7 +252,7 @@
     "pages": 2
   },
   "inegalite-de-cauchy-schwarz": {
-    "hash": "e4b84c61630fb9a58a5f691aebc286083c2bebf4a467397e75ae9a43097e9302",
+    "hash": "e2b01a5ed524fd10b1416329c73e98cdf40497566d6712215423821301252f91",
     "path": "/demonstrations/inegalite-de-cauchy-schwarz",
     "engine": "latex",
     "size": 10,
@@ -266,11 +266,11 @@
     "pages": 2
   },
   "integrale-de-gauss": {
-    "hash": "26e90863625488067f2e1e203ba5ff2d439139c1cc33231e0520a3240e8c23b1",
+    "hash": "f0526f5b6888d374070712f575993e99e677d1e551439e3e23a271c2197aa137",
     "path": "/demonstrations/integrale-de-gauss",
     "engine": "latex",
     "size": 10,
-    "pages": 1
+    "pages": 2
   },
   "integrale-lebesgue": {
     "hash": "3977917f19440a46c5d4c1ed38ed5ba1876b74bf3ec281c5573d8ab910842975",
@@ -294,39 +294,39 @@
     "pages": 2
   },
   "irrationalite-de-e-et-de-pi": {
-    "hash": "7e6fdf818d7ec53231e0a31da9f2dd48d8ed3de67088008d28828ab92094ad7b",
+    "hash": "29368be5b20b755f1b96644e6282df56b9c1949bd891e739abf90b0b96a10599",
     "path": "/demonstrations/irrationalite-de-e-et-de-pi",
     "engine": "latex",
     "size": 10,
-    "pages": 1
+    "pages": 2
   },
   "irrationalite-de-racine-de-2": {
-    "hash": "e1d7465bb3bd16ced13d9b94e234fd4e3507e2bd14224294e268d06bdbe94592",
+    "hash": "5a1b697d288614606998d9e03e94a606f178a93b52cd9898fc9ca2343648c56c",
     "path": "/demonstrations/irrationalite-de-racine-de-2",
     "engine": "latex",
     "size": 10,
     "pages": 1
   },
   "lemme-d-abel-rayon-de-convergence": {
-    "hash": "f119486ba459a6e5fcab420375faa4b8fb6adef7dfef09d700b1efccb3588813",
+    "hash": "8915d0b669d7a9a5b0723f0ebe00802c06c1020524cfb67056ebd784f4dc9860",
     "path": "/demonstrations/lemme-d-abel-rayon-de-convergence",
     "engine": "latex",
     "size": 10,
-    "pages": 1
+    "pages": 2
   },
   "lemme-de-cesaro": {
-    "hash": "8695f0e0bf83d1c959a7c8e21a034d21862817b494a290677c2b65e8192d9f29",
+    "hash": "0f16fe2436dacfdb9bc4840c47a09730f007a398faf4c7d54a4caf413c569570",
     "path": "/demonstrations/lemme-de-cesaro",
     "engine": "latex",
     "size": 10,
-    "pages": 1
+    "pages": 2
   },
   "lemme-des-noyaux": {
-    "hash": "9cb480ea4d25afe7c131abb84e16a0d40c6441bb9c5cb7fd215a78f884cd26eb",
+    "hash": "bd51fc8912eb18f1ff3a379acd080ab8fc95efc835fa781de7548edf16a8bd76",
     "path": "/demonstrations/lemme-des-noyaux",
     "engine": "latex",
     "size": 10,
-    "pages": 1
+    "pages": 2
   },
   "limites-continuite": {
     "hash": "6971f436b7afb61ea4e46ee2d7edbd6deebfb591baa134df0b944c9fc7998d30",
@@ -343,7 +343,7 @@
     "pages": 2
   },
   "loi-faible-des-grands-nombres": {
-    "hash": "0fb9e3cf1952cc50b1bc850df45c9d6603eba01645a409eb0cf535da80421a90",
+    "hash": "810d9f1e953d63daa66313a7efc572755327d4cb38bc4e6aba9159487607bfda",
     "path": "/demonstrations/loi-faible-des-grands-nombres",
     "engine": "latex",
     "size": 10,
@@ -357,18 +357,18 @@
     "pages": 2
   },
   "nombres-premiers-infinite-et-decomposition": {
-    "hash": "edb7e2c9b3c0fd10273609c196656c6d303d8f48f5270faef08c4bbfc166b103",
+    "hash": "32f433ce60cbac15f3c6912608473f8d128e3e849f8aff3875e586d6ad49f1aa",
     "path": "/demonstrations/nombres-premiers-infinite-et-decomposition",
     "engine": "latex",
     "size": 10,
-    "pages": 1
+    "pages": 2
   },
   "petit-theoreme-de-fermat": {
-    "hash": "effd8576fcffcd485e78e37a0ed1660bc8952a2394e7557f7d27591526206e83",
+    "hash": "5d24980a47a17cc6db1017756364b10a7261feb7f3f29bedd9cd79d4bf7d5330",
     "path": "/demonstrations/petit-theoreme-de-fermat",
     "engine": "latex",
     "size": 10,
-    "pages": 1
+    "pages": 2
   },
   "polynomes": {
     "hash": "64e282ff61cdb7c5eeec5c209d324767db4c07ba73c49584098bc318bfff1fde",
@@ -392,7 +392,7 @@
     "pages": 2
   },
   "probleme-de-bale": {
-    "hash": "4dabbb3aac93722296b2e0554fc95ff57e519451736652fb4347c5af3ceeb481",
+    "hash": "fc7fd35a2419d2ca31fa029f16f4707973351bee81d31c573565748b46db3375",
     "path": "/demonstrations/probleme-de-bale",
     "engine": "latex",
     "size": 10,
@@ -413,11 +413,11 @@
     "pages": 2
   },
   "serie-des-inverses-des-premiers": {
-    "hash": "bd6d05b0c63fa213e407cd911ad73cb4917beecc1abbb1f23bac458a5a99f9d3",
+    "hash": "4ec9b7d5b7399a4e76ef15c2a9b45e4adf7b68e10781549fa29c2b6ef16f4ca9",
     "path": "/demonstrations/serie-des-inverses-des-premiers",
     "engine": "latex",
     "size": 10,
-    "pages": 1
+    "pages": 2
   },
   "series-de-fourier": {
     "hash": "3b25d1b76dbc8b5bfe93b994c0f95d6894c22249cab5160b12464c3a07156a54",
@@ -427,11 +427,11 @@
     "pages": 2
   },
   "series-de-riemann": {
-    "hash": "c4624f26dddb3c9c17a809ec271f22dc9c6b4f830a61cee5a2b07cb0703b326f",
+    "hash": "4022e3d9fde3f9280410477885796c9be793998a7a5a0af82790bfd0b80806f7",
     "path": "/demonstrations/series-de-riemann",
     "engine": "latex",
     "size": 10,
-    "pages": 1
+    "pages": 2
   },
   "series-entieres": {
     "hash": "ebe40eb516a50323724b69dc8fc8269679637fd5bd540e98a3088c3942e55aef",
@@ -448,11 +448,11 @@
     "pages": 2
   },
   "sommation-des-relations-de-comparaison": {
-    "hash": "be13bc59002a055f11c54fdfa0e88710cd6f640b92d34232ace286c0092943c1",
+    "hash": "797db30d99e515b0e8880dd495c4e2796db9447d140e5f02673bef896a4c85a0",
     "path": "/demonstrations/sommation-des-relations-de-comparaison",
     "engine": "latex",
     "size": 10,
-    "pages": 1
+    "pages": 2
   },
   "sommes-usuelles": {
     "hash": "d20eb2dbae28f7906abbd2ffb29a82f523622f46f3c8e0b2d1ecd7e60f99bb05",
@@ -462,11 +462,11 @@
     "pages": 2
   },
   "sous-groupes-additifs-de-r": {
-    "hash": "20387182720fb999ee01b9ae02bc0b556312e2ed68e2a3ea3cf0e6db36143375",
+    "hash": "78687ca7562d6d464f4fccfad3b02f8e4a9843eea1241e152b3ed3c6d8b85b7d",
     "path": "/demonstrations/sous-groupes-additifs-de-r",
     "engine": "latex",
     "size": 10,
-    "pages": 1
+    "pages": 2
   },
   "statistiques": {
     "hash": "329321a2ba07ea88d686f8f210879b0d1943ad84d90aae4d57b987250bb3c874",
@@ -504,102 +504,102 @@
     "pages": 2
   },
   "theoreme-d-abel-radial": {
-    "hash": "29d7e9268f50a1215b50d80d48ab35aac177ee3518b9a6cccc28c2cfe318238d",
+    "hash": "8c62e648921ac98f556c451c76a84f0f520aa93e6a10cbba31e0f8c3254607f6",
     "path": "/demonstrations/theoreme-d-abel-radial",
     "engine": "latex",
     "size": 10,
-    "pages": 1
+    "pages": 2
   },
   "theoreme-de-bezout-et-lemme-de-gauss": {
-    "hash": "30f8aacfcdd35f244187b55bef3ceaff7e5b172f6c085f78816d6fb690017ec0",
+    "hash": "ead06c865fe1c97c9c9b0f9972c926905623fe490cbd5684c43050d9970732b1",
     "path": "/demonstrations/theoreme-de-bezout-et-lemme-de-gauss",
     "engine": "latex",
     "size": 10,
     "pages": 1
   },
   "theoreme-de-bolzano-weierstrass": {
-    "hash": "fb8c6201eeab5ba9fc66ee9c5ec3548963f0d6068d1245a86e8cf69a06ae285a",
+    "hash": "bca90438605dbbe65427d13eaa44b1427ba6d6b650b8643e0f36375e8353ff96",
     "path": "/demonstrations/theoreme-de-bolzano-weierstrass",
     "engine": "latex",
     "size": 10,
     "pages": 1
   },
   "theoreme-de-d-alembert-gauss": {
-    "hash": "6a4c1398ec7b6096bf07cefb51afeb7136945f2c4c2a4685f3f69cf02501989a",
+    "hash": "acccee595504037b783871de699b75707a0de9bb87391a2beb33a768b822667b",
     "path": "/demonstrations/theoreme-de-d-alembert-gauss",
     "engine": "latex",
     "size": 10,
-    "pages": 1
+    "pages": 2
   },
   "theoreme-de-lagrange-groupes": {
-    "hash": "47d2e96e720dc85fd89713959b4076c4f41a5596e5d8764dbcfb827c803bb34a",
+    "hash": "016e429e2baf67d7c425ee61e91314a9f6b54fe1aa8ecd740fd38ca7e6945701",
     "path": "/demonstrations/theoreme-de-lagrange-groupes",
     "engine": "latex",
     "size": 10,
-    "pages": 1
+    "pages": 2
   },
   "theoreme-de-rolle-et-accroissements-finis": {
-    "hash": "0b028084644fc616790a8d303a35e7f1b94428f2b2d0fd4318bc06ffffaba0d6",
+    "hash": "ecae1a18079e222d2e3383103b035560fe5beefe1d6f5ff3e9a387f3244f98bc",
     "path": "/demonstrations/theoreme-de-rolle-et-accroissements-finis",
     "engine": "latex",
     "size": 10,
-    "pages": 1
+    "pages": 2
   },
   "theoreme-de-schwarz": {
-    "hash": "b52e192d2feb5d34d354b039d202908c560018897de6afaf191b7501e64bc366",
+    "hash": "da9ad43346070ecc6967d7311c390e0bfe7751d9eb167303a7adfc0fe61fc081",
     "path": "/demonstrations/theoreme-de-schwarz",
     "engine": "latex",
     "size": 10,
-    "pages": 1
+    "pages": 2
   },
   "theoreme-de-weierstrass": {
-    "hash": "e0a1de2cc18753a98004b687ef64ec345e0fd1cc2b38d961176585b64d0157d5",
+    "hash": "86afb380c07f093149a383238ff59659aeb5064b4e4ecf1c506729586ffa6157",
     "path": "/demonstrations/theoreme-de-weierstrass",
     "engine": "latex",
     "size": 10,
-    "pages": 1
+    "pages": 2
   },
   "theoreme-de-wilson": {
-    "hash": "01a3a9c88ec1199099be2135cf4234e05b2a63ee1d58a2ea40731d6ceba97fcf",
+    "hash": "09c50c90254b53b6811aca5b4c986c1fd9c5f5066d4c630fe0227d519629b01e",
     "path": "/demonstrations/theoreme-de-wilson",
     "engine": "latex",
     "size": 10,
     "pages": 1
   },
   "theoreme-des-restes-chinois": {
-    "hash": "80bd304559725b2a6c7f828cb367423e8e4bbc29faacc20ebd1c09a35bcc8719",
+    "hash": "ee30554651ced72984083f9be01e9a4807723676f663e32156146d65406827f3",
     "path": "/demonstrations/theoreme-des-restes-chinois",
     "engine": "latex",
     "size": 10,
     "pages": 1
   },
   "theoreme-des-valeurs-intermediaires": {
-    "hash": "49d78dd31d4d52f73360a0db1d4f0e63908ae8cc3751b88b861505ea04235f20",
+    "hash": "77c788c90e011f3daa6987b165740eafef3852efd676b568c1587962e032d10e",
     "path": "/demonstrations/theoreme-des-valeurs-intermediaires",
     "engine": "latex",
     "size": 10,
-    "pages": 1
+    "pages": 2
   },
   "theoreme-du-point-fixe": {
-    "hash": "161b9feafeb83414fe85381cf4e95f0265dd5ecbab3d7eff13aa46a96d14305d",
+    "hash": "bc46a587ab93d41fea7930a33ea2f26ff5343c219e19ef7c3c0150994df8986e",
     "path": "/demonstrations/theoreme-du-point-fixe",
     "engine": "latex",
     "size": 10,
-    "pages": 1
+    "pages": 2
   },
   "theoreme-du-rang": {
-    "hash": "0821899247ce878425a2cda9b5fa8c156c12794c946d9f91bb81dc75b85b8fc8",
+    "hash": "c397a3fb27cedc8113407933483bd0b0638e35f1dc660165d4b068a5c66d0381",
     "path": "/demonstrations/theoreme-du-rang",
     "engine": "latex",
     "size": 10,
     "pages": 1
   },
   "theoreme-spectral": {
-    "hash": "8bb55df18245aabf53ee07ad8e9a26ea172ffefa14e4b5aa15f6d8f5194ca3a3",
+    "hash": "349a35d5e66b8a35eedffc3b2254e73ffdaa0fa593b756242b12917a9376066c",
     "path": "/demonstrations/theoreme-spectral",
     "engine": "latex",
     "size": 10,
-    "pages": 1
+    "pages": 2
   },
   "variables-aleatoires-discretes": {
     "hash": "18018e994aad2c7d300463198610391094a1e6f5d2f9c72826389704b86cf512",

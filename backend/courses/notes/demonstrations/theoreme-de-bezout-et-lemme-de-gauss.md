@@ -21,15 +21,42 @@ L'ensemble des combinaisons $au + bv$ est un sous-groupe de $\Z$, donc de la for
 
 ## Démonstration
 
-**Identité de Bézout.** Soit $H = \{au + bv : u, v \in \Z\}$. C'est un sous-groupe de $(\Z, +)$ : il contient $0$, et la différence de deux combinaisons est une combinaison. Il contient $a$ et $b$, dont l'un au moins n'est pas nul, donc des éléments strictement positifs. Soit $d$ le plus petit élément strictement positif de $H$, et $d = au_0 + bv_0$.
+### Étape 1 : identité de Bézout
 
-*$H = d\Z$.* On a $d\Z \subset H$ car $H$ est un sous-groupe. Réciproquement, soit $h \in H$ ; la division euclidienne donne $h = dq + r$ avec $0 \leq r < d$. Alors $r = h - dq \in H$, et $r \geq 0$ est plus petit que $d$ : par minimalité de $d$, $r = 0$, donc $d$ divise $h$.
+Soit
 
-*$d$ est le pgcd.* Comme $a, b \in H = d\Z$, $d$ est un diviseur commun de $a$ et $b$. Si $k$ divise $a$ et $b$, alors $k$ divise $au_0 + bv_0 = d$, donc $k \leq d$ en valeur absolue. Ainsi $d = \operatorname{pgcd}(a, b)$, et $au_0 + bv_0 = d$.
+$$
+H = \{au + bv : u, v \in \Z\}.
+$$
 
-**Caractérisation des nombres premiers entre eux.** Si $\operatorname{pgcd}(a, b) = 1$, ce qui précède fournit $u, v$. Réciproquement, si $au + bv = 1$, tout diviseur commun à $a$ et $b$ divise $1$ : le pgcd vaut $1$.
+- $H$ est un sous-groupe de $(\Z, +)$ : il contient $0$, et la différence de deux combinaisons est une combinaison.
+- $H$ contient $a$ et $b$, dont l'un au moins n'est pas nul : il a des éléments strictement positifs.
 
-**Lemme de Gauss.** Soit $a$ premier avec $b$ et divisant $bc$. Par Bézout, $au + bv = 1$ pour certains entiers $u, v$. En multipliant par $c$ :
+Soit $d$ le plus petit élément strictement positif de $H$ ; on écrit $d = au_0 + bv_0$.
+
+**$H = d\Z$.** $d\Z \subset H$, car $H$ est un sous-groupe. Réciproquement, soit $h \in H$. La division euclidienne donne
+
+$$
+h = dq + r, \qquad 0 \leq r < d.
+$$
+
+Alors $r = h - dq \in H$ et $0 \leq r < d$ : par minimalité de $d$, $r = 0$, donc $d \mid h$.
+
+**$d$ est le pgcd.**
+
+- $a, b \in H = d\Z$ : $d$ est un diviseur commun de $a$ et $b$.
+- Si $k \mid a$ et $k \mid b$, alors $k \mid au_0 + bv_0 = d$, donc $|k| \leq d$.
+
+Ainsi $d = \operatorname{pgcd}(a, b)$, et $au_0 + bv_0 = d$.
+
+### Étape 2 : caractérisation des nombres premiers entre eux
+
+- Si $\operatorname{pgcd}(a, b) = 1$, l'étape 1 fournit $u, v$ tels que $au + bv = 1$.
+- Réciproquement, si $au + bv = 1$, tout diviseur commun à $a$ et $b$ divise $1$ : le pgcd vaut $1$.
+
+### Étape 3 : lemme de Gauss
+
+Soit $a$ premier avec $b$, tel que $a \mid bc$. Par Bézout, il existe $u, v \in \Z$ tels que $au + bv = 1$. En multipliant par $c$ :
 
 $$
 c = a(uc) + (bc)v.
@@ -43,3 +70,5 @@ $a$ divise $a(uc)$ et $bc$, donc il divise $c$.
 - **Les coefficients ne sont pas uniques** : si $au + bv = d$, alors $a\left(u + k\dfrac{b}{d}\right) + b\left(v - k\dfrac{a}{d}\right) = d$ pour tout $k \in \Z$, et ce sont toutes les solutions.
 - **Conséquences.** Si $a$ et $b$ sont premiers entre eux et divisent $n$, alors $ab$ divise $n$. Le **lemme d'Euclide** (un nombre premier qui divise un produit divise l'un des facteurs) est le cas particulier où $a$ est premier ; il donne l'unicité de la décomposition en facteurs premiers. L'équation $ax + by = c$ a des solutions entières si et seulement si $\operatorname{pgcd}(a, b)$ divise $c$.
 - La même preuve vaut dans $\K[X]$, en remplaçant la valeur absolue par le degré : deux polynômes premiers entre eux vérifient une relation $AU + BV = 1$, qui sert dans le lemme des noyaux et la décomposition en éléments simples.
+
+Voir aussi : [Lemme de décomposition des noyaux](/demonstrations/lemme-des-noyaux) et [Arithmétique dans ℤ](/rappels/arithmetique).

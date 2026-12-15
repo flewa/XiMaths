@@ -18,28 +18,59 @@ Si la série convergeait, à partir d'un rang $K$ ses restes seraient inférieur
 
 ## Démonstration
 
-Supposons que $\sum \frac{1}{p_k}$ converge. Il existe $K \geq 1$ tel que $\sum_{k > K} \frac{1}{p_k} < \frac{1}{2}$. Soit $N \geq 1$ un entier. On répartit les entiers $n \in [\![1, N]\!]$ en deux ensembles :
+Supposons que $\sum \frac{1}{p_k}$ converge. Il existe $K \geq 1$ tel que
+
+$$
+\sum_{k > K} \frac{1}{p_k} < \frac{1}{2}.
+$$
+
+Soit $N \geq 1$ un entier. On répartit les entiers $n \in [\![1, N]\!]$ en deux ensembles :
 
 - $\mathcal{G}$ : ceux qui ont au moins un facteur premier $p_k$ avec $k > K$ (les « grands ») ;
 - $\mathcal{P}$ : ceux dont tous les facteurs premiers sont parmi $p_1, \dots, p_K$ (les « petits »), y compris $n = 1$.
 
-**Les grands sont moins de $\frac{N}{2}$.** Pour un premier $p$, le nombre de multiples de $p$ dans $[\![1, N]\!]$ est $\left\lfloor \frac{N}{p} \right\rfloor \leq \frac{N}{p}$. Tout élément de $\mathcal{G}$ est multiple d'un $p_k$ avec $k > K$, donc
+### Étape 1 : $|\mathcal{G}| < \frac{N}{2}$
+
+Pour un premier $p$, le nombre de multiples de $p$ dans $[\![1, N]\!]$ est $\left\lfloor \frac{N}{p} \right\rfloor \leq \frac{N}{p}$. Tout élément de $\mathcal{G}$ est multiple d'un $p_k$ avec $k > K$, donc
 
 $$
 \lvert \mathcal{G} \rvert \leq \sum_{k > K} \frac{N}{p_k} < \frac{N}{2}.
 $$
 
-(La somme ne porte en fait que sur les $p_k \leq N$, en nombre fini.)
+La somme ne porte en fait que sur les $p_k \leq N$, en nombre fini.
 
-**Les petits sont au plus $2^K \sqrt{N}$.** Tout entier $n \geq 1$ s'écrit $n = r s^2$, où $s^2$ est le plus grand carré qui divise $n$ et où $r$ n'est divisible par aucun carré autre que $1$. Pour $n \in \mathcal{P}$, l'entier $r$ est un produit de nombres premiers **distincts** pris parmi $p_1, \dots, p_K$ : il y a au plus $2^K$ choix pour $r$ (une partie de $\{ p_1, \dots, p_K \}$). Et $s^2 \leq n \leq N$ donne $s \leq \sqrt{N}$ : au plus $\sqrt{N}$ choix pour $s$. Comme $n$ est déterminé par $(r, s)$ :
+### Étape 2 : $|\mathcal{P}| \leq 2^K \sqrt{N}$
+
+Tout entier $n \geq 1$ s'écrit
+
+$$
+n = r s^2,
+$$
+
+où $s^2$ est le plus grand carré qui divise $n$, et où $r$ n'est divisible par aucun carré autre que $1$. Pour $n \in \mathcal{P}$ :
+
+- $r$ est un produit de nombres premiers **distincts** pris parmi $p_1, \dots, p_K$ : au plus $2^K$ choix pour $r$ (une partie de $\{ p_1, \dots, p_K \}$) ;
+- $s^2 \leq n \leq N$, donc $s \leq \sqrt{N}$ : au plus $\sqrt{N}$ choix pour $s$.
+
+Comme $n$ est déterminé par $(r, s)$ :
 
 $$
 \lvert \mathcal{P} \rvert \leq 2^K \sqrt{N}.
 $$
 
-**Contradiction.** Les deux ensembles recouvrent $[\![1, N]\!]$, donc $N = |\mathcal{G}| + |\mathcal{P}| < \frac{N}{2} + 2^K \sqrt{N}$, soit $\sqrt{N} < 2^{K+1}$. C'est faux pour $N = 2^{2K+2}$. La série $\sum \frac{1}{p_k}$ diverge donc.
+### Étape 3 : contradiction
+
+Les deux ensembles recouvrent $[\![1, N]\!]$, donc
+
+$$
+N = |\mathcal{G}| + |\mathcal{P}| < \frac{N}{2} + 2^K \sqrt{N}, \qquad \text{soit} \qquad \sqrt{N} < 2^{K+1}.
+$$
+
+C'est faux pour $N = 2^{2K+2}$. La série $\sum \frac{1}{p_k}$ diverge donc.
 
 ## Remarques
 
 - **Ordre de grandeur.** On sait plus précisément que $\sum_{p \leq x} \frac{1}{p} = \ln \ln x + M + o(1)$, où $M \approx 0{,}2615$ est la constante de Meissel-Mertens : la divergence est extrêmement lente.
 - **Lien avec le théorème des nombres premiers.** Le nombre $\pi(x)$ de nombres premiers inférieurs à $x$ vérifie $\pi(x) \sim \frac{x}{\ln x}$ (Hadamard et de La Vallée Poussin, 1896), ce qui donne $p_k \sim k \ln k$. Avec la comparaison série-intégrale, on retrouve la divergence de $\sum \frac{1}{k \ln k}$, donc de $\sum \frac{1}{p_k}$.
+
+Voir aussi : [Infinité des nombres premiers et décomposition en facteurs premiers](/demonstrations/nombres-premiers-infinite-et-decomposition) et [Séries de Riemann et série harmonique](/demonstrations/series-de-riemann).

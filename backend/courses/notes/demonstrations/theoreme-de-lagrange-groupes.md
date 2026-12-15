@@ -21,25 +21,57 @@ Dans le cas commutatif, multiplier par $x$ permute les éléments de $G$ : le pr
 
 ## Démonstration
 
-Notons $n = |G|$. Rappelons que l'ordre $d$ d'un élément $x$ est le plus petit entier $d \geq 1$ tel que $x^d = e$, et que, pour $m \in \Z$, $x^m = e$ si et seulement si $d$ divise $m$. En effet, si $m = dq + r$ avec $0 \leq r < d$, alors $x^r = x^m (x^d)^{-q} = x^m$, et $x^r = e$ force $r = 0$ par minimalité de $d$.
+On note $n = |G|$.
 
-**Point 2, cas commutatif.** Soit $x \in G$. L'application $y \mapsto xy$ est une bijection de $G$ sur $G$, de réciproque $y \mapsto x^{-1} y$. Le produit de tous les éléments de $G$ est donc aussi le produit des $xy$, $y \in G$ ; comme $G$ est commutatif, on peut regrouper les facteurs $x$ :
+**Rappel sur l'ordre.** L'ordre $d$ d'un élément $x$ est le plus petit entier $d \geq 1$ tel que $x^d = e$, et
+
+$$
+\forall m \in \Z, \quad x^m = e \iff d \mid m.
+$$
+
+En effet, si $m = dq + r$ avec $0 \leq r < d$, alors $x^r = x^m (x^d)^{-q} = x^m$, et $x^r = e$ force $r = 0$ par minimalité de $d$.
+
+### Point 2, cas commutatif
+
+Soit $x \in G$. L'application $y \mapsto xy$ est une bijection de $G$ sur $G$, de réciproque $y \mapsto x^{-1} y$. Le produit de tous les éléments de $G$ est donc aussi le produit des $xy$, $y \in G$. Comme $G$ est commutatif, on peut regrouper les facteurs $x$ :
 
 $$
 \prod_{y \in G} y = \prod_{y \in G} (xy) = x^n \prod_{y \in G} y.
 $$
 
-En simplifiant par l'élément $\prod_{y \in G} y$, on obtient $x^n = e$, donc l'ordre de $x$ divise $n$.
+On simplifie par l'élément $\prod_{y \in G} y$ : $x^n = e$, donc l'ordre de $x$ divise $n$.
 
-**Point 1, cas général.** Pour $x \in G$, on note $xH = \{ xh : h \in H \}$ la **classe à gauche** de $x$ modulo $H$.
+### Point 1, cas général
 
-- *Chaque classe a $|H|$ éléments* : l'application $h \mapsto xh$ est injective (on simplifie par $x$), donc bijective de $H$ sur $xH$.
-- *Deux classes sont égales ou disjointes* : si $z \in xH \cap yH$, on écrit $z = xh = yh'$, d'où $x = y h' h^{-1}$. Pour tout $k \in H$, $xk = y (h' h^{-1} k) \in yH$, donc $xH \subset yH$ ; par symétrie, $xH = yH$.
-- *Les classes recouvrent $G$* : $x = xe \in xH$.
+Pour $x \in G$, on note $xH = \{ xh : h \in H \}$ la **classe à gauche** de $x$ modulo $H$.
 
-Les classes distinctes forment donc une partition de $G$ en $r$ parties de $|H|$ éléments chacune, et $n = r \, |H|$.
+- **Chaque classe a $|H|$ éléments.** L'application $h \mapsto xh$ est injective (on simplifie par $x$), donc bijective de $H$ sur $xH$.
+- **Deux classes sont égales ou disjointes.** Si $z \in xH \cap yH$, on écrit $z = xh = yh'$, d'où $x = y h' h^{-1}$. Alors
+  $$
+  \forall k \in H, \quad xk = y (h' h^{-1} k) \in yH,
+  $$
+  donc $xH \subset yH$ ; par symétrie, $xH = yH$.
+- **Les classes recouvrent $G$.** $x = xe \in xH$.
 
-**Point 2, cas général.** Soit $x \in G$ d'ordre $d$. Le sous-groupe engendré par $x$ est $\langle x \rangle = \{ e, x, \dots, x^{d-1} \}$, et ces $d$ éléments sont distincts : si $x^i = x^j$ avec $0 \leq i < j < d$, alors $x^{j-i} = e$ avec $0 < j - i < d$, ce qui contredit la minimalité de $d$. Le point 1 appliqué à $H = \langle x \rangle$ donne $d \mid n$, et $x^n = (x^d)^{n/d} = e$.
+Les classes distinctes forment donc une partition de $G$ en $r$ parties de $|H|$ éléments chacune :
+
+$$
+n = r \, |H|.
+$$
+
+### Point 2, cas général
+
+Soit $x \in G$ d'ordre $d$. Le sous-groupe engendré par $x$ est
+
+$$
+\langle x \rangle = \{ e, x, \dots, x^{d-1} \},
+$$
+
+et ces $d$ éléments sont distincts : si $x^i = x^j$ avec $0 \leq i < j < d$, alors $x^{j-i} = e$ avec $0 < j - i < d$, ce qui contredit la minimalité de $d$. Le point 1, appliqué à $H = \langle x \rangle$, donne $d \mid n$, et
+
+$$
+x^n = (x^d)^{n/d} = e.
+$$
 
 ## Remarques
 

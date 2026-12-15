@@ -21,23 +21,42 @@ Les sommes partielles font des allers-retours de plus en plus courts. Celles d'i
 
 ## Démonstration
 
-Notons $S_n = \sum_{k=0}^{n} (-1)^k a_k$.
+On note $S_n = \sum_{k=0}^{n} (-1)^k a_k$ les sommes partielles.
 
-**Deux suites adjacentes.** Pour tout $n \in \N$ :
+### Étape 1 : deux suites adjacentes
 
-$$
-S_{2n+2} - S_{2n} = a_{2n+2} - a_{2n+1} \leq 0, \qquad S_{2n+3} - S_{2n+1} = a_{2n+2} - a_{2n+3} \geq 0,
-$$
-
-car $(a_n)$ décroît. La suite $(S_{2n})$ est donc décroissante et $(S_{2n+1})$ croissante. Enfin $S_{2n+1} - S_{2n} = -a_{2n+1} \to 0$. Les deux suites sont adjacentes : elles convergent vers une même limite $S$, avec
+Pour tout $n \in \N$, comme $(a_n)$ décroît :
 
 $$
-S_{2n+1} \leq S \leq S_{2n} \quad \text{pour tout } n \in \N. \qquad (1)
+S_{2n+2} - S_{2n} = a_{2n+2} - a_{2n+1} \leq 0, \qquad S_{2n+3} - S_{2n+1} = a_{2n+2} - a_{2n+3} \geq 0.
 $$
 
-Comme les suites extraites $(S_{2n})$ et $(S_{2n+1})$ ont la même limite, la suite $(S_n)$ converge vers $S$ : la série converge et sa somme est $S$.
+- $(S_{2n})$ est décroissante ;
+- $(S_{2n+1})$ est croissante ;
+- $S_{2n+1} - S_{2n} = -a_{2n+1} \to 0$.
 
-**Encadrement du reste.** On a $R_n = S - S_n$. Si $n$ est pair, $(1)$ donne $S_{n+1} \leq S \leq S_n$, donc $-a_{n+1} = S_{n+1} - S_n \leq R_n \leq 0$. Si $n$ est impair, $(1)$ donne $S_n \leq S \leq S_{n+1}$, donc $0 \leq R_n \leq S_{n+1} - S_n = a_{n+1}$. Dans les deux cas, $R_n$ a le signe de $(-1)^{n+1}$ et $|R_n| \leq a_{n+1}$.
+Les deux suites sont adjacentes : elles convergent vers une même limite $S$, et
+
+$$
+\forall n \in \N, \quad S_{2n+1} \leq S \leq S_{2n}. \qquad (1)
+$$
+
+Les suites extraites $(S_{2n})$ et $(S_{2n+1})$ ont la même limite $S$, donc $(S_n)$ converge vers $S$ : la série converge, de somme $S$.
+
+### Étape 2 : encadrement du reste
+
+On a $R_n = S - S_n$.
+
+- **$n$ pair.** $(1)$ donne $S_{n+1} \leq S \leq S_n$, donc
+  $$
+  -a_{n+1} = S_{n+1} - S_n \leq R_n \leq 0.
+  $$
+- **$n$ impair.** $(1)$ donne $S_n \leq S \leq S_{n+1}$, donc
+  $$
+  0 \leq R_n \leq S_{n+1} - S_n = a_{n+1}.
+  $$
+
+Dans les deux cas, $R_n$ a le signe de $(-1)^{n+1}$ et $|R_n| \leq a_{n+1}$.
 
 ## Remarques
 
