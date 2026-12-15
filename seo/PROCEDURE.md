@@ -253,8 +253,9 @@ extérieur, et demanderait un bandeau de consentement pour ses fonctions avancé
    2. « Run workflow » avec l'étape `jeton` : le résumé du run donne le nom et le contenu du
       fichier de validation, à mettre dans `frontend/public/` (une PR), puis déployer.
    3. « Run workflow » avec l'étape `validation` : Google lit le fichier ; le résumé doit
-      montrer `https://ximaths.fr/ : siteOwner`. Le fichier reste en place : s'il disparaît,
-      Google retire la validation.
+      montrer `https://ximaths.fr/ : siteOwner`. Le fichier reste en place
+      (`frontend/public/googlef8d8ddacdb9448d9.html`) : s'il disparaît, Google retire la
+      validation.
    4. « Run workflow » avec l'étape `releve` (celle de chaque nuit) : le relevé doit passer.
 
    Le compte de service apparaît alors dans « Utilisateurs et autorisations » comme
