@@ -48,3 +48,5 @@ $$
   - $F$ closed: $x \mapsto \frac{x}{2}$ is a contraction from $(0, 1]$ to $(0, 1]$, with no fixed point in $(0, 1]$.
 - **In practice**, for a differentiable real function on a closed stable interval $I$, one gets $k$ by bounding $|f'|$ by a constant $k < 1$ on $I$ (mean value inequality). Example: $\cos$ maps $[0, 1]$ into $[\cos 1, 1] \subset [0, 1]$ and $|\cos'| = |\sin| \leq \sin 1 < 1$ on $[0, 1]$; the equation $\cos x = x$ therefore has a unique solution in $[0, 1]$, the limit of every sequence $x_{n+1} = \cos x_n$ starting in $[0, 1]$.
 - **Applications.** The Cauchy–Lipschitz theorem and the inverse function theorem are proved with this theorem, in a function space that is infinite-dimensional but complete.
+
+See also: [Baire category theorem: proof and applications](/en/baire-category-theorem-proof), another theorem that relies on completeness.

@@ -75,3 +75,5 @@ Example: $\R$ and $\R^2$ are not homeomorphic, since $\R^2$ minus a point is con
 - Completeness depends on the metric, not only on the topology: $(0, 1)$ is homeomorphic to $\R$, which is complete, but $(0, 1)$ is not.
 - For the Banach fixed point theorem, $d(f(x), f(y)) < d(x, y)$ is not enough without compactness: $x \mapsto x + \dfrac{1}{x}$ on $[1, +\infty)$ has no fixed point.
 - A Cauchy sequence does not necessarily converge: the space must be complete.
+
+See also: [Baire category theorem: proof and applications](/en/baire-category-theorem-proof) and [Banach fixed-point theorem: proof](/en/banach-fixed-point-theorem-proof).
