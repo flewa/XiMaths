@@ -34,5 +34,9 @@ routine raye ce qu'elle a traité et ajoute ce qu'elle découvre.
 ## Déjà traités ailleurs : ne pas en faire une page
 
 - Intégrales de Wallis : dans la formule de Stirling.
+- Théorème de Baire : article `theoreme-de-baire` (décembre 2026, requête orpheline).
+- Matrice compagnon (« companion matrix », requête orpheline) : son polynôme caractéristique est
+  calculé dans la démonstration de Cayley-Hamilton. Si la requête grossit, refaire cette page
+  (ou sa version anglaise) plutôt qu'en créer une autre.
 - Formulaires (DL, séries entières, intégrales généralisées, lois usuelles, nombres complexes) :
   dans les fiches du chapitre (voir `RETIRED` dans `backend/courses/sources.py`).

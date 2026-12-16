@@ -3,6 +3,10 @@
 Ce que les passages ont appris, du plus récent au plus ancien. Deux ou trois lignes datées par
 passage ; on retire ce qui n'est plus vrai.
 
+- 2026-12-16 (2e passage) — Premier article (`theoreme-de-baire`), pris dans les requêtes orphelines.
+  Le statut d'un théorème se lit dans le PDF officiel (cache.media.education.gouv.fr, annexe MP
+  2021) : education.gouv.fr renvoie 403 aux robots. Les scripts de vérification demandent SymPy
+  (`pip install "sympy>=1.13,<2"`), absent de l'environnement de départ.
 - 2026-12-16 — Le relevé ne voit les données que si le compte de service est propriétaire de la
   propriété **de domaine** (sc-domain:ximaths.fr, validée par DNS) : la propriété préfixe d'URL
   créée à part restait vide. Le titre d'une page anglaise s'affiche suivi de « · XiMaths » :
