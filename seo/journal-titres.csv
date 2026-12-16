@@ -1,1 +1,3 @@
 date,adresse,ancien_titre,nouveau_titre,ancienne_description,position_avant,ctr_avant,impressions_avant,verdict
+2026-12-16,https://ximaths.fr/en/algebraic-structures,"Algebraic structures: groups, rings and fields",Algebraic structure: definition and examples,"First-year summary of algebraic structures: groups and subgroups, homomorphisms, kernel and image, rings, units, integral domains and fields.",7.0,0,1014,
+2026-12-16,https://ximaths.fr/en/bolzano-weierstrass-theorem-proof,Bolzano–Weierstrass theorem: statement and proof,Bolzano–Weierstrass theorem: two proofs,"Proof of the Bolzano–Weierstrass theorem with the peak lemma, the bisection proof, the extension to ℂ and ℝⁿ, and why it fails in ℚ.",15.2,0,70,
