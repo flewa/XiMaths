@@ -4,10 +4,11 @@ name: Relevé Search Console
 # comme « artifact » de ce workflow : la routine SEO les télécharge (seo/PROCEDURE.md).
 # Sans le secret GSC_SERVICE_ACCOUNT_JSON, le workflow ne fait rien.
 #
-# Lancé à la main (« Run workflow »), il fait aussi, au choix, les deux étapes qui rendent le
+# Lancé à la main (« Run workflow »), il fait aussi, au choix, les étapes qui rendent le
 # compte de service propriétaire validé du site quand la Search Console refuse de l'ajouter
 # comme utilisateur (seo/verification_google.py) : « jeton », puis « validation » une fois
-# le fichier de validation déployé.
+# le fichier de validation déployé ; ou, pour la propriété de domaine, « jeton-dns », puis
+# « validation-dns » une fois l'enregistrement TXT ajouté au DNS.
 
 on:
   schedule:
@@ -15,9 +16,9 @@ on:
   workflow_dispatch:
     inputs:
       etape:
-        description: "releve (chaque nuit), ou jeton puis validation (voir seo/PROCEDURE.md)"
+        description: "releve (chaque nuit), jeton puis validation, ou jeton-dns puis validation-dns (voir seo/PROCEDURE.md)"
         type: choice
-        options: [releve, jeton, validation]
+        options: [releve, jeton, validation, jeton-dns, validation-dns]
         default: releve
 
 permissions:

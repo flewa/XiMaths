@@ -60,6 +60,17 @@ class VerificationFileTests(unittest.TestCase):
                 vg.verification_file(token)
 
 
+class DnsRecordTests(unittest.TestCase):
+    def test_value_is_kept_as_given(self):
+        token = "google-site-verification=AbC_12-x"
+        self.assertEqual(vg.dns_record(token), token)
+
+    def test_unexpected_token_is_refused(self):
+        for token in ("google42.html", "google-site-verification=", "google-site-verification=a b", "v=spf1 -all"):
+            with self.subTest(token=token), self.assertRaises(ValueError):
+                vg.dns_record(token)
+
+
 class TokenTests(unittest.TestCase):
     def test_asks_for_a_file_token_for_the_site(self):
         http = FakeHttp(FakeResponse(200, {"method": "FILE", "token": "google42.html"}))
@@ -68,6 +79,13 @@ class TokenTests(unittest.TestCase):
         self.assertEqual((method, url), ("POST", f"{vg.VERIFICATION_API}/token"))
         self.assertEqual(kwargs["json"]["verificationMethod"], "FILE")
         self.assertEqual(kwargs["json"]["site"], {"type": "SITE", "identifier": "https://ximaths.fr/"})
+
+    def test_asks_for_a_dns_token_for_the_domain(self):
+        http = FakeHttp(FakeResponse(200, {"method": "DNS_TXT", "token": "google-site-verification=abc"}))
+        self.assertEqual(vg.get_token(http, "dns"), "google-site-verification=abc")
+        _, _, kwargs = http.calls[0]
+        self.assertEqual(kwargs["json"]["verificationMethod"], "DNS_TXT")
+        self.assertEqual(kwargs["json"]["site"], {"type": "INET_DOMAIN", "identifier": "ximaths.fr"})
 
     def test_disabled_api_says_what_to_enable(self):
         error = {"error": {"code": 403, "status": "PERMISSION_DENIED",
@@ -93,6 +111,33 @@ class ValidationTests(unittest.TestCase):
         self.assertEqual((m1, u1, k1["params"]), ("POST", f"{vg.VERIFICATION_API}/webResource", {"verificationMethod": "FILE"}))
         self.assertEqual((m2, u2), ("PUT", f"{vg.SEARCH_CONSOLE_API}/sites/https%3A%2F%2Fximaths.fr%2F"))
         self.assertEqual((m3, u3), ("GET", f"{vg.SEARCH_CONSOLE_API}/sites"))
+
+    def test_dns_validation_adds_the_domain_property(self):
+        http = FakeHttp(
+            FakeResponse(200, {"id": "dns%3A%2F%2Fximaths.fr", **OWNERS}),
+            FakeResponse(204, None),
+            FakeResponse(200, {"siteEntry": [{"siteUrl": "sc-domain:ximaths.fr", "permissionLevel": "siteOwner"}]}),
+        )
+        self.assertEqual(vg.verify(http, "dns"), [("sc-domain:ximaths.fr", "siteOwner")])
+        (_, _, k1), (m2, u2, _), _ = http.calls
+        self.assertEqual(k1["params"], {"verificationMethod": "DNS_TXT"})
+        self.assertEqual(k1["json"]["site"], {"type": "INET_DOMAIN", "identifier": "ximaths.fr"})
+        self.assertEqual((m2, u2), ("PUT", f"{vg.SEARCH_CONSOLE_API}/sites/sc-domain%3Aximaths.fr"))
+
+    def test_missing_dns_record_is_explained(self):
+        http = FakeHttp(FakeResponse(400, {"error": {"code": 400, "message": "token not found"}}))
+        with self.assertRaises(SystemExit) as raised:
+            vg.verify(http, "dns")
+        self.assertIn("TXT", str(raised.exception.code))
+
+    def test_dns_step_prints_the_record_to_add(self):
+        http = FakeHttp(FakeResponse(200, {"method": "DNS_TXT", "token": "google-site-verification=abc"}))
+        with mock.patch.object(vg, "session", return_value=http), \
+                mock.patch.dict("os.environ", {"GITHUB_STEP_SUMMARY": ""}), \
+                mock.patch("sys.stdout", new_callable=io.StringIO) as out:
+            vg.main(["verification_google.py", "jeton-dns"])
+        self.assertIn("`TXT`", out.getvalue())
+        self.assertIn("google-site-verification=abc", out.getvalue())
 
     def test_missing_file_is_explained(self):
         http = FakeHttp(FakeResponse(400, {"error": {"code": 400, "message": "The necessary verification token could not be found on your site."}}))
