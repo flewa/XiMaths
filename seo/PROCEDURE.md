@@ -267,6 +267,22 @@ extérieur, et demanderait un bandeau de consentement pour ses fonctions avancé
       validation.
    4. « Run workflow » avec l'étape `releve` (celle de chaque nuit) : le relevé doit passer.
 
+   **Si le relevé reste vide** alors que la Search Console du propriétaire montre des
+   chiffres, la propriété du propriétaire est sans doute de type Domaine (`ximaths.fr`,
+   validée par un enregistrement TXT `google-site-verification=…` dans le DNS), et
+   `https://ximaths.fr/` est une propriété à part, sans historique. Le compte de service
+   valide alors aussi le domaine :
+   1. « Run workflow » avec l'étape `jeton-dns` : le résumé du run donne la valeur de
+      l'enregistrement TXT.
+   2. Chez OVH : « Domaines », `ximaths.fr`, « Zone DNS », « Ajouter une entrée », type
+      TXT, sous-domaine vide, la valeur du résumé. Garder l'enregistrement
+      `google-site-verification` déjà présent : chaque propriétaire a le sien.
+   3. « Run workflow » avec l'étape `validation-dns` (quelques minutes à quelques heures
+      plus tard, le temps que le DNS se propage) : le résumé doit montrer
+      `sc-domain:ximaths.fr : siteOwner`.
+   4. « Run workflow » avec l'étape `releve` : il prend de lui-même la propriété de domaine,
+      historique compris. L'enregistrement TXT reste en place.
+
    Le compte de service apparaît alors dans « Utilisateurs et autorisations » comme
    propriétaire validé. Pour le retirer : supprimer le fichier de validation du site, puis
    annuler sa validation depuis la liste des propriétaires de la Search Console.
