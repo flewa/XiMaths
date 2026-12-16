@@ -3,6 +3,10 @@
 Ce que les passages ont appris, du plus récent au plus ancien. Deux ou trois lignes datées par
 passage ; on retire ce qui n'est plus vrai.
 
+- 2026-12-16 — Le relevé ne voit les données que si le compte de service est propriétaire de la
+  propriété **de domaine** (sc-domain:ximaths.fr, validée par DNS) : la propriété préfixe d'URL
+  créée à part restait vide. Le titre d'une page anglaise s'affiche suivi de « · XiMaths » :
+  viser 50 caractères au plus pour rester sous 60.
 - 2026-12-15 — Les textes français arrivent en brouillon : après un déploiement, ils renvoient
   une erreur 404 tant que le propriétaire ne les a pas publiés dans l'admin. Les pages anglaises
   sont en ligne dès le déploiement. Vérifier les deux (`opportunites.py urls --verifier`).

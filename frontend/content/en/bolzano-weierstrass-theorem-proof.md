@@ -1,9 +1,9 @@
 ---
-title: Bolzano–Weierstrass theorem: statement and proof
+title: Bolzano–Weierstrass theorem: two proofs
 kind: proof
 french: theoreme-de-bolzano-weierstrass
 levels: First year of university (L1, MPSI)
-description: Proof of the Bolzano–Weierstrass theorem with the peak lemma, the bisection proof, the extension to ℂ and ℝⁿ, and why it fails in ℚ.
+description: Every bounded real sequence has a convergent subsequence: two proofs (peak lemma, bisection), the extension to ℂ and ℝⁿ, and why it fails in ℚ.
 ---
 
 ## Statement

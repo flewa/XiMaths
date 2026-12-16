@@ -1,10 +1,29 @@
 ---
-title: Algebraic structures: groups, rings and fields
+title: Algebraic structure: definition and examples
 kind: sheet
 french: structures-algebriques
 levels: First year of university (L1, MPSI)
-description: First-year summary of algebraic structures: groups and subgroups, homomorphisms, kernel and image, rings, units, integral domains and fields.
+description: An algebraic structure is a set with operations obeying axioms. Definition, examples and counterexamples, then groups, rings and fields.
 ---
+
+## What is an algebraic structure?
+
+An **algebraic structure** is a set equipped with one or more operations that satisfy a list of axioms. Working with a structure rather than with one particular set means proving a result once, from the axioms, and using it wherever they hold: the subgroup test below applies in $(\Z, +)$, in $(\C^*, \times)$ and to groups of permutations alike.
+
+The structures of a first course, from the fewest axioms to the most (the words associative, identity and invertible are defined in the next section):
+
+- a **monoid** is a set with an associative operation and an identity element, for instance $(\N, +)$, where $\N = \{0, 1, 2, \dots\}$;
+- a **group** is a monoid in which every element is invertible, for instance $(\Z, +)$;
+- a **ring** has two operations: an abelian group for $+$, a monoid for $\times$, and $\times$ distributes over $+$, for instance $(\Z, +, \times)$;
+- a **field** is a commutative ring, not $\{0\}$, in which every nonzero element is invertible, for instance $\Q$, $\R$ and $\C$;
+- a **vector space** over a field $\K$ is an abelian group with an external multiplication by the elements of $\K$, subject to distributivity and compatibility axioms (see [vector spaces and linear maps](/en/vector-spaces-and-linear-maps)).
+
+Whether a set carries a structure depends on its operations:
+
+- $(\N, +)$ is a monoid but not a group: $1$ has no opposite in $\N$;
+- $(\Z, +)$ is a group, but $(\Z, \times)$ is not: $2 k = 1$ has no solution $k \in \Z$;
+- $(\Z, +, \times)$ is a ring but not a field, for the same reason;
+- $(\R, -)$ is not even a monoid: $(1 - 1) - 1 = -1$ while $1 - (1 - 1) = 1$, so subtraction is not associative.
 
 ## Setting and notation
 
@@ -54,3 +73,5 @@ A subset $B$ of a ring $A$ is a **subring** if it contains $1_A$ and $x - y \in 
 - Expanding $(a + b)^2$ as $a^2 + 2ab + b^2$ in a noncommutative ring without knowing that $ab = ba$.
 - Writing "$ab = 0$ so $a = 0$ or $b = 0$" in $\mathcal{M}_n(\K)$, which has zero divisors.
 - Believing that a group homomorphism $f$ satisfies $f(x + y) = f(x) + f(y)$ when the operations are multiplicative: the relation follows the operations of the two groups.
+
+See also: [groups, rings and fields](/en/groups-rings-and-fields), the sequel (Lagrange's theorem, quotients, ideals, $\Z/n\Z$ and finite fields), [Lagrange's theorem in group theory](/en/lagrange-theorem-group-theory-proof) and [number theory in the integers](/en/number-theory-in-the-integers).
