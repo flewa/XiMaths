@@ -79,3 +79,5 @@ If $X \sim \mathcal{P}(\lambda)$ and $Y \sim \mathcal{P}(\mu)$ are independent, 
 - Writing $E(X)$ without checking that the sum converges absolutely.
 - Confusing the geometric distribution on $\{1, 2, \dots\}$ (index of the first success) with a variant on $\N$ (number of failures before the first success), whose expectation is $\frac{1 - p}{p}$.
 - Deducing independence from zero covariance.
+
+See also: [Second moment of a random variable](/en/second-moment-of-a-random-variable), computed for the standard laws.

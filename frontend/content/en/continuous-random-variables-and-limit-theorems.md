@@ -84,3 +84,5 @@ In practice: for large $n$, $P\left(\left|\overline{X}_n - m\right| \leq 1.96 \d
 - Zero covariance does not imply independence, except for a Gaussian **vector**.
 - Convergence in distribution says nothing about the values: if $X \sim \mathcal{N}(0, 1)$, the constant sequence equal to $-X$ converges in distribution to $X$, but not in probability.
 - The second Borel–Cantelli lemma requires independence.
+
+See also: [Second moment of a random variable](/en/second-moment-of-a-random-variable), for the exponential, uniform and normal laws.

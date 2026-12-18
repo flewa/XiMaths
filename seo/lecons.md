@@ -3,6 +3,10 @@
 Ce que les passages ont appris, du plus récent au plus ancien. Deux ou trois lignes datées par
 passage ; on retire ce qui n'est plus vrai.
 
+- 2026-12-18 — Article `moment-d-ordre-2` (requête orpheline). Le programme MP/MPI se lit dans
+  cache.media.education.gouv.fr/file/31/21/2/ensecsup756_annexes_1417212.pdf (annexe MPI) ;
+  spe777 est l'informatique. En français, écrire `]{-}1, 1[` : un test refuse `]-`. Le relecteur
+  adverse a surtout repris des précisions (hypothèses σ > 0, p ∈ [0, 1], périmètre du programme).
 - 2026-12-16 (2e passage) — Premier article (`theoreme-de-baire`), pris dans les requêtes orphelines.
   Le statut d'un théorème se lit dans le PDF officiel (cache.media.education.gouv.fr, annexe MP
   2021) : education.gouv.fr renvoie 403 aux robots. Les scripts de vérification demandent SymPy
