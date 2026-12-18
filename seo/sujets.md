@@ -35,6 +35,8 @@ routine raye ce qu'elle a traité et ajoute ce qu'elle découvre.
 
 - Intégrales de Wallis : dans la formule de Stirling.
 - Théorème de Baire : article `theoreme-de-baire` (décembre 2026, requête orpheline).
+- Moment d'ordre 2 : article `moment-d-ordre-2` (décembre 2026, requête orpheline), avec les
+  moments des lois usuelles. Variance, Kœnig-Huygens et Cauchy-Schwarz probabiliste y vivent aussi.
 - Matrice compagnon (« companion matrix », requête orpheline) : son polynôme caractéristique est
   calculé dans la démonstration de Cayley-Hamilton. Si la requête grossit, refaire cette page
   (ou sa version anglaise) plutôt qu'en créer une autre.
