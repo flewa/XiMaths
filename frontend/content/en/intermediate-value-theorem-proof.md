@@ -38,4 +38,4 @@ The sequence $(a_n)$ is nondecreasing, $(b_n)$ is nonincreasing, and $b_n - a_n 
 - **Applications.** A real polynomial of odd degree has a real root; a continuous injective function on an interval is strictly monotonic; a continuous function from $[0, 1]$ to $[0, 1]$ has a fixed point (apply the theorem to $x \mapsto f(x) - x$).
 - The converse fails: having the intermediate value property does not make a function continuous. A derivative always has it (Darboux's theorem) without being continuous in general.
 
-See also: [Limits and continuity](/en/limits-and-continuity) and [Extreme value theorem and Heine–Cantor theorem: proofs](/en/extreme-value-theorem-and-heine-theorem-proof).
+See also: [Limits and continuity](/en/limits-and-continuity), [Monotone convergence theorem for sequences: proof](/en/monotone-convergence-theorem-sequences-proof) and [Extreme value theorem and Heine–Cantor theorem: proofs](/en/extreme-value-theorem-and-heine-theorem-proof).

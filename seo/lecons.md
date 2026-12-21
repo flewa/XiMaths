@@ -3,6 +3,13 @@
 Ce que les passages ont appris, du plus récent au plus ancien. Deux ou trois lignes datées par
 passage ; on retire ce qui n'est plus vrai.
 
+- 2026-12-21 — Aucune requête orpheline neuve qui soit un sujet de maths : article pris dans la banque
+  (`theoreme-de-la-limite-monotone`). Le programme MPSI/MP2I 2021 se lit dans
+  cache.media.education.gouv.fr/file/SPE1-MEN-MESRI-4-2-2021/64/8/spe779_annexe_1373648.pdf. Les
+  suggestions Google se lisent sans clé (suggestqueries.google.com, client=firefox). Dans un script
+  mpmath, comparer avec une tolérance : a ≤ b échoue quand les deux suites se rejoignent.
+  Pour `npm run fiches-pdf` : `apt-get update` puis `apt-get install --no-install-recommends texlive-latex-extra
+  texlive-lang-french texlive-fonts-recommended lmodern pandoc poppler-utils`.
 - 2026-12-18 — Article `moment-d-ordre-2` (requête orpheline). Le programme MP/MPI se lit dans
   cache.media.education.gouv.fr/file/31/21/2/ensecsup756_annexes_1417212.pdf (annexe MPI) ;
   spe777 est l'informatique. En français, écrire `]{-}1, 1[` : un test refuse `]-`. Le relecteur

@@ -35,4 +35,4 @@ In both cases, $(u_n)$ has a monotone subsequence. If $(u_n)$ is bounded, this s
 - It fails in infinite dimension: in $\ell^2$, the sequence $(e_n)$ of basis vectors is bounded, but $\|e_n - e_m\| = \sqrt{2}$ for $n \neq m$, so no subsequence is Cauchy.
 - Consequence: a bounded sequence with a single accumulation point converges to it.
 
-See also: [Real numbers and sequences](/en/real-numbers-and-sequences) and [Extreme value theorem and Heine–Cantor theorem: proofs](/en/extreme-value-theorem-and-heine-theorem-proof).
+See also: [Real numbers and sequences](/en/real-numbers-and-sequences), [Monotone convergence theorem for sequences: proof](/en/monotone-convergence-theorem-sequences-proof) and [Extreme value theorem and Heine–Cantor theorem: proofs](/en/extreme-value-theorem-and-heine-theorem-proof).

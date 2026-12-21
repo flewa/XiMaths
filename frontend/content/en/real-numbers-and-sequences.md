@@ -108,3 +108,5 @@ A complex sequence $u$ converges to $\ell \in \C$ if $|u_n - \ell| \to 0$; this 
 - Concluding $f(\ell) = \ell$ without checking that $\ell \in I$ and that $f$ is continuous at $\ell$.
 - Believing that an increasing sequence converges: it must be bounded above.
 - Keeping a strict inequality after taking a limit.
+
+See also: [Monotone convergence theorem for sequences: proof](/en/monotone-convergence-theorem-sequences-proof).
