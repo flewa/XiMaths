@@ -17,7 +17,7 @@ routine raye ce qu'elle a traité et ajoute ce qu'elle découvre.
 
 ## Démonstrations qui manquent
 
-- Théorème de la limite monotone et suites adjacentes (sup, L1)
+- ~~Théorème de la limite monotone et suites adjacentes (sup, L1)~~ : article `theoreme-de-la-limite-monotone` (21 décembre 2026)
 - Théorème de la bijection continue (sup, L1)
 - Théorème de Darboux : une dérivée vérifie la propriété des valeurs intermédiaires (L1, L2)
 - Convergence des sommes de Riemann (sup, L1)
@@ -35,6 +35,9 @@ routine raye ce qu'elle a traité et ajoute ce qu'elle découvre.
 
 - Intégrales de Wallis : dans la formule de Stirling.
 - Théorème de Baire : article `theoreme-de-baire` (décembre 2026, requête orpheline).
+- Théorème de la limite monotone, suites adjacentes, limite monotone des fonctions : article
+  `theoreme-de-la-limite-monotone` (décembre 2026), avec les suites adjacentes de e et la moyenne
+  arithmético-géométrique. Le théorème des segments emboîtés y est aussi.
 - Moment d'ordre 2 : article `moment-d-ordre-2` (décembre 2026, requête orpheline), avec les
   moments des lois usuelles. Variance, Kœnig-Huygens et Cauchy-Schwarz probabiliste y vivent aussi.
 - Matrice compagnon (« companion matrix », requête orpheline) : son polynôme caractéristique est

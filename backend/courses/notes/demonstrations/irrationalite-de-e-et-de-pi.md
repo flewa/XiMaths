@@ -4,6 +4,8 @@ programmes: MP, MPI, L2
 statut: hors-programme
 ordre: 20
 notion: nombres-reels
+titre_seo: Irrationalité de e et de π : démonstrations
+description: Preuve que e est irrationnel par la série des 1/k!, puis que π l'est par l'intégrale de Niven : un entier coincé entre 0 et 1. Niveau MP, L2.
 ---
 
 ## Énoncé
