@@ -19,7 +19,7 @@ routine raye ce qu'elle a traité et ajoute ce qu'elle découvre.
 
 - ~~Théorème de la limite monotone et suites adjacentes (sup, L1)~~ : article `theoreme-de-la-limite-monotone` (21 décembre 2026)
 - Théorème de la bijection continue (sup, L1)
-- Théorème de Darboux : une dérivée vérifie la propriété des valeurs intermédiaires (L1, L2)
+- ~~Théorème de Darboux : une dérivée vérifie la propriété des valeurs intermédiaires (L1, L2)~~ : article `theoreme-de-darboux` (23 décembre 2026)
 - Convergence des sommes de Riemann (sup, L1)
 - Formule de Leibniz pour la dérivée n-ième d'un produit (sup, L1)
 - Déterminant de Vandermonde (sup, L1)
@@ -38,6 +38,8 @@ routine raye ce qu'elle a traité et ajoute ce qu'elle découvre.
 - Théorème de la limite monotone, suites adjacentes, limite monotone des fonctions : article
   `theoreme-de-la-limite-monotone` (décembre 2026), avec les suites adjacentes de e et la moyenne
   arithmético-géométrique. Le théorème des segments emboîtés y est aussi.
+- Théorème de Darboux (dérivées) : article `theoreme-de-darboux` (décembre 2026), avec les fonctions
+  sans primitive et la fonction cos(1/x). L'exercice 220 du site en demande la preuve.
 - Moment d'ordre 2 : article `moment-d-ordre-2` (décembre 2026, requête orpheline), avec les
   moments des lois usuelles. Variance, Kœnig-Huygens et Cauchy-Schwarz probabiliste y vivent aussi.
 - Matrice compagnon (« companion matrix », requête orpheline) : son polynôme caractéristique est

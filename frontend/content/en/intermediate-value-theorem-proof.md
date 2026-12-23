@@ -36,6 +36,6 @@ The sequence $(a_n)$ is nondecreasing, $(b_n)$ is nonincreasing, and $b_n - a_n 
 - **Algorithm.** The proof is constructive: after $n$ steps, $c$ is known to within $\dfrac{b - a}{2^n}$. Ten steps divide the uncertainty by about a thousand.
 - **Another proof, with the supremum.** With $f(a) \leq 0 \leq f(b)$, let $c = \sup\{x \in [a, b] : f(x) \leq 0\}$ and show by continuity that $f(c) = 0$. Both proofs rely on the completeness of $\R$; the theorem fails over $\Q$: $x \mapsto x^2 - 2$ changes sign on $[0, 2] \cap \Q$ without vanishing there.
 - **Applications.** A real polynomial of odd degree has a real root; a continuous injective function on an interval is strictly monotonic; a continuous function from $[0, 1]$ to $[0, 1]$ has a fixed point (apply the theorem to $x \mapsto f(x) - x$).
-- The converse fails: having the intermediate value property does not make a function continuous. A derivative always has it (Darboux's theorem) without being continuous in general.
+- The converse fails: having the intermediate value property does not make a function continuous. A derivative always has it ([Darboux's theorem](/en/darboux-theorem-derivatives-proof)) without being continuous in general.
 
 See also: [Limits and continuity](/en/limits-and-continuity), [Monotone convergence theorem for sequences: proof](/en/monotone-convergence-theorem-sequences-proof) and [Extreme value theorem and Heine–Cantor theorem: proofs](/en/extreme-value-theorem-and-heine-theorem-proof).
