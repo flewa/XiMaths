@@ -3,6 +3,12 @@
 Ce que les passages ont appris, du plus récent au plus ancien. Deux ou trois lignes datées par
 passage ; on retire ce qui n'est plus vrai.
 
+- 2026-12-23 — Article `theoreme-de-darboux` : un sujet de la banque que le relevé confirme. Chercher
+  chaque sujet de la banque dans toutes les requêtes du relevé, pas seulement les orphelines : le
+  rapport n'affiche pas les petites (ici « théorème de darboux », « intermediate value theorem for
+  derivatives »). Les mémoires anciens se lisent sur numdam.org (PDF, puis `pdftotext`) : c'est la
+  source primaire pour une attribution. Titre de `theoreme-de-baire` laissé : trois jours de
+  chiffres ne permettent pas de juger une page neuve.
 - 2026-12-21 — Aucune requête orpheline neuve qui soit un sujet de maths : article pris dans la banque
   (`theoreme-de-la-limite-monotone`). Le programme MPSI/MP2I 2021 se lit dans
   cache.media.education.gouv.fr/file/SPE1-MEN-MESRI-4-2-2021/64/8/spe779_annexe_1373648.pdf. Les

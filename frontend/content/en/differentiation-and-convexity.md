@@ -111,3 +111,5 @@ For $f : I \to \C$, we say that $f$ is differentiable if $\operatorname{Re} f$ a
 - Looking for extrema only among the points where $f'$ vanishes: the endpoints of the interval and the points where $f$ is not differentiable must also be checked.
 - Deducing "$f$ strictly increasing" from "$f' \geq 0$": one needs, for instance, that $f'$ vanishes only at finitely many points.
 - Applying the limit-of-the-derivative theorem without checking that $f$ is continuous at $a$.
+
+See also: [Rolle's theorem and the mean value theorem: proofs](/en/mean-value-theorem-proof) and [Darboux's theorem for derivatives: two proofs](/en/darboux-theorem-derivatives-proof).

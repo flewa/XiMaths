@@ -46,4 +46,4 @@ The function $g$ is continuous on $[a, b]$, differentiable on $(a, b)$, and $g(a
 - **Rolle's theorem fails for complex-valued functions**: $t \mapsto e^{it}$ equals $1$ at $0$ and at $2\pi$, but its derivative $ie^{it}$ never vanishes.
 - The hypotheses matter: $x \mapsto |x|$ on $[-1, 1]$ takes the same value at both ends, but is not differentiable at $0$, and its derivative never vanishes.
 
-See also: [Differentiation and convexity](/en/differentiation-and-convexity) and [Taylor's formula with integral remainder: proof](/en/taylor-formula-with-integral-remainder-proof).
+See also: [Differentiation and convexity](/en/differentiation-and-convexity), [Darboux's theorem for derivatives: two proofs](/en/darboux-theorem-derivatives-proof) and [Taylor's formula with integral remainder: proof](/en/taylor-formula-with-integral-remainder-proof).
