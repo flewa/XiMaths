@@ -43,7 +43,7 @@
   --accent-soft: rgba(255, 141, 114, 0.13);
   --success: #8fd6a5;
   --warning: #f1c46f;
-  --danger: #d9483b;
+  --danger: #cb3d30;
   --danger-text: #ff8f8a;
   color-scheme: dark;
 }
@@ -832,6 +832,10 @@ header.site > .cadre,
   body:has(.print-sheet) {
     padding: 0 !important;
     background: #ffffff;
+  }
+  /* Sans la barre latérale, sa colonne n'a plus lieu d'être. */
+  body:has(.print-sheet) div:has(> .barre) {
+    display: block !important;
   }
   body:has(.print-sheet) .feuille {
     padding: 0;

@@ -67,7 +67,7 @@ export function TrainingStart({ exerciseId, options }: { exerciseId: number; opt
               className="shrink-0"
             />
             <span>
-              {value} min{value === options.recommended && <span className="text-mute"> · temps conseillé</span>}
+              {value} min{value === options.recommended && <span className="text-mute"> (temps conseillé)</span>}
             </span>
           </label>
         ))}

@@ -40,15 +40,12 @@ export default async function TrainingRulesPage({ params }: Props) {
         ← <MathText>{exercise.title}</MathText>
       </Link>
       <h1 className="mt-3">S&apos;entraîner en temps limité</h1>
-      <ul className="mt-6 space-y-2 text-body">
+      <ul className="mt-6 max-w-[62ch] space-y-2 text-body">
         {RULES.map((rule) => (
-          <li key={rule} className="flex gap-2">
-            <span aria-hidden="true" className="mt-[0.6em] size-1.5 shrink-0 rounded-full bg-stone" />
-            <span>{rule}</span>
-          </li>
+          <li key={rule}>{rule}</li>
         ))}
       </ul>
-      <div className="mt-10 border-t border-hairline pt-6">
+      <div className="panneau mt-10">
         {me.email_verified ? (
           <TrainingStart exerciseId={exercise.id} options={options} />
         ) : (

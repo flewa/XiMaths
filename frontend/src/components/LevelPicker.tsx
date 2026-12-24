@@ -24,7 +24,7 @@ export function LevelPicker({
         {current ? (levels.find((level) => level.code === current)?.name ?? current) : "Tous niveaux"}
         <Icon name="chevron" size={18} />
       </summary>
-      <div className="thin-scroll absolute right-0 top-full z-10 mt-1 max-h-96 w-64 overflow-y-auto rounded-xl border border-hairline-strong bg-surface-soft py-2">
+      <div className="thin-scroll absolute right-0 top-full z-20 mt-1 max-h-96 w-64 overflow-y-auto rounded-xl border border-hairline-strong bg-surface-soft py-2">
         <Link href={hrefFor(undefined)} className={option(!current)}>
           Tous les niveaux
         </Link>

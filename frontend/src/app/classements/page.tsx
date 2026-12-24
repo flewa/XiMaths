@@ -104,7 +104,7 @@ export default async function RankingsPage({ searchParams }: { searchParams: Pro
         {me?.declared_level && (
           <Link
             href={rankingsHref({ board: board.board, week: semaine, peers: !board.peers_level })}
-            aria-pressed={Boolean(board.peers_level)}
+            aria-current={Boolean(board.peers_level) ? "true" : undefined}
             className={`inline-flex min-h-10 items-center gap-2 ${
               board.peers_level ? "font-semibold text-accent-text" : "text-body hover:text-accent-text"
             }`}

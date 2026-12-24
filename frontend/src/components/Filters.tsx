@@ -108,7 +108,7 @@ export function FilterMenus({ filters, className = "" }: { filters: Filter[]; cl
             <Icon name="chevron" size={18} />
           </summary>
           {/* Sur téléphone, le menu prend la largeur de la page plutôt que de dépasser. */}
-          <div className="thin-scroll absolute inset-x-0 top-full z-10 mt-1.5 max-h-[26rem] overflow-y-auto rounded-xl border border-hairline-strong bg-surface-soft p-2 sm:right-auto sm:w-72">
+          <div className="thin-scroll absolute inset-x-0 top-full z-20 mt-1.5 max-h-[26rem] overflow-y-auto rounded-xl border border-hairline-strong bg-surface-soft p-2 sm:right-auto sm:w-72">
             {filter.current && (
               <Link
                 href={filter.clearHref}
