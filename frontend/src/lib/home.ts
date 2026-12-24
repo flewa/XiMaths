@@ -10,6 +10,13 @@ export function nextSkill(skills: Skill[]): Skill | null {
   );
 }
 
+/** Part allumée du dessin d'un chapitre, en % : la maîtrise (sur 5), avec un minimum dès le premier
+ * exercice résolu pour qu'il se voie. */
+export function litPart(skill: Pick<Skill, "mastery" | "solved">) {
+  if (skill.solved === 0) return 0;
+  return Math.round(Math.min(100, 14 + (skill.mastery / 5) * 86));
+}
+
 /** L'exercice proposé pour une première copie : le plus facile du niveau, d'abord parmi ceux que
  * personne n'a résolus, et écrits pour ce niveau. `seed` (l'identifiant du membre) répartit les
  * nouveaux venus sur plusieurs exercices ; le même membre revoit toujours le même. */

@@ -4,7 +4,7 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { pdfPath } from "./fiches-pdf";
+import { pdfPath, sheetPreview } from "./fiches-pdf";
 import manifest from "./fiches-pdf.json";
 
 const NOTES = join(__dirname, "../../../backend/courses/notes");
@@ -29,6 +29,11 @@ describe("fiches PDF", () => {
     // Composée en LaTeX, et une fiche de révision : deux pages au plus.
     expect(entries[slug].engine).toBe("latex");
     expect(entries[slug].pages).toBeLessThanOrEqual(2);
+  });
+
+  it.each(Object.keys(manifest))("%s : l'aperçu annoncé existe", (slug) => {
+    const preview = sheetPreview(slug);
+    if (preview) expect(existsSync(join(PUBLIC, preview.src)), "npm run fiches-pdf").toBe(true);
   });
 
   it("donne l'adresse d'un PDF connu, et rien pour une fiche inconnue", () => {

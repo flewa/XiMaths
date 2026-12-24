@@ -194,6 +194,8 @@ export type DailyChallenge = {
   group_label: string;
   group_levels: string[];
   exercise_title: string;
+  /** Noms des chapitres de l'exercice. */
+  topics: string[];
   difficulty: number;
   minutes: number;
   points_max: number;

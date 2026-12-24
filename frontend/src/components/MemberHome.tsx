@@ -1,13 +1,28 @@
+import Image from "next/image";
 import Link from "next/link";
 
-import type { CourseNoteSummary, DailyChallenge, ExerciseDetail, Leaderboard, Me, Progress } from "@/lib/api";
+import type {
+  CourseNoteSummary,
+  DailyChallenge,
+  ExerciseDetail,
+  ExerciseSummary,
+  Leaderboard,
+  Me,
+  Progress,
+  Skill,
+  Topic,
+} from "@/lib/api";
 import { courseNotePath } from "@/lib/course-notes";
-import { type ChallengeState, nextSkill } from "@/lib/home";
+import { sheetPreview } from "@/lib/fiches-pdf";
+import { figureChapter } from "@/lib/figures";
+import { type ChallengeState, litPart } from "@/lib/home";
 import { ordinal, plural } from "@/lib/labels";
+import { chapterPath } from "@/lib/seo-pages";
 
 import { Avatar } from "./Avatar";
 import { Difficulty } from "./ExerciseMeta";
 import { largePrimaryButtonClass } from "./Form";
+import { FigureCrop, PageFigure } from "./MathFigure";
 import { MathMarkdown } from "./MathMarkdown";
 import { MathText } from "./MathText";
 import { SearchBox } from "./SearchBox";
@@ -15,8 +30,7 @@ import { SearchBox } from "./SearchBox";
 const DAY_LETTERS = ["L", "M", "M", "J", "V", "S", "D"];
 const DAY_NAMES = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"];
 
-const sideTitle = "!text-[1.4rem]";
-const sideLink = "lien inline-flex min-h-8 items-center text-sm";
+const bandTitle = "font-titre !text-[1.55rem] leading-snug text-ink-deep";
 
 /** La semaine, un rond par jour : plein si le membre a travaillé, cerclé pour aujourd'hui. */
 export function WeekDays({ days }: { days: Progress["days"] }) {
@@ -46,9 +60,132 @@ export function WeekDays({ days }: { days: Progress["days"] }) {
   );
 }
 
-type Action = { href: string; label: React.ReactNode; detail?: string; urgent?: boolean };
+/** L'ouverture : le membre, la recherche, et une seule chose à chercher, en très grand sur le
+ * dessin de son chapitre. */
+export function Opening({
+  me,
+  levelName,
+  today,
+  figure,
+  children,
+}: {
+  me: Me;
+  levelName: string | null;
+  today: string;
+  figure: string | null;
+  children: React.ReactNode;
+}) {
+  return (
+    <>
+      <PageFigure name={figure ?? "accueil"} large />
+      <header className="flex flex-wrap items-center justify-between gap-x-10 gap-y-5">
+        <div>
+          <h1 className="!text-[1.6rem]">Bonjour, {me.username}</h1>
+          <p className="mt-1 text-body">
+            {today}
+            {levelName && `, ${levelName}`}
+          </p>
+        </div>
+        <SearchBox id="recherche-accueil" className="w-full sm:w-[21rem]" />
+      </header>
+      <div className="mt-24 max-w-[46rem] sm:mt-28 xl:mt-32">{children}</div>
+    </>
+  );
+}
 
-function actionsFor(me: Me, progress: Progress | null): Action[] {
+/** Un titre en grand ne laisse pas ses deux-points passer seuls à la ligne. */
+const keepColon = (title: string) => title.replace(/ ([:;?!])/g, "\u00a0$1");
+
+/** Le titre de l'ouverture, en très grand ; un titre long se fait plus petit. */
+function LeadTitle({ children }: { children: string }) {
+  const size =
+    children.length > 42
+      ? "!text-[clamp(2.1rem,1.5rem+2.2vw,3.4rem)]"
+      : "!text-[clamp(2.7rem,1.7rem+4vw,5rem)]";
+  return (
+    <h2 id="a-chercher" className={`titre-formule text-balance !leading-[1.06] !tracking-[-0.025em] ${size}`}>
+      <MathText>{keepColon(children)}</MathText>
+    </h2>
+  );
+}
+
+const leadText = "mt-5 max-w-[50ch] text-lg text-body";
+const leadActions = "mt-6 sm:mt-8 flex flex-wrap items-center gap-x-6 gap-y-3";
+
+/** Pour qui n'a encore rien envoyé : un exercice facile de son niveau, énoncé compris. */
+export function FirstCopy({ exercise }: { exercise: ExerciseDetail }) {
+  return (
+    <section aria-labelledby="a-chercher">
+      <LeadTitle>{exercise.title}</LeadTitle>
+      <div className="mt-3 text-xl text-ink">
+        <MathMarkdown>{exercise.statement}</MathMarkdown>
+      </div>
+      <p className={leadText}>
+        Un exercice court pour ta première copie. Cherche sur papier, prends ta copie en photo&nbsp;: trois étudiants la
+        relisent.
+        {exercise.submitted_solutions === 0 && (
+          <span className="max-sm:hidden">
+            {" "}
+            Personne ne l&apos;a encore résolu&nbsp;: la première copie validée rapporte le badge Pionnier.
+          </span>
+        )}
+      </p>
+      <p className={leadActions}>
+        <Link href={`/exercices/${exercise.id}`} className={largePrimaryButtonClass}>
+          Chercher cet exercice
+        </Link>
+        <Link href="#exercices" className="lien inline-flex min-h-10 items-center">
+          En choisir un autre
+        </Link>
+      </p>
+    </section>
+  );
+}
+
+/** Le défi du jour du niveau déclaré, à faire ou en cours. */
+export function LeadChallenge({ challenge, state }: { challenge: DailyChallenge; state: ChallengeState }) {
+  return (
+    <section aria-labelledby="a-chercher">
+      <LeadTitle>{challenge.exercise_title}</LeadTitle>
+      <p className={leadText}>
+        Défi du jour, {challenge.group_label.split(" · ")[0]}. {challenge.minutes} minutes, une seule tentative,
+        jusqu&apos;à minuit. Une copie validée rapporte jusqu&apos;à {challenge.points_max} points.
+      </p>
+      <p className={leadActions}>
+        <Link href="/defi" className={largePrimaryButtonClass}>
+          {state === "en-cours" ? "Reprendre le défi" : "Commencer le défi"}
+        </Link>
+      </p>
+    </section>
+  );
+}
+
+/** Défi relevé, ou pas de défi à ce niveau : l'exercice qui fait progresser. */
+export function LeadNext({ skill, challengeDone }: { skill: Skill & { next: NonNullable<Skill["next"]> }; challengeDone: boolean }) {
+  return (
+    <section aria-labelledby="a-chercher">
+      <LeadTitle>{skill.next.title}</LeadTitle>
+      <p className={leadText}>
+        {challengeDone && "Ton défi du jour est rendu, le prochain ouvre à minuit. "}
+        Cet exercice de difficulté {skill.next.difficulty} te fait progresser en {skill.topic.toLowerCase()}.
+      </p>
+      <p className={leadActions}>
+        <Link href={`/exercices/${skill.next.id}`} className={largePrimaryButtonClass}>
+          Chercher cet exercice
+        </Link>
+        {challengeDone && (
+          <Link href="/defi" className="lien inline-flex min-h-10 items-center">
+            Voir mon défi
+          </Link>
+        )}
+      </p>
+    </section>
+  );
+}
+
+type Action = { href: string; label: React.ReactNode; detail: string; urgent?: boolean };
+
+function actionsFor(me: Me, progress: Progress | null, challenge: DailyChallenge | null): Action[] {
   const actions: Action[] = [];
   // Une question de compréhension a un délai (72 h pour l'ouvrir) : elle passe en premier.
   if (me.pending_questions > 0) {
@@ -65,7 +202,7 @@ function actionsFor(me: Me, progress: Progress | null): Action[] {
   if (me.pending_reviews > 0) {
     actions.push({
       href: "/relectures",
-      label: `Relire ${plural(me.pending_reviews, "copie")}`,
+      label: `${plural(me.pending_reviews, "copie")} à relire`,
       detail: "À rendre sous 72 heures",
       urgent: true,
     });
@@ -83,166 +220,129 @@ function actionsFor(me: Me, progress: Progress | null): Action[] {
       urgent: true,
     });
   }
-  // Tant qu'aucune copie n'est partie, l'exercice proposé est déjà en haut de la page.
-  const skill = progress && progress.summary.copies_sent > 0 ? nextSkill(progress.skills) : null;
-  if (skill?.next) {
+  if (challenge) {
     actions.push({
-      href: `/exercices/${skill.next.id}`,
-      label: <MathText>{skill.next.title}</MathText>,
-      detail: `Pour progresser en ${skill.topic.toLowerCase()}, difficulté ${skill.next.difficulty}`,
+      href: "/defi",
+      label: <MathText>{challenge.exercise_title}</MathText>,
+      detail: `Défi du jour, ${challenge.minutes} minutes`,
     });
   }
-  if (me.unread_notifications > 0) {
-    actions.push({ href: "/notifications", label: `Lire ${plural(me.unread_notifications, "notification")}` });
+  const waiting = progress?.summary.in_review ?? 0;
+  if (waiting > 0) {
+    actions.push({
+      href: "/progression",
+      label: `${plural(waiting, "copie")} en relecture`,
+      detail: "Trois étudiants les lisent",
+    });
   }
   return actions;
 }
 
-/** En-tête de l'accueil d'un membre : la date, son niveau, et la recherche. */
-export function MemberHeader({ me, levelName, today }: { me: Me; levelName: string | null; today: string }) {
+/** Sous l'ouverture : la semaine du membre, puis ce qui l'attend, côte à côte. `challenge` : le
+ * défi du jour quand il n'est pas déjà en grand. */
+export function Today({ me, progress, challenge }: { me: Me; progress: Progress | null; challenge: DailyChallenge | null }) {
+  const actions = actionsFor(me, progress, challenge);
+  if (!progress && actions.length === 0) return null;
   return (
-    <header>
-      <p className="mb-2 text-mute">
-        {today}
-        {levelName && `, ${levelName}`}
-      </p>
-      <h1>Bonjour, {me.username}</h1>
-      <SearchBox id="recherche-accueil" className="mt-7 max-w-[34rem]" />
-    </header>
-  );
-}
-
-/** Pour qui n'a encore rien envoyé : un exercice facile de son niveau, énoncé compris. */
-export function FirstCopy({ exercise }: { exercise: ExerciseDetail }) {
-  return (
-    <section aria-labelledby="premiere-copie" className="panneau">
-      <h2 id="premiere-copie">Ta première copie</h2>
-      <p className="mt-2 max-w-[56ch] text-body">
-        Un exercice court pour commencer. Cherche sur papier, prends ta copie en photo : trois étudiants la relisent.
-        {exercise.submitted_solutions === 0 &&
-          " Personne ne l'a encore résolu : la première copie validée rapporte le badge Pionnier."}
-      </p>
-      <div className="mt-6 border-t border-hairline-strong pt-5">
-        <p className="flex flex-wrap items-center gap-x-4 gap-y-1">
-          <span className="font-titre text-[1.4rem] leading-snug">
-            <MathText>{exercise.title}</MathText>
-          </span>
-          <Difficulty value={exercise.difficulty} />
+    <div className="grid gap-x-14 gap-y-10 sm:grid-cols-2 xl:grid-cols-3">
+      {progress && (
+        <section aria-labelledby="semaine">
+          <h2 id="semaine" className={bandTitle}>
+            {plural(progress.active_days, "jour actif", "jours actifs")} sur {progress.goal_days}
+          </h2>
+          <WeekDays days={progress.days} />
+          <p className="mt-3 text-sm text-mute">
+            {progress.vacation
+              ? "Mode vacances : ta série est en pause."
+              : progress.achieved
+                ? "Objectif de la semaine atteint."
+                : progress.streak > 0
+                  ? `Série de ${plural(progress.streak, "semaine")}.`
+                  : "Un exercice ou une relecture compte pour un jour."}
+          </p>
+        </section>
+      )}
+      {actions.map((action) => (
+        <p key={action.href}>
+          <Link href={action.href} className="group block">
+            <span className={`${bandTitle} block group-hover:text-accent-text`}>{action.label}</span>
+            <span className={`mt-1 block ${action.urgent ? "font-semibold text-accent-text" : "text-body"}`}>
+              {action.detail}
+            </span>
+          </Link>
         </p>
-        <div className="text-lg text-ink">
-          <MathMarkdown>{exercise.statement}</MathMarkdown>
-        </div>
-      </div>
-      <p className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2">
-        <Link href={`/exercices/${exercise.id}`} className={largePrimaryButtonClass}>
-          Chercher cet exercice
-        </Link>
-        <Link href="#exercices" className="lien inline-flex min-h-10 items-center">
-          En choisir un autre
-        </Link>
-      </p>
-    </section>
+      ))}
+    </div>
   );
 }
 
-/** Le défi du jour du niveau déclaré. Relevé, ou quand la page a déjà son bouton principal
- * (`compact`), une ligne suffit. */
-export function ChallengeCard({
-  challenge,
-  state = "a-faire",
-  compact = false,
-}: {
-  challenge: DailyChallenge;
-  state?: ChallengeState;
-  compact?: boolean;
-}) {
-  if (state === "fait" || (compact && state === "a-faire")) {
-    return (
-      <section aria-labelledby="defi" className="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-y border-hairline py-4">
-        <h2 id="defi" className="!text-[1.4rem]">
-          Défi du jour
-        </h2>
-        <p className="text-body">
-          {state === "fait" ? (
-            "Fait. Le prochain ouvre à minuit."
-          ) : (
-            <>
-              <MathText>{challenge.exercise_title}</MathText>, {challenge.minutes} minutes
-            </>
-          )}
-        </p>
-        <Link href="/defi" className="lien sm:ml-auto">
-          {state === "fait" ? "Voir mon résultat" : "Voir le défi"}
-        </Link>
-      </section>
-    );
-  }
+/** Les exercices en mosaïque : une grande tuile, puis des petites, chacune sur le dessin de son
+ * chapitre. */
+export function ExerciseMosaic({ exercises, topics }: { exercises: ExerciseSummary[]; topics: Topic[] }) {
+  const figures = exercises.map(
+    (exercise) => figureChapter(topics, [...exercise.topics, ...exercise.notions]) ?? "accueil",
+  );
   return (
-    <section aria-labelledby="defi" className="panneau">
-      <h2 id="defi" className="font-sans !text-base !font-semibold !tracking-normal text-body">
-        Défi du jour, {challenge.group_label.split(" · ")[0].toLowerCase()}
-      </h2>
-      <p className="font-titre mt-2 text-[1.9rem] leading-tight">
-        <MathText>{challenge.exercise_title}</MathText>
-      </p>
-      <p className="mt-3 max-w-[56ch] text-body">
-        {challenge.minutes} minutes, une seule tentative, jusqu&apos;à minuit. Une copie validée rapporte jusqu&apos;à{" "}
-        {challenge.points_max} points.
-      </p>
-      <p className="mt-6">
-        <Link href="/defi" className={largePrimaryButtonClass}>
-          {state === "en-cours" ? "Reprendre le défi" : "Commencer le défi"}
-        </Link>
-      </p>
-    </section>
+    <ul className="mosaique">
+      {exercises.map((exercise, index) => {
+        const figure = figures[index];
+        // Deux exercices du même chapitre montrent deux morceaux différents de son dessin.
+        const crop = figures.slice(0, index).filter((name) => name === figure).length;
+        const wide = index === 0 || index > 4;
+        return (
+          <li key={exercise.id}>
+            <Link href={`/exercices/${exercise.id}`} className="tuile group p-4">
+              <FigureCrop
+                name={figure}
+                crop={crop}
+                sizes={wide ? "(min-width: 640px) 60rem, 150vw" : "(min-width: 640px) 34rem, 130vw"}
+              />
+              <span
+                className={`titre-formule font-titre text-pretty text-ink-deep group-hover:text-accent-text ${
+                  index === 0 ? "text-[clamp(1.45rem,1.2rem+0.8vw,1.95rem)] leading-[1.14]" : "text-[1.05rem] leading-[1.24] sm:text-[1.15rem]"
+                }`}
+              >
+                <MathText>{keepColon(exercise.title)}</MathText>
+              </span>
+              <span className="mt-2.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-sm text-body">
+                {exercise.topics[0] ?? exercise.primary_level}
+                <Difficulty value={exercise.difficulty} />
+              </span>
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
-/** Ta semaine : jours actifs face à l'objectif, et la série en cours. */
-export function WeekSummary({ progress }: { progress: Progress }) {
+/** Les sept chapitres du membre : chaque dessin s'allume par le bas quand il progresse. */
+export function ChapterLights({ skills }: { skills: Skill[] }) {
   return (
-    <section aria-labelledby="semaine">
-      <h2 id="semaine" className={sideTitle}>
-        Ta semaine
-      </h2>
-      <p className="mt-1 text-body">
-        {plural(progress.active_days, "jour actif", "jours actifs")} sur {progress.goal_days}
-        {progress.achieved && <span className="text-success">, objectif atteint</span>}
+    <section aria-labelledby="chapitres">
+      <h2 id="chapitres">Tes chapitres</h2>
+      <p className="mt-2 max-w-[58ch] text-body">
+        {skills.some((skill) => skill.solved > 0)
+          ? "Chaque dessin s'allume à mesure que tes copies sont validées."
+          : "Ta première copie validée allumera le dessin de son chapitre."}
       </p>
-      <WeekDays days={progress.days} />
-      <p className="mt-3 text-sm text-mute">
-        {progress.vacation
-          ? "Mode vacances : ta série est en pause."
-          : progress.streak > 0
-            ? `Série de ${plural(progress.streak, "semaine")}.`
-            : `Un exercice, une relecture ou 15 minutes de chronomètre comptent pour un jour.`}
-      </p>
-      <Link href="/progression" className={sideLink}>
-        Ma progression
-      </Link>
-    </section>
-  );
-}
-
-/** Ce qui attend le membre : questions, relectures, copies à reprendre, prochain exercice. */
-export function Todo({ me, progress }: { me: Me; progress: Progress | null }) {
-  const actions = actionsFor(me, progress);
-  if (actions.length === 0) return null;
-  return (
-    <section aria-labelledby="a-faire">
-      <h2 id="a-faire" className={sideTitle}>
-        À faire
-      </h2>
-      <ul className="mt-1.5 divide-y divide-hairline">
-        {actions.map((action) => (
-          <li key={action.href}>
-            <Link href={action.href} className="group block py-2.5 leading-snug">
-              <span className="font-semibold text-ink-deep group-hover:text-accent-text">{action.label}</span>
-              {action.detail && (
-                <span className={`mt-0.5 block text-sm ${action.urgent ? "text-accent-text" : "text-mute"}`}>
-                  {action.detail}
-                </span>
-              )}
+      <ul className="chapitres-membre">
+        {skills.map((skill) => (
+          <li key={skill.slug}>
+            <Link href={chapterPath(skill.slug)} className="group block">
+              <span
+                className="chapitre-dessin h-44 lg:h-56"
+                style={{ "--part": `${litPart(skill)}%` } as React.CSSProperties}
+              >
+                <FigureCrop name={skill.slug} whole sizes="40rem" className="eteint" />
+                {skill.solved > 0 && <FigureCrop name={skill.slug} whole sizes="40rem" className="allume" />}
+              </span>
+              <span className="font-titre mt-3 block text-[1.15rem] leading-tight text-ink-deep group-hover:text-accent-text">
+                {skill.topic}
+              </span>
+              <span className="mt-0.5 block text-sm text-mute">
+                {skill.solved > 0 ? plural(skill.solved, "résolu") : "À commencer"}
+              </span>
             </Link>
           </li>
         ))}
@@ -260,20 +360,17 @@ export function Leaders({ board, lastWeek = false }: { board: Leaderboard; lastW
     <section aria-labelledby="cette-semaine">
       <h2 id="cette-semaine">{lastWeek ? "En tête la semaine dernière" : "En tête cette semaine"}</h2>
       {leaders.length > 0 ? (
-        <ol className="mt-3 divide-y divide-hairline">
-          {leaders.map((entry) => (
-            <li key={entry.username}>
-              <Link href={`/membres/${encodeURIComponent(entry.username)}`} className="group flex items-center gap-4 py-2.5">
-                <span aria-hidden="true" className="font-titre w-5 text-center text-xl text-mute">
-                  {entry.rank}
-                </span>
-                <Avatar avatar={entry.avatar} size={34} />
-                <span className="min-w-0 flex-1 truncate text-ink-deep group-hover:text-accent-text">
+        <ol className="mt-7 flex items-end gap-8">
+          {leaders.map((entry, index) => (
+            <li key={entry.username} className="min-w-0">
+              <Link href={`/membres/${encodeURIComponent(entry.username)}`} className="group block">
+                <Avatar avatar={entry.avatar} size={[104, 78, 60][index]} />
+                <span className="mt-3 block truncate font-semibold text-ink-deep group-hover:text-accent-text">
                   <span className="sr-only">{ordinal(entry.rank)} : </span>
                   {entry.username}
-                  {entry.is_me && <span className="text-mute"> (toi)</span>}
+                  {entry.is_me && " (toi)"}
                 </span>
-                <span className="shrink-0 tabular-nums text-body">{plural(entry.points, "point")}</span>
+                <span className="block tabular-nums text-body">{plural(entry.points, "point")}</span>
               </Link>
             </li>
           ))}
@@ -281,7 +378,7 @@ export function Leaders({ board, lastWeek = false }: { board: Leaderboard; lastW
       ) : (
         <p className="mt-3 text-body">Personne n&apos;a encore marqué de points : la première place est libre.</p>
       )}
-      <p className="mt-3 flex flex-wrap items-center gap-x-4 text-body">
+      <p className="mt-6 flex flex-wrap items-center gap-x-4 text-body">
         <Link href={lastWeek && board.week ? `/classements?semaine=${board.week}` : "/classements"} className="lien">
           Voir le classement
         </Link>
@@ -295,22 +392,27 @@ export function Leaders({ board, lastWeek = false }: { board: Leaderboard; lastW
   );
 }
 
-/** Rappels de cours publiés, proches du fil : de quoi revoir le cours avant de chercher. */
+/** Les fiches de cours proches des exercices proposés, telles qu'elles s'impriment. */
 export function CourseReview({ notes }: { notes: CourseNoteSummary[] }) {
   return (
     <section aria-labelledby="cours">
       <h2 id="cours">Revoir le cours</h2>
-      <ul className="mt-3 divide-y divide-hairline">
-        {notes.map((note) => (
-          <li key={note.slug}>
-            <Link href={courseNotePath(note.slug)} className="group flex min-h-13 flex-wrap items-center justify-between gap-x-4 py-2.5">
-              <span className="text-ink-deep group-hover:text-accent-text">{note.title}</span>
-              <span className="text-sm text-mute">{note.programs}</span>
-            </Link>
-          </li>
-        ))}
+      <ul className="mt-7 grid grid-cols-3 gap-4 sm:gap-6">
+        {notes.map((note) => {
+          const sheet = sheetPreview(note.slug);
+          return (
+            <li key={note.slug}>
+              <Link href={courseNotePath(note.slug)} className="group block">
+                {sheet && <Image {...sheet} alt="" sizes="(min-width: 640px) 15rem, 30vw" className="fiche-apercu" />}
+                <span className="mt-3 block text-sm font-semibold leading-snug text-ink-deep group-hover:text-accent-text sm:text-base">
+                  <MathText>{note.title}</MathText>
+                </span>
+              </Link>
+            </li>
+          );
+        })}
       </ul>
-      <p className="mt-3">
+      <p className="mt-6">
         <Link href="/rappels" className="lien">
           Tous les rappels de cours
         </Link>

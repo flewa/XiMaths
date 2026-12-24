@@ -227,6 +227,8 @@ class ChallengeOut(Schema):
     group_label: str
     group_levels: list[str]
     exercise_title: str
+    # Noms des chapitres : l'accueil montre le dessin du premier.
+    topics: list[str]
     difficulty: int
     minutes: int
     points_max: int
@@ -245,6 +247,7 @@ def _challenge_out(challenge, attempt):
         "group_label": label,
         "group_levels": [level.code for level in Level.objects.filter(year__in=years)],
         "exercise_title": exercise.title,
+        "topics": [topic.name for topic in exercise.topics.all()],
         "difficulty": exercise.difficulty,
         "minutes": challenges.MINUTES,
         "points_max": round(challenges.points_total(exercise) * (1 + challenges.SPEED_BONUS)),

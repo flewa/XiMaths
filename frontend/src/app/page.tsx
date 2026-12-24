@@ -3,27 +3,27 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ApiUnavailable, logApiError } from "@/components/ExerciseMeta";
-import { ExerciseList } from "@/components/ExerciseList";
 import { FilterChip, Tabs } from "@/components/FilterChip";
 import { secondaryButtonClass } from "@/components/Form";
 import { JsonLd } from "@/components/JsonLd";
 import { Landing, type LandingData } from "@/components/Landing";
 import { LevelPicker } from "@/components/LevelPicker";
-import { PageFigure } from "@/components/MathFigure";
 import {
-  ChallengeCard,
+  ChapterLights,
   CourseReview,
+  ExerciseMosaic,
   FirstCopy,
+  LeadChallenge,
+  LeadNext,
   Leaders,
-  MemberHeader,
-  Todo,
-  WeekSummary,
+  Opening,
+  Today,
 } from "@/components/MemberHome";
-import { SideColumn } from "@/components/SideColumn";
 import {
   type ExerciseSummary,
   type FeedItem,
   type Level,
+  type Topic,
   fetchCourseNotes,
   fetchDailyChallenges,
   fetchDemonstrations,
@@ -35,7 +35,17 @@ import {
   fetchProgress,
   fetchTopics,
 } from "@/lib/api";
-import { ALL_LEVELS, HOME_VIEWS, dayLabel, homeHref, homeView, suggestedNotes, todayChallenge } from "@/lib/home";
+import { figureChapter } from "@/lib/figures";
+import {
+  ALL_LEVELS,
+  HOME_VIEWS,
+  dayLabel,
+  homeHref,
+  homeView,
+  nextSkill,
+  suggestedNotes,
+  todayChallenge,
+} from "@/lib/home";
 import { SITE_DESCRIPTION, SITE_URL, SOCIAL_PROFILES } from "@/lib/site";
 import { starterExercise } from "@/lib/starter";
 
@@ -71,9 +81,8 @@ const SITE_DATA = [
   },
 ];
 
-// Une poignée d'exercices : l'accueil oriente, le catalogue fait le reste. Au-delà, sur
-// téléphone, le cours et le classement passaient à trois écrans de distance.
-const VIEW_SIZE = 8;
+// De quoi remplir la mosaïque (voir .mosaique) : l'accueil oriente, le catalogue fait le reste.
+const MOSAIC_SIZE = 7;
 
 type View = (typeof HOME_VIEWS)[number];
 
@@ -85,6 +94,7 @@ function ExerciseFeed({
   niveau,
   view,
   exercises,
+  topics,
 }: {
   levels: Level[];
   level: string | undefined;
@@ -92,6 +102,7 @@ function ExerciseFeed({
   niveau: string | undefined;
   view: View;
   exercises: (ExerciseSummary | FeedItem)[];
+  topics: Topic[];
 }) {
   return (
     <section id="exercices" aria-labelledby="fil" className="scroll-mt-20">
@@ -109,16 +120,16 @@ function ExerciseFeed({
           />
         ))}
       </Tabs>
-      <p className="mb-1 mt-4 max-w-[62ch] text-body">{view.intro}</p>
+      <p className="mb-6 mt-4 max-w-[62ch] text-body">{view.intro}</p>
       {exercises.length === 0 ? (
-        <p className="py-6 text-body">
+        <p className="text-body">
           Aucun exercice ici pour l&apos;instant.{" "}
           <Link href="/exercices/nouveau" className="lien">
             Publier un exercice
           </Link>
         </p>
       ) : (
-        <ExerciseList exercises={exercises} />
+        <ExerciseMosaic exercises={exercises} topics={topics} />
       )}
       <p className="mt-7">
         <Link href={level ? `/exercices?niveau=${level}` : "/exercices"} className={secondaryButtonClass}>
@@ -183,15 +194,16 @@ export default async function Home({
     } else {
       // Par défaut, les exercices du niveau déclaré.
       const level = niveau === ALL_LEVELS ? undefined : (niveau ?? me.declared_level ?? undefined);
-      const [exercises, progress, challenges, notes, leaders] = await Promise.all([
-        (view.sort ? fetchExercises(level, view.sort) : fetchFeed(level)).then((list) => list && list.slice(0, VIEW_SIZE)),
+      const [exercises, progress, challenges, notes, leaders, topics] = await Promise.all([
+        view.sort ? fetchExercises(level, view.sort) : fetchFeed(level),
         fetchProgress(),
         fetchDailyChallenges(),
         fetchCourseNotes().catch(() => []),
         weekLeaders(),
+        fetchTopics().catch(() => []),
       ]);
       const first = await starterExercise(me, progress);
-      data = { levels, me, level, exercises, progress, challenges, notes, leaders, first };
+      data = { levels, me, level, exercises, progress, challenges, notes, leaders, topics, first };
     }
   } catch (error) {
     logApiError(error);
@@ -205,38 +217,63 @@ export default async function Home({
       </>
     );
   }
-  const { levels, me, level, exercises, progress, challenges, notes, leaders, first } = data!;
+  const { levels, me, level, exercises, progress, challenges, notes, leaders, topics, first } = data!;
   // Un niveau inconnu dans l'adresse : le fil n'existe pas.
   if (!exercises) notFound();
 
   const declared = levels.find((item) => item.code === me.declared_level) ?? null;
-  const challenge = todayChallenge(challenges, me.declared_level);
-  const topics = exercises.flatMap((exercise) => [...exercise.topics, ...exercise.notions]);
-  const courseNotes = suggestedNotes(notes, { year: declared?.year ?? null, topics });
+  const daily = todayChallenge(challenges, me.declared_level);
+  const skill = progress && nextSkill(progress.skills);
 
-  // Une seule chose en grand : la première copie d'un nouveau, sinon le défi du jour. Ce qui
-  // attend une réponse et la semaine sont à droite ; sur téléphone, juste après.
+  // Une seule chose en grand, sur le dessin de son chapitre : la première copie d'un nouveau, le
+  // défi du jour, ou l'exercice qui fait progresser quand le défi est rendu.
+  let lead: { title: string; figure: string | null; content: React.ReactNode } | null = null;
+  if (first) {
+    lead = {
+      title: first.title,
+      figure: figureChapter(topics, [...first.topics, ...first.notions]),
+      content: <FirstCopy exercise={first} />,
+    };
+  } else if (daily && daily.state !== "fait") {
+    lead = {
+      title: daily.challenge.exercise_title,
+      figure: figureChapter(topics, daily.challenge.topics),
+      content: <LeadChallenge challenge={daily.challenge} state={daily.state} />,
+    };
+  } else if (skill?.next) {
+    lead = {
+      title: skill.next.title,
+      figure: skill.slug,
+      content: <LeadNext skill={{ ...skill, next: skill.next }} challengeDone={daily !== null} />,
+    };
+  }
+
+  // Ce qui est déjà plus haut ne revient pas dans la mosaïque.
+  const above = [lead?.title, daily?.challenge.exercise_title];
+  const shown = exercises.filter((exercise) => !above.includes(exercise.title)).slice(0, MOSAIC_SIZE);
+  const courseNotes = suggestedNotes(notes, {
+    year: declared?.year ?? null,
+    topics: shown.flatMap((exercise) => [...exercise.topics, ...exercise.notions]),
+  });
+
   return (
     <div className="page-wide">
       <JsonLd data={SITE_DATA} />
-      <PageFigure name="accueil" />
-      <MemberHeader me={me} levelName={declared?.name ?? null} today={dayLabel(new Date())} />
-      <div className="mt-10 space-y-8">
-        {first && <FirstCopy exercise={first} />}
-        {challenge && (
-          <ChallengeCard challenge={challenge.challenge} state={challenge.state} compact={Boolean(first)} />
-        )}
+      <Opening me={me} levelName={declared?.name ?? null} today={dayLabel(new Date())} figure={lead?.figure ?? null}>
+        {lead?.content}
+      </Opening>
+      <div className="mt-20">
+        <Today me={me} progress={progress} challenge={first && daily?.state === "a-faire" ? daily.challenge : null} />
       </div>
-      <SideColumn label="Ton suivi" className="max-xl:mt-12">
-        <div className="space-y-10">
-          <Todo me={me} progress={progress} />
-          {progress && <WeekSummary progress={progress} />}
+      <div className="mt-24">
+        <ExerciseFeed levels={levels} level={level} niveau={niveau} view={view} exercises={shown} topics={topics} />
+      </div>
+      {progress && progress.skills.length > 0 && (
+        <div className="mt-28">
+          <ChapterLights skills={progress.skills} />
         </div>
-      </SideColumn>
-      <div className="mt-16">
-        <ExerciseFeed levels={levels} level={level} niveau={niveau} view={view} exercises={exercises} />
-      </div>
-      <div className="mt-20 grid gap-x-14 gap-y-14 md:grid-cols-2">
+      )}
+      <div className="mt-28 grid gap-x-16 gap-y-20 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         {courseNotes.length > 0 && <CourseReview notes={courseNotes} />}
         {leaders && <Leaders board={leaders.board} lastWeek={leaders.lastWeek} />}
       </div>
