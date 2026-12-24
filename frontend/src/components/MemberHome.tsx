@@ -291,7 +291,7 @@ export function ExerciseMosaic({ exercises, topics }: { exercises: ExerciseSumma
         const wide = index === 0 || index > 4;
         return (
           <li key={exercise.id}>
-            <Link href={`/exercices/${exercise.id}`} className="tuile group p-4 sm:p-5">
+            <Link href={`/exercices/${exercise.id}`} className="tuile group p-4">
               <FigureCrop
                 name={figure}
                 crop={crop}
@@ -299,7 +299,7 @@ export function ExerciseMosaic({ exercises, topics }: { exercises: ExerciseSumma
               />
               <span
                 className={`titre-formule font-titre text-pretty text-ink-deep group-hover:text-accent-text ${
-                  index === 0 ? "text-[clamp(1.7rem,1.3rem+1.2vw,2.4rem)] leading-[1.12]" : "text-[1.08rem] leading-[1.24] sm:text-[1.25rem] sm:leading-[1.22]"
+                  index === 0 ? "text-[clamp(1.45rem,1.2rem+0.8vw,1.95rem)] leading-[1.14]" : "text-[1.05rem] leading-[1.24] sm:text-[1.15rem]"
                 }`}
               >
                 <MathText>{keepColon(exercise.title)}</MathText>
@@ -331,7 +331,7 @@ export function ChapterLights({ skills }: { skills: Skill[] }) {
           <li key={skill.slug}>
             <Link href={chapterPath(skill.slug)} className="group block">
               <span
-                className="chapitre-dessin h-60 lg:h-80"
+                className="chapitre-dessin h-44 lg:h-56"
                 style={{ "--part": `${litPart(skill)}%` } as React.CSSProperties}
               >
                 <FigureCrop name={skill.slug} whole sizes="40rem" className="eteint" />
