@@ -1,117 +1,231 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
-import { ApiUnavailable, logApiError } from "@/components/ExerciseMeta";
+import { ApiUnavailable, Difficulty, logApiError } from "@/components/ExerciseMeta";
 import { PAGE_STEP, PagedExerciseList, shownCount } from "@/components/ExerciseList";
 import { FilterChip, Tabs } from "@/components/FilterChip";
-import { LevelPicker } from "@/components/LevelPicker";
+import { ActiveFilter, type Filter, FilterColumn, FilterMenus } from "@/components/Filters";
+import { SideColumn } from "@/components/SideColumn";
 import { SearchBox } from "@/components/SearchBox";
-import { fetchExercises, fetchLevels, type ExerciseSort } from "@/lib/api";
-import { plural } from "@/lib/labels";
-import { levelPath } from "@/lib/seo-pages";
+import { type ExerciseSort, fetchExercises, fetchLevels, fetchTopics } from "@/lib/api";
+import { facetCounts, filterExercises, readDifficulty } from "@/lib/catalog";
+import { DIFFICULTIES, LEVEL_TRACKS, plural } from "@/lib/labels";
+import { chaptersOf, levelPath, notionsOf } from "@/lib/seo-pages";
 
-export async function generateMetadata({
-  searchParams,
-}: {
-  searchParams: Promise<{ niveau?: string; q?: string }>;
-}): Promise<Metadata> {
-  const { niveau, q } = await searchParams;
+type Search = { niveau?: string; chapitre?: string; difficulte?: string; tri?: string; q?: string; voir?: string };
+
+export async function generateMetadata({ searchParams }: { searchParams: Promise<Search> }): Promise<Metadata> {
+  const { niveau, chapitre, difficulte, q } = await searchParams;
   return {
     title: "Parcourir les exercices",
     description:
       "Tous les exercices de maths du supérieur publiés sur XiMaths, de la L1 au M2 et en prépa : récents, populaires, ou sans solution envoyée.",
     // Les variantes filtrées ou triées renvoient à une seule adresse : la page du niveau, ou le catalogue.
     alternates: { canonical: niveau ? levelPath(niveau) : "/exercices" },
-    // Une page de résultats de recherche n'a rien à faire dans un moteur de recherche.
-    ...(q ? { robots: { index: false, follow: true } } : {}),
+    // Ni une page de résultats de recherche ni un croisement de filtres n'a sa place dans un moteur.
+    ...(q || chapitre || difficulte ? { robots: { index: false, follow: true } } : {}),
   };
 }
 
 // Valeurs de ?tri= dans l'adresse, et tri correspondant de l'API.
-// Chaque tri dit ce qu'il montre : l'explication suit l'onglet choisi.
-const SORTS: { value: string; sort: ExerciseSort; label: string; intro: string }[] = [
-  { value: "recents", sort: "recent", label: "Récents", intro: "Récents : les derniers exercices publiés d'abord." },
+const SORTS: { value: string; sort: ExerciseSort; label: string; intro?: string }[] = [
+  { value: "recents", sort: "recent", label: "Récents" },
   {
     value: "populaires",
     sort: "popular",
     label: "Populaires",
-    intro:
-      "Populaires : classés par nombre de solutions et de votes, de façon logarithmique, pour que les exercices déjà très vus n'écrasent pas les autres.",
+    intro: "Ceux qui ont reçu le plus de copies et de votes.",
   },
   {
     value: "sans-solution",
     sort: "unsolved",
     label: "Sans solution",
-    intro: "Sans solution : personne n'a encore envoyé de copie. La première validée rapporte le badge Pionnier.",
+    intro: "Personne n'y a encore envoyé de copie. La première validée rapporte le badge Pionnier.",
   },
 ];
 
-function browseHref(niveau: string | undefined, tri: string, q?: string, voir?: number) {
+type State = { q?: string; niveau?: string; chapitre?: string; difficulte?: number; tri: string };
+
+function browseHref({ q, niveau, chapitre, difficulte, tri }: State, voir?: number) {
   const query = new URLSearchParams();
   if (q) query.set("q", q);
   if (niveau) query.set("niveau", niveau);
+  if (chapitre) query.set("chapitre", chapitre);
+  if (difficulte) query.set("difficulte", String(difficulte));
   if (tri !== SORTS[0].value) query.set("tri", tri);
   if (voir && voir > PAGE_STEP) query.set("voir", String(voir));
   const search = query.toString();
   return search ? `/exercices?${search}` : "/exercices";
 }
 
-export default async function BrowsePage({
-  searchParams,
-}: {
-  searchParams: Promise<{ niveau?: string; tri?: string; q?: string; voir?: string }>;
-}) {
-  const { niveau, tri, voir } = await searchParams;
-  const shown = shownCount(voir);
-  const q = (await searchParams).q?.trim() || undefined;
-  const current = SORTS.find((sort) => sort.value === tri) ?? SORTS[0];
+export default async function BrowsePage({ searchParams }: { searchParams: Promise<Search> }) {
+  const params = await searchParams;
+  const shown = shownCount(params.voir);
+  const sort = SORTS.find((item) => item.value === params.tri) ?? SORTS[0];
+  const state: State = {
+    q: params.q?.trim() || undefined,
+    niveau: params.niveau || undefined,
+    chapitre: params.chapitre || undefined,
+    difficulte: readDifficulty(params.difficulte),
+    tri: sort.value,
+  };
   let data;
   try {
-    data = await Promise.all([fetchLevels(), fetchExercises(niveau, current.sort, undefined, q)]);
+    data = await Promise.all([fetchLevels(), fetchTopics(), fetchExercises(undefined, sort.sort, undefined, state.q)]);
   } catch (error) {
     logApiError(error);
     return <ApiUnavailable />;
   }
-  const [levels, exercises] = data;
+  const [levels, topics, all] = data;
+  const filter = { level: state.niveau, topic: state.chapitre, difficulty: state.difficulte };
+  const exercises = filterExercises(all, filter, topics);
+  const counts = facetCounts(all, filter, topics);
+
+  const level = levels.find((item) => item.code === state.niveau);
+  const topic = topics.find((item) => item.slug === state.chapitre);
+  // Le chapitre choisi, ou celui de la notion choisie, montre ses notions.
+  const openChapter = topic ? (topic.parent ?? topic.slug) : undefined;
+  const filters: Filter[] = [
+    {
+      id: "chapitre",
+      label: "Chapitre",
+      current: topic?.name,
+      clearHref: browseHref({ ...state, chapitre: undefined }),
+      sections: [
+        {
+          options: chaptersOf(topics).flatMap((chapter) => [
+            {
+              key: chapter.slug,
+              label: chapter.name,
+              count: counts.topics.get(chapter.name) ?? 0,
+              active: state.chapitre === chapter.slug,
+              // Un second clic retire le filtre.
+              href: browseHref({ ...state, chapitre: state.chapitre === chapter.slug ? undefined : chapter.slug }),
+            },
+            ...(openChapter === chapter.slug
+              ? notionsOf(topics, chapter.slug)
+                  .filter((notion) => counts.topics.has(notion.name) || notion.slug === state.chapitre)
+                  .map((notion) => ({
+                    key: notion.slug,
+                    label: notion.name,
+                    count: counts.topics.get(notion.name) ?? 0,
+                    active: state.chapitre === notion.slug,
+                    nested: true,
+                    href: browseHref({ ...state, chapitre: state.chapitre === notion.slug ? chapter.slug : notion.slug }),
+                  }))
+              : []),
+          ]),
+        },
+      ],
+    },
+    {
+      id: "difficulte",
+      label: "Difficulté",
+      current: state.difficulte ? `Difficulté ${state.difficulte}` : undefined,
+      clearHref: browseHref({ ...state, difficulte: undefined }),
+      sections: [
+        {
+          options: DIFFICULTIES.map(({ value, label }) => ({
+            key: String(value),
+            label: (
+              <span className="flex items-center gap-2.5">
+                <Difficulty value={value} />
+                <span>{label}</span>
+              </span>
+            ),
+            count: counts.difficulties.get(String(value)) ?? 0,
+            active: state.difficulte === value,
+            href: browseHref({ ...state, difficulte: state.difficulte === value ? undefined : value }),
+          })),
+        },
+      ],
+    },
+    {
+      id: "niveau",
+      label: "Niveau",
+      current: level?.name ?? state.niveau,
+      clearHref: browseHref({ ...state, niveau: undefined }),
+      sections: LEVEL_TRACKS.map(({ track, label }) => ({
+        title: label,
+        options: levels
+          .filter((item) => item.track === track)
+          .map((item) => ({
+            key: item.code,
+            label: item.name,
+            count: counts.levels.get(item.code) ?? 0,
+            active: state.niveau === item.code,
+            href: browseHref({ ...state, niveau: state.niveau === item.code ? undefined : item.code }),
+          })),
+      })),
+    },
+  ];
+  const filtered = Boolean(state.niveau || state.chapitre || state.difficulte || state.q);
 
   return (
-    <>
+    <div className="page-wide">
       <h1>Parcourir les exercices</h1>
-      <p className="mt-2 max-w-[70ch] text-body">{current.intro}</p>
-      <SearchBox id="recherche-catalogue" defaultValue={q ?? ""} className="mt-6 max-w-[28rem]" />
-      {q && (
-        <p className="mt-4 text-body">
-          {plural(exercises.length, "exercice")} pour « {q} ».{" "}
-          <a href={browseHref(niveau, current.value)} className="text-mute underline underline-offset-4 hover:text-ink">
-            Effacer la recherche
-          </a>
-        </p>
-      )}
+      <SearchBox
+        id="recherche-catalogue"
+        defaultValue={state.q ?? ""}
+        className="mt-7 max-w-[34rem]"
+        keep={{
+          niveau: state.niveau,
+          chapitre: state.chapitre,
+          difficulte: state.difficulte?.toString(),
+          tri: sort === SORTS[0] ? undefined : sort.value,
+        }}
+      />
 
-      {/* Vingt niveaux ne tiennent plus sur une ligne d'onglets : un menu, rangé par filière. */}
-      <div className="mt-10 flex items-center justify-between gap-3">
-        <p className="text-sm text-mute">{plural(exercises.length, "exercice")}</p>
-        <LevelPicker levels={levels} current={niveau} hrefFor={(code) => browseHref(code, current.value, q)} />
-      </div>
-      <Tabs label="Trier" className="mt-2">
-        {SORTS.map((sort) => (
+      <SideColumn label="Filtres" className="max-xl:hidden">
+        <FilterColumn filters={filters} />
+      </SideColumn>
+      <FilterMenus filters={filters} className="mt-4 xl:hidden" />
+
+      <Tabs label="Trier" className="mt-9">
+        {SORTS.map((item) => (
           <FilterChip
-            key={sort.value}
-            href={browseHref(niveau, sort.value, q)}
-            label={sort.label}
-            active={sort.value === current.value}
+            key={item.value}
+            href={browseHref({ ...state, tri: item.value })}
+            label={item.label}
+            active={item.value === sort.value}
           />
         ))}
       </Tabs>
+      <div className="mb-2 mt-5 flex min-h-9 flex-wrap items-center gap-x-3 gap-y-2">
+        <p className="text-body">
+          <strong className="font-semibold text-ink-deep">{plural(exercises.length, "exercice")}</strong>
+          {state.q && <> pour « {state.q} »</>}
+        </p>
+        {/* Sur petit écran, les menus disent déjà ce qui est choisi. */}
+        <span className="contents max-xl:hidden">
+          {filters.map(
+            (item) =>
+              item.current && (
+                <ActiveFilter key={item.id} href={item.clearHref}>
+                  {item.current}
+                </ActiveFilter>
+              ),
+          )}
+        </span>
+        {filtered && (
+          <Link href={browseHref({ tri: sort.value })} className="lien inline-flex min-h-9 items-center text-sm">
+            Tout effacer
+          </Link>
+        )}
+      </div>
+      {sort.intro && <p className="max-w-[62ch] text-body">{sort.intro}</p>}
 
       {exercises.length === 0 ? (
-        <p className="py-6 text-mute">Aucun exercice ici pour l&apos;instant.</p>
+        <p className="mt-6 border-t border-hairline pt-6 text-body">
+          Aucun exercice ne correspond. Retire un filtre, ou{" "}
+          <Link href="/exercices/nouveau" className="lien">
+            publie le premier
+          </Link>
+          .
+        </p>
       ) : (
-        <PagedExerciseList
-          exercises={exercises}
-          shown={shown}
-          moreHref={(count) => browseHref(niveau, current.value, q, count)}
-        />
+        <PagedExerciseList exercises={exercises} shown={shown} moreHref={(count) => browseHref(state, count)} />
       )}
-    </>
+    </div>
   );
 }

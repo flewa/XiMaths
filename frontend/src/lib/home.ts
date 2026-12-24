@@ -1,4 +1,4 @@
-import type { CourseNoteSummary, DailyChallenge, ExerciseSort, Skill } from "./api";
+import type { CourseNoteSummary, DailyChallenge, ExerciseSort, ExerciseSummary, Skill } from "./api";
 
 /** Chapitre où proposer le prochain exercice : celui où le membre a le plus résolu
  * (on continue sur sa lancée), puis le mieux maîtrisé ; null s'il n'y a rien à proposer. */
@@ -8,6 +8,20 @@ export function nextSkill(skills: Skill[]): Skill | null {
   return candidates.reduce((best, skill) =>
     skill.solved > best.solved || (skill.solved === best.solved && skill.mastery > best.mastery) ? skill : best,
   );
+}
+
+/** L'exercice proposé pour une première copie : le plus facile du niveau, d'abord parmi ceux que
+ * personne n'a résolus, et écrits pour ce niveau. `seed` (l'identifiant du membre) répartit les
+ * nouveaux venus sur plusieurs exercices ; le même membre revoit toujours le même. */
+export function firstExercise<T extends ExerciseSummary>(exercises: T[], level: string | null, seed: number): T | null {
+  const rank = (exercise: T) =>
+    exercise.difficulty * 4 +
+    (exercise.submitted_solutions > 0 ? 2 : 0) +
+    (level && exercise.primary_level !== level ? 1 : 0);
+  if (exercises.length === 0) return null;
+  const best = Math.min(...exercises.map(rank));
+  const candidates = exercises.filter((exercise) => rank(exercise) === best).sort((a, b) => a.id - b.id);
+  return candidates[seed % candidates.length];
 }
 
 /** Où en est le membre du défi du jour. */
@@ -41,19 +55,19 @@ export const HOME_VIEWS: { value: string; label: string; sort: ExerciseSort | nu
     value: "pour-toi",
     label: "Pour toi",
     sort: null,
-    intro: "Ceux dont on parle, ceux qui attendent leur première solution, et quelques nouveautés au hasard.",
+    intro: "Ceux dont on parle, ceux qui attendent leur première copie, et quelques-uns tirés au hasard.",
   },
   {
     value: "sans-solution",
     label: "Sans solution",
     sort: "unsolved",
-    intro: "Personne n'y a encore envoyé de solution : à toi d'ouvrir la voie.",
+    intro: "Personne n'y a encore envoyé de copie. La première validée rapporte le badge Pionnier.",
   },
   {
     value: "tendance",
     label: "Tendance",
     sort: "trending",
-    intro: "Ceux qui ont reçu le plus de solutions et de votes ces dernières semaines.",
+    intro: "Ceux qui ont reçu le plus de copies et de votes ces dernières semaines.",
   },
   { value: "nouveaux", label: "Nouveaux", sort: "recent", intro: "Les derniers publiés." },
 ];

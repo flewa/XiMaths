@@ -67,7 +67,7 @@ export default async function MemberFilePage({ params }: Props) {
         {tiles.map((tile) => (
           <div key={tile.label} className="flex flex-col-reverse rounded-xl bg-surface-soft px-3 py-2">
             <dt className="text-xs text-mute">{tile.label}</dt>
-            <dd className="font-serif text-xl leading-tight text-ink-deep tabular-nums">{tile.value}</dd>
+            <dd className="font-titre text-xl leading-tight text-ink-deep tabular-nums">{tile.value}</dd>
           </div>
         ))}
       </dl>

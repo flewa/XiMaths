@@ -57,5 +57,3 @@ export const BADGE_ART: Record<string, BadgeArt> = {
 
 export const FALLBACK_ART: BadgeArt = { glyph: "★", tint: AVATAR_TINTS.sable, shape: "circle", meaning: "" };
 
-/** Couleurs des trois premières places : or, argent, bronze. */
-export const PODIUM_TINTS = [METALS.or, METALS.argent, METALS.bronze];

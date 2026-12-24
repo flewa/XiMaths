@@ -30,16 +30,16 @@ export function PracticeInvite({
   return (
     <section
       aria-labelledby="entrainement"
-      className="print-hidden mt-10 rounded-2xl border border-hairline bg-surface-soft px-5 py-5"
+      className="panneau print-hidden mt-16"
     >
-      <h2 id="entrainement" className="text-lg font-semibold text-ink">
+      <h2 id="entrainement">
         Entraîne-toi : {practiceLabel(topicName, exercises)}
       </h2>
-      <p className="mt-2 text-body">
+      <p className="mt-2 max-w-[56ch] text-body">
         Tu cherches à la main, tu envoies une photo de ta copie : trois autres étudiants la relisent et te
         disent ce qui est juste.
       </p>
-      <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+      <p className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
         <Link
           href={`/inscription?suivant=${encodeURIComponent(href)}`}
           className={primaryButtonClass}
@@ -50,12 +50,12 @@ export function PracticeInvite({
         </Link>
         <Link
           href={href}
-          className="inline-flex min-h-8 items-center text-sm text-body underline underline-offset-4 hover:text-ink"
+          className="lien inline-flex min-h-10 items-center"
         >
           Voir les exercices
         </Link>
       </p>
-      <p className="mt-3 text-xs text-mute">Gratuit et sans publicité.</p>
+      <p className="mt-3 text-sm text-body">Gratuit et sans publicité.</p>
     </section>
   );
 }

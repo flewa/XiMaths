@@ -16,8 +16,13 @@ describe("MathMarkdown", () => {
     expect(html).toContain("\u00a0;</span> fin.");
   });
 
-  it("ne touche ni au texte ordinaire ni à une ponctuation sans espace insécable", () => {
-    const html = render("Soit $x$ : alors $y$.");
+  it("garde la virgule et le point avec une formule courte, pas avec une formule qui se coupe", () => {
+    expect(render("Soit $x$, puis $y$.").match(/class="math-glue"/g)).toHaveLength(2);
+    expect(render("On a $a + b = c + d$, donc.")).not.toContain("math-glue");
+  });
+
+  it("ne touche ni au texte ordinaire ni à une ponctuation séparée par une espace ordinaire", () => {
+    const html = render("Soit $x$ : alors $y$ fin.");
     expect(html).not.toContain("math-glue");
     expect(html).toContain("katex");
   });

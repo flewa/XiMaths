@@ -145,7 +145,7 @@ function Figure({ value, label, note }: { value: number; label: string; note?: s
         {label}
         {note && <span className="block text-xs">{note}</span>}
       </dt>
-      <dd className="font-serif text-[2rem] leading-tight text-ink-deep tabular-nums">{value}</dd>
+      <dd className="font-titre text-[2rem] leading-tight text-ink-deep tabular-nums">{value}</dd>
     </div>
   );
 }
@@ -195,7 +195,7 @@ function Overview({ data, counts }: { data: PanelOverview; counts: { reports: nu
                   className="flex h-full flex-col gap-2 rounded-2xl border border-accent bg-surface-soft px-5 py-4 hover:bg-hover"
                 >
                   <span className="text-ink">{item.text}</span>
-                  <span className="text-sm font-medium text-accent-text">{item.action} →</span>
+                  <span className="text-sm font-medium text-accent-text">{item.action}</span>
                 </Link>
               </li>
             ))}
@@ -245,7 +245,7 @@ function Overview({ data, counts }: { data: PanelOverview; counts: { reports: nu
             <div key={serie.title} className="rounded-2xl bg-surface-soft px-4 py-3">
               <p className="flex items-baseline justify-between gap-2">
                 <span className="text-sm text-mute">{serie.title}</span>
-                <span className="font-serif text-xl text-ink-deep tabular-nums">
+                <span className="font-titre text-xl text-ink-deep tabular-nums">
                   {data.days.reduce((total, item) => total + serie.pick(item), 0)}
                 </span>
               </p>
@@ -343,7 +343,7 @@ function Pager({ view, page, pages, ...params }: { view: View; statut: string; q
     <nav aria-label="Pages" className="mt-6 flex items-center gap-3 text-sm">
       {page > 1 && (
         <Link href={href(view, { ...params, page: page - 1 })} className={link}>
-          ← Précédente
+          Précédente
         </Link>
       )}
       <span className="text-mute tabular-nums">
@@ -351,7 +351,7 @@ function Pager({ view, page, pages, ...params }: { view: View; statut: string; q
       </span>
       {page < pages && (
         <Link href={href(view, { ...params, page: page + 1 })} className={link}>
-          Suivante →
+          Suivante
         </Link>
       )}
     </nav>

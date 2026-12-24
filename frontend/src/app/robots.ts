@@ -21,10 +21,13 @@ const PRIVATE = [
   "/verifier-email",
 ];
 
-// Variantes sans valeur pour un moteur : chaque niveau × chaque semaine des classements, et les
-// résultats de recherche. Google en explorait des centaines sans les indexer, au lieu des
-// exercices. La page /classements elle-même reste explorée.
-const VARIANTS = ["/classements?", "/exercices?q=", "/exercices?*&q="];
+// Variantes sans valeur pour un moteur : chaque niveau × chaque semaine des classements, les
+// résultats de recherche et les filtres croisés du catalogue. Google en explorait des centaines
+// sans les indexer, au lieu des exercices. La page /classements elle-même reste explorée.
+const VARIANTS = [
+  "/classements?",
+  ...["q", "chapitre", "difficulte"].flatMap((name) => [`/exercices?${name}=`, `/exercices?*&${name}=`]),
+];
 
 export default function robots(): MetadataRoute.Robots {
   return {

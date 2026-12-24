@@ -111,7 +111,7 @@ export function ProfileForm({
                 onChange={() => setSymbol(value)}
                 className="sr-only"
               />
-              <span className="grid size-9 place-items-center rounded-lg bg-surface-card font-serif text-lg text-ink">
+              <span className="grid size-9 place-items-center rounded-lg bg-surface-card font-titre text-lg text-ink">
                 {value || initial}
               </span>
               {!value && <span className="sr-only">Ton initiale</span>}
@@ -154,7 +154,7 @@ export function ProfileForm({
                   disabled={full}
                   onClick={() => setFeatured(toggle(featured, badge.slug, FEATURED_MAX))}
                   className={`flex w-24 flex-col items-center gap-1.5 rounded-xl border p-2 text-xs ${
-                    on ? "border-ink bg-surface-card text-ink" : "border-hairline text-mute hover:text-ink"
+                    on ? "border-hairline-strong bg-surface-card text-ink" : "border-hairline text-mute hover:text-ink"
                   } disabled:opacity-40`}
                 >
                   <BadgeMedal slug={badge.slug} size={44} />

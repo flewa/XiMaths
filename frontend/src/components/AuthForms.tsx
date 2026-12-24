@@ -30,7 +30,7 @@ export function LoginForm({ next }: { next: string }) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4">
+    <form onSubmit={onSubmit} className="space-y-5">
       <Field label="Pseudo ou email" htmlFor="login">
         <input id="login" name="login" required autoComplete="username" className={inputClass} />
       </Field>
@@ -46,13 +46,13 @@ export function LoginForm({ next }: { next: string }) {
       </Field>
       <FormMessage error={error} />
       <SubmitButton pending={pending}>Se connecter</SubmitButton>
-      <p className="space-x-4 text-sm text-mute">
-        <Link href="/mot-de-passe-oublie" className="underline underline-offset-4">
+      <p className="flex flex-wrap gap-x-6 gap-y-1">
+        <Link href="/mot-de-passe-oublie" className="lien inline-flex min-h-8 items-center">
           Mot de passe oublié ?
         </Link>
         <Link
           href={next === "/" ? "/inscription" : `/inscription?suivant=${encodeURIComponent(next)}`}
-          className="underline underline-offset-4"
+          className="lien inline-flex min-h-8 items-center"
         >
           Créer un compte
         </Link>
@@ -66,7 +66,7 @@ export function GoogleButton({ next }: { next: string }) {
   return (
     <a
       href={`/api/auth/google/start?next=${encodeURIComponent(next)}`}
-      className="flex h-11 w-full items-center justify-center gap-2.5 rounded-lg border border-hairline-strong bg-surface-card font-medium text-ink hover:border-stone"
+      className="flex h-11 w-full items-center justify-center gap-2.5 rounded-lg border border-hairline-strong bg-surface-soft font-semibold text-ink-deep hover:border-accent"
     >
       {/* Le « G » de Google, dans ses couleurs : c'est ce que ses règles de marque demandent. */}
       <svg aria-hidden="true" width="18" height="18" viewBox="0 0 48 48">
@@ -112,7 +112,7 @@ export function ForgotPasswordForm() {
     );
   }
   return (
-    <form onSubmit={onSubmit} className="space-y-4">
+    <form onSubmit={onSubmit} className="space-y-5">
       <Field label="Adresse email" htmlFor="email">
         <input id="email" name="email" type="email" required autoComplete="email" className={inputClass} />
       </Field>
@@ -142,7 +142,7 @@ export function ResetPasswordForm({ uid, token }: { uid: string; token: string }
 
   if (done) {
     return (
-      <div className="space-y-4">
+      <div className="space-y-5">
         <FormMessage success="Mot de passe changé." />
         <Link href="/connexion" className="underline underline-offset-4">
           Se connecter
@@ -151,7 +151,7 @@ export function ResetPasswordForm({ uid, token }: { uid: string; token: string }
     );
   }
   return (
-    <form onSubmit={onSubmit} className="space-y-4">
+    <form onSubmit={onSubmit} className="space-y-5">
       <Field label="Nouveau mot de passe" htmlFor="password" hint="8 caractères au moins ; une phrase est plus sûre qu'un mot.">
         <input
           id="password"
@@ -191,7 +191,7 @@ export function SignupForm({ levels, next = "/" }: { levels: Level[]; next?: str
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4">
+    <form onSubmit={onSubmit} className="space-y-5">
       <Field label="Pseudo" htmlFor="username" hint="Public. Lettres, chiffres, points et tirets.">
         <input
           id="username"
@@ -226,11 +226,11 @@ export function SignupForm({ levels, next = "/" }: { levels: Level[]; next?: str
       </Field>
       <FormMessage error={error} />
       <SubmitButton pending={pending}>Créer mon compte</SubmitButton>
-      <p className="text-sm text-mute">
-        Déjà inscrit ?{" "}
+      <p className="text-body">
+        Tu as déjà un compte ?{" "}
         <Link
           href={next === "/" ? "/connexion" : `/connexion?suivant=${encodeURIComponent(next)}`}
-          className="underline underline-offset-4"
+          className="lien"
         >
           Se connecter
         </Link>
@@ -265,7 +265,7 @@ export function VerifyEmail({ token, kind = "principale" }: { token: string; kin
 
   if (!state) return <p className="text-mute">Vérification en cours…</p>;
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <FormMessage error={state.ok ? null : state.message} success={state.ok ? state.message : null} />
       <Link href="/" className="text-sm underline underline-offset-4">
         Voir les exercices

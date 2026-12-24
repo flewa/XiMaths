@@ -5,9 +5,9 @@ import { redirect } from "next/navigation";
 import { ReviewForm, VolunteerButton } from "@/components/ContributionForms";
 import { ReportButton } from "@/components/ReportButton";
 import { ApiUnavailable, logApiError } from "@/components/ExerciseMeta";
+import { primaryButtonClass } from "@/components/Form";
 import { CopyPhotoList, ExpectedAnswer } from "@/components/CopyPhotos";
 import { MathMarkdown } from "@/components/MathMarkdown";
-import { ProseSection } from "@/components/Prose";
 import { Tag } from "@/components/Tag";
 import { canReview, fetchMe, fetchOpenSolutions, fetchReviewTasks } from "@/lib/api";
 import { AI_USAGE_BADGES, dueLabel, plural } from "@/lib/labels";
@@ -25,7 +25,7 @@ const LATE_HOURS = 72;
 const SOON_MS = 12 * 3_600_000;
 
 function waiting(hours: number) {
-  if (hours < 1) return "à l'instant";
+  if (hours < 1) return "depuis moins d'une heure";
   if (hours < 24) return `depuis ${hours} h`;
   const days = Math.floor(hours / 24);
   return `depuis ${days} jour${days > 1 ? "s" : ""}`;
@@ -54,134 +54,140 @@ export default async function ReviewsPage() {
       <h1>Relectures</h1>
       <PageIntro id="relectures">
         L&apos;auteur reste anonyme et tu ne vois pas les autres verdicts avant d&apos;avoir rendu le
-        tien. Une relecture tirée au sort est à rendre sous 72 heures ; au-delà, elle est confiée à
+        tien. Une relecture tirée au sort est à rendre sous 72 heures. Passé ce délai, elle est confiée à
         quelqu&apos;un d&apos;autre, sans pénalité.
       </PageIntro>
       {team && (
-        <p className="mt-3 rounded-xl bg-accent-soft px-4 py-3 text-accent-text">
-          Tu fais partie de l&apos;équipe : ta relecture vaut décision. Dès que tu la rends, la copie est validée ou
-          à reprendre, sans attendre les autres relecteurs.
+        <p className="mt-4 max-w-[62ch] text-body">
+          Tu fais partie de l&apos;équipe : ta relecture vaut décision. Dès que tu la rends, la copie est validée ou à
+          reprendre, sans attendre les autres relecteurs.
         </p>
       )}
       {(team || me.trust_level >= EXPERT_TRUST_LEVEL) && (
-        <p className="mt-3">
-          <Link href="/evaluations" className="underline underline-offset-4">
-            Réponses aux questions de compréhension à évaluer
+        <p className="mt-4">
+          <Link href="/evaluations" className="lien">
+            Évaluer les réponses aux questions de compréhension
           </Link>
         </p>
       )}
 
       {tasks.length === 0 ? (
         reviewer ? (
-          <p className="mt-8 text-mute">Aucune relecture en cours pour toi.</p>
+          <p className="mt-10 text-lg text-body">Aucune copie à relire pour toi en ce moment.</p>
         ) : (
           // Tout le monde relit, à condition d'avoir le niveau : il suffit de l'indiquer.
-          <p className="mt-8 rounded-xl bg-surface-soft px-4 py-3 text-body">
-            {me.email_verified
-              ? "Tout membre peut relire les copies de son niveau et en dessous. Indique ton niveau d'études pour être tiré au sort : "
-              : "Tout membre peut relire les copies de son niveau et en dessous, une fois son adresse email confirmée. "}
+          <section aria-labelledby="devenir" className="panneau mt-10">
+            <h2 id="devenir">Relis les copies des autres</h2>
+            <p className="mt-2 max-w-[56ch] text-body">
+              Tu peux relire les copies de ton niveau et en dessous.{" "}
+              {me.email_verified
+                ? "Indique ton niveau d'études pour être tiré au sort."
+                : "Il faut d'abord confirmer ton adresse email."}
+            </p>
             {me.email_verified && (
-              <Link href="/reglages#preferences" className="font-medium text-ink underline underline-offset-4">
-                choisir mon niveau
-              </Link>
+              <p className="mt-6">
+                <Link href="/reglages#preferences" className={primaryButtonClass}>
+                  Choisir mon niveau
+                </Link>
+              </p>
             )}
-          </p>
+          </section>
         )
       ) : (
-        <>
-          <p className="mt-8 rounded-xl border border-hairline bg-surface-soft px-4 py-3">
-            <strong className="font-semibold text-ink-deep">{plural(tasks.length, "copie")} à relire</strong>
-            {urgent?.due_at && (
-              <span className="text-body">
-                {" "}
-                · {dueLabel(urgent.due_at, now) ? `la plus urgente est à rendre ${dueLabel(urgent.due_at, now)}` : "la plus urgente a dépassé son échéance"}
-              </span>
-            )}
-          </p>
+        <section aria-labelledby="a-relire" className="mt-12">
+          <h2 id="a-relire">{plural(tasks.length, "copie")} à relire</h2>
           {/* Une copie ouverte à la fois, la plus urgente : les autres se déplient au besoin. */}
-          {tasks.map((task) => {
-            const aiBadge = AI_USAGE_BADGES[task.ai_usage];
-            const soon = task.due_at !== null && new Date(task.due_at).getTime() - now.getTime() < SOON_MS;
-            return (
-              <details key={task.id} open={task.id === urgent?.id} className="mt-4 rounded-xl border border-hairline">
-                <summary className="flex min-h-12 flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3">
-                  <Tag>{task.primary_level}</Tag>
-                  <span className="font-medium text-ink">
-                    <MathText>{task.exercise_title}</MathText>
-                  </span>
-                  <span className={`text-sm sm:ml-auto ${soon ? "font-medium text-accent-text" : "text-mute"}`}>
-                    {!task.due_at
-                      ? "Relecture spontanée, sans échéance"
-                      : dueLabel(task.due_at, now)
-                        ? `À rendre ${dueLabel(task.due_at, now)}`
-                        : "Échéance passée : bientôt confiée à un autre"}
-                  </span>
-                </summary>
-                <div className="border-t border-hairline px-4 pb-4">
-                  <p className="mt-3 text-sm">
-                    <Link href={`/exercices/${task.exercise_id}`} className="text-mute underline underline-offset-4 hover:text-ink">
-                      Page de l&apos;exercice
-                    </Link>
-                  </p>
-                  <MathMarkdown>{task.exercise_statement}</MathMarkdown>
-                  <div className="mt-4 border-l-2 border-hairline-strong bg-surface-soft px-4 py-1">
-                    <p className="mt-2 flex items-center gap-3 font-bold">
-                      Solution proposée
-                      {aiBadge && <Tag>{aiBadge}</Tag>}
+          <div className="mt-4 divide-y divide-hairline border-y border-hairline">
+            {tasks.map((task) => {
+              const aiBadge = AI_USAGE_BADGES[task.ai_usage];
+              const soon = task.due_at !== null && new Date(task.due_at).getTime() - now.getTime() < SOON_MS;
+              return (
+                <details key={task.id} open={task.id === urgent?.id}>
+                  <summary className="flex flex-wrap items-baseline gap-x-4 gap-y-1 py-4">
+                    <span className="font-titre text-[1.32rem] leading-snug text-ink-deep">
+                      <MathText>{task.exercise_title}</MathText>
+                    </span>
+                    <span className="text-sm text-mute">{task.primary_level}</span>
+                    <span className={`text-sm sm:ml-auto ${soon ? "font-semibold text-accent-text" : "text-body"}`}>
+                      {!task.due_at
+                        ? "Sans échéance"
+                        : dueLabel(task.due_at, now)
+                          ? `À rendre ${dueLabel(task.due_at, now)}`
+                          : "Échéance passée, bientôt confiée à quelqu'un d'autre"}
+                    </span>
+                  </summary>
+                  <div className="pb-8">
+                    <div className="text-lg">
+                      <MathMarkdown>{task.exercise_statement}</MathMarkdown>
+                    </div>
+                    <p className="mt-3">
+                      <Link href={`/exercices/${task.exercise_id}`} className="lien text-sm">
+                        Voir la page de l&apos;exercice
+                      </Link>
                     </p>
-                    <CopyPhotoList photos={task.solution_photos} />
-                    {task.solution_body && <MathMarkdown>{task.solution_body}</MathMarkdown>}
-                    <ExpectedAnswer value={task.expected_answer} />
+                    <div className="panneau mt-6">
+                      <h3 className="flex flex-wrap items-baseline gap-x-4">
+                        La copie
+                        {aiBadge && (
+                          <span className="font-sans tracking-normal">
+                            <Tag>{aiBadge}</Tag>
+                          </span>
+                        )}
+                      </h3>
+                      <CopyPhotoList photos={task.solution_photos} />
+                      {task.solution_body && <MathMarkdown>{task.solution_body}</MathMarkdown>}
+                      <ExpectedAnswer value={task.expected_answer} />
+                    </div>
+                    <div className="mt-8">
+                      <ReviewForm reviewId={task.id} />
+                    </div>
+                    {/* Plagiat, IA non déclarée : le verdict ne le dit pas, un signalement si. */}
+                    <div className="mt-6 flex justify-end">
+                      <ReportButton target="solution" targetId={task.solution_id} canReportDuplicates={false} />
+                    </div>
                   </div>
-                  <div className="mt-4">
-                    <ReviewForm reviewId={task.id} />
-                  </div>
-                  {/* Plagiat, IA non déclarée : le verdict ne le dit pas, un signalement si. */}
-                  <div className="mt-4 flex justify-end border-t border-hairline pt-3">
-                    <ReportButton target="solution" targetId={task.solution_id} canReportDuplicates={false} />
-                  </div>
-                </div>
-              </details>
-            );
-          })}
-        </>
+                </details>
+              );
+            })}
+          </div>
+        </section>
       )}
 
       {reviewer && (
-        <ProseSection title={team ? "Copies en attente de correction" : "Relire spontanément"}>
-          <p>
+        <section aria-labelledby="ouvertes" className="mt-16">
+          <h2 id="ouvertes">{team ? "Copies en attente" : "Relire une copie de plus"}</h2>
+          <p className="mt-2 max-w-[62ch] text-body">
             {team
               ? "Toutes les copies en relecture, les plus anciennes d'abord. Corrige celles que les relecteurs tardent à relire."
-              : "D'autres copies attendent leurs relecteurs. Ta relecture s'ajoute aux trois relectures tirées au sort."}
+              : "Ces copies attendent leurs relecteurs. Ta relecture s'ajoute aux trois qui sont tirées au sort."}
           </p>
           {open.length === 0 ? (
-            <p className="text-mute">Aucune pour l&apos;instant.</p>
+            <p className="mt-4 text-mute">Aucune pour l&apos;instant.</p>
           ) : (
-            <ul className="divide-y divide-hairline border-y border-hairline">
+            <ul className="mt-4 divide-y divide-hairline border-y border-hairline">
               {open.map((item) => {
                 const late = item.waiting_hours >= LATE_HOURS || item.short_staffed;
                 return (
-                  <li key={item.solution_id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                    <span className="min-w-0">
-                      <span className="mr-2 align-[0.1em]">
-                        <Tag>{item.primary_level}</Tag>
-                      </span>
-                      <MathText>{item.exercise_title}</MathText>
-                      <span className="block text-sm text-mute">
-                        <span className={late ? "font-medium text-accent-text" : ""}>
+                  <li key={item.solution_id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 py-3.5">
+                    <div>
+                      <p className="font-titre text-[1.32rem] leading-snug text-ink-deep">
+                        <MathText>{item.exercise_title}</MathText>
+                      </p>
+                      <p className="mt-0.5 text-sm text-mute">
+                        {item.primary_level}, {plural(item.reviews_done, "relecture")} sur {item.reviews_expected},{" "}
+                        <span className={late ? "font-semibold text-accent-text" : ""}>
                           en attente {waiting(item.waiting_hours)}
-                          {item.short_staffed && " · relecteurs manquants"}
-                        </span>{" "}
-                        · {item.reviews_done} relecture{item.reviews_done > 1 ? "s" : ""} sur {item.reviews_expected}
-                      </span>
-                    </span>
+                          {item.short_staffed && ", il manque des relecteurs"}
+                        </span>
+                      </p>
+                    </div>
                     <VolunteerButton solutionId={item.solution_id} label={team ? "Corriger" : "Je relis"} />
                   </li>
                 );
               })}
             </ul>
           )}
-        </ProseSection>
+        </section>
       )}
     </>
   );

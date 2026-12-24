@@ -55,7 +55,7 @@ export function TrainingStart({ exerciseId, options }: { exerciseId: number; opt
   return (
     <form onSubmit={onSubmit} className="space-y-6">
       <fieldset className="space-y-2">
-        <legend className="font-medium">Durée</legend>
+        <legend className="font-semibold text-ink-deep">Durée</legend>
         {options.durations.map((value) => (
           <label key={value} className="flex gap-2">
             <input
@@ -67,7 +67,7 @@ export function TrainingStart({ exerciseId, options }: { exerciseId: number; opt
               className="shrink-0"
             />
             <span>
-              {value} min{value === options.recommended && <span className="text-mute"> · temps conseillé</span>}
+              {value} min{value === options.recommended && <span className="text-mute"> (temps conseillé)</span>}
             </span>
           </label>
         ))}
@@ -79,7 +79,8 @@ export function TrainingStart({ exerciseId, options }: { exerciseId: number; opt
 }
 
 /** « Commencer » un défi : le chrono part au clic, et la tentative est unique. */
-export function ChallengeStart({ challengeId, minutes }: { challengeId: number; minutes: number }) {
+/** `secondary` : pour les défis des autres années, sous celui du membre. */
+export function ChallengeStart({ challengeId, secondary = false }: { challengeId: number; secondary?: boolean }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -97,8 +98,8 @@ export function ChallengeStart({ challengeId, minutes }: { challengeId: number; 
 
   return (
     <div className="space-y-3">
-      <button type="button" disabled={pending} onClick={start} className={primaryButtonClass}>
-        {pending ? "Un instant…" : `Commencer · ${minutes} min`}
+      <button type="button" disabled={pending} onClick={start} className={secondary ? secondaryButtonClass : primaryButtonClass}>
+        {pending ? "Un instant…" : "Commencer le défi"}
       </button>
       <FormMessage error={error} />
     </div>
@@ -227,7 +228,7 @@ export function TrainingRoom({ initial }: { initial: TrainingSession }) {
         </p>
         <p className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
           <button type="button" onClick={() => setHidden(!hidden)} className="text-on-dark-mute hover:text-on-dark">
-            [{hidden ? "afficher" : "masquer"}]
+            {hidden ? "Afficher" : "Masquer"}
           </button>
           {ranked ? (
             <span className="text-on-dark-mute">défi · une seule tentative</span>
@@ -256,9 +257,9 @@ export function TrainingRoom({ initial }: { initial: TrainingSession }) {
       </h1>
       <p className="mt-2 text-sm text-mute">
         {ranked
-          ? "Défi du jour classé · cours personnel autorisé · IA interdite · le chrono continue même onglet fermé"
-          : "Entraînement non classé · documents autorisés"}{" "}
-        · copie sur papier, photographiée avant la fin · sorties d&apos;onglet : {session.focus_losses}
+          ? "Ton cours est autorisé, l'IA est interdite. Le chrono continue même si tu fermes l'onglet."
+          : "Entraînement non classé, documents autorisés."}{" "}
+        Sorties d&apos;onglet : {session.focus_losses}.
       </p>
 
       <div role="tablist" aria-label="Sections" className="mt-6 flex border-b border-hairline-strong md:hidden">
@@ -270,7 +271,7 @@ export function TrainingRoom({ initial }: { initial: TrainingSession }) {
             aria-selected={panel === item.value}
             onClick={() => setPanel(item.value)}
             className={`-mb-px border-b-2 px-4 py-1 font-medium leading-8 ${
-              panel === item.value ? "border-ink text-ink" : "border-transparent text-mute"
+              panel === item.value ? "border-accent text-accent-text" : "border-transparent text-mute"
             }`}
           >
             {item.label}
@@ -279,7 +280,7 @@ export function TrainingRoom({ initial }: { initial: TrainingSession }) {
       </div>
 
       {session.status === "en_pause" ? (
-        <p className="mt-8 border-l-2 border-ink pl-3">[pause] L&apos;énoncé est masqué pendant la pause.</p>
+        <p className="mt-8 text-lg text-body">L&apos;énoncé est masqué pendant la pause.</p>
       ) : (
         <section aria-label="Énoncé" className={`mt-6 ${panelClass("enonce")}`}>
           <h2>Énoncé</h2>
@@ -299,7 +300,7 @@ export function TrainingRoom({ initial }: { initial: TrainingSession }) {
               ))}
           {ranked && session.hints_opened < session.hint_count && (
             <button type="button" onClick={() => call("/hint")} className="mt-3 underline underline-offset-4">
-              Ouvrir l&apos;indication {session.hints_opened + 1} · −10 % de bonus de rapidité
+              Ouvrir l&apos;indication {session.hints_opened + 1} (10&nbsp;% de bonus de rapidité en moins)
             </button>
           )}
         </section>
@@ -367,9 +368,9 @@ function TrainingResult({ session }: { session: TrainingSession }) {
     return (
       <div>
         <h1>
-        <MathText>{session.exercise_title}</MathText>
-      </h1>
-        <p className="mt-4">
+          <MathText>{session.exercise_title}</MathText>
+        </h1>
+        <p className="mt-4 text-lg text-body">
           {ranked
             ? "Défi abandonné. Ta tentative est consommée, sans autre pénalité."
             : "Session abandonnée. Rien n'a été envoyé."}
@@ -393,15 +394,17 @@ function TrainingResult({ session }: { session: TrainingSession }) {
         <MathText>{session.exercise_title}</MathText>
       </h1>
 
-      <dl className="mt-8 grid grid-cols-2 border-y border-hairline">
-        <div className="flex flex-col-reverse py-4">
-          <dt className="text-sm text-mute">temps utilisé, sur {clock(session.limit_s)}</dt>
-          <dd className="text-[2rem] font-bold leading-normal tabular-nums">{clock(session.elapsed_s)}</dd>
+      <dl className="mt-10 flex flex-wrap gap-x-12 gap-y-5">
+        <div className="flex flex-col-reverse">
+          <dt className="text-body">temps utilisé, sur {clock(session.limit_s)}</dt>
+          <dd className="font-titre text-[2.6rem] leading-none text-ink-deep tabular-nums">{clock(session.elapsed_s)}</dd>
         </div>
-        <div className="flex flex-col-reverse border-l border-hairline px-4 py-4">
-          <dt className="text-sm text-mute">médiane des autres sessions</dt>
-          <dd className="text-[2rem] font-bold leading-normal tabular-nums">{median === null ? "—" : clock(median)}</dd>
-        </div>
+        {median !== null && (
+          <div className="flex flex-col-reverse">
+            <dt className="text-body">temps médian des autres</dt>
+            <dd className="font-titre text-[2.6rem] leading-none text-ink-deep tabular-nums">{clock(median)}</dd>
+          </div>
+        )}
       </dl>
 
       <ul className="mt-6 space-y-2">

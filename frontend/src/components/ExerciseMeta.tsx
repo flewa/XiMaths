@@ -1,7 +1,7 @@
 import { unstable_rethrow } from "next/navigation";
 
-/** Difficulté en cinq barres croissantes ; `withLabel` l'écrit aussi en toutes lettres,
- * `short` en chiffres (« 2/5 »). */
+/** Difficulté en cinq points, allumés jusqu'à sa valeur ; `withLabel` l'écrit aussi en toutes
+ * lettres, `short` en chiffres (« 2/5 »). */
 export function Difficulty({
   value,
   withLabel = false,
@@ -18,17 +18,13 @@ export function Difficulty({
       title={`Difficulté ${value} sur 5`}
       className="inline-flex items-center gap-2 whitespace-nowrap"
     >
-      <span aria-hidden="true" className="inline-flex items-end gap-[2px]">
-        {[6, 8, 10, 12, 14].map((height, index) => (
-          <span
-            key={height}
-            style={{ height }}
-            className={`w-[3px] rounded-[1px] ${index < value ? "bg-ink" : "bg-hairline-strong"}`}
-          />
+      <svg aria-hidden="true" width="56" height="8" viewBox="0 0 56 8" className="shrink-0">
+        {[0, 1, 2, 3, 4].map((index) => (
+          <circle key={index} cx={4 + index * 12} cy="4" r="3.6" fill={index < value ? "var(--accent)" : "var(--hairline-strong)"} />
         ))}
-      </span>
-      {withLabel && <span className="text-mute">difficulté {value}/5</span>}
-      {short && !withLabel && <span>{value}/5</span>}
+      </svg>
+      {withLabel && <span>difficulté {value}/5</span>}
+      {short && !withLabel && <span className="tabular-nums">{value}/5</span>}
     </span>
   );
 }
@@ -42,7 +38,7 @@ export function License({ code }: { code: string }) {
   const license = LICENSES[code];
   if (!license) return <>{code}</>;
   return (
-    <a href={license.url} rel="license" className="underline underline-offset-4 hover:text-ink">
+    <a href={license.url} rel="license" className="lien">
       {license.label}
     </a>
   );
@@ -61,8 +57,8 @@ export function logApiError(error: unknown) {
 
 export function ApiUnavailable() {
   return (
-    <div role="alert" className="rounded-xl bg-surface-soft p-5">
-      <h1 className="text-2xl">L&apos;API ne répond pas</h1>
+    <div role="alert">
+      <h1>L&apos;API ne répond pas</h1>
       <p className="mt-2 text-mute">Lance le backend Django sur le port 8000, puis recharge la page.</p>
     </div>
   );

@@ -87,7 +87,7 @@ function Empty({ children, elsewhere = [] }: { children: React.ReactNode; elsewh
           {waiting.map((item) => (
             <li key={item.href}>
               <Link href={item.href} className="inline-flex min-h-8 items-center gap-1 text-accent-text hover:underline">
-                {item.label} : {item.count} →
+                {item.label} : {item.count}
               </Link>
             </li>
           ))}

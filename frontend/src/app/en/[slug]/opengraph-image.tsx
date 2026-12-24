@@ -9,9 +9,10 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   const { slug } = await params;
   const note = englishNote(slug);
   if (!note) return fallbackCard();
+  // « Abel's lemma: proof » dit déjà ce que c'est.
+  const kind = { sheet: "Formula sheet", proof: "Proof", article: "Article" }[note.kind];
   return ogCard({
-    eyebrow: { sheet: "Formula sheet", proof: "Proof", article: "Article" }[note.kind],
     title: note.title,
-    detail: note.levels,
+    details: [note.title.toLowerCase().includes(kind.toLowerCase()) ? null : kind, note.levels],
   });
 }

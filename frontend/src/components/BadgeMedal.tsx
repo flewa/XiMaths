@@ -107,8 +107,7 @@ export function BadgeMedal({
   const light = mix(art.tint, "#ffffff", 0.5);
   const dark = mix(art.tint, "#000000", 0.45);
   return (
-    // En grand, la médaille diffuse un peu de sa couleur autour d'elle.
-    <svg {...svg} style={size >= 48 ? { filter: `drop-shadow(0 4px 10px ${art.tint}55)` } : undefined}>
+    <svg {...svg}>
       <defs>
         <linearGradient id={`${id}-rebord`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor={light} />

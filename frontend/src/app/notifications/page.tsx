@@ -18,16 +18,16 @@ export default async function NotificationsPage() {
   }
   if (!data) redirect("/connexion?suivant=/notifications");
   return (
-    <div className="max-w-[720px]">
+    <>
       <h1>Notifications</h1>
-      <p className="mt-2 text-body">
-        Seulement ce qui te concerne. Les emails se règlent dans les{" "}
-        <Link href="/reglages" className="underline underline-offset-4">
-          réglages
+      <p className="mt-5 text-lg text-body">
+        Les emails se règlent dans{" "}
+        <Link href="/reglages#preferences" className="lien">
+          tes réglages
         </Link>
         .
       </p>
       <NotificationList initial={data.items} now={new Date().toISOString()} />
-    </div>
+    </>
   );
 }

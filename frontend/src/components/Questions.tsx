@@ -72,7 +72,7 @@ export function AnswerQuestion({ question }: { question: ComprehensionQuestion }
           {clock(remaining)}
         </span>
       </p>
-      <p className="border-l-2 border-ink pl-3 font-medium">{question.question}</p>
+      <p className="border-l-2 border-hairline-strong pl-3 font-medium">{question.question}</p>
       <Field label="Ta réponse" htmlFor={`question-${question.id}`} hint="Quelques phrases suffisent : on cherche ton raisonnement, pas une rédaction parfaite.">
         <textarea
           id={`question-${question.id}`}

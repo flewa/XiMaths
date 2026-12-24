@@ -4,6 +4,7 @@ import type { Level } from "@/lib/api";
 import { LEVEL_TRACKS } from "@/lib/labels";
 
 import { Icon } from "./Icon";
+import { PopMenu } from "./PopMenu";
 
 /** Choix du niveau du fil : un menu déroulant, sans script. Il se referme en changeant de page. */
 export function LevelPicker({
@@ -16,20 +17,20 @@ export function LevelPicker({
   hrefFor: (code: string | undefined) => string;
 }) {
   const option = (active: boolean) =>
-    `block rounded-md px-3 py-1.5 ${active ? "bg-selected text-ink-deep" : "text-mute hover:bg-hover hover:text-ink"}`;
+    `block px-4 py-1.5 ${active ? "font-semibold text-accent-text" : "text-ink hover:bg-hover hover:text-accent-text"}`;
   return (
-    <details key={current ?? "tous"} className="plain relative">
-      <summary className="flex items-center gap-1 rounded-md px-2 py-1 text-sm text-mute hover:bg-hover hover:text-ink">
+    <PopMenu key={current ?? "tous"} className="plain relative">
+      <summary className="flex min-h-10 items-center gap-1.5 font-semibold text-accent-text hover:underline">
         {current ? (levels.find((level) => level.code === current)?.name ?? current) : "Tous niveaux"}
-        <Icon name="chevron" size={16} />
+        <Icon name="chevron" size={18} />
       </summary>
-      <div className="absolute right-0 top-full z-10 mt-1 max-h-96 w-56 overflow-y-auto rounded-lg border border-hairline bg-surface-card p-1.5 text-sm shadow-2xl">
+      <div className="thin-scroll absolute right-0 top-full z-20 mt-1 max-h-96 w-64 overflow-y-auto rounded-xl border border-hairline-strong bg-surface-soft py-2">
         <Link href={hrefFor(undefined)} className={option(!current)}>
           Tous les niveaux
         </Link>
         {LEVEL_TRACKS.map(({ track, label }) => (
-          <div key={track} className="mt-1.5">
-            <p className="px-3 py-1 text-xs text-mute">{label}</p>
+          <div key={track} className="mt-2">
+            <p className="px-4 py-1 text-sm text-mute">{label}</p>
             {levels
               .filter((level) => level.track === track)
               .map((level) => (
@@ -40,6 +41,6 @@ export function LevelPicker({
           </div>
         ))}
       </div>
-    </details>
+    </PopMenu>
   );
 }

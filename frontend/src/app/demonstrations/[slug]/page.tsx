@@ -6,11 +6,14 @@ import { CourseNoteReview } from "@/components/CourseNotes";
 import { ExerciseShare } from "@/components/ExerciseShare";
 import { ApiUnavailable, logApiError } from "@/components/ExerciseMeta";
 import { JsonLd, breadcrumb } from "@/components/JsonLd";
+import { PageFigure } from "@/components/MathFigure";
 import { MathMarkdown } from "@/components/MathMarkdown";
+import { SideColumn } from "@/components/SideColumn";
 import { Outline } from "@/components/Outline";
 import { PdfLink } from "@/components/PdfLink";
 import { PracticeInvite, practiceLabel } from "@/components/PracticeInvite";
 import { PrintSource } from "@/components/PrintSource";
+import { Neighbours, SeeAlso, Trail } from "@/components/Texts";
 import { fetchCourseNote, fetchCourseNotes, fetchDemonstrations, fetchMe, fetchTopics, nullOnError } from "@/lib/api";
 import {
   PROOF_STATUS,
@@ -23,6 +26,7 @@ import {
   outline,
 } from "@/lib/course-notes";
 import { englishVersionOf } from "@/lib/english-notes";
+import { figureChapter } from "@/lib/figures";
 import { chapterPath } from "@/lib/seo-pages";
 import { SHARE_IMAGE, SITE_URL } from "@/lib/site";
 
@@ -70,12 +74,12 @@ export default async function DemonstrationPage({ params }: Props) {
     // La fiche du même chapitre, pour revoir le cours autour du théorème.
     const notes = proof.topic ? await fetchCourseNotes(proof.topic) : [];
     const exercises = topics.find((topic) => topic.slug === proof.topic)?.exercises ?? 0;
-    data = { proof, proofs, me, notes, exercises };
+    data = { proof, proofs, me, topics, notes, exercises };
   } catch (error) {
     logApiError(error);
     return <ApiUnavailable />;
   }
-  const { proof, proofs, me, notes, exercises } = data;
+  const { proof, proofs, me, topics, notes, exercises } = data;
   // Un visiteur voit l'invitation à s'entraîner ; un membre, le simple lien.
   const invite = !me && exercises > 0;
   const { previous, next } = neighbours(proofs, proof.slug);
@@ -84,6 +88,7 @@ export default async function DemonstrationPage({ params }: Props) {
 
   return (
     <article className="print-sheet">
+      <PageFigure name={figureChapter(topics, proof.topic ? [proof.topic] : [])} />
       <p className="print-only text-sm text-mute">XiMaths · Démonstrations</p>
       {proof.published && (
         <JsonLd
@@ -102,86 +107,64 @@ export default async function DemonstrationPage({ params }: Props) {
           ]}
         />
       )}
-      <nav aria-label="Fil d'Ariane" className="text-sm text-mute">
-        <Link href="/demonstrations" className="hover:text-ink">
-          Démonstrations
-        </Link>
-        {proof.topic_name && <> / {proof.topic_name}</>}
-      </nav>
-      <h1 className="mt-3">{proof.title}</h1>
-      <p className="mt-3 text-mute">
+      <Trail items={[{ href: "/demonstrations", label: "Démonstrations" }, ...(proof.topic_name ? [{ label: proof.topic_name }] : [])]} />
+      <h1>{proof.title}</h1>
+      <p className="mt-4 text-lg text-body">
         {status ? status.label : "Démonstration"} · niveau {proof.programs}
       </p>
-      <PdfLink slug={proof.slug} published={proof.published} />
-      {proof.published && (
-        <div className="print-hidden mt-3 flex flex-wrap gap-2">
-          <ExerciseShare
-            url={`${SITE_URL}${demonstrationPath(proof.slug)}`}
-            title={proof.title}
-            image={`${SITE_URL}${SHARE_IMAGE.url}`}
-            what="une démonstration"
-            event="partage-demonstration"
-          />
-          {englishVersionOf(proof.slug) && (
-            <Link
-              href={englishVersionOf(proof.slug)!}
-              lang="en"
-              hrefLang="en"
-              className="inline-flex min-h-8 items-center px-1 text-sm text-body underline underline-offset-4 hover:text-ink"
-            >
-              English version
-            </Link>
-          )}
-        </div>
-      )}
       {me?.is_staff && <CourseNoteReview slug={proof.slug} published={proof.published} noun="démonstration" />}
 
-      <Outline items={parts} />
+      <SideColumn label="Sommaire et téléchargement" className="print-hidden mt-8">
+        <Outline items={parts} />
+        <div className="mt-6 flex flex-wrap items-start gap-3">
+          <PdfLink slug={proof.slug} published={proof.published} />
+          {proof.published && (
+            <>
+              <ExerciseShare
+                url={`${SITE_URL}${demonstrationPath(proof.slug)}`}
+                title={proof.title}
+                image={`${SITE_URL}${SHARE_IMAGE.url}`}
+                what="une démonstration"
+                event="partage-demonstration"
+              />
+              {englishVersionOf(proof.slug) && (
+                <Link
+                  href={englishVersionOf(proof.slug)!}
+                  lang="en"
+                  hrefLang="en"
+                  className="lien inline-flex min-h-9 items-center"
+                >
+                  English version
+                </Link>
+              )}
+            </>
+          )}
+        </div>
+      </SideColumn>
 
-      <div className="course-note mt-8">
+      <div className="course-note mt-12">
         <MathMarkdown headingIds={parts.map((part) => part.id)}>{frenchSpacing(proof.body)}</MathMarkdown>
       </div>
 
       {proof.topic && proof.topic_name && invite && (
         <PracticeInvite topic={proof.topic} topicName={proof.topic_name} exercises={exercises} slug={proof.slug} />
       )}
-      {(notes.length > 0 || (proof.topic && proof.topic_name && !invite)) && (
-        <div className={`${invite ? "mt-4" : "mt-10"} space-y-2 rounded-xl bg-surface-soft px-5 py-4`}>
-          {notes.map((note) => (
-            <p key={note.slug}>
-              <Link href={courseNotePath(note.slug)} className="font-medium text-ink underline underline-offset-4">
-                Revoir le cours : {note.title}
-              </Link>
-            </p>
-          ))}
-          {proof.topic && proof.topic_name && !invite && (
-            <p>
-              <Link href={chapterPath(proof.topic)} className="font-medium text-ink underline underline-offset-4">
-                S&apos;entraîner : {practiceLabel(proof.topic_name, exercises)}
-              </Link>
-            </p>
-          )}
-        </div>
-      )}
+      <SeeAlso
+        items={[
+          ...notes.map((note) => ({ href: courseNotePath(note.slug), kind: "Cours", title: note.title })),
+          ...(proof.topic && proof.topic_name && !invite
+            ? [{ href: chapterPath(proof.topic), kind: "S'entraîner", title: practiceLabel(proof.topic_name, exercises) }]
+            : []),
+        ]}
+      />
 
       <PrintSource path={demonstrationPath(proof.slug)} practicePath={proof.topic ? chapterPath(proof.topic) : null} />
 
-      {(previous || next) && (
-        <nav aria-label="Démonstrations voisines" className="mt-8 flex flex-wrap justify-between gap-4 text-sm">
-          {previous ? (
-            <Link href={demonstrationPath(previous.slug)} className="inline-flex min-h-10 items-center text-body hover:text-ink">
-              ← {previous.title}
-            </Link>
-          ) : (
-            <span />
-          )}
-          {next && (
-            <Link href={demonstrationPath(next.slug)} className="inline-flex min-h-10 items-center text-body hover:text-ink">
-              {next.title} →
-            </Link>
-          )}
-        </nav>
-      )}
+      <Neighbours
+        label="Démonstrations voisines"
+        previous={previous && { href: demonstrationPath(previous.slug), title: previous.title }}
+        next={next && { href: demonstrationPath(next.slug), title: next.title }}
+      />
     </article>
   );
 }

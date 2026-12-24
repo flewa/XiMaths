@@ -16,7 +16,7 @@ const dateTime = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeStyle
 const WAITING: ComprehensionQuestion["status"][] = ["envoyee", "ouverte"];
 
 const OUTCOMES: Partial<Record<ComprehensionQuestion["status"], { text: string; className: string }>> = {
-  repondue: { text: "Réponse envoyée : un relecteur expérimenté l'évalue.", className: "bg-surface-card text-body" },
+  repondue: { text: "Réponse envoyée : un relecteur expérimenté l'évalue.", className: "text-body" },
   reussie: { text: "Réponse validée : les points de ta solution sont accordés.", className: "text-success" },
   insuffisante: {
     text: "Réponse jugée insuffisante : ta solution reste publiée, sans ses points de classement. Ce n'est pas une sanction.",
@@ -37,7 +37,7 @@ const RULES = [
 
 function ExerciseLink({ question }: { question: ComprehensionQuestion }) {
   return (
-    <Link href={`/exercices/${question.exercise_id}`} className="font-medium text-ink hover:underline">
+    <Link href={`/exercices/${question.exercise_id}`} className="text-ink-deep hover:text-accent-text">
       <MathText>{question.exercise_title}</MathText>
     </Link>
   );
@@ -46,18 +46,18 @@ function ExerciseLink({ question }: { question: ComprehensionQuestion }) {
 /** Une question qui attend le membre : à ouvrir, ou ouverte (le chrono tourne). */
 function WaitingQuestion({ question }: { question: ComprehensionQuestion }) {
   return (
-    <li className="rounded-2xl border border-accent bg-surface-soft p-5">
-      <p className="text-sm text-accent-text">
+    <li className="panneau">
+      <p className="font-semibold text-accent-text">
         {question.status === "ouverte" ? "Question ouverte : réponds avant la fin du chrono" : "Une question sur ta solution"}
       </p>
-      <p className="mt-1">
+      <p className="font-titre mt-1 text-[1.6rem] leading-tight">
         <ExerciseLink question={question} />
       </p>
       {question.status === "envoyee" ? (
         <div className="mt-4 space-y-3">
           {question.open_until && (
-            <p className="text-sm text-body">
-              À ouvrir avant le <span className="text-ink">{dateTime.format(new Date(question.open_until))}</span>.
+            <p className="max-w-[56ch] text-body">
+              À ouvrir avant le <strong className="font-semibold text-ink-deep">{dateTime.format(new Date(question.open_until))}</strong>.
               Une fois ouverte, tu as 5 minutes, sans document : choisis un moment au calme.
             </p>
           )}
@@ -77,7 +77,7 @@ function PastQuestion({ question }: { question: ComprehensionQuestion }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <ExerciseLink question={question} />
         <span
-          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-sm font-medium ${outcome?.className ?? ""}`}
+          className={`inline-flex items-center gap-1 text-sm font-semibold ${outcome?.className ?? ""}`}
         >
           {question.status === "reussie" && <Icon name="check" size={14} />}
           {question.status_label}
@@ -127,7 +127,7 @@ export default async function QuestionsPage() {
       )}
 
       {questions.length === 0 ? (
-        <p className="mt-8 rounded-2xl bg-surface-soft px-5 py-4 text-body">
+        <p className="mt-10 max-w-[62ch] text-lg text-body">
           Aucune question pour toi. Si l&apos;une t&apos;est posée, une notification te préviendra, et un email
           sauf si tu les as coupés dans tes réglages.
         </p>
@@ -144,16 +144,11 @@ export default async function QuestionsPage() {
         )
       )}
 
-      <section aria-labelledby="regles" className="mt-10">
-        <h2 id="regles" className="font-sans text-xs font-semibold uppercase tracking-[0.04em] text-ink">
-          Comment ça marche
-        </h2>
-        <ul className="mt-3 space-y-2 text-sm text-body">
+      <section aria-labelledby="regles" className="mt-14">
+        <h2 id="regles">Comment ça marche</h2>
+        <ul className="mt-3 max-w-[62ch] space-y-2 text-body">
           {RULES.map((rule) => (
-            <li key={rule} className="flex gap-2">
-              <span aria-hidden="true" className="mt-[0.55em] size-1.5 shrink-0 rounded-full bg-stone" />
-              <span>{rule}</span>
-            </li>
+            <li key={rule}>{rule}</li>
           ))}
         </ul>
       </section>

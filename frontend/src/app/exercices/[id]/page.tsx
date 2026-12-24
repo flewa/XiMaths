@@ -16,12 +16,16 @@ import { ExerciseShare, ReadBeacon } from "@/components/ExerciseShare";
 import { ApiUnavailable, Difficulty, License, logApiError } from "@/components/ExerciseMeta";
 import { ExerciseList } from "@/components/ExerciseList";
 import { primaryButtonClass, secondaryButtonClass } from "@/components/Form";
+import { HideWhileVisible } from "@/components/HideWhileVisible";
 import { Icon } from "@/components/Icon";
 import { JsonLd, breadcrumb } from "@/components/JsonLd";
+import { SideColumn } from "@/components/SideColumn";
+import { PageFigure } from "@/components/MathFigure";
 import { MathMarkdown } from "@/components/MathMarkdown";
 import { ModelCandidates, ModelConsent, ModelCopyPanel } from "@/components/ModelCopy";
 import { ReportButton } from "@/components/ReportButton";
 import { Tag } from "@/components/Tag";
+import { Trail } from "@/components/Texts";
 import {
   fetchExercise,
   fetchMe,
@@ -49,6 +53,7 @@ import {
 } from "@/lib/api";
 import { aboutTopics, courseNotePath, demonstrationPath } from "@/lib/course-notes";
 import { SOLUTION_STATUS_LABELS, dateFormat } from "@/lib/labels";
+import { figureChapter } from "@/lib/figures";
 import { excerpt } from "@/lib/seo";
 import { chapterPath, levelPath, ofChapter } from "@/lib/seo-pages";
 import { SHARE_IMAGE, SITE_URL } from "@/lib/site";
@@ -56,9 +61,13 @@ import { MathText } from "@/components/MathText";
 
 type Props = { params: Promise<{ id: string }> };
 
-// Sections espacées, titrées par un libellé gras au-dessus d'un filet.
-const section = "mt-12 sm:mt-16";
-const sectionTitle = "mb-3";
+// À côté de l'énoncé, chaque fait a son libellé ; sur une ligne de téléphone, il se comprend seul.
+const fact = "text-mute max-xl:sr-only";
+
+// La colonne de lecture ; seule la liste des exercices proches prend toute la largeur.
+const reading = "max-w-[48rem]";
+const section = `${reading} mt-14 sm:mt-20`;
+const sectionTitle = "mb-4";
 
 /** Pourquoi le visiteur ne peut pas voter pour ce contenu, ou null s'il le peut. */
 function voteBlocker(me: Me | null, author: string | null) {
@@ -202,79 +211,90 @@ export default async function ExercisePage({ params }: Props) {
   const theorems = aboutTopics(proofs, topicSlugs).slice(0, 3);
 
   return (
-    <article>
-      <Link href="/exercices" className="inline-flex min-h-6 items-center text-sm text-mute hover:text-ink">
-        ← Tous les exercices
-      </Link>
-      <h1 className="mt-3">
-        <MathText>{exercise.title}</MathText>
-      </h1>
+    <article className="page-wide">
+      <PageFigure name={figureChapter(topics, [...exercise.topics, ...exercise.notions])} />
+      <div className={reading}>
+        <Trail items={[{ href: "/exercices", label: "Tous les exercices" }]} />
+        <h1>
+          <MathText>{exercise.title}</MathText>
+        </h1>
+      </div>
       <JsonLd data={exerciseData(exercise, topics)} />
       <JsonLd data={breadcrumb(trail(exercise, topics))} />
-      {/* Une seule ligne d'infos : sur téléphone, l'énoncé doit commencer dans le premier écran. */}
-      <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-body">
-        <span className="flex gap-1.5 font-medium">
-          {exercise.levels.map((code) => (
-            <Link
-              key={code}
-              href={levelPath(code)}
-              className="inline-flex min-h-6 items-center rounded-full bg-surface-card px-2.5 text-xs text-ink hover:bg-hover"
-            >
-              {code}
-            </Link>
-          ))}
-        </span>
-        <Difficulty value={exercise.difficulty} withLabel />
-        {[...exercise.topics, ...exercise.notions].map((name) => {
-          const topic = topics.find((item) => item.name === name);
-          // Soulignés : sans cela, chapitres et notions se lisaient comme du texte.
-          return topic ? (
-            <Link
-              key={name}
-              href={chapterPath(topic.slug)}
-              className="inline-flex min-h-6 items-center underline decoration-stone underline-offset-4 hover:text-ink hover:decoration-ink"
-            >
-              {name}
-            </Link>
-          ) : (
-            <span key={name}>{name}</span>
-          );
-        })}
-        {exercise.author && (
-          <Link
-            href={`/membres/${encodeURIComponent(exercise.author)}`}
-            className="inline-flex min-h-6 items-center gap-1.5 text-mute hover:text-ink"
-          >
-            {exercise.author_profile && <Avatar avatar={exercise.author_profile.avatar} size={18} />}
-            par {exercise.author}
-          </Link>
-        )}
-      </p>
-
       <ReadBeacon exerciseId={exercise.id} member={Boolean(me)} />
-      {/* L'action de la page, en vrai bouton : le formulaire est sous l'énoncé, parfois loin. */}
-      <p className="mt-5">
-        {pending ? (
-          <a href="#ta-solution" className={secondaryButtonClass}>
-            Ta copie est en relecture
-            <Icon name="chevron" size={16} />
-          </a>
-        ) : (
-          <a href="#ta-solution" className={primaryButtonClass}>
-            <Icon name="camera" size={16} />
-            Envoyer ma copie
-          </a>
-        )}
-      </p>
 
-      <section aria-labelledby="enonce" className="mt-10">
-        <h2 id="enonce" className={sectionTitle}>
+      {/* Pour qui, combien c'est dur, de qui, et l'action de la page : à côté de l'énoncé, en vue
+          pendant toute la lecture. Sur téléphone, en une ligne sous le titre, pour que l'énoncé
+          commence dans le premier écran. */}
+      <SideColumn label="À propos de l'exercice" className="mt-5">
+        <div className="xl:panneau xl:!p-7">
+          <dl className="flex flex-wrap items-center gap-x-4 gap-y-1 xl:block xl:space-y-5">
+            <div>
+              <dt className={fact}>Niveaux</dt>
+              <dd className="flex flex-wrap gap-x-3">
+                {exercise.levels.map((code) => (
+                  <Link key={code} href={levelPath(code)} className="inline-flex min-h-7 items-center text-ink-deep hover:text-accent-text">
+                    {code}
+                  </Link>
+                ))}
+              </dd>
+            </div>
+            <div>
+              <dt className={fact}>Difficulté</dt>
+              <dd className="xl:mt-0.5">
+                <Difficulty value={exercise.difficulty} short />
+              </dd>
+            </div>
+            {exercise.topics.length + exercise.notions.length > 0 && (
+              <div>
+                <dt className={fact}>{exercise.topics.length + exercise.notions.length > 1 ? "Chapitres" : "Chapitre"}</dt>
+                <dd className="flex flex-wrap gap-x-3 xl:block">
+                  {[...exercise.topics, ...exercise.notions].map((name) => {
+                    const topic = topics.find((item) => item.name === name);
+                    return topic ? (
+                      <Link key={name} href={chapterPath(topic.slug)} className="flex min-h-7 items-center text-ink-deep hover:text-accent-text">
+                        {name}
+                      </Link>
+                    ) : (
+                      <span key={name}>{name}</span>
+                    );
+                  })}
+                </dd>
+              </div>
+            )}
+            {/* Sur petit écran, l'auteur est présenté plus bas. */}
+            {exercise.author && (
+              <div className="max-xl:hidden">
+                <dt className={fact}>Proposé par</dt>
+                <dd>
+                  <Link
+                    href={`/membres/${encodeURIComponent(exercise.author)}`}
+                    className="inline-flex min-h-7 items-center gap-2 text-ink-deep hover:text-accent-text"
+                  >
+                    {exercise.author_profile && <Avatar avatar={exercise.author_profile.avatar} size={24} />}
+                    {exercise.author}
+                  </Link>
+                </dd>
+              </div>
+            )}
+          </dl>
+          <HideWhileVisible target="ta-solution">
+            <p className="mt-5 xl:mt-8">
+              <a href="#ta-solution" className={`${pending ? secondaryButtonClass : primaryButtonClass} xl:w-full`}>
+                {!pending && <Icon name="camera" size={20} />}
+                {pending ? "Copie en relecture" : "Envoyer ma copie"}
+              </a>
+            </p>
+          </HideWhileVisible>
+        </div>
+      </SideColumn>
+
+      {/* L'énoncé est la page : la plus grande taille de texte courant du site. */}
+      <section aria-labelledby="enonce" className={`${reading} mt-9 text-[1.3rem] leading-[1.7] text-ink-deep sm:mt-12`}>
+        <h2 id="enonce" className="sr-only">
           Énoncé
         </h2>
-        {/* L'énoncé, comme dans un manuel : filet corail à gauche. */}
-        <div className="rounded-r-xl border-l-2 border-accent bg-surface-soft px-5 py-1 sm:px-6">
-          <MathMarkdown>{exercise.statement}</MathMarkdown>
-        </div>
+        <MathMarkdown>{exercise.statement}</MathMarkdown>
       </section>
 
       {exercise.hints.length > 0 && (
@@ -283,9 +303,11 @@ export default async function ExercisePage({ params }: Props) {
             Indications
           </h2>
           {exercise.hints.map((hint, index) => (
-            <details key={index} className="border-b border-hairline py-3">
-              <summary className="font-medium py-1.5">Indication {index + 1}</summary>
-              <MathMarkdown>{hint}</MathMarkdown>
+            <details key={index} className="border-b border-hairline py-2.5 first-of-type:border-t">
+              <summary className="py-1.5 font-semibold text-accent-text">Indication {index + 1}</summary>
+              <div className="pb-2">
+                <MathMarkdown>{hint}</MathMarkdown>
+              </div>
             </details>
           ))}
         </section>
@@ -296,18 +318,20 @@ export default async function ExercisePage({ params }: Props) {
           <h2 id="cours" className={sectionTitle}>
             Revoir le cours
           </h2>
-          <ul className="space-y-1">
+          <ul>
             {lessons.map((note) => (
-              <li key={note.slug}>
-                <Link href={courseNotePath(note.slug)} className="inline-flex min-h-8 items-center underline decoration-stone underline-offset-4 hover:decoration-ink">
-                  Résumé de cours : {note.title}
+              <li key={note.slug} className="py-1.5">
+                Cours&nbsp;:{" "}
+                <Link href={courseNotePath(note.slug)} className="lien">
+                  {note.title}
                 </Link>
               </li>
             ))}
             {theorems.map((proof) => (
-              <li key={proof.slug}>
-                <Link href={demonstrationPath(proof.slug)} className="inline-flex min-h-8 items-center underline decoration-stone underline-offset-4 hover:decoration-ink">
-                  Démonstration : {proof.title}
+              <li key={proof.slug} className="py-1.5">
+                Démonstration&nbsp;:{" "}
+                <Link href={demonstrationPath(proof.slug)} className="lien">
+                  {proof.title}
                 </Link>
               </li>
             ))}
@@ -315,8 +339,8 @@ export default async function ExercisePage({ params }: Props) {
         </section>
       )}
 
-      <section aria-labelledby="ta-solution" className={section}>
-        <h2 id="ta-solution" className={`${sectionTitle} scroll-mt-20`}>
+      <section id="ta-solution" aria-labelledby="ta-solution-titre" className={`${section} scroll-mt-20`}>
+        <h2 id="ta-solution-titre" className={sectionTitle}>
           Ta solution
         </h2>
         <ExerciseStatsLine stats={exercise.stats} />
@@ -333,14 +357,13 @@ export default async function ExercisePage({ params }: Props) {
             ))}
             {!pending && (
               <>
-                <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <Link href={`/exercices/${exercise.id}/chrono`} className={secondaryButtonClass}>
-                    <Icon name="timer" size={16} />
+                <SolutionForm exerciseId={exercise.id} />
+                <p className="mt-6">
+                  Tu préfères une vraie épreuve ?{" "}
+                  <Link href={`/exercices/${exercise.id}/chrono`} className="lien">
                     S&apos;entraîner en temps limité
                   </Link>
-                  <span className="text-mute">ou à ton rythme, en photographiant ta copie ci-dessous</span>
                 </p>
-                <SolutionForm exerciseId={exercise.id} />
               </>
             )}
           </>
@@ -348,8 +371,8 @@ export default async function ExercisePage({ params }: Props) {
       </section>
 
       {/* Après la copie, pas avant : voter et partager viennent une fois l'exercice lu. */}
-      <div className="mt-10 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-hairline pt-5">
-        <span className="text-sm text-body">Cet exercice t&apos;a été utile ?</span>
+      <div className={`${reading} mt-14 flex flex-wrap items-center gap-3 border-t border-hairline pt-6`}>
+        <span className="text-body">Cet exercice t&apos;a été utile ?</span>
         <VoteButton
           path={`/exercises/${exercise.id}/vote`}
           count={exercise.votes}
@@ -370,8 +393,7 @@ export default async function ExercisePage({ params }: Props) {
           <ul className="mt-3 space-y-1">
             {exercise.variants.map((variant) => (
               <li key={variant.id}>
-                
-                <Link href={`/exercices/${variant.id}`} className="underline underline-offset-4">
+                <Link href={`/exercices/${variant.id}`} className="lien">
                   <MathText>{variant.title}</MathText>
                 </Link>
               </li>
@@ -401,7 +423,7 @@ export default async function ExercisePage({ params }: Props) {
       {exercise.author_profile && <AuthorCard author={exercise.author_profile} />}
 
       {related.length > 0 && (
-        <section aria-labelledby="proches" className={section}>
+        <section aria-labelledby="proches" className="mt-16 sm:mt-24">
           <h2 id="proches" className={sectionTitle}>
             Exercices proches
           </h2>
@@ -409,8 +431,8 @@ export default async function ExercisePage({ params }: Props) {
         </section>
       )}
 
-      <div className="mt-12 flex flex-wrap items-start justify-between gap-x-4 gap-y-2 border-t border-hairline pt-4 sm:mt-20">
-        <p className="text-sm text-mute">
+      <div className="mt-14 flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+        <p className="text-sm text-body">
           {exercise.source_reference ? `Source : ${exercise.source_reference}. ` : ""}
           Licence <License code={exercise.license} />.
         </p>
@@ -425,10 +447,10 @@ export default async function ExercisePage({ params }: Props) {
 function SignupInvite({ exerciseId }: { exerciseId: number }) {
   const back = encodeURIComponent(`/exercices/${exerciseId}#ta-solution`);
   return (
-    <div className="mt-3 rounded-2xl border border-hairline bg-surface-soft px-5 py-5">
-      <p className="text-body">
-        Écris ta solution à la main et envoie une photo : trois étudiants la relisent et te disent ce qui
-        est juste.
+    <div className="panneau mt-6">
+      <p className="max-w-[52ch] text-lg text-ink">
+        Cherche sur papier, prends ta copie en photo : trois étudiants la relisent et te disent ce qui est
+        juste, et où ça bloque.
       </p>
       <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
         <Link href={`/inscription?suivant=${back}`} className={primaryButtonClass}>
@@ -436,40 +458,38 @@ function SignupInvite({ exerciseId }: { exerciseId: number }) {
         </Link>
         <Link
           href={`/connexion?suivant=${back}`}
-          className="inline-flex min-h-8 items-center text-sm text-body underline underline-offset-4 hover:text-ink"
+          className="lien inline-flex min-h-10 items-center"
         >
           J&apos;ai déjà un compte
         </Link>
       </p>
-      <p className="mt-3 text-xs text-mute">Gratuit et sans publicité.</p>
+      <p className="mt-3 text-sm text-body">Gratuit et sans publicité.</p>
     </div>
   );
 }
 
-/** L'auteur, quand c'est un membre : une carte vers son profil, avec sa vitrine. */
+/** L'auteur, quand c'est un membre : vers son profil, avec sa vitrine. */
 function AuthorCard({ author }: { author: MemberRef }) {
   return (
     <section aria-label="Auteur de l'exercice" className={section}>
       <Link
         href={`/membres/${encodeURIComponent(author.username)}`}
-        className="group flex items-center gap-4 rounded-2xl border border-hairline bg-surface-soft px-4 py-3.5 hover:border-hairline-strong"
+        className="group inline-flex items-center gap-4"
       >
-        <Avatar avatar={author.avatar} size={48} />
-        <span className="min-w-0 flex-1">
-          <span className="block text-sm text-mute">Proposé par</span>
-          <span className="block truncate font-medium text-ink group-hover:underline">{author.username}</span>
+        <Avatar avatar={author.avatar} size={56} />
+        <span className="min-w-0">
+          <span className="block text-sm text-body">Exercice proposé par</span>
+          <span className="font-titre block truncate text-xl group-hover:!text-accent-text">
+            {author.username}
+          </span>
         </span>
         {author.featured_badges.length > 0 && (
-          <span className="flex gap-1.5 max-sm:hidden">
+          <span className="ml-2 flex gap-1.5 max-sm:hidden">
             {author.featured_badges.map((badge) => (
-              <BadgeMedal key={badge.slug} slug={badge.slug} size={32} />
+              <BadgeMedal key={badge.slug} slug={badge.slug} size={36} />
             ))}
           </span>
         )}
-        <span className="flex items-center gap-1 text-sm text-mute group-hover:text-ink">
-          <span className="max-sm:sr-only">Voir son profil</span>
-          <Icon name="chevron" size={16} className="-rotate-90" />
-        </span>
       </Link>
     </section>
   );
@@ -477,13 +497,15 @@ function AuthorCard({ author }: { author: MemberRef }) {
 
 /** Les solutions restent privées : seuls ces trois nombres sont publics. */
 function ExerciseStatsLine({ stats }: { stats: ExerciseStats }) {
-  if (stats.readers === 0) return null;
-  // Personne n'a encore tenté : une phrase, plutôt que deux tuiles à zéro qui découragent.
+  // Personne n'a encore tenté : une invitation, plutôt que deux nombres à zéro.
   if (stats.senders === 0) {
     return (
-      <p className="text-sm text-mute">
-        Lu par {stats.readers} {stats.readers > 1 ? "personnes" : "personne"} · aucune copie envoyée pour
-        l&apos;instant : la première validée rapporte le badge Pionnier.
+      <p className="flex max-w-[46ch] items-center gap-5 text-lg text-body">
+        <BadgeMedal slug="pionnier" size={64} />
+        <span>
+          <strong className="font-semibold text-ink-deep">Sois la première personne à le résoudre.</strong> La première
+          copie validée rapporte le badge Pionnier.
+        </span>
       </p>
     );
   }
@@ -494,14 +516,14 @@ function ExerciseStatsLine({ stats }: { stats: ExerciseStats }) {
     { value: stats.solvers, label: stats.solvers > 1 ? "l'ont réussi" : "l'a réussi", share: share(stats.solvers) },
   ];
   return (
-    <dl className="grid max-w-xl grid-cols-3 gap-2">
+    <dl className="grid max-w-xl grid-cols-3 gap-6">
       {items.map((item) => (
-        <div key={item.label} className="flex flex-col-reverse justify-end rounded-xl bg-surface-soft px-3 py-2">
-          <dt className="text-xs leading-snug text-mute">{item.label}</dt>
-          <dd className="font-serif text-xl leading-tight text-ink-deep tabular-nums">
+        <div key={item.label} className="flex flex-col-reverse justify-end">
+          <dt className="text-sm leading-snug text-body">{item.label}</dt>
+          <dd className="font-titre text-3xl leading-tight tabular-nums">
             {item.value}
             {item.share && item.value > 0 && (
-              <span className="ml-1.5 font-sans text-xs text-mute">
+              <span className="ml-1.5 font-sans text-sm text-body">
                 {item.share}
                 <span className="sr-only"> des lecteurs</span>
               </span>
@@ -515,8 +537,8 @@ function ExerciseStatsLine({ stats }: { stats: ExerciseStats }) {
 
 function MySolutionCard({ solution, exerciseId }: { solution: MySolution; exerciseId: number }) {
   return (
-    <article className="mt-3 border border-hairline px-4 py-3">
-      <p className="flex flex-wrap items-center gap-x-4 text-sm">
+    <article className="panneau mt-5">
+      <p className="flex flex-wrap items-baseline gap-x-4">
         <Tag strong>{SOLUTION_STATUS_LABELS[solution.status]}</Tag>
         {solution.published_at && (
           <span className="text-mute">
@@ -525,7 +547,7 @@ function MySolutionCard({ solution, exerciseId }: { solution: MySolution; exerci
         )}
       </p>
       <details className="mt-2">
-        <summary className="text-sm text-mute py-1.5">Relire ma solution</summary>
+        <summary className="py-1.5 font-semibold text-accent-text">Relire ma solution</summary>
         <CopyPhotoList photos={solution.photos} compact />
         {solution.body && <MathMarkdown>{solution.body}</MathMarkdown>}
       </details>
@@ -559,14 +581,14 @@ function ReviewsReceived({ solution }: { solution: MySolution }) {
   if (solution.reviews_expected === 0) return null;
   const done = solution.reviews.length;
   return (
-    <div className="mt-3 text-sm">
-      <p className="font-medium">
+    <div className="mt-5">
+      <p className="font-titre text-xl">
         Corrections reçues{" "}
         {/* Une fois la copie décidée, seul compte ce qui a été rendu. */}
-        <span className="font-normal text-mute">
+        <span className="font-sans text-base text-body">
           {solution.status === "under_review"
-            ? `· ${done} sur ${solution.reviews_expected} — les points viennent si tous tes relecteurs la jugent juste`
-            : `· ${done}`}
+            ? `${done} sur ${solution.reviews_expected}. Les points viennent si tous tes relecteurs la jugent juste.`
+            : done}
         </span>
       </p>
       {solution.status === "under_review" && (
@@ -577,13 +599,14 @@ function ReviewsReceived({ solution }: { solution: MySolution }) {
         </p>
       )}
       {done > 0 && (
-        <ol className="mt-2 space-y-2">
+        <ol className="mt-3 space-y-5">
           {solution.reviews.map((review, index) => (
-            <li key={review.submitted_at} className="rounded-lg bg-surface-soft px-3 py-2">
-              <p className="text-mute">
-                Relecteur {index + 1} · <span className={VERDICT_STYLES[review.verdict]}>{review.verdict_label}</span>
+            <li key={review.submitted_at}>
+              <p className="text-body">
+                Relecteur {index + 1}&nbsp;:{" "}
+                <span className={`font-semibold ${VERDICT_STYLES[review.verdict]}`}>{review.verdict_label}</span>
               </p>
-              <p className="mt-1 whitespace-pre-line text-body">{review.comment}</p>
+              <p className="mt-1 whitespace-pre-line text-ink">{review.comment}</p>
             </li>
           ))}
         </ol>

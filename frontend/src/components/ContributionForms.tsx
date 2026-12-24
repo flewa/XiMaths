@@ -8,7 +8,7 @@ import { apiPost } from "@/lib/client-api";
 import { AI_USAGE_OPTIONS, SOLUTION_STATUS_LABELS } from "@/lib/labels";
 
 import { CopyPhotoPicker, type PickedPhotos } from "./CopyPhotoPicker";
-import { Checkbox, Field, FormMessage, SubmitButton, inputClass, secondaryButtonClass } from "./Form";
+import { Checkbox, Field, FormMessage, SubmitButton, inputClass, secondaryButtonClass, smallSecondaryButtonClass } from "./Form";
 import { MODEL_CONSENT_LABEL } from "./ModelCopy";
 
 // Une solution est la copie manuscrite, en photos : rien ne se tape.
@@ -27,7 +27,7 @@ export function AiUsageChoice({
 }) {
   return (
     <fieldset className="space-y-2">
-      <legend className="font-medium">As-tu utilisé une IA ?</legend>
+      <legend className="font-semibold text-ink-deep">As-tu utilisé une IA ?</legend>
       {AI_USAGE_OPTIONS.map((option) => (
         <label key={option.value} className="flex gap-2">
           <input
@@ -39,7 +39,7 @@ export function AiUsageChoice({
             className="shrink-0"
           />
           <span>
-            {option.label} <span className="text-mute">· {option.help}</span>
+            {option.label} <span className="block text-sm text-body">{option.help}</span>
           </span>
         </label>
       ))}
@@ -77,7 +77,7 @@ export function SolutionForm({ exerciseId }: { exerciseId: number }) {
   return (
     <form onSubmit={onSubmit} className="mt-3 space-y-6">
       <fieldset className="space-y-2">
-        <legend className="font-medium">Ta copie, écrite à la main</legend>
+        <legend className="font-semibold text-ink-deep">Ta copie, écrite à la main</legend>
         <CopyPhotoPicker key={round} source={{ exerciseId }} onChange={setPicked} />
       </fieldset>
       <AiUsageChoice name="ai_usage" value={aiUsage} onChange={setAiUsage} />
@@ -129,7 +129,7 @@ export function ReviewForm({ reviewId }: { reviewId: number }) {
   return (
     <form onSubmit={onSubmit} className="space-y-4">
       <fieldset className="space-y-2">
-        <legend className="font-medium">Ton verdict</legend>
+        <legend className="font-semibold text-ink-deep">Ton verdict</legend>
         {VERDICTS.map((option) => (
           <label key={option.value} className="flex gap-2">
             <input
@@ -142,7 +142,7 @@ export function ReviewForm({ reviewId }: { reviewId: number }) {
               className="shrink-0"
             />
             <span>
-              {option.label} <span className="text-mute">· {option.help}</span>
+              {option.label} <span className="block text-sm text-body">{option.help}</span>
             </span>
           </label>
         ))}
@@ -181,12 +181,12 @@ export function VoteButton({
   const [voted, setVoted] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   // « Utile » seul ne disait pas ce que fait le bouton : on vote pour l'exercice.
-  const label = `Exercice utile · ${votes}`;
+  const label = `Exercice utile (${votes})`;
 
   if (disabledReason) {
     return (
-      <span title={disabledReason} className="inline-flex min-h-8 items-center rounded-lg bg-surface-card px-3 text-sm text-mute">
-        ▲ {label}
+      <span title={disabledReason} className="inline-flex min-h-9 items-center text-body">
+        {label}
       </span>
     );
   }
@@ -208,9 +208,9 @@ export function VoteButton({
             setMessage(result.error);
           }
         }}
-        className="inline-flex min-h-8 items-center rounded-lg border border-hairline-strong px-3 text-sm font-medium active:bg-surface-card aria-pressed:bg-surface-card"
+        className={`${smallSecondaryButtonClass} aria-pressed:border-success aria-pressed:text-success`}
       >
-        ▲ {label}
+        {label}
       </button>
       {voted && !message && <span className="text-sm text-mute">Merci, un point pour l&apos;auteur.</span>}
       {message && <span role="alert" className="text-sm text-mute">{message}</span>}
@@ -228,7 +228,7 @@ export function AppealForm({ type, id }: { type: DecisionType; id: number }) {
 
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className="mt-2 text-sm underline underline-offset-4">
+      <button type="button" onClick={() => setOpen(true)} className="lien mt-3 inline-flex min-h-9 items-center">
         Faire appel
       </button>
     );
@@ -287,7 +287,7 @@ export function ReviseSolution({
 
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className="mt-2 text-sm underline underline-offset-4">
+      <button type="button" onClick={() => setOpen(true)} className="lien mt-3 inline-flex min-h-9 items-center">
         {validated ? "Remplacer ma copie" : "Compléter ma copie"}
       </button>
     );
@@ -307,7 +307,7 @@ export function ReviseSolution({
   return (
     <form onSubmit={onSubmit} className="mt-3 space-y-4">
       <fieldset className="space-y-2">
-        <legend className="font-medium">Nouvelles photos de ta copie, complète</legend>
+        <legend className="font-semibold text-ink-deep">Nouvelles photos de ta copie, complète</legend>
         <p className="text-sm text-mute">
           Elles remplacent les précédentes, et ta solution repart en relecture
           {validated ? "" : ", auprès de trois nouveaux relecteurs"}.

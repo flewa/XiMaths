@@ -22,11 +22,11 @@ export function Avatar({
       role={label ? "img" : undefined}
       aria-label={label}
       aria-hidden={label ? undefined : true}
-      className={`inline-grid shrink-0 select-none place-items-center font-serif leading-none ${className}`}
+      className={`inline-grid shrink-0 select-none place-items-center font-math leading-none ${className}`}
       style={{
         width: side,
         height: side,
-        borderRadius: `calc(${side} * 0.3)`,
+        borderRadius: "28%",
         background: tint,
         color: "#1c1c1c",
         fontSize: `calc(${side} * ${avatar.custom_symbol ? 0.58 : 0.5})`,

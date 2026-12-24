@@ -5,6 +5,7 @@ import { useDeferredValue, useEffect, useState } from "react";
 
 import type { Level, SimilarExercise, Topic } from "@/lib/api";
 import { apiPost, apiPut } from "@/lib/client-api";
+import { DIFFICULTIES } from "@/lib/labels";
 
 import { DuplicateScreen, SimilarPanel, type PublishChoice } from "./Duplicates";
 import { Field, FormMessage, SubmitButton, inputClass } from "./Form";
@@ -12,14 +13,6 @@ import { MathEditor } from "./MathEditor";
 import { MathMarkdown } from "./MathMarkdown";
 import { MathText } from "./MathText";
 import { LevelOptions } from "./LevelOptions";
-
-const DIFFICULTIES = [
-  { value: 1, label: "1 · Application directe du cours" },
-  { value: 2, label: "2 · Exercice classique" },
-  { value: 3, label: "3 · Demande une idée" },
-  { value: 4, label: "4 · Difficile" },
-  { value: 5, label: "5 · Très difficile" },
-];
 
 const SOURCES = [
   { value: "personnel", label: "Création personnelle" },
@@ -40,10 +33,10 @@ function duplicateCandidates(body: unknown) {
 export const LATEX_HELP =
   "Markdown et LaTeX : $x^2$ dans le texte, $$\\sum_n u_n$$ en bloc. Macros disponibles : \\R, \\N, \\Z, \\Q, \\C, \\K.";
 
-/** Choix multiple en pastille : elle se remplit quand elle est cochée. */
+/** Choix multiple : la case se remplit quand elle est cochée. */
 function Chip({ name, value, label }: { name: string; value: string; label: string }) {
   return (
-    <label className="cursor-pointer rounded-full border border-hairline-strong px-3 py-1 text-sm text-mute hover:text-ink has-checked:border-accent has-checked:bg-accent-soft has-checked:text-accent-text has-focus-visible:outline-2 has-focus-visible:outline-accent has-focus-visible:outline">
+    <label className="cursor-pointer rounded-lg border border-hairline-strong px-3 py-1.5 text-sm text-body hover:text-ink-deep has-checked:border-accent has-checked:bg-accent-soft has-checked:text-accent-text has-focus-visible:outline-2 has-focus-visible:outline-accent has-focus-visible:outline">
       <input type="checkbox" name={name} value={value} className="sr-only" />
       {label}
     </label>
@@ -158,7 +151,7 @@ export function ExerciseForm({
         />
       )}
       {/* Masqué et non démonté pendant l'écran des doublons : les champs gardent leur saisie. */}
-      <form onSubmit={onSubmit} hidden={candidates !== null} className="space-y-6">
+      <form onSubmit={onSubmit} hidden={candidates !== null} className="space-y-8">
         <Field
           label="Titre"
           htmlFor="title"
@@ -176,7 +169,7 @@ export function ExerciseForm({
           />
         </Field>
         {title.includes("$") && (
-          <p aria-label="Aperçu du titre" className="-mt-3 font-serif text-xl text-ink-deep">
+          <p aria-label="Aperçu du titre" className="-mt-3 font-titre text-xl text-ink-deep">
             <MathText>{title}</MathText>
           </p>
         )}
@@ -185,7 +178,7 @@ export function ExerciseForm({
           <MathEditor id="statement" label="Énoncé" value={statement} onChange={setStatement} />
         </Field>
         {preview.trim() && (
-          <div aria-label="Aperçu de l'énoncé" className="border-l-2 border-hairline-strong bg-surface-soft px-4">
+          <div aria-label="Aperçu de l'énoncé" className="rounded-lg bg-surface-soft px-5 py-1">
             <MathMarkdown>{preview}</MathMarkdown>
           </div>
         )}
@@ -206,7 +199,7 @@ export function ExerciseForm({
             <select id="difficulty" name="difficulty" defaultValue={2} className={inputClass}>
               {DIFFICULTIES.map((difficulty) => (
                 <option key={difficulty.value} value={difficulty.value}>
-                  {difficulty.label}
+                  {difficulty.value} · {difficulty.label}
                 </option>
               ))}
             </select>
@@ -214,7 +207,7 @@ export function ExerciseForm({
         </div>
 
         <fieldset className="space-y-2">
-          <legend className="font-medium">Aussi adapté à</legend>
+          <legend className="font-semibold text-ink-deep">Aussi adapté à</legend>
           <div className="flex flex-wrap gap-2">
             {levels
               .filter((level) => level.code !== primaryLevel)
@@ -225,7 +218,7 @@ export function ExerciseForm({
         </fieldset>
 
         <fieldset className="space-y-2">
-          <legend className="font-medium">Chapitres</legend>
+          <legend className="font-semibold text-ink-deep">Chapitres</legend>
           <div className="flex flex-wrap gap-2">
             {topics
               .filter((topic) => topic.parent === null)
@@ -234,7 +227,7 @@ export function ExerciseForm({
               ))}
           </div>
           <details className="pt-1">
-            <summary className="cursor-pointer text-sm text-mute hover:text-ink py-1.5">
+            <summary className="py-1.5 text-accent-text hover:underline">
               Préciser la notion (facultatif) : l&apos;exercice apparaîtra aussi sur sa page
             </summary>
             <div className="mt-3 space-y-3">
@@ -259,7 +252,7 @@ export function ExerciseForm({
         </fieldset>
 
         <fieldset className="space-y-2">
-          <legend className="font-medium">Indications progressives</legend>
+          <legend className="font-semibold text-ink-deep">Indications progressives</legend>
           <p className="text-sm text-mute">Facultatives. Chacune est dévoilée à la demande.</p>
           {hints.map((hint, index) => (
             <textarea
@@ -277,7 +270,7 @@ export function ExerciseForm({
             <button
               type="button"
               onClick={() => setHints([...hints, ""])}
-              className="inline-flex min-h-8 items-center text-sm underline underline-offset-4"
+              className="lien inline-flex min-h-8 items-center"
             >
               Ajouter une indication
             </button>
@@ -293,7 +286,7 @@ export function ExerciseForm({
         </Field>
 
         <fieldset className="space-y-2">
-          <legend className="font-medium">Origine de l&apos;exercice</legend>
+          <legend className="font-semibold text-ink-deep">Origine de l&apos;exercice</legend>
           {SOURCES.map((source) => (
             <label key={source.value} className="flex items-center gap-2">
               <input

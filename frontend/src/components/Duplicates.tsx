@@ -94,7 +94,7 @@ export function DuplicateScreen({
     if (answer === "different") onPublish({ choice: "different", note });
   }
 
-  const choiceClass = "flex gap-2 rounded-sm border border-hairline px-3 py-2 has-checked:border-ink has-checked:bg-surface-soft";
+  const choiceClass = "flex gap-2 rounded-sm border border-hairline px-3 py-2 has-checked:border-hairline-strong has-checked:bg-surface-soft";
 
   return (
     <section aria-labelledby="doublon" className="space-y-5">
@@ -117,7 +117,7 @@ export function DuplicateScreen({
 
       <form onSubmit={onSubmit} className="space-y-3">
         <fieldset className="space-y-2">
-          <legend className="font-medium">Par rapport {several ? "à ces exercices" : "à cet exercice"}, le tien est…</legend>
+          <legend className="font-semibold text-ink-deep">Par rapport {several ? "à ces exercices" : "à cet exercice"}, le tien est…</legend>
 
           <label className={choiceClass}>
             <input

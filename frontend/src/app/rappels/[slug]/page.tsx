@@ -6,11 +6,14 @@ import { CourseNoteReview } from "@/components/CourseNotes";
 import { ExerciseShare } from "@/components/ExerciseShare";
 import { ApiUnavailable, logApiError } from "@/components/ExerciseMeta";
 import { JsonLd, breadcrumb } from "@/components/JsonLd";
+import { PageFigure } from "@/components/MathFigure";
 import { MathMarkdown } from "@/components/MathMarkdown";
+import { SideColumn } from "@/components/SideColumn";
 import { Outline } from "@/components/Outline";
 import { PdfLink } from "@/components/PdfLink";
 import { PracticeInvite, practiceLabel } from "@/components/PracticeInvite";
 import { PrintSource } from "@/components/PrintSource";
+import { Neighbours, SeeAlso, Trail } from "@/components/Texts";
 import {
   fetchArticles,
   fetchCourseNote,
@@ -34,6 +37,7 @@ import {
   outline,
 } from "@/lib/course-notes";
 import { englishVersionOf } from "@/lib/english-notes";
+import { figureChapter } from "@/lib/figures";
 import { chapterPath } from "@/lib/seo-pages";
 import { SHARE_IMAGE, SITE_URL } from "@/lib/site";
 
@@ -100,12 +104,12 @@ export default async function CourseNotePage({ params }: Props) {
       ? await Promise.all([fetchDemonstrations(note.topic), fetchArticles(note.topic).then(newestFirst)])
       : [[], []];
     const exercises = topics.find((topic) => topic.slug === note.topic)?.exercises ?? 0;
-    data = { note, notes, me, proofs, articles, exercises };
+    data = { note, notes, me, topics, proofs, articles, exercises };
   } catch (error) {
     logApiError(error);
     return <ApiUnavailable />;
   }
-  const { note, notes, me, proofs, articles, exercises } = data;
+  const { note, notes, me, topics, proofs, articles, exercises } = data;
   // Un visiteur voit l'invitation à s'entraîner ; un membre, le simple lien.
   const invite = !me && exercises > 0;
   const cycle = cycleOf(note);
@@ -114,6 +118,7 @@ export default async function CourseNotePage({ params }: Props) {
 
   return (
     <article className="print-sheet">
+      <PageFigure name={figureChapter(topics, note.topic ? [note.topic] : [])} />
       <p className="print-only text-sm text-mute">XiMaths · {cycle.label}</p>
       {note.published && (
         <JsonLd
@@ -132,93 +137,65 @@ export default async function CourseNotePage({ params }: Props) {
           ]}
         />
       )}
-      <nav aria-label="Fil d'Ariane" className="text-sm text-mute">
-        <Link href="/rappels" className="hover:text-ink">
-          Rappels de cours
-        </Link>{" "}
-        / {cycle.label}
-      </nav>
-      <h1 className="mt-3">{note.title}</h1>
-      <p className="mt-3 text-mute">
-        {cycle.label} · {note.programs}
+      <Trail items={[{ href: "/rappels", label: "Rappels de cours" }, { label: cycle.label }]} />
+      <h1>{note.title}</h1>
+      <p className="mt-4 text-lg text-body">
+        Pour {note.programs}
       </p>
-      <PdfLink slug={note.slug} published={note.published} />
-      {note.published && (
-        <div className="print-hidden mt-3 flex flex-wrap gap-2">
-          <ExerciseShare
-            url={`${SITE_URL}${courseNotePath(note.slug)}`}
-            title={note.title}
-            image={`${SITE_URL}${SHARE_IMAGE.url}`}
-            what="une fiche de cours de maths"
-            event="partage-fiche"
-          />
-          {englishVersionOf(note.slug) && (
-            <Link
-              href={englishVersionOf(note.slug)!}
-              lang="en"
-              hrefLang="en"
-              className="inline-flex min-h-8 items-center px-1 text-sm text-body underline underline-offset-4 hover:text-ink"
-            >
-              English version
-            </Link>
-          )}
-        </div>
-      )}
       {me?.is_staff && <CourseNoteReview slug={note.slug} published={note.published} />}
 
-      <Outline items={parts} />
+      <SideColumn label="Sommaire et téléchargement" className="print-hidden mt-8">
+        <Outline items={parts} />
+        <div className="mt-6 flex flex-wrap items-start gap-3">
+          <PdfLink slug={note.slug} published={note.published} />
+          {note.published && (
+            <>
+              <ExerciseShare
+                url={`${SITE_URL}${courseNotePath(note.slug)}`}
+                title={note.title}
+                image={`${SITE_URL}${SHARE_IMAGE.url}`}
+                what="une fiche de cours de maths"
+                event="partage-fiche"
+              />
+              {englishVersionOf(note.slug) && (
+                <Link
+                  href={englishVersionOf(note.slug)!}
+                  lang="en"
+                  hrefLang="en"
+                  className="lien inline-flex min-h-9 items-center"
+                >
+                  English version
+                </Link>
+              )}
+            </>
+          )}
+        </div>
+      </SideColumn>
 
-      <div className="course-note mt-8">
+      <div className="course-note mt-12">
         <MathMarkdown headingIds={parts.map((part) => part.id)}>{frenchSpacing(note.body)}</MathMarkdown>
       </div>
 
       {note.topic && note.topic_name && invite && (
         <PracticeInvite topic={note.topic} topicName={note.topic_name} exercises={exercises} slug={note.slug} />
       )}
-      {note.topic && note.topic_name && (!invite || proofs.length > 0 || articles.length > 0) && (
-        <div className={`${invite ? "mt-4" : "mt-10"} space-y-2 rounded-xl bg-surface-soft px-5 py-4`}>
-          {!invite && (
-            <p>
-              <Link href={chapterPath(note.topic)} className="font-medium text-ink underline underline-offset-4">
-                S&apos;entraîner : {practiceLabel(note.topic_name, exercises)}
-              </Link>
-            </p>
-          )}
-          {proofs.map((proof) => (
-            <p key={proof.slug}>
-              <Link href={demonstrationPath(proof.slug)} className="font-medium text-ink underline underline-offset-4">
-                Démonstration : {proof.title}
-              </Link>
-            </p>
-          ))}
-          {articles.map((article) => (
-            <p key={article.slug}>
-              <Link href={articlePath(article.slug)} className="font-medium text-ink underline underline-offset-4">
-                Article : {article.title}
-              </Link>
-            </p>
-          ))}
-        </div>
-      )}
+      <SeeAlso
+        items={[
+          ...(note.topic && note.topic_name && !invite
+            ? [{ href: chapterPath(note.topic), kind: "S'entraîner", title: practiceLabel(note.topic_name, exercises) }]
+            : []),
+          ...proofs.map((proof) => ({ href: demonstrationPath(proof.slug), kind: "Démonstration", title: proof.title })),
+          ...articles.map((article) => ({ href: articlePath(article.slug), kind: "Article", title: article.title })),
+        ]}
+      />
 
       <PrintSource path={courseNotePath(note.slug)} practicePath={note.topic ? chapterPath(note.topic) : null} />
 
-      {(previous || next) && (
-        <nav aria-label="Fiches voisines" className="mt-8 flex flex-wrap justify-between gap-4 text-sm">
-          {previous ? (
-            <Link href={courseNotePath(previous.slug)} className="inline-flex min-h-10 items-center text-body hover:text-ink">
-              ← {previous.title}
-            </Link>
-          ) : (
-            <span />
-          )}
-          {next && (
-            <Link href={courseNotePath(next.slug)} className="inline-flex min-h-10 items-center text-body hover:text-ink">
-              {next.title} →
-            </Link>
-          )}
-        </nav>
-      )}
+      <Neighbours
+        label="Fiches voisines"
+        previous={previous && { href: courseNotePath(previous.slug), title: previous.title }}
+        next={next && { href: courseNotePath(next.slug), title: next.title }}
+      />
     </article>
   );
 }

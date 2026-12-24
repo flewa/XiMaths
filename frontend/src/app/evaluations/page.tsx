@@ -53,7 +53,7 @@ export default async function EvaluationsPage() {
                 ))}
               </ul>
             )}
-            <p className="mt-3 whitespace-pre-line border-l-2 border-ink pl-3">{item.answer}</p>
+            <p className="mt-3 whitespace-pre-line border-l-2 border-hairline-strong pl-3">{item.answer}</p>
             {item.llm_assessment_label && (
               <p className="mt-3 text-sm text-mute">
                 Préévaluation automatique : {item.llm_assessment_label.toLowerCase()}. {item.llm_rationale}

@@ -6,6 +6,9 @@ import { ChipRow, chipLinkClass } from "@/components/ChipRow";
 import { ApiUnavailable, logApiError } from "@/components/ExerciseMeta";
 import { PagedExerciseList, shownCount } from "@/components/ExerciseList";
 import { JsonLd, breadcrumb } from "@/components/JsonLd";
+import { PageFigure } from "@/components/MathFigure";
+import { SideColumn } from "@/components/SideColumn";
+import { Trail } from "@/components/Texts";
 import { fetchCourseNotes, fetchDemonstrations, fetchExercises, fetchLevels, fetchTopics, type Level } from "@/lib/api";
 import { courseNotePath, demonstrationPath, forLevel } from "@/lib/course-notes";
 import { plural } from "@/lib/labels";
@@ -74,24 +77,24 @@ export default async function LevelPage({ params, searchParams }: Props) {
   const browse = `/exercices?niveau=${level.code}`;
 
   return (
-    <>
+    <div className="page-wide">
+      <PageFigure name="accueil" />
       <JsonLd data={breadcrumb([["Accueil", "/"], ["Exercices", "/exercices"], [level.name, levelPath(level.code)]])} />
-      <nav aria-label="Fil d'Ariane" className="text-sm text-mute">
-        <Link href="/exercices" className="hover:text-ink">
-          Exercices
-        </Link>{" "}
-        / {level.name}
-      </nav>
-      <h1 className="mt-3">{heading(level)}</h1>
-      <p className="mt-4 max-w-[65ch] text-lg text-body">{LEVEL_INTROS[level.code]}</p>
+      <Trail items={[{ href: "/exercices", label: "Exercices" }]} />
+      <h1>{heading(level)}</h1>
+      <p className="mt-5 max-w-[58ch] text-lg text-body">{LEVEL_INTROS[level.code]}</p>
 
-      <ChipRow label="Par chapitre" count={chapters.length} className="mt-6">
-        {chapters.map((topic) => (
-          <Link key={topic.slug} href={chapterPath(topic.slug)} className={chipLinkClass}>
-            {topic.name}
-          </Link>
-        ))}
-      </ChipRow>
+      {chapters.length > 0 && (
+        <SideColumn label="Par chapitre" className="max-xl:mt-5">
+          <ChipRow label="Par chapitre" count={Math.min(chapters.length, 6)} className="xl:text-sm xl:[&_a]:min-h-8">
+            {chapters.map((topic) => (
+              <Link key={topic.slug} href={chapterPath(topic.slug)} className={chipLinkClass}>
+                {topic.name}
+              </Link>
+            ))}
+          </ChipRow>
+        </SideColumn>
+      )}
       <ChipRow label="Par notion" count={notions.length}>
         {notions.map((topic) => (
           <Link key={topic.slug} href={chapterPath(topic.slug)} className={chipLinkClass}>
@@ -100,22 +103,22 @@ export default async function LevelPage({ params, searchParams }: Props) {
         ))}
       </ChipRow>
 
-      <section aria-labelledby="liste" className="mt-10">
+      <section aria-labelledby="liste" className="mt-12">
         <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <h2 id="liste">{plural(exercises.length, "exercice")}</h2>
-          <p className="flex items-center gap-4 text-sm text-mute">
-            <Link href={`${browse}&tri=populaires`} className="inline-flex min-h-8 items-center hover:text-ink">
+          <p className="flex flex-wrap items-center gap-x-5">
+            <Link href={`${browse}&tri=populaires`} className="lien inline-flex min-h-8 items-center">
               Les plus populaires
             </Link>
-            <Link href={`${browse}&tri=sans-solution`} className="inline-flex min-h-8 items-center hover:text-ink">
+            <Link href={`${browse}&tri=sans-solution`} className="lien inline-flex min-h-8 items-center">
               Sans solution
             </Link>
           </p>
         </div>
         {exercises.length === 0 ? (
-          <p className="text-mute">
+          <p className="text-body">
             Aucun exercice à ce niveau pour l&apos;instant.{" "}
-            <Link href="/exercices/nouveau" className="text-ink underline decoration-stone underline-offset-4">
+            <Link href="/exercices/nouveau" className="lien">
               Publier le premier
             </Link>
           </p>
@@ -129,7 +132,7 @@ export default async function LevelPage({ params, searchParams }: Props) {
       </section>
 
       {lessons.length + theorems.length > 0 && (
-        <section aria-labelledby="reviser" className="mt-12">
+        <section aria-labelledby="reviser" className="mt-16">
           <h2 id="reviser">Réviser le cours de {level.code}</h2>
           <ChipRow label="Résumés de cours" count={lessons.length}>
             {lessons.map((note) => (
@@ -147,6 +150,6 @@ export default async function LevelPage({ params, searchParams }: Props) {
           </ChipRow>
         </section>
       )}
-    </>
+    </div>
   );
 }

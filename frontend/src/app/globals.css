@@ -1,119 +1,140 @@
 @import "tailwindcss";
 
 /*
- * Design XiMaths : le calme d'un espace de travail en sombre, la voix d'un livre de maths.
- * - Fond graphite neutre, texte adouci, filets discrets plutôt que cadres.
- * - Titres composés dans la police des formules (Computer Modern, servie par KaTeX) :
- *   le texte et les mathématiques parlent la même langue. Le reste en Inter.
- * - Un seul accent, le corail, réservé à ce qui attend une action : publier, relever le
- *   défi, rendre une relecture, résoudre un exercice qui n'a pas encore de solution.
+ * Design XiMaths : la nuit, et ce que les maths y dessinent.
+ * - Un fond presque noir, des titres couleur de craie, un seul accent corail pour ce sur quoi
+ *   on agit : liens, boutons, difficulté, ce qui attend une réponse.
+ * - Titres dans la police des formules, avec ses accents (New Computer Modern) ; texte en
+ *   Hanken Grotesk. Voir src/fonts.
+ * - Les images sont des objets mathématiques calculés, un par chapitre (scripts/figures.py,
+ *   lib/figures.ts) : pas d'illustration décorative, chacune a sa légende.
+ * - Une seule surface claire à la fois : ce qui demande une action. Le reste est posé sur le
+ *   fond, séparé par des filets fins.
  * Sombre par défaut ; le clair et le choix du système se règlent dans les réglages.
  */
 :root {
-  --canvas: #191919;
-  --sidebar: #1f1f1f;
-  --surface-soft: #202020;
-  --surface-card: #262626;
-  --surface-dark: #202020;
-  --surface-dark-elevated: #2a2a2a;
-  --ink: #e2e2e2;
-  --ink-deep: #f5f5f5;
-  --charcoal: #d0d0d0;
-  --body: #bdbdbd;
-  /* Texte secondaire : 5,4:1 sur le fond. */
-  --mute: #8c8c8c;
-  --stone: #737373;
-  --ash: #555555;
-  --hairline: rgba(255, 255, 255, 0.08);
-  --hairline-strong: rgba(255, 255, 255, 0.16);
-  --hover: rgba(255, 255, 255, 0.045);
-  --selected: rgba(255, 255, 255, 0.075);
-  --on-dark: #e2e2e2;
-  --on-dark-mute: #8c8c8c;
-  /* Corail : 7,4:1 sur le fond, et le texte des boutons 7,4:1 sur le corail. */
-  --accent: #f28b82;
-  --accent-ink: #2a1111;
-  --accent-text: #f28b82;
-  --accent-soft: rgba(242, 139, 130, 0.12);
-  --success: #6fbf8e;
-  --warning: #e0a458;
-  --danger: #e5534b;
-  --danger-text: #ff8f87;
+  --canvas: #0f1115;
+  --sidebar: #14161c;
+  /* La largeur de la barre latérale. */
+  --barre: 15.75rem;
+  --surface-soft: #171920;
+  --surface-card: #1f222b;
+  --surface-dark: #171920;
+  --surface-dark-elevated: #2a2e39;
+  --ink: #e9e4da;
+  --ink-deep: #fff8ec;
+  --charcoal: #dcd7cd;
+  --body: #cbc6bc;
+  /* Texte secondaire : 6,8:1 sur le fond. */
+  --mute: #a29d93;
+  --stone: #7c7870;
+  --ash: #5a574f;
+  --hairline: #262931;
+  --hairline-strong: #3d414c;
+  --hover: rgba(255, 248, 236, 0.055);
+  --selected: rgba(255, 248, 236, 0.1);
+  --on-dark: #e9e4da;
+  --on-dark-mute: #a29d93;
+  /* Corail : 8,4:1 sur le fond, 8,1:1 sous le texte d'un bouton. */
+  --accent: #ff8d72;
+  --accent-hover: #ffa68f;
+  --accent-ink: #21100b;
+  --accent-text: #ff9c84;
+  --accent-soft: rgba(255, 141, 114, 0.13);
+  --success: #8fd6a5;
+  --warning: #f1c46f;
+  --danger: #cb3d30;
+  --danger-text: #ff8f8a;
   color-scheme: dark;
 }
 
-/* Clair : papier blanc, encre douce, corail plus profond pour garder le contraste.
- * Même jeu de valeurs ci-dessous pour « comme le système » quand le système est en clair. */
 :root[data-theme="light"] {
   --canvas: #ffffff;
-  --sidebar: #f7f7f5;
-  --surface-soft: #f7f7f5;
-  --surface-card: #efefed;
-  --surface-dark: #f7f7f5;
-  --surface-dark-elevated: #ececea;
-  --ink: #2f2f2f;
-  --ink-deep: #191919;
-  --charcoal: #3a3a3a;
-  --body: #4b4b4b;
-  --mute: #6b6a66;
-  --stone: #8f8e8a;
-  --ash: #b9b8b4;
-  --hairline: rgba(0, 0, 0, 0.08);
-  --hairline-strong: rgba(0, 0, 0, 0.16);
-  --hover: rgba(0, 0, 0, 0.04);
-  --selected: rgba(0, 0, 0, 0.06);
-  --on-dark: #2f2f2f;
-  --on-dark-mute: #73726e;
-  /* Fond : 5:1 sous un texte blanc. Texte rouge un peu plus foncé : 4,5:1 même sur les pastilles teintées. */
-  --accent: #c73e35;
+  --sidebar: #f7f6f4;
+  --surface-soft: #f5f4f2;
+  --surface-card: #ebe9e6;
+  --surface-dark: #f5f4f2;
+  --surface-dark-elevated: #e0ddd9;
+  --ink: #24262d;
+  --ink-deep: #0f1115;
+  --charcoal: #31343d;
+  --body: #40434d;
+  --mute: #63656e;
+  --stone: #8b8d95;
+  --ash: #b3b4ba;
+  --hairline: #e4e2de;
+  --hairline-strong: #c4c1bc;
+  --hover: rgba(15, 17, 21, 0.045);
+  --selected: rgba(15, 17, 21, 0.08);
+  --on-dark: #24262d;
+  --on-dark-mute: #63656e;
+  /* Le corail foncé jusqu'à 5,3:1 sur le blanc. */
+  --accent: #bf3a22;
+  --accent-hover: #a02d18;
   --accent-ink: #ffffff;
-  --accent-text: #b8372e;
-  --accent-soft: rgba(199, 62, 53, 0.08);
-  --success: #2f7d4f;
-  --warning: #9a5b13;
-  --danger: #b42318;
-  --danger-text: #b42318;
+  --accent-text: #b23319;
+  --accent-soft: rgba(191, 58, 34, 0.09);
+  --success: #1f7441;
+  --warning: #855200;
+  --danger: #b3221a;
+  --danger-text: #b3221a;
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: light) {
   :root[data-theme="system"] {
     --canvas: #ffffff;
-    --sidebar: #f7f7f5;
-    --surface-soft: #f7f7f5;
-    --surface-card: #efefed;
-    --surface-dark: #f7f7f5;
-    --surface-dark-elevated: #ececea;
-    --ink: #2f2f2f;
-    --ink-deep: #191919;
-    --charcoal: #3a3a3a;
-    --body: #4b4b4b;
-    --mute: #6b6a66;
-    --stone: #8f8e8a;
-    --ash: #b9b8b4;
-    --hairline: rgba(0, 0, 0, 0.08);
-    --hairline-strong: rgba(0, 0, 0, 0.16);
-    --hover: rgba(0, 0, 0, 0.04);
-    --selected: rgba(0, 0, 0, 0.06);
-    --on-dark: #2f2f2f;
-    --on-dark-mute: #73726e;
-    --accent: #c73e35;
+    --sidebar: #f7f6f4;
+    --surface-soft: #f5f4f2;
+    --surface-card: #ebe9e6;
+    --surface-dark: #f5f4f2;
+    --surface-dark-elevated: #e0ddd9;
+    --ink: #24262d;
+    --ink-deep: #0f1115;
+    --charcoal: #31343d;
+    --body: #40434d;
+    --mute: #63656e;
+    --stone: #8b8d95;
+    --ash: #b3b4ba;
+    --hairline: #e4e2de;
+    --hairline-strong: #c4c1bc;
+    --hover: rgba(15, 17, 21, 0.045);
+    --selected: rgba(15, 17, 21, 0.08);
+    --on-dark: #24262d;
+    --on-dark-mute: #63656e;
+    /* Le corail foncé jusqu'à 5,3:1 sur le blanc. */
+    --accent: #bf3a22;
+    --accent-hover: #a02d18;
     --accent-ink: #ffffff;
-    --accent-text: #b8372e;
-    --accent-soft: rgba(199, 62, 53, 0.08);
-    --success: #2f7d4f;
-    --warning: #9a5b13;
-    --danger: #b42318;
-    --danger-text: #b42318;
+    --accent-text: #b23319;
+    --accent-soft: rgba(191, 58, 34, 0.09);
+    --success: #1f7441;
+    --warning: #855200;
+    --danger: #b3221a;
+    --danger-text: #b3221a;
     color-scheme: light;
   }
 }
 
-/* Échelle de texte : 13, 14, 16, 18, 20, 24, 32 et 44 px. Le plus petit corps passe de 12 à
-   13 px : deux tailles voisines (12 et 13) se côtoyaient sans qu'on les distingue. */
+/* Échelle de texte : le corps fait 17 px, le plus petit texte 14 px. */
 @theme {
-  --text-xs: 0.8125rem;
-  --text-xs--line-height: 1.5;
+  --text-xs: 0.84rem;
+  --text-xs--line-height: 1.45;
+  --text-sm: 0.94rem;
+  --text-sm--line-height: 1.5;
+  --text-lg: 1.1875rem;
+  --text-lg--line-height: 1.55;
+  --text-xl: 1.4375rem;
+  --text-xl--line-height: 1.35;
+  --text-2xl: 1.8125rem;
+  --text-2xl--line-height: 1.2;
+  /* « xl » : assez large pour la barre latérale, le texte et la colonne de droite. */
+  --breakpoint-xl: 85rem;
+  --radius-sm: 6px;
+  --radius-md: 9px;
+  --radius-lg: 11px;
+  --radius-xl: 14px;
+  --radius-2xl: 18px;
 }
 
 @theme inline {
@@ -137,6 +158,7 @@
   --color-on-dark: var(--on-dark);
   --color-on-dark-mute: var(--on-dark-mute);
   --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
   --color-accent-ink: var(--accent-ink);
   --color-accent-text: var(--accent-text);
   --color-accent-soft: var(--accent-soft);
@@ -144,41 +166,60 @@
   --color-warning: var(--warning);
   --color-danger: var(--danger);
   --color-danger-text: var(--danger-text);
-  --font-sans: var(--font-sans-face), ui-sans-serif, system-ui, sans-serif;
-  /* La police des formules de KaTeX, chargée avec sa feuille de style. */
-  --font-serif: KaTeX_Main, "Latin Modern Roman", "CMU Serif", Georgia, serif;
+  --font-sans: var(--font-texte), ui-sans-serif, system-ui, sans-serif;
+  /* Les titres. */
+  --font-titre: var(--font-titre-face), KaTeX_Main, Georgia, serif;
+  /* La police des formules de KaTeX, chargée avec sa feuille de style : les symboles. */
+  --font-math: KaTeX_Math, KaTeX_Main, Georgia, serif;
   --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
 }
 
 @layer base {
+  html {
+    font-size: 106.25%;
+  }
+
   body {
     background: var(--canvas);
     color: var(--ink);
-    font-size: 16px;
-    line-height: 1.55;
+    font-size: 1rem;
+    line-height: 1.6;
+    /* Une figure va jusqu'au bord de l'écran sans créer de défilement horizontal. */
+    overflow-x: clip;
   }
 
-  /* Titres en Computer Modern, sans gras : la typographie d'un manuel. */
-  h1 {
-    font-family: var(--font-serif);
-    font-size: 2rem;
+  p,
+  dd {
+    text-wrap: pretty;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-titre {
+    font-family: var(--font-titre-face), KaTeX_Main, Georgia, serif;
     font-weight: 400;
-    line-height: 1.15;
+    font-synthesis: none;
+    letter-spacing: -0.014em;
+    word-spacing: -0.05em;
     color: var(--ink-deep);
   }
 
-  @media (min-width: 640px) {
-    h1 {
-      font-size: 2.75rem;
-    }
+  h1 {
+    font-size: clamp(2.15rem, 1.7rem + 1.9vw, 3.25rem);
+    line-height: 1.09;
+    letter-spacing: -0.022em;
+    text-wrap: balance;
   }
 
   h2 {
-    font-family: var(--font-serif);
-    font-size: 1.5rem;
-    font-weight: 400;
-    line-height: 1.25;
-    color: var(--ink-deep);
+    font-size: 2rem;
+    line-height: 1.18;
+  }
+
+  h3 {
+    font-size: 1.4375rem;
+    line-height: 1.3;
   }
 
   /* Repliables : un chevron qui tourne à l'ouverture. */
@@ -194,22 +235,21 @@
   details:not(.plain) > summary::before {
     content: "";
     display: inline-block;
-    width: 0.45em;
-    height: 0.45em;
-    margin: 0 0.6em 0.12em 0.1em;
+    width: 0.42em;
+    height: 0.42em;
+    margin: 0 0.7em 0.14em 0.1em;
     border-right: 1.5px solid currentColor;
     border-bottom: 1.5px solid currentColor;
     transform: rotate(-45deg);
     transition: transform 0.15s;
-    color: var(--mute);
+    color: var(--accent-text);
   }
 
   details[open]:not(.plain) > summary::before {
     transform: rotate(45deg);
   }
 
-  /* Barre de défilement fine, aux couleurs du thème : sous Windows, celle par défaut est
-     épaisse et grise, et jure avec la barre latérale. */
+  /* Barre de défilement fine, aux couleurs du thème. */
   .thin-scroll {
     scrollbar-width: thin;
     scrollbar-color: var(--hairline-strong) transparent;
@@ -219,14 +259,19 @@
   input[type="radio"],
   input[type="checkbox"] {
     accent-color: var(--accent);
-    width: 1rem;
-    height: 1rem;
-    margin-top: 0.2rem;
+    width: 1.0625rem;
+    height: 1.0625rem;
+    margin-top: 0.25rem;
   }
 
   :focus-visible {
     outline: 2px solid var(--accent);
-    outline-offset: 2px;
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: var(--accent-ink);
   }
 
   /* Tailwind 4 rend aux boutons le curseur par défaut : on remet la main. */
@@ -247,6 +292,226 @@
       transition: none !important;
     }
   }
+}
+
+/* ---------------------------------------------------------------- la page
+ * Une seule largeur pour le contenu et le pied de page. `.a-cote` est la colonne de
+ * droite sur grand écran (ce qui entoure le texte : niveaux, sommaire, action de la page) ; sous
+ * 1360 px, son contenu reprend sa place dans le texte. */
+.feuille {
+  --bord: 1.25rem;
+  position: relative;
+  width: 100%;
+  max-width: 88rem;
+  margin-inline: auto;
+  padding-inline: var(--bord);
+}
+
+@media (min-width: 640px) {
+  .feuille {
+    --bord: 2.5rem;
+  }
+}
+
+@media (min-width: 85rem) {
+  .feuille {
+    --bord: 3rem;
+  }
+
+  main:has(.a-cote) {
+    padding-right: calc(17rem + clamp(2.5rem, 4vw, 4.5rem));
+  }
+
+  .a-cote {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    width: 17rem;
+    padding-top: var(--haut, 3.5rem);
+  }
+
+  /* Sous la figure de la page, qui reste dégagée en haut à droite. */
+  .feuille:has(.figure-page) .a-cote {
+    --haut: 19rem;
+  }
+
+  /* Débordée de part et d'autre, pour qu'une ligne surlignée ne soit pas coupée au bord. */
+  .a-cote-fixe {
+    position: sticky;
+    margin-inline: -0.65rem;
+    padding-inline: 0.65rem;
+    top: 1.75rem;
+    max-height: calc(100vh - 3.5rem);
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+}
+
+/* L'accueil du visiteur compose sa propre page, d'un bord à l'autre de l'écran. */
+.feuille:has(.landing) {
+  max-width: none;
+  padding: 0;
+}
+
+.feuille:has(.landing) > footer,
+header.site > .cadre,
+.landing .cadre {
+  --bord: 1.25rem;
+  width: 100%;
+  max-width: 88rem;
+  margin-inline: auto;
+  padding-inline: var(--bord);
+}
+
+@media (min-width: 640px) {
+  .feuille:has(.landing) > footer,
+  header.site > .cadre,
+  .landing .cadre {
+    --bord: 2.5rem;
+  }
+}
+
+@media (min-width: 75rem) {
+  .feuille:has(.landing) > footer,
+  header.site > .cadre,
+  .landing .cadre {
+    --bord: 3.75rem;
+  }
+}
+
+.grand-titre {
+  font-size: clamp(2.1rem, 1.5rem + 2.2vw, 3.25rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+/* ---------------------------------------------------------------- les figures
+ * Calculées sur fond noir (scripts/figures.py). « screen » ne garde que leur lumière sur le fond
+ * sombre ; sur le thème clair, on les inverse : le corail devient de l'encre sur du papier. */
+.figure-maths img {
+  mix-blend-mode: screen;
+}
+
+:root[data-theme="light"] .figure-maths img {
+  filter: invert(1) hue-rotate(180deg);
+  mix-blend-mode: multiply;
+}
+
+@media (prefers-color-scheme: light) {
+  :root[data-theme="system"] .figure-maths img {
+    filter: invert(1) hue-rotate(180deg);
+    mix-blend-mode: multiply;
+  }
+}
+
+/* La figure d'un chapitre, derrière le titre de la page : à droite, jusqu'au bord de l'écran,
+ * effacée vers le texte et vers le bas. */
+.figure-page {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  /* Jusqu'au bord de l'écran : la page est centrée dans ce que laisse la barre latérale. */
+  right: calc(50% - (100vw - var(--barre)) / 2);
+  width: min(48vw, 50rem);
+  height: 26rem;
+  overflow: hidden;
+  pointer-events: none;
+  mask-image: linear-gradient(to right, transparent 4%, #000 62%), linear-gradient(to top, transparent 8%, #000 66%);
+  mask-composite: intersect;
+}
+
+.figure-page img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Sans barre latérale, la figure passe sous l'en-tête. */
+@media (max-width: 1023px) {
+  .figure-page {
+    top: -4rem;
+    right: calc(50% - 50vw);
+  }
+}
+
+@media (max-width: 767px) {
+  .figure-page {
+    width: 100vw;
+    height: 21rem;
+    opacity: 0.55;
+  }
+}
+
+/* L'ouverture de l'accueil : la figure derrière le titre, à droite sur grand écran, au-dessus de
+ * lui sur téléphone. La clôture en reprend une, plus discrète. */
+.figure-accueil {
+  position: absolute;
+  inset: 0;
+  mask-image: linear-gradient(to top, transparent, #000 22%), linear-gradient(to right, rgb(0 0 0 / 0.12) 12%, #000 56%);
+  mask-composite: intersect;
+  background: var(--canvas);
+}
+
+.figure-accueil img {
+  position: absolute;
+  top: 0.5rem;
+  right: -13vw;
+  width: max(82vw, 62rem);
+  max-width: none;
+  height: auto;
+}
+
+.figure-fin {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: min(100vw, 64rem);
+  background: var(--canvas);
+  mask-image: linear-gradient(to right, transparent, #000 60%), linear-gradient(to bottom, transparent, #000 25%, #000 75%, transparent);
+  mask-composite: intersect;
+}
+
+.figure-fin img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (max-width: 767px) {
+  .figure-accueil {
+    mask-image: linear-gradient(to top, transparent 38%, #000 66%);
+  }
+
+  .figure-accueil img {
+    top: 1rem;
+    right: -32vw;
+    width: 150vw;
+  }
+
+  .figure-fin {
+    opacity: 0.45;
+  }
+}
+
+/* Un lien dans le texte. */
+.lien {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.lien:hover {
+  text-decoration-color: currentColor;
+}
+
+/* Ce qui demande une action : la seule surface éclairée de la page. */
+@utility panneau {
+  border-radius: 18px;
+  background: var(--surface-soft);
+  padding: clamp(1.5rem, 0.9rem + 2vw, 2.25rem);
 }
 
 .math-markdown p {
@@ -277,8 +542,10 @@
 
 /* Un lien dans un texte rendu (fiche, énoncé) se voit comme un lien. */
 .math-markdown a {
+  color: var(--accent-text);
   text-decoration: underline;
-  text-decoration-color: var(--stone);
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  text-decoration-thickness: 1px;
   text-underline-offset: 4px;
 }
 
@@ -313,28 +580,33 @@
   margin: 0.15em 0;
 }
 
-/* Rappels de cours : sections, et encadrés pour les définitions et les théorèmes. */
+/* Rappels de cours : sections, et résultats encadrés pour les définitions et les théorèmes. */
+.course-note {
+  font-size: 1.0625rem;
+  line-height: 1.65;
+}
+
 .course-note h2 {
-  margin: 2.5rem 0 0.75rem;
+  margin: 3.5rem 0 0.9rem;
+}
+
+.course-note > .math-markdown > h2:first-child {
+  margin-top: 0;
 }
 
 .course-note h3 {
-  margin: 1.75rem 0 0.5rem;
-  font-family: var(--font-serif);
-  font-size: 1.25rem;
-  color: var(--ink-deep);
+  margin: 2.25rem 0 0.5rem;
 }
 
 .course-note blockquote {
-  margin: 1rem 0;
-  padding: 0.25rem 1rem;
-  border-left: 2px solid var(--accent);
-  border-radius: 0 0.75rem 0.75rem 0;
+  margin: 1.75rem 0;
+  padding: 0.6rem 1.5rem;
+  border-radius: 14px;
   background: var(--surface-soft);
 }
 
 .course-note strong {
-  font-weight: 600;
+  font-weight: 700;
   color: var(--ink-deep);
 }
 
@@ -387,14 +659,14 @@
   font-weight: 600;
 }
 .affiche-xi {
-  color: #c73e35;
-  font-family: var(--font-serif);
+  color: #c4261d;
+  font-family: KaTeX_Main, Georgia, serif;
   font-size: 5.2cqw;
   line-height: 1;
 }
 .affiche-titre {
   margin-top: 2cqw;
-  font-family: var(--font-serif);
+  font-family: var(--font-titre-face), KaTeX_Main, Georgia, serif;
   font-size: 7.6cqw;
   line-height: 1.05;
   letter-spacing: -0.01em;
@@ -417,7 +689,7 @@
   color: #2f2f2f;
 }
 .affiche-points li::marker {
-  color: #c73e35;
+  color: #c4261d;
   font-weight: 700;
 }
 .affiche-points strong {
@@ -426,7 +698,7 @@
 .affiche-defi {
   font-size: 2.75cqw;
   color: #2f2f2f;
-  border-left: 0.8cqw solid #c73e35;
+  border-left: 0.8cqw solid #c4261d;
   padding-left: 2.4cqw;
 }
 .affiche-qr-ligne {
@@ -523,149 +795,6 @@
   }
 }
 
-/* Accueil du visiteur : le titre est la pièce maîtresse, composé grand et serré. */
-.landing-title {
-  max-width: 15ch;
-  font-size: 2.5rem;
-  line-height: 1.05;
-  letter-spacing: -0.01em;
-  text-wrap: balance;
-}
-
-@media (min-width: 640px) {
-  .landing-title {
-    font-size: 3.75rem;
-  }
-}
-
-/* La copie de l'accueil : une feuille à petits carreaux (5 mm), sa marge rouge, la preuve à
- * l'encre bleue et les relecteurs au stylo rouge. Toutes les mesures suivent --s, l'échelle de
- * la feuille : 1 sur grand écran, moins sur téléphone, où elle doit tenir dans la largeur. */
-.copy-sheet {
-  --s: 1;
-  --grid: rgba(60, 110, 190, 0.16);
-  --red: #d0302a;
-  position: relative;
-  flex: none;
-  width: calc(500px * var(--s));
-  height: calc(500px * var(--s));
-  margin: 0 auto;
-  border-radius: 3px;
-  transform: rotate(-2deg);
-  background-color: #fdfdfb;
-  background-image:
-    linear-gradient(var(--grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-  background-size: calc(18px * var(--s)) calc(18px * var(--s));
-  background-position: -1px -1px;
-  box-shadow:
-    0 40px 80px rgba(0, 0, 0, 0.5),
-    0 4px 10px rgba(0, 0, 0, 0.3);
-}
-
-:root[data-theme="light"] .copy-sheet {
-  box-shadow:
-    0 30px 60px rgba(0, 0, 0, 0.14),
-    0 2px 6px rgba(0, 0, 0, 0.1);
-}
-
-@media (prefers-color-scheme: light) {
-  :root[data-theme="system"] .copy-sheet {
-    box-shadow:
-      0 30px 60px rgba(0, 0, 0, 0.14),
-      0 2px 6px rgba(0, 0, 0, 0.1);
-  }
-}
-
-@media (max-width: 559px) {
-  .copy-sheet {
-    --s: 0.68;
-    transform: rotate(-1.5deg);
-  }
-}
-
-@media (max-width: 379px) {
-  .copy-sheet {
-    --s: 0.56;
-  }
-}
-
-.copy-sheet::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: calc(72px * var(--s));
-  width: 2px;
-  background: rgba(220, 70, 80, 0.55);
-}
-
-.copy-ink {
-  position: absolute;
-  top: calc(42px * var(--s));
-  left: calc(90px * var(--s));
-  right: calc(20px * var(--s));
-  color: #1d3f9a;
-  font-size: calc(27px * var(--s));
-  font-weight: 500;
-  line-height: calc(36px * var(--s));
-  white-space: nowrap;
-}
-
-.copy-title {
-  font-size: calc(29px * var(--s));
-  font-weight: 700;
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: calc(6px * var(--s));
-}
-
-.copy-red {
-  position: absolute;
-  color: var(--red);
-  font-weight: 600;
-}
-
-.copy-check {
-  left: calc(28px * var(--s));
-  font-size: calc(34px * var(--s));
-  line-height: calc(36px * var(--s));
-}
-
-.copy-wave {
-  position: absolute;
-  top: calc(212px * var(--s));
-  left: calc(90px * var(--s));
-  width: calc(230px * var(--s));
-  height: calc(10px * var(--s));
-  color: var(--red);
-}
-
-.copy-note {
-  top: calc(176px * var(--s));
-  right: calc(10px * var(--s));
-  font-size: calc(23px * var(--s));
-  line-height: calc(26px * var(--s));
-  text-align: right;
-  transform: rotate(-3deg);
-}
-
-.copy-verdict {
-  left: calc(150px * var(--s));
-  bottom: calc(40px * var(--s));
-  font-size: calc(34px * var(--s));
-  white-space: nowrap;
-  transform: rotate(-4deg);
-}
-
-.copy-verdict::after {
-  content: "";
-  position: absolute;
-  inset: calc(-6px * var(--s)) calc(-14px * var(--s)) calc(-4px * var(--s));
-  border: 2.5px solid var(--red);
-  border-radius: 50%;
-}
-
 /* ---------- Fiches de révision : impression et PDF ----------
    Une fiche ou une démonstration (.print-sheet) s'imprime en clair, sans menus ni boutons,
    avec un QR code vers le site à la fin. Les PDF téléchargeables en sortent
@@ -693,9 +822,9 @@
     --stone: #8f8e8a;
     --hairline: rgba(0, 0, 0, 0.14);
     --hairline-strong: rgba(0, 0, 0, 0.22);
-    --accent: #c73e35;
-    --accent-text: #b8372e;
-    --accent-soft: rgba(199, 62, 53, 0.08);
+    --accent: #bf3a22;
+    --accent-text: #b23319;
+    --accent-soft: #fbeae6;
     color-scheme: light;
     font-size: 10.5pt;
     background: #ffffff;
@@ -704,7 +833,17 @@
     padding: 0 !important;
     background: #ffffff;
   }
+  /* Sans la barre latérale, sa colonne n'a plus lieu d'être. */
+  body:has(.print-sheet) div:has(> .barre) {
+    display: block !important;
+  }
+  body:has(.print-sheet) .feuille {
+    padding: 0;
+    max-width: none;
+  }
   body:has(.print-sheet) aside,
+  body:has(.print-sheet) .figure-page,
+  body:has(.print-sheet) header.site,
   body:has(.print-sheet) nav,
   body:has(.print-sheet) footer,
   body:has(.print-sheet) .print-hidden {
@@ -713,6 +852,9 @@
   body:has(.print-sheet) main {
     padding: 0 !important;
     max-width: none !important;
+  }
+  .print-sheet blockquote {
+    border: 0.8pt solid #1f1f1f;
   }
   body:has(.print-sheet) main > div {
     max-width: none !important;

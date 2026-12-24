@@ -71,16 +71,16 @@ export default async function MyDecisionsPage() {
       </PageIntro>
 
       {decisions.length === 0 ? (
-        <p className="mt-8 rounded-2xl bg-surface-soft px-5 py-4 text-body">
+        <p className="mt-10 max-w-[62ch] text-lg text-body">
           Aucune décision de modération ne te concerne. Si un jour un de tes contenus est retiré, ou une sanction
           prise, tu verras ici son motif, et tu pourras faire appel.
         </p>
       ) : (
-        <ul className="mt-8 space-y-3">
+        <ul className="mt-10 divide-y divide-hairline border-y border-hairline">
           {decisions.map((decision) => (
-            <li key={`${decision.type}-${decision.id}`} className="rounded-2xl border border-hairline p-5">
+            <li key={`${decision.type}-${decision.id}`} className="py-6">
               <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
-                <span className="min-w-0 flex-1 basis-64 font-medium text-ink">
+                <span className="font-titre min-w-0 flex-1 basis-64 text-[1.32rem] leading-snug text-ink-deep">
                   <MathText>{decision.title}</MathText>
                 </span>
                 <DecisionState decision={decision} />
@@ -99,7 +99,7 @@ export default async function MyDecisionsPage() {
                 </p>
               )}
               {decision.can_appeal && (
-                <div className="mt-4 border-t border-hairline pt-3">
+                <div className="mt-5">
                   {decision.appeal_deadline && (
                     <p className="text-sm text-mute">
                       Tu peux faire appel jusqu&apos;au <span className="text-ink">{day(decision.appeal_deadline)}</span>.

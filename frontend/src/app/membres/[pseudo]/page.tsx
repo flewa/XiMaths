@@ -6,10 +6,11 @@ import { Avatar } from "@/components/Avatar";
 import { BadgeMedal } from "@/components/BadgeMedal";
 import { ApiUnavailable, logApiError } from "@/components/ExerciseMeta";
 import { ExerciseList } from "@/components/ExerciseList";
-import { secondaryButtonClass } from "@/components/Form";
+import { Figures } from "@/components/Figures";
+import { primaryButtonClass, secondaryButtonClass } from "@/components/Form";
 import { ShareProfile } from "@/components/ShareProfile";
 import { type Member, fetchBadges, fetchMe, fetchMember, isTeam, nullOnError } from "@/lib/api";
-import { dateFormat, plural } from "@/lib/labels";
+import { dateFormat } from "@/lib/labels";
 import { chapterPath } from "@/lib/seo-pages";
 
 type Props = { params: Promise<{ pseudo: string }> };
@@ -20,18 +21,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: decodeURIComponent(pseudo), robots: { index: false } };
 }
 
-const sectionTitle = "font-sans text-xs font-semibold uppercase tracking-[0.04em] text-ink";
-
+/** Ce que le membre a fait ; un zéro n'apprend rien, il n'est pas affiché. */
 function stats(member: Member) {
   return [
     // Points absents : le membre a masqué sa présence dans les classements.
-    member.points !== null && { label: "points", value: member.points },
-    member.contributor_level !== null && { label: "niveau de contributeur", value: member.contributor_level },
+    member.points !== null && { label: member.points > 1 ? "points" : "point", value: member.points },
     { label: member.exercises_published > 1 ? "exercices publiés" : "exercice publié", value: member.exercises_published },
-    { label: member.solutions_validated > 1 ? "solutions validées" : "solution validée", value: member.solutions_validated },
+    { label: member.solutions_validated > 1 ? "copies validées" : "copie validée", value: member.solutions_validated },
     { label: member.reviews_done > 1 ? "relectures rendues" : "relecture rendue", value: member.reviews_done },
     { label: member.streak_weeks > 1 ? "semaines de série" : "semaine de série", value: member.streak_weeks },
-  ].filter((stat): stat is { label: string; value: number } => Boolean(stat));
+  ].filter((stat): stat is { label: string; value: number } => Boolean(stat && stat.value > 0));
 }
 
 export default async function MemberPage({ params }: Props) {
@@ -51,146 +50,115 @@ export default async function MemberPage({ params }: Props) {
   const { member, catalog, me } = data;
   if (!member) notFound();
 
+  const figures = stats(member);
+  // Les badges mis en avant d'abord, puis les autres.
+  const featured = new Set(member.featured_badges.map((badge) => badge.slug));
+  const badges = [...member.badges].sort((a, b) => Number(featured.has(b.slug)) - Number(featured.has(a.slug)));
+
   return (
     <>
-      <header className="flex flex-wrap items-start gap-x-6 gap-y-4">
-        <Avatar avatar={member.avatar} size={88} />
+      <header className="flex flex-wrap items-start gap-x-8 gap-y-5">
+        <Avatar avatar={member.avatar} size={104} className="max-sm:[--avatar:76px]" />
         <div className="min-w-0 flex-1 basis-64">
           <h1 className="break-words">{member.username}</h1>
-          <p className="mt-1 text-sm text-mute">
-            {[member.declared_level_name, member.trust_level, `membre depuis le ${dateFormat.format(new Date(member.joined))}`]
+          <p className="mt-2 text-lg text-body">
+            {[
+              member.declared_level_name,
+              member.contributor_level !== null && `niveau ${member.contributor_level} de contributeur`,
+              `membre depuis le ${dateFormat.format(new Date(member.joined))}`,
+            ]
               .filter(Boolean)
-              .join(" · ")}
+              .join(", ")}
           </p>
-          {isTeam(me) && (
-            <p className="mt-2 text-sm">
-              <Link
-                href={`/moderation/membres/${encodeURIComponent(member.username)}`}
-                className="text-mute underline underline-offset-4 hover:text-ink"
-              >
-                Fiche de modération
-              </Link>
-            </p>
-          )}
-          {member.bio && <p className="mt-3 max-w-[60ch] text-body">{member.bio}</p>}
+          {member.bio && <p className="mt-4 max-w-[60ch] text-ink">{member.bio}</p>}
           {member.favorite_topics.length > 0 && (
-            <p className="mt-3 flex flex-wrap items-center gap-2 text-sm">
-              <span className="text-mute">Aime :</span>
+            <p className="mt-4 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+              <span className="text-mute">Aime</span>
               {member.favorite_topics.map((topic) => (
-                <Link
-                  key={topic.slug}
-                  href={chapterPath(topic.slug)}
-                  className="rounded-full bg-surface-card px-3 py-1 text-ink hover:bg-surface-dark-elevated"
-                >
+                <Link key={topic.slug} href={chapterPath(topic.slug)} className="lien">
                   {topic.name}
                 </Link>
               ))}
             </p>
           )}
           {member.is_me && (
-            <div className="mt-4 flex flex-wrap gap-2">
+            <div className="mt-5 flex flex-wrap gap-3">
               <Link href="/reglages#profil" className={secondaryButtonClass}>
                 Personnaliser mon profil
               </Link>
               <ShareProfile username={member.username} />
             </div>
           )}
+          {isTeam(me) && (
+            <p className="mt-4">
+              <Link href={`/moderation/membres/${encodeURIComponent(member.username)}`} className="lien">
+                Fiche de modération
+              </Link>
+            </p>
+          )}
         </div>
-
       </header>
 
-      {(member.featured_badges.length > 0 || member.is_me) && (
-        <section aria-labelledby="vitrine" className="mt-10">
-          <h2 id="vitrine" className={sectionTitle}>
-            Vitrine
-          </h2>
-          {member.featured_badges.length > 0 ? (
-            <ul className="mt-4 grid gap-3 sm:grid-cols-3">
-              {member.featured_badges.map((badge) => (
-                <li key={badge.slug} className="flex items-center gap-4 rounded-2xl border border-hairline bg-surface-soft p-4">
-                  <BadgeMedal slug={badge.slug} size={64} />
-                  <span className="min-w-0">
-                    <span className="block font-serif text-lg text-ink-deep">{badge.name}</span>
-                    <span className="block text-xs text-mute">le {dateFormat.format(new Date(badge.awarded_at))}</span>
-                  </span>
-                </li>
-              ))}
-            </ul>
+      <Figures items={figures} className="mt-12" />
+      {member.points === null && (
+        <p className="mt-4 text-mute">Ce membre ne montre pas ses points dans les classements.</p>
+      )}
+
+      {/* Un profil tout neuf : la suite, plutôt qu'une page de zéros. */}
+      {member.is_me && member.badges.length === 0 && figures.length === 0 && (
+        <section aria-labelledby="debut" className="panneau mt-12">
+          <h2 id="debut">Ton profil se remplira avec tes copies</h2>
+          <p className="mt-2 max-w-[56ch] text-body">
+            Envoie une première copie : tes points, tes badges et les exercices que tu publies s&apos;afficheront ici.
+          </p>
+          <p className="mt-6">
+            <Link href="/progression" className={primaryButtonClass}>
+              Voir par où commencer
+            </Link>
+          </p>
+        </section>
+      )}
+
+      {badges.length > 0 && (
+        <section aria-labelledby="badges" className="mt-16">
+          <h2 id="badges">Badges</h2>
+          <ul className="mt-6 grid gap-x-8 gap-y-7 sm:grid-cols-2 lg:grid-cols-3">
+            {badges.map((badge) => (
+              <li key={badge.slug} className="flex items-center gap-4">
+                <BadgeMedal slug={badge.slug} size={featured.has(badge.slug) ? 72 : 56} />
+                <span className="min-w-0">
+                  <span className="font-titre block text-[1.25rem] leading-tight text-ink-deep">{badge.name}</span>
+                  <span className="mt-0.5 block text-sm text-mute">{badge.criterion}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-6">
+            <Link href="/badges" className="lien">
+              {member.is_me ? `Les ${catalog.length} badges et leurs critères` : `${badges.length} sur ${catalog.length}, voir les critères`}
+            </Link>
+          </p>
+        </section>
+      )}
+
+      {(member.recent_exercises.length > 0 || member.is_me) && (
+        <section aria-labelledby="exercices" className="mt-16">
+          <h2 id="exercices">Exercices publiés</h2>
+          {member.recent_exercises.length > 0 ? (
+            <div className="mt-2">
+              <ExerciseList exercises={member.recent_exercises} showAuthor={false} />
+            </div>
           ) : (
-            <p className="mt-3 text-sm text-mute">
-              Mets jusqu&apos;à trois de tes badges en avant, depuis{" "}
-              <Link href="/reglages#profil" className="text-ink underline underline-offset-4">
-                tes réglages
+            <p className="mt-2 text-body">
+              Tu n&apos;as pas encore publié d&apos;exercice.{" "}
+              <Link href="/exercices/nouveau" className="lien">
+                Publier un exercice
               </Link>
-              .
             </p>
           )}
         </section>
       )}
-
-      <dl className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3">
-        {stats(member).map((stat) => (
-          <div key={stat.label} className="flex flex-col-reverse rounded-2xl bg-surface-soft px-4 py-3">
-            <dt className="text-sm text-mute">{stat.label}</dt>
-            <dd className="font-serif text-[2rem] leading-tight text-ink-deep tabular-nums">{stat.value}</dd>
-          </div>
-        ))}
-      </dl>
-      {member.points === null && (
-        <p className="mt-2 text-sm text-mute">Ce membre ne montre pas ses points dans les classements.</p>
-      )}
-
-      <section aria-labelledby="badges" className="mt-12">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 id="badges" className={sectionTitle}>
-            Badges · {member.badges.length} sur {catalog.length}
-          </h2>
-          <Link href="/badges" className="inline-flex min-h-8 items-center text-sm text-mute underline underline-offset-4 hover:text-ink">
-            Tous les badges et leurs critères
-          </Link>
-        </div>
-        <ul className="mt-4 grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-5">
-          {catalog.map((badge) => {
-            const earned = member.badges.find((item) => item.slug === badge.slug);
-            return (
-              <li key={badge.slug} className="flex flex-col items-center gap-2 text-center" title={badge.criterion}>
-                <BadgeMedal slug={badge.slug} size={56} locked={!earned} />
-                <span className={`text-xs leading-snug ${earned ? "text-ink" : "text-mute"}`}>
-                  {badge.name}
-                  <span className="sr-only">{earned ? ", obtenu" : ", pas encore obtenu"}</span>
-                </span>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-
-      <section aria-labelledby="exercices" className="mt-12">
-        <h2 id="exercices" className={sectionTitle}>
-          {member.recent_exercises.length > 0
-            ? `Derniers exercices publiés · ${plural(member.exercises_published, "exercice")}`
-            : "Exercices publiés"}
-        </h2>
-        {member.recent_exercises.length > 0 ? (
-          <div className="mt-2">
-            <ExerciseList exercises={member.recent_exercises} showAuthor={false} />
-          </div>
-        ) : (
-          <p className="mt-3 text-sm text-mute">
-            {member.is_me ? (
-              <>
-                Pas encore d&apos;exercice publié.{" "}
-                <Link href="/exercices/nouveau" className="text-ink underline underline-offset-4">
-                  Publier un exercice
-                </Link>
-              </>
-            ) : (
-              "Pas encore d'exercice publié."
-            )}
-          </p>
-        )}
-        <p className="mt-4 text-xs text-mute">Les solutions restent privées : seuls leurs nombres apparaissent ici.</p>
-      </section>
+      <p className="mt-10 text-sm text-mute">Les copies restent privées : seul leur nombre apparaît ici.</p>
     </>
   );
 }

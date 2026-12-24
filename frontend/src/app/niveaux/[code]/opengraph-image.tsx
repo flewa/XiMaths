@@ -10,8 +10,7 @@ export default async function Image({ params }: { params: Promise<{ code: string
   const level = (await fetchLevels().catch(() => [])).find((item) => item.code.toLowerCase() === code.toLowerCase());
   if (!level) return fallbackCard();
   return ogCard({
-    eyebrow: level.track === "universite" ? "Licence et master" : "Prépa",
     title: `Exercices de maths en ${level.track === "universite" ? level.code : level.name.replace(/^Prépa /, "")}`,
-    detail: `${level.name} · ta copie relue par trois étudiants`,
+    details: ["Ta copie relue par trois étudiants"],
   });
 }
