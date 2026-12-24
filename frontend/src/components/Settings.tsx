@@ -45,13 +45,13 @@ export function PreferencesForm({ me, levels }: { me: Me; levels: Level[] }) {
         </select>
       </Field>
       <fieldset className="space-y-2">
-        <legend className="font-medium">Classements</legend>
+        <legend className="font-semibold text-ink-deep">Classements</legend>
         <Checkbox checked={visible} onChange={setVisible}>
           Apparaître dans les classements <span className="text-mute">· et montrer mes points sur mon profil</span>
         </Checkbox>
       </fieldset>
       <fieldset className="space-y-2">
-        <legend className="font-medium">Emails</legend>
+        <legend className="font-semibold text-ink-deep">Emails</legend>
         <Checkbox checked={emails} onChange={setEmails}>
           Ce qui me concerne directement{" "}
           <span className="text-mute">· retrait d&apos;un contenu, décision de modération, question à mon sujet</span>
@@ -62,7 +62,7 @@ export function PreferencesForm({ me, levels }: { me: Me; levels: Level[] }) {
         <p className="text-sm text-mute">Jamais d&apos;email entre 22 h et 8 h : ils partent à 8 h.</p>
       </fieldset>
       <fieldset className="space-y-2">
-        <legend className="font-medium">Notifications</legend>
+        <legend className="font-semibold text-ink-deep">Notifications</legend>
         <Checkbox checked={challenge} onChange={setChallenge}>
           Défi du jour <span className="text-mute">· une notification à son ouverture, dans mon niveau déclaré</span>
         </Checkbox>

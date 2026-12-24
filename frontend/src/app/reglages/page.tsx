@@ -3,9 +3,12 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { ApiUnavailable, logApiError } from "@/components/ExerciseMeta";
+import { secondaryButtonClass } from "@/components/Form";
+import { Icon } from "@/components/Icon";
 import { ProfileForm } from "@/components/ProfileForm";
 import { ProseSection } from "@/components/Prose";
 import { PushSettings } from "@/components/PushSettings";
+import { SideColumn } from "@/components/SideColumn";
 import {
   AcademicEmailForm,
   DeleteAccountForm,
@@ -44,42 +47,37 @@ export default async function SettingsPage() {
   const theme = ((await cookies()).get(THEME_COOKIE)?.value ?? DEFAULT_THEME) as Theme;
 
   return (
-    <div className="max-w-[640px]">
+    <>
       <h1>Réglages</h1>
-      <p className="mt-2 text-body">
-        {me.username} · {me.email}
-        {me.google_linked && <span className="text-mute"> · compte Google lié</span>}
+      <p className="mt-4 text-lg text-body">
+        {me.username}, {me.email}
+        {me.google_linked && ", compte Google lié"}
       </p>
 
-      <nav aria-label="Sections des réglages" className="mt-6">
-        <ul className="flex flex-wrap gap-1.5 text-sm">
+      <SideColumn label="Sections des réglages" className="max-xl:mt-6">
+        <ul className="xl:text-sm max-xl:flex max-xl:flex-wrap max-xl:gap-x-5">
           {sections(Boolean(pushKey)).map((section) => (
             <li key={section.id}>
-              <a
-                href={`#${section.id}`}
-                className="inline-flex min-h-8 items-center rounded-full bg-surface-card px-3 text-body hover:bg-hover hover:text-ink"
-              >
+              <a href={`#${section.id}`} className="block py-1.5 text-body hover:text-accent-text hover:underline">
                 {section.label}
               </a>
             </li>
           ))}
-          {/* À part et en rouge : une action définitive ne se range pas parmi les préférences. */}
-          <li className="ml-auto">
-            <a
-              href="#suppression"
-              className="inline-flex min-h-8 items-center px-1 text-danger-text underline-offset-4 hover:underline"
-            >
+          {/* En rouge : une action définitive ne se range pas parmi les préférences. */}
+          <li className="xl:mt-4">
+            <a href="#suppression" className="block py-1.5 text-danger-text hover:underline">
               Supprimer mon compte
             </a>
           </li>
         </ul>
-      </nav>
+      </SideColumn>
 
+      <div className="max-w-[42rem]">
       <section id="profil" className="mt-10 scroll-mt-20">
         <h2>Profil public</h2>
-        <p className="mt-2 text-sm text-body">
+        <p className="mt-2 text-body">
           Ce que les autres voient sur{" "}
-          <a href={`/membres/${encodeURIComponent(me.username)}`} className="underline underline-offset-4">
+          <a href={`/membres/${encodeURIComponent(me.username)}`} className="lien">
             ton profil
           </a>{" "}
           et dans les classements.
@@ -117,8 +115,8 @@ export default async function SettingsPage() {
           réutilisable.
         </p>
         <p>
-          <a href="/api/auth/export" download className="underline underline-offset-4">
-            [↓] Télécharger mes données
+          <a href="/api/auth/export" download className={secondaryButtonClass}>
+            <Icon name="download" size={18} /> Télécharger mes données
           </a>
         </p>
       </ProseSection>
@@ -126,6 +124,7 @@ export default async function SettingsPage() {
       <ProseSection id="suppression" title="Supprimer mon compte">
         <DeleteAccountForm hasPassword={me.has_password} />
       </ProseSection>
-    </div>
+      </div>
+    </>
   );
 }

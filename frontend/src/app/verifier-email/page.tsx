@@ -12,7 +12,7 @@ export default async function VerifyEmailPage({
 }) {
   const { token, academique } = await searchParams;
   return (
-    <div className="mx-auto max-w-sm">
+    <div className="max-w-[27rem]">
       <h1>Confirmation de l&apos;adresse{academique && " académique"}</h1>
       <div className="mt-6">
         {academique ? (

@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Désabonnement", robots: { index: fa
 export default async function UnsubscribedPage({ searchParams }: { searchParams: Promise<{ ok?: string }> }) {
   const { ok } = await searchParams;
   return (
-    <div className="mx-auto max-w-sm">
+    <div className="max-w-[27rem]">
       <h1>Désabonnement</h1>
       <div className="mt-6 space-y-4">
         {ok ? (

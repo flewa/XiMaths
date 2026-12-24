@@ -3,8 +3,11 @@ import { redirect } from "next/navigation";
 
 import { GoogleButton, LoginForm } from "@/components/AuthForms";
 import { FormMessage } from "@/components/Form";
+import { PageFigure } from "@/components/MathFigure";
+import { MathText } from "@/components/MathText";
 import { fetchMe, fetchProviders, nullOnError } from "@/lib/api";
 import { safeNext } from "@/lib/safe-next";
+import { signInReason } from "@/lib/sign-in-reason";
 
 export const metadata: Metadata = { title: "Connexion", robots: { index: false } };
 
@@ -16,23 +19,31 @@ export default async function LoginPage({
   const { suivant, erreur } = await searchParams;
   const next = safeNext(suivant);
   if (await fetchMe().catch(nullOnError)) redirect(next);
-  const providers = await fetchProviders().catch(() => ({ google: false }));
+  const [providers, reason] = await Promise.all([fetchProviders().catch(() => ({ google: false })), signInReason(next)]);
   return (
-    <div className="mx-auto max-w-sm">
-      <h1>Connexion</h1>
-      {erreur === "google" && (
-        <div className="mt-4">
-          <FormMessage error="La connexion avec Google n'a pas abouti. Réessaie, ou connecte-toi avec ton mot de passe." />
+    <>
+      <PageFigure name="accueil" />
+      <div className="max-w-[27rem]">
+        <h1>Connexion</h1>
+        {reason && (
+          <p className="mt-4 text-lg text-body">
+            <MathText>{reason}</MathText>
+          </p>
+        )}
+        {erreur === "google" && (
+          <div className="mt-6">
+            <FormMessage error="La connexion avec Google n'a pas abouti. Réessaie, ou connecte-toi avec ton mot de passe." />
+          </div>
+        )}
+        {providers.google && (
+          <div className="mt-8 border-b border-hairline pb-8">
+            <GoogleButton next={next} />
+          </div>
+        )}
+        <div className="mt-8">
+          <LoginForm next={next} />
         </div>
-      )}
-      {providers.google && (
-        <div className="mt-6 border-b border-hairline pb-6">
-          <GoogleButton next={next} />
-        </div>
-      )}
-      <div className="mt-6">
-        <LoginForm next={next} />
       </div>
-    </div>
+    </>
   );
 }

@@ -4,11 +4,11 @@ import Link from "next/link";
 import { ApiUnavailable, Difficulty, logApiError } from "@/components/ExerciseMeta";
 import { VerifyEmailNotice } from "@/components/AccountControls";
 import { primaryButtonClass } from "@/components/Form";
-import { Tag } from "@/components/Tag";
+import { SideColumn } from "@/components/SideColumn";
 import { ChallengeStart } from "@/components/Training";
 import { type DailyChallenge, type Me, fetchDailyChallenges, fetchMe } from "@/lib/api";
 import { MathText } from "@/components/MathText";
-import { PageIntro } from "@/components/PageIntro";
+import { plural } from "@/lib/labels";
 
 export const metadata: Metadata = {
   title: "Défi du jour",
@@ -17,78 +17,95 @@ export const metadata: Metadata = {
 };
 
 const RULES = [
-  "30 minutes, une seule tentative, jusqu'à minuit. Abandonner consomme la tentative, sans autre pénalité.",
-  "Ton énoncé est tiré pour toi : les autres ont d'autres valeurs. Partager sa méthode reste permis, c'est de l'apprentissage.",
-  "Copie écrite à la main sur papier : au départ, scanne le QR code avec ton téléphone, puis photographie tes pages (3 au plus) avant la fin du temps, avec une minute de grâce. Rien ne se tape.",
-  "Cours personnel autorisé, IA interdite. Les sorties d'onglet sont comptées, jamais pénalisées.",
-  "Le chrono ne s'arrête pas si tu fermes l'onglet : la session se reprend, et les photos arrivées sont rendues à l'échéance.",
-  "Barème : 20 × la difficulté, gagnés quand ta copie est validée par les pairs. Bonus de rapidité jusqu'à ×1,25 ; chaque indication ouverte en retire 10 %.",
+  "Une seule tentative par défi, jusqu'à minuit. L'abandonner la consomme, sans autre pénalité.",
+  "Ton énoncé est tiré pour toi : les autres ont d'autres valeurs. Partager ta méthode est permis.",
+  "Tu écris sur papier. Au départ, scanne le QR code avec ton téléphone, puis prends tes pages en photo, 3 au plus, avant la fin du temps. Tu as une minute de plus pour l'envoi.",
+  "Ton cours est autorisé, l'IA est interdite. Les sorties d'onglet sont comptées, jamais pénalisées.",
+  "Le chrono continue si tu fermes l'onglet. Tu peux revenir, et les photos déjà arrivées sont rendues à la fin du temps.",
+  "Une copie validée rapporte de 20 à 50 points selon la difficulté, et jusqu'à 25 % de plus si tu es rapide. Chaque indication ouverte réduit ce bonus de 10 %.",
 ];
 
-const ATTEMPT_LABELS: Record<string, string> = {
-  en_cours: "en cours",
-  en_pause: "en cours",
-  rendue: "rendu",
-  abandonnee: "abandonné",
-};
-
+/** Où en est le membre sur ce défi, et de quoi le reprendre ou le revoir. */
 function Attempt({ attempt }: { attempt: NonNullable<DailyChallenge["attempt"]> }) {
   if (attempt.status === "en_cours" || attempt.status === "en_pause") {
     return (
       <Link href={`/entrainement/${attempt.session_id}`} className={primaryButtonClass}>
-        Reprendre : le chrono tourne
+        Reprendre, le chrono tourne
       </Link>
     );
   }
-  if (attempt.status === "abandonnee") return <p className="text-mute">Abandonné : à demain.</p>;
+  if (attempt.status === "abandonnee") return <p className="text-body">Abandonné pour aujourd&apos;hui.</p>;
   return (
-    <p>
-      Rendu
-      {" · "}
-      <Link href={`/entrainement/${attempt.session_id}`} className="underline underline-offset-4">
-        voir mon rendu
+    <p className="text-body">
+      Copie rendue.{" "}
+      <Link href={`/entrainement/${attempt.session_id}`} className="lien">
+        Revoir ma copie
       </Link>
     </p>
   );
 }
 
-function ChallengeCard({ challenge, me }: { challenge: DailyChallenge; me: Me | null }) {
+function facts(challenge: DailyChallenge) {
+  return `${challenge.minutes} minutes, jusqu'à ${challenge.points_max} points, ${plural(challenge.hint_count, "indication")}`;
+}
+
+/** Le défi de ton année, ou le premier de la liste pour un visiteur : celui qu'on propose de relever. */
+function MainChallenge({ challenge, me }: { challenge: DailyChallenge; me: Me | null }) {
   return (
-    <li className="py-5">
-      {/* Le groupe en petite étiquette, l'exercice en titre : on choisit un défi par son énoncé. */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs font-semibold uppercase tracking-wide text-body">{challenge.group_label}</p>
-        {challenge.attempt && <Tag strong>{ATTEMPT_LABELS[challenge.attempt.status]}</Tag>}
-      </div>
-      <h2 className="mt-1">
+    <section aria-labelledby="mon-defi" className="panneau mt-10">
+      <p className="font-semibold text-body">{groupName(challenge)}</p>
+      <h2 id="mon-defi" className="mt-2 !text-[1.9rem]">
         <MathText>{challenge.exercise_title}</MathText>
       </h2>
-      <p className="mt-1 text-sm text-mute">
-        {/* Le défi vaut pour tout le groupe : un exercice de PTSI s'adresse aussi à la MPSI et à la L1. */}
-        Exercice de {challenge.level}
-        {challenge.group_levels.length > 1 ? ", pour tout le groupe" : ""} · <Difficulty value={challenge.difficulty} /> ·
-        jusqu&apos;à{" "}
-        {challenge.points_max} points ·{" "}
-        {challenge.hint_count} indication{challenge.hint_count > 1 ? "s" : ""}
+      <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-body">
+        <Difficulty value={challenge.difficulty} />
+        {facts(challenge)}
       </p>
-      <div className="mt-3">
+      <div className="mt-6">
         {challenge.attempt ? (
           <Attempt attempt={challenge.attempt} />
         ) : !me ? (
-          <p className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <p className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <Link href="/inscription?suivant=/defi" className={primaryButtonClass}>
-              S&apos;inscrire pour relever le défi
+              Créer un compte
             </Link>
-            <Link href="/connexion?suivant=/defi" className="inline-flex min-h-8 items-center text-sm text-body underline underline-offset-4 hover:text-ink">
+            <Link href="/connexion?suivant=/defi" className="lien inline-flex min-h-10 items-center">
               J&apos;ai déjà un compte
             </Link>
           </p>
         ) : me.email_verified ? (
-          <ChallengeStart challengeId={challenge.id} minutes={challenge.minutes} />
+          <ChallengeStart challengeId={challenge.id} />
         ) : (
           <VerifyEmailNotice email={me.email} action="relever le défi" />
         )}
       </div>
+    </section>
+  );
+}
+
+/** « 1re année · L1 et sup » : l'année, puis les classes concernées. */
+function groupName(challenge: DailyChallenge) {
+  return challenge.group_label.replace(" · ", ", ");
+}
+
+function OtherChallenge({ challenge, me }: { challenge: DailyChallenge; me: Me | null }) {
+  return (
+    <li className="grid gap-x-8 gap-y-3 py-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+      <div>
+        <p className="text-sm text-mute">{groupName(challenge)}</p>
+        <h3 className="mt-0.5 !text-[1.32rem]">
+          <MathText>{challenge.exercise_title}</MathText>
+        </h3>
+        <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-body">
+          <Difficulty value={challenge.difficulty} />
+          {facts(challenge)}
+        </p>
+      </div>
+      {challenge.attempt ? (
+        <Attempt attempt={challenge.attempt} />
+      ) : (
+        me?.email_verified && <ChallengeStart challengeId={challenge.id} secondary />
+      )}
     </li>
   );
 }
@@ -107,50 +124,64 @@ export default async function ChallengePage() {
     Boolean(me?.declared_level && challenge.group_levels.includes(me.declared_level));
   const ordered = [...challenges].sort((a, b) => Number(mine(b)) - Number(mine(a)));
 
-  return (
-    <div className="max-w-[720px]">
-      <h1>Défi du jour</h1>
-      <PageIntro id="defi">
-        Chaque jour, un exercice pour la 1re année, un pour la 2e, un pour la L3 et un pour le master, comptés
-        dans le classement de la semaine. Tu peux relever n&apos;importe lequel : les points comptent pour le
-        niveau de l&apos;exercice.
-      </PageIntro>
+  const [main, ...others] = ordered;
 
-      <p className="mt-3 text-sm text-mute">
-        30 minutes, une seule tentative, copie écrite à la main et photographiée. Les règles complètes sont sous la liste.
+  return (
+    <>
+      <h1>Défi du jour</h1>
+      <p className="mt-5 max-w-[58ch] text-lg text-body">
+        Un exercice par année d&apos;études, 30 minutes, une seule tentative. Tu écris ta copie à la main et tu la
+        prends en photo avant la fin du temps.
       </p>
 
-      {/* Les défis d'abord : sur téléphone, les règles repoussaient le premier d'un écran. */}
-      {ordered.length === 0 ? (
-        <p className="mt-8 text-mute">Pas de défi ouvert pour l&apos;instant. Les défis ouvrent chaque jour à minuit.</p>
+      {main ? (
+        <MainChallenge challenge={main} me={me} />
       ) : (
-        <ul className="mt-6 divide-y divide-hairline border-y border-hairline">
-          {ordered.map((challenge) => (
-            <ChallengeCard key={challenge.id} challenge={challenge} me={me} />
-          ))}
-        </ul>
+        <p className="mt-10 text-lg text-body">Pas de défi ouvert pour l&apos;instant. Le prochain ouvre à minuit.</p>
       )}
 
-      <details className="mt-6 rounded-2xl border border-hairline px-4 py-3">
-        <summary className="font-medium text-ink py-1.5">Les règles du défi</summary>
-        <ul className="mt-3 space-y-2 text-body">
-          {RULES.map((rule) => (
-            <li key={rule} className="flex gap-2">
-              <span aria-hidden="true" className="mt-[0.6em] size-1.5 shrink-0 rounded-full bg-stone" />
-              <span>{rule}</span>
-            </li>
-          ))}
-        </ul>
-      </details>
+      <SideColumn label="Règles du défi" className="max-xl:mt-10">
+        <details className="xl:hidden">
+          <summary className="py-1.5 text-accent-text hover:underline">Les règles du défi</summary>
+          <Rules />
+        </details>
+        <div className="max-xl:hidden">
+          <h2 className="!text-[1.4rem]">Les règles</h2>
+          <Rules />
+        </div>
+      </SideColumn>
+
+      {others.length > 0 && (
+        <section aria-labelledby="autres" className="mt-16">
+          <h2 id="autres">Les autres années</h2>
+          <p className="mt-2 max-w-[62ch] text-body">
+            Tu peux relever n&apos;importe quel défi : les points comptent dans le classement du niveau de
+            l&apos;exercice.
+          </p>
+          <ul className="mt-4 divide-y divide-hairline border-y border-hairline">
+            {others.map((challenge) => (
+              <OtherChallenge key={challenge.id} challenge={challenge} me={me} />
+            ))}
+          </ul>
+        </section>
+      )}
       {me && (
-        <p className="mt-6 text-sm text-mute">
-          Recevoir une notification à l&apos;ouverture :{" "}
-          <Link href="/reglages" className="underline underline-offset-4">
-            réglages
+        <p className="mt-8 text-body">
+          <Link href="/reglages" className="lien">
+            Être prévenu à l&apos;ouverture du défi
           </Link>
-          .
         </p>
       )}
-    </div>
+    </>
+  );
+}
+
+function Rules() {
+  return (
+    <ul className="mt-3 space-y-3 text-sm text-body">
+      {RULES.map((rule) => (
+        <li key={rule}>{rule}</li>
+      ))}
+    </ul>
   );
 }

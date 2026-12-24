@@ -100,7 +100,7 @@ export function ReportButton({
       className="mt-2 w-full space-y-3 border border-hairline px-4 py-3"
     >
       <fieldset className="space-y-1.5">
-        <legend className="font-medium">Que se passe-t-il ?</legend>
+        <legend className="font-semibold text-ink-deep">Que se passe-t-il ?</legend>
         {reasons.map((option) => (
           <label key={option.value} className="flex gap-2">
             <input

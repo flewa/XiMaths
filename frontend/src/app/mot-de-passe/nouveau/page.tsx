@@ -12,7 +12,7 @@ export default async function NewPasswordPage({
 }) {
   const { uid, token } = await searchParams;
   return (
-    <div className="mx-auto max-w-sm">
+    <div className="max-w-[27rem]">
       <h1>Nouveau mot de passe</h1>
       <div className="mt-6">
         {uid && token ? (

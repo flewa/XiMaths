@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { ApiUnavailable, logApiError } from "@/components/ExerciseMeta";
 import { Icon } from "@/components/Icon";
 import { MathText } from "@/components/MathText";
+import { Figures } from "@/components/Figures";
 import { PageIntro } from "@/components/PageIntro";
 import { type MyReport, fetchMyReports } from "@/lib/api";
 import { dateFormat } from "@/lib/labels";
@@ -77,24 +78,20 @@ export default async function MyReportsPage() {
       </PageIntro>
 
       {reports.length > 0 && (
-        <dl className="mt-8 grid grid-cols-3 gap-3">
-          {[
+        <Figures
+          className="mt-10"
+          items={[
             { value: open.length, label: "à traiter" },
             { value: confirmed, label: confirmed > 1 ? "confirmés" : "confirmé" },
             { value: points, label: points > 1 ? "points gagnés" : "point gagné" },
-          ].map((tile) => (
-            <div key={tile.label} className="flex flex-col-reverse rounded-2xl bg-surface-soft px-4 py-3">
-              <dt className="text-sm text-mute">{tile.label}</dt>
-              <dd className="font-titre text-[2rem] leading-tight text-ink-deep tabular-nums">{tile.value}</dd>
-            </div>
-          ))}
-        </dl>
+          ].filter((item) => item.value > 0)}
+        />
       )}
 
       {reports.length === 0 ? (
-        <div className="mt-8 rounded-2xl border border-dashed border-hairline-strong px-6 py-8">
-          <p className="font-medium text-ink">Aucun signalement pour l&apos;instant.</p>
-          <ul className="mt-3 space-y-1.5 text-sm text-body">
+        <div className="mt-10 max-w-[62ch]">
+          <h2>Aucun signalement pour l&apos;instant</h2>
+          <ul className="mt-3 space-y-2 text-body">
             <li>
               Sous chaque exercice, « Signaler » : une erreur dans l&apos;énoncé, un doublon, un plagiat.
             </li>

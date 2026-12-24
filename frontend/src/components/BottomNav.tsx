@@ -58,17 +58,17 @@ export function BottomNav({ signedIn }: { signedIn: boolean }) {
       aria-label="Navigation du bas"
       className="print-hidden fixed inset-x-0 bottom-0 z-20 border-t border-hairline bg-canvas pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
-      <ul className={`grid ${items.length === 5 ? "grid-cols-5" : "grid-cols-4"}`}>
+      <ul className="flex justify-between px-1.5">
         {items.map((item) => {
           const active = item.match(pathname);
           return (
-            <li key={item.href}>
+            <li key={item.href} className="flex-1 basis-auto">
               <Link
                 href={item.href}
                 aria-label={item.label === item.short ? undefined : item.label}
                 aria-current={active ? "page" : undefined}
-                className={`flex min-h-15 flex-col items-center justify-center gap-1 text-[0.8rem] leading-none ${
-                  active ? "font-semibold text-accent-text " : "font-medium text-body"
+                className={`flex min-h-15 flex-col items-center justify-center gap-1 px-1 text-[0.78rem] leading-none ${
+                  active ? "font-semibold text-accent-text" : "font-medium text-body"
                 }`}
               >
                 <Icon name={item.icon} size={22} />

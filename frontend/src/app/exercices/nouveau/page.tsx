@@ -22,11 +22,11 @@ export default async function NewExercisePage() {
   return (
     <>
       <h1>Publier un exercice</h1>
-      <p className="mt-2 text-body">
-        +5 points quand un autre membre le résout pour la première fois, puis +3 pour chaque nouveau membre qui le
+      <p className="mt-5 max-w-[58ch] text-lg text-body">
+        Tu gagnes 5 points quand un autre membre le résout pour la première fois, puis 3 points par membre qui le
         résout.
       </p>
-      <div className="mt-6">
+      <div className="mt-10 max-w-[48rem]">
         {me.email_verified ? (
           <ExerciseForm levels={levels} topics={topics} defaultLevel={me.declared_level} />
         ) : (

@@ -117,7 +117,7 @@ export function DuplicateScreen({
 
       <form onSubmit={onSubmit} className="space-y-3">
         <fieldset className="space-y-2">
-          <legend className="font-medium">Par rapport {several ? "à ces exercices" : "à cet exercice"}, le tien est…</legend>
+          <legend className="font-semibold text-ink-deep">Par rapport {several ? "à ces exercices" : "à cet exercice"}, le tien est…</legend>
 
           <label className={choiceClass}>
             <input

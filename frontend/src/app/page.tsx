@@ -24,12 +24,9 @@ import {
   type ExerciseSummary,
   type FeedItem,
   type Level,
-  type Me,
-  type Progress,
   fetchCourseNotes,
   fetchDailyChallenges,
   fetchDemonstrations,
-  fetchExercise,
   fetchExercises,
   fetchFeed,
   fetchLeaderboard,
@@ -37,10 +34,10 @@ import {
   fetchMe,
   fetchProgress,
   fetchTopics,
-  nullOnError,
 } from "@/lib/api";
-import { ALL_LEVELS, HOME_VIEWS, dayLabel, firstExercise, homeHref, homeView, suggestedNotes, todayChallenge } from "@/lib/home";
+import { ALL_LEVELS, HOME_VIEWS, dayLabel, homeHref, homeView, suggestedNotes, todayChallenge } from "@/lib/home";
 import { SITE_DESCRIPTION, SITE_URL, SOCIAL_PROFILES } from "@/lib/site";
+import { starterExercise } from "@/lib/starter";
 
 // Moins de 60 caractères : au-delà, Google coupe le titre dans ses résultats.
 const HOME_TITLE = "XiMaths · Exercices de maths du supérieur, L1 à M2 et prépa";
@@ -132,16 +129,6 @@ function ExerciseFeed({
   );
 }
 
-/** L'exercice proposé à qui n'a encore envoyé aucune copie, avec son énoncé ; null sinon.
- * Secondaire : sans lui, l'accueil montre le défi du jour. */
-async function starter(me: Me, progress: Progress | null) {
-  if (!progress || progress.summary.copies_sent > 0) return null;
-  const level = me.declared_level;
-  const candidates = await fetchExercises(level ?? undefined).catch(() => []);
-  const choice = firstExercise(candidates, level, me.id);
-  return choice && fetchExercise(String(choice.id)).catch(nullOnError);
-}
-
 /** Classement de la semaine pour l'accueil ; tant que personne n'a marqué (en début de
  * semaine), celui de la semaine passée. Secondaire : sans lui, l'accueil s'affiche quand même. */
 async function weekLeaders() {
@@ -203,7 +190,7 @@ export default async function Home({
         fetchCourseNotes().catch(() => []),
         weekLeaders(),
       ]);
-      const first = await starter(me, progress);
+      const first = await starterExercise(me, progress);
       data = { levels, me, level, exercises, progress, challenges, notes, leaders, first };
     }
   } catch (error) {

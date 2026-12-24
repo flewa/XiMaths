@@ -1,11 +1,11 @@
-# Polices des images de partage
+# Images de partage
 
-Polices Latin Modern (projet e-foundry de GUST), utilisées par `src/lib/og-card.tsx` pour
-dessiner les images d'aperçu (Open Graph) des exercices, fiches et chapitres :
+Ce dont `src/lib/og-card.tsx` se sert pour dessiner les images d'aperçu (Open Graph) des pages :
 
-- `lmroman10-regular.otf` : les titres, dans le style des formules du site ;
-- `latinmodern-math.otf` : les symboles mathématiques des titres (ℝ, ∑, indices…) et le ξ ;
-- `lmsans10-bold.otf` : la ligne du haut et l'adresse du site.
-
-Elles sont distribuées sous la GUST Font License (une instance de la LaTeX Project Public
-License), qui en permet la libre redistribution : https://www.gust.org.pl/projects/e-foundry/latin-modern
+- `ximaths-titres.ttf`, `ximaths-texte-500.ttf` : les polices du site (`src/fonts/LISEZMOI.md`), dans
+  un format que l'outil sait lire ; le texte est figé à la graisse 500. Mêmes licences.
+- `latinmodern-math.otf` : les symboles mathématiques absents de la police des titres (ℝ, ∑,
+  indices…). Projet e-foundry de GUST, sous la GUST Font License :
+  https://www.gust.org.pl/projects/e-foundry/latin-modern
+- `fond-*.jpg` : la figure de chaque chapitre, fondue dans la couleur du site par
+  `scripts/fonds_partage.py`.

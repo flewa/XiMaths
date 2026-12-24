@@ -8,7 +8,7 @@ import type { AppNotification } from "@/lib/api";
 import { apiPost } from "@/lib/client-api";
 import { dateFormat, relativeTime } from "@/lib/labels";
 
-import { secondaryButtonClass } from "./Form";
+import { smallSecondaryButtonClass } from "./Form";
 
 export function NotificationList({ initial, now }: { initial: AppNotification[]; now: string }) {
   const router = useRouter();
@@ -24,46 +24,58 @@ export function NotificationList({ initial, now }: { initial: AppNotification[];
   }
 
   if (items.length === 0) {
-    return <p className="mt-6 text-body">Rien pour l&apos;instant.</p>;
+    return (
+      <p className="mt-8 text-lg text-body">
+        Rien pour l&apos;instant. Tu seras prévenu ici quand une copie t&apos;est confiée ou quand la tienne est relue.
+      </p>
+    );
   }
+  // Ce qui n'est pas lu d'abord, à part : on voit d'un coup d'œil ce qui est nouveau.
+  const groups = [
+    { id: "nouvelles", title: "Nouvelles", items: items.filter((item) => !item.read) },
+    { id: "lues", title: unread > 0 ? "Déjà lues" : null, items: items.filter((item) => item.read) },
+  ].filter((group) => group.items.length > 0);
   return (
     <>
-      {unread > 0 && (
-        <button type="button" onClick={markAllRead} className={`mt-6 ${secondaryButtonClass}`}>
-          Tout marquer comme lu
-        </button>
-      )}
-      <ul className="mt-6 divide-y divide-hairline border-y border-hairline">
-        {items.map((item) => (
-          <li key={item.id} className={item.read ? "" : "bg-surface-soft"}>
-            <Link
-              href={item.url || "#"}
-              onClick={() => {
-                if (!item.read) void apiPost(`/notifications/${item.id}/read`);
-              }}
-              className="block px-2 py-3 hover:bg-surface-card"
-            >
-              <span className="flex gap-2">
-                <span
-                  aria-hidden="true"
-                  className={`mt-[0.55em] size-2 shrink-0 rounded-full ${item.read ? "bg-transparent" : "bg-accent"}`}
-                />
-                <span>
-                  <span className={item.read ? "" : "font-bold"}>{item.title}</span>
-                  {item.body && <span className="block whitespace-pre-line text-sm text-body">{item.body}</span>}
+      {groups.map((group) => (
+        <section key={group.id} aria-label={group.title ?? "Notifications"} className="mt-10">
+          {group.title && (
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2>{group.title}</h2>
+              {group.id === "nouvelles" && (
+                <button type="button" onClick={markAllRead} className={smallSecondaryButtonClass}>
+                  Tout marquer comme lu
+                </button>
+              )}
+            </div>
+          )}
+          <ul className="mt-3 divide-y divide-hairline border-y border-hairline">
+            {group.items.map((item) => (
+              <li key={item.id}>
+                <Link
+                  href={item.url || "#"}
+                  onClick={() => {
+                    if (!item.read) void apiPost(`/notifications/${item.id}/read`);
+                  }}
+                  className="group grid gap-x-8 gap-y-0.5 py-4 sm:grid-cols-[minmax(0,1fr)_auto]"
+                >
+                  <span className={`group-hover:text-accent-text ${item.read ? "text-ink" : "font-semibold text-ink-deep"}`}>
+                    {item.title}
+                  </span>
                   <time
                     dateTime={item.created_at}
                     title={dateFormat.format(new Date(item.created_at))}
-                    className="block text-sm text-mute"
+                    className="text-sm text-mute max-sm:row-start-3"
                   >
                     {relativeTime(item.created_at, now)}
                   </time>
-                </span>
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+                  {item.body && <span className="max-w-[62ch] whitespace-pre-line text-body">{item.body}</span>}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
     </>
   );
 }

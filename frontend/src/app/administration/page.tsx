@@ -195,7 +195,7 @@ function Overview({ data, counts }: { data: PanelOverview; counts: { reports: nu
                   className="flex h-full flex-col gap-2 rounded-2xl border border-accent bg-surface-soft px-5 py-4 hover:bg-hover"
                 >
                   <span className="text-ink">{item.text}</span>
-                  <span className="text-sm font-medium text-accent-text">{item.action} →</span>
+                  <span className="text-sm font-medium text-accent-text">{item.action}</span>
                 </Link>
               </li>
             ))}
@@ -343,7 +343,7 @@ function Pager({ view, page, pages, ...params }: { view: View; statut: string; q
     <nav aria-label="Pages" className="mt-6 flex items-center gap-3 text-sm">
       {page > 1 && (
         <Link href={href(view, { ...params, page: page - 1 })} className={link}>
-          ← Précédente
+          Précédente
         </Link>
       )}
       <span className="text-mute tabular-nums">
@@ -351,7 +351,7 @@ function Pager({ view, page, pages, ...params }: { view: View; statut: string; q
       </span>
       {page < pages && (
         <Link href={href(view, { ...params, page: page + 1 })} className={link}>
-          Suivante →
+          Suivante
         </Link>
       )}
     </nav>
