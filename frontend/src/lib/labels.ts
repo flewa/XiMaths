@@ -34,6 +34,15 @@ export const SOLUTION_STATUS_LABELS: Record<SolutionStatus, string> = {
   hidden: "Masquée",
 };
 
+/** Ce que veut dire chaque cran de difficulté, de 1 à 5. */
+export const DIFFICULTIES = [
+  { value: 1, label: "Application directe du cours" },
+  { value: 2, label: "Exercice classique" },
+  { value: 3, label: "Demande une idée" },
+  { value: 4, label: "Difficile" },
+  { value: 5, label: "Très difficile" },
+];
+
 /** Les familles de niveaux, dans l'ordre des menus (champ `track` d'un niveau). */
 export const LEVEL_TRACKS = [
   { track: "universite", label: "Université" },

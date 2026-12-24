@@ -5,6 +5,7 @@ import { useDeferredValue, useEffect, useState } from "react";
 
 import type { Level, SimilarExercise, Topic } from "@/lib/api";
 import { apiPost, apiPut } from "@/lib/client-api";
+import { DIFFICULTIES } from "@/lib/labels";
 
 import { DuplicateScreen, SimilarPanel, type PublishChoice } from "./Duplicates";
 import { Field, FormMessage, SubmitButton, inputClass } from "./Form";
@@ -12,14 +13,6 @@ import { MathEditor } from "./MathEditor";
 import { MathMarkdown } from "./MathMarkdown";
 import { MathText } from "./MathText";
 import { LevelOptions } from "./LevelOptions";
-
-const DIFFICULTIES = [
-  { value: 1, label: "1 · Application directe du cours" },
-  { value: 2, label: "2 · Exercice classique" },
-  { value: 3, label: "3 · Demande une idée" },
-  { value: 4, label: "4 · Difficile" },
-  { value: 5, label: "5 · Très difficile" },
-];
 
 const SOURCES = [
   { value: "personnel", label: "Création personnelle" },
@@ -206,7 +199,7 @@ export function ExerciseForm({
             <select id="difficulty" name="difficulty" defaultValue={2} className={inputClass}>
               {DIFFICULTIES.map((difficulty) => (
                 <option key={difficulty.value} value={difficulty.value}>
-                  {difficulty.label}
+                  {difficulty.value} · {difficulty.label}
                 </option>
               ))}
             </select>

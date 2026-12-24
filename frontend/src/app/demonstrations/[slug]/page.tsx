@@ -6,6 +6,7 @@ import { CourseNoteReview } from "@/components/CourseNotes";
 import { ExerciseShare } from "@/components/ExerciseShare";
 import { ApiUnavailable, logApiError } from "@/components/ExerciseMeta";
 import { JsonLd, breadcrumb } from "@/components/JsonLd";
+import { PageFigure } from "@/components/MathFigure";
 import { MathMarkdown } from "@/components/MathMarkdown";
 import { SideColumn } from "@/components/SideColumn";
 import { Outline } from "@/components/Outline";
@@ -25,6 +26,7 @@ import {
   outline,
 } from "@/lib/course-notes";
 import { englishVersionOf } from "@/lib/english-notes";
+import { figureChapter } from "@/lib/figures";
 import { chapterPath } from "@/lib/seo-pages";
 import { SHARE_IMAGE, SITE_URL } from "@/lib/site";
 
@@ -72,12 +74,12 @@ export default async function DemonstrationPage({ params }: Props) {
     // La fiche du même chapitre, pour revoir le cours autour du théorème.
     const notes = proof.topic ? await fetchCourseNotes(proof.topic) : [];
     const exercises = topics.find((topic) => topic.slug === proof.topic)?.exercises ?? 0;
-    data = { proof, proofs, me, notes, exercises };
+    data = { proof, proofs, me, topics, notes, exercises };
   } catch (error) {
     logApiError(error);
     return <ApiUnavailable />;
   }
-  const { proof, proofs, me, notes, exercises } = data;
+  const { proof, proofs, me, topics, notes, exercises } = data;
   // Un visiteur voit l'invitation à s'entraîner ; un membre, le simple lien.
   const invite = !me && exercises > 0;
   const { previous, next } = neighbours(proofs, proof.slug);
@@ -86,6 +88,7 @@ export default async function DemonstrationPage({ params }: Props) {
 
   return (
     <article className="print-sheet">
+      <PageFigure name={figureChapter(topics, proof.topic ? [proof.topic] : [])} />
       <p className="print-only text-sm text-mute">XiMaths · Démonstrations</p>
       {proof.published && (
         <JsonLd

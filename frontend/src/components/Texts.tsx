@@ -34,31 +34,42 @@ export type TextRow = {
   action?: React.ReactNode;
 };
 
-/** Une table des matières : titres en grand à gauche, chapitre et précision en colonnes. */
+/** Une table des matières : titres en grand à gauche, chapitre et précision en colonnes. Avec une
+ * action (le PDF d'une fiche), les deux tiennent sur une ligne à toutes les largeurs. */
 export function TextList({ rows, ordered = false }: { rows: TextRow[]; ordered?: boolean }) {
   const List = ordered ? "ol" : "ul";
+  const title = (row: TextRow) => (
+    <Link
+      href={row.href}
+      className="font-titre block text-[1.32rem] leading-snug after:absolute after:inset-0 group-hover:!text-accent-text"
+    >
+      {row.title}
+      {row.draft && <span className="ml-2 font-sans text-sm font-semibold text-accent-text">Brouillon</span>}
+    </Link>
+  );
   return (
     <div className="@container mt-4">
       <List className="divide-y divide-hairline border-y border-hairline">
-        {rows.map((row) => (
-          <li
-            key={row.key}
-            className={`group relative py-4 @3xl:grid @3xl:items-baseline @3xl:gap-x-6 ${
-              row.action ? "@3xl:grid-cols-[minmax(0,1fr)_16rem_auto]" : "@3xl:grid-cols-[minmax(0,1fr)_15rem_11rem]"
-            }`}
-          >
-            <Link
-              href={row.href}
-              className="font-titre block text-[1.45rem] leading-snug after:absolute after:inset-0 group-hover:!text-accent-text"
+        {rows.map((row) =>
+          row.action ? (
+            <li key={row.key} className="group relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 py-3.5">
+              <div>
+                {title(row)}
+                <span className="text-sm text-mute">{row.detail}</span>
+              </div>
+              <span className="relative z-10">{row.action}</span>
+            </li>
+          ) : (
+            <li
+              key={row.key}
+              className="group relative py-3.5 @2xl:grid @2xl:grid-cols-[minmax(0,1fr)_12rem_9.5rem] @2xl:items-baseline @2xl:gap-x-6"
             >
-              {row.title}
-              {row.draft && <span className="ml-2 font-sans text-sm font-semibold text-accent-text">Brouillon</span>}
-            </Link>
-            <span className="text-sm text-body @3xl:text-base">{row.detail}</span>
-            {row.note && <span className="text-sm text-body @max-3xl:ml-3">{row.note}</span>}
-            {row.action && <span className="relative z-10 @max-3xl:mt-2 @max-3xl:block">{row.action}</span>}
-          </li>
-        ))}
+              {title(row)}
+              <span className="text-sm text-body">{row.detail}</span>
+              {row.note && <span className="text-sm text-mute @max-2xl:ml-3">{row.note}</span>}
+            </li>
+          ),
+        )}
       </List>
     </div>
   );

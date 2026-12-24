@@ -16,6 +16,7 @@ import { ExerciseShare, ReadBeacon } from "@/components/ExerciseShare";
 import { ApiUnavailable, Difficulty, License, logApiError } from "@/components/ExerciseMeta";
 import { ExerciseList } from "@/components/ExerciseList";
 import { primaryButtonClass, secondaryButtonClass } from "@/components/Form";
+import { HideWhileVisible } from "@/components/HideWhileVisible";
 import { Icon } from "@/components/Icon";
 import { JsonLd, breadcrumb } from "@/components/JsonLd";
 import { SideColumn } from "@/components/SideColumn";
@@ -225,7 +226,7 @@ export default async function ExercisePage({ params }: Props) {
       {/* Pour qui, combien c'est dur, de qui, et l'action de la page : à côté de l'énoncé, en vue
           pendant toute la lecture. Sur téléphone, en une ligne sous le titre, pour que l'énoncé
           commence dans le premier écran. */}
-      <SideColumn label="À propos de l'exercice" className="mt-5 [--haut:4rem]">
+      <SideColumn label="À propos de l'exercice" className="mt-5">
         <div className="xl:panneau xl:!p-7">
           <dl className="flex flex-wrap items-center gap-x-4 gap-y-1 xl:block xl:space-y-5">
             <div>
@@ -261,8 +262,9 @@ export default async function ExercisePage({ params }: Props) {
                 </dd>
               </div>
             )}
+            {/* Sur petit écran, l'auteur est présenté plus bas. */}
             {exercise.author && (
-              <div>
+              <div className="max-xl:hidden">
                 <dt className={fact}>Proposé par</dt>
                 <dd>
                   <Link
@@ -276,12 +278,14 @@ export default async function ExercisePage({ params }: Props) {
               </div>
             )}
           </dl>
-          <p className="mt-5 xl:mt-8">
-            <a href="#ta-solution" className={`${pending ? secondaryButtonClass : primaryButtonClass} xl:w-full`}>
-              {!pending && <Icon name="camera" size={20} />}
-              {pending ? "Copie en relecture" : "Envoyer ma copie"}
-            </a>
-          </p>
+          <HideWhileVisible target="ta-solution">
+            <p className="mt-5 xl:mt-8">
+              <a href="#ta-solution" className={`${pending ? secondaryButtonClass : primaryButtonClass} xl:w-full`}>
+                {!pending && <Icon name="camera" size={20} />}
+                {pending ? "Copie en relecture" : "Envoyer ma copie"}
+              </a>
+            </p>
+          </HideWhileVisible>
         </div>
       </SideColumn>
 
@@ -335,8 +339,8 @@ export default async function ExercisePage({ params }: Props) {
         </section>
       )}
 
-      <section aria-labelledby="ta-solution" className={section}>
-        <h2 id="ta-solution" className={`${sectionTitle} scroll-mt-20`}>
+      <section id="ta-solution" aria-labelledby="ta-solution-titre" className={`${section} scroll-mt-20`}>
+        <h2 id="ta-solution-titre" className={sectionTitle}>
           Ta solution
         </h2>
         <ExerciseStatsLine stats={exercise.stats} />
@@ -445,8 +449,8 @@ function SignupInvite({ exerciseId }: { exerciseId: number }) {
   return (
     <div className="panneau mt-6">
       <p className="max-w-[52ch] text-lg text-ink">
-        Écris ta solution à la main et envoie une photo : trois étudiants la relisent et te disent ce qui
-        est juste.
+        Cherche sur papier, prends ta copie en photo : trois étudiants la relisent et te disent ce qui est
+        juste, et où ça bloque.
       </p>
       <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
         <Link href={`/inscription?suivant=${back}`} className={primaryButtonClass}>
@@ -493,13 +497,15 @@ function AuthorCard({ author }: { author: MemberRef }) {
 
 /** Les solutions restent privées : seuls ces trois nombres sont publics. */
 function ExerciseStatsLine({ stats }: { stats: ExerciseStats }) {
-  if (stats.readers === 0) return null;
-  // Personne n'a encore tenté : une phrase, plutôt que deux tuiles à zéro qui découragent.
+  // Personne n'a encore tenté : une invitation, plutôt que deux nombres à zéro.
   if (stats.senders === 0) {
     return (
-      <p className="text-body">
-        Lu par {stats.readers} {stats.readers > 1 ? "personnes" : "personne"}, aucune copie envoyée pour
-        l&apos;instant : la première validée rapporte le badge Pionnier.
+      <p className="flex max-w-[46ch] items-center gap-5 text-lg text-body">
+        <BadgeMedal slug="pionnier" size={64} />
+        <span>
+          <strong className="font-semibold text-ink-deep">Sois la première personne à le résoudre.</strong> La première
+          copie validée rapporte le badge Pionnier.
+        </span>
       </p>
     );
   }

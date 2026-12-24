@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 
 import { JsonLd, breadcrumb } from "@/components/JsonLd";
 import { MathMarkdown } from "@/components/MathMarkdown";
+import { PageFigure } from "@/components/MathFigure";
 import { primaryButtonClass } from "@/components/Form";
 import { SideColumn } from "@/components/SideColumn";
 import { Trail } from "@/components/Texts";
@@ -48,6 +49,7 @@ export default async function EnglishNotePage({ params }: Props) {
 
   return (
     <article lang="en" className="print-sheet">
+      <PageFigure name="accueil" />
       <JsonLd
         data={[
           breadcrumb([

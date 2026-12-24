@@ -6,6 +6,7 @@ import { ChipRow, chipLinkClass } from "@/components/ChipRow";
 import { ApiUnavailable, logApiError } from "@/components/ExerciseMeta";
 import { PagedExerciseList, shownCount } from "@/components/ExerciseList";
 import { JsonLd, breadcrumb } from "@/components/JsonLd";
+import { PageFigure } from "@/components/MathFigure";
 import { SideColumn } from "@/components/SideColumn";
 import { Trail } from "@/components/Texts";
 import {
@@ -20,6 +21,7 @@ import {
   fetchTopics,
 } from "@/lib/api";
 import { articlePath, courseNotePath, demonstrationPath, newestFirst } from "@/lib/course-notes";
+import { figureChapter } from "@/lib/figures";
 import { plural } from "@/lib/labels";
 import { chapterPath, levelPath, notionsOf, ofChapter, topicIntro } from "@/lib/seo-pages";
 
@@ -115,6 +117,7 @@ export default async function ChapterPage({ params, searchParams }: Props) {
 
   return (
     <div className="page-wide">
+      <PageFigure name={figureChapter(topics, [topic.slug])} />
       <JsonLd data={breadcrumb(trail)} />
       <Trail
         items={[

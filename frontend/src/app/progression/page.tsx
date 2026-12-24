@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 
 import { BadgeMedal } from "@/components/BadgeMedal";
 import { ApiUnavailable, logApiError } from "@/components/ExerciseMeta";
-import { WeekSquares } from "@/components/HomeHero";
+import { WeekDays } from "@/components/MemberHome";
 import { Icon } from "@/components/Icon";
 import { MathText } from "@/components/MathText";
 import { ProgressBar } from "@/components/ProgressBar";
@@ -383,7 +383,7 @@ function Regularity({ progress }: { progress: Progress }) {
         Régularité
       </h2>
       <p className="mt-1 text-xs text-mute">{weekRange(progress.days[0].date, progress.days[6].date)}</p>
-      <WeekSquares days={progress.days} />
+      <WeekDays days={progress.days} />
       <p className="mt-3 text-sm text-ink">
         {progress.achieved
           ? `Objectif de la semaine atteint : ${progress.active_days} jours actifs.`

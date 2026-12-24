@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import type { DailyChallenge, Skill } from "./api";
-import type { CourseNoteSummary } from "./api";
-import { dayLabel, homeHref, homeView, nextSkill, suggestedNotes, todayChallenge } from "./home";
+import type { CourseNoteSummary, DailyChallenge, ExerciseSummary, Skill } from "./api";
+import { dayLabel, firstExercise, homeHref, homeView, nextSkill, suggestedNotes, todayChallenge } from "./home";
 
 const skill = (topic: string, solved: number, mastery: number, next = true): Skill => ({
   topic,
@@ -23,6 +22,26 @@ describe("nextSkill", () => {
   it("skips chapters with nothing to suggest", () => {
     expect(nextSkill([skill("analyse", 5, 3, false), skill("algebre", 0, 0)])?.topic).toBe("algebre");
     expect(nextSkill([skill("analyse", 5, 3, false)])).toBeNull();
+  });
+});
+
+describe("firstExercise", () => {
+  const exercise = (id: number, difficulty: number, submitted_solutions: number, primary_level = "MPSI") =>
+    ({ id, difficulty, submitted_solutions, primary_level }) as ExerciseSummary;
+
+  it("prend le plus facile, puis celui que personne n'a résolu, puis celui de ce niveau", () => {
+    const list = [exercise(1, 2, 0), exercise(2, 1, 3), exercise(3, 1, 0, "L1"), exercise(4, 1, 0)];
+    expect(firstExercise(list, "MPSI", 0)?.id).toBe(4);
+    expect(firstExercise(list.slice(0, 3), "MPSI", 0)?.id).toBe(3);
+    expect(firstExercise(list.slice(0, 2), "MPSI", 0)?.id).toBe(2);
+    expect(firstExercise([], "MPSI", 0)).toBeNull();
+  });
+
+  it("répartit les membres, sans changer d'un jour à l'autre", () => {
+    const list = [exercise(8, 1, 0), exercise(5, 1, 0)];
+    expect(firstExercise(list, null, 10)?.id).toBe(5);
+    expect(firstExercise(list, null, 11)?.id).toBe(8);
+    expect(firstExercise([...list].reverse(), null, 11)?.id).toBe(8);
   });
 });
 

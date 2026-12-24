@@ -11,6 +11,7 @@ import { chapterPath, levelPath } from "@/lib/seo-pages";
 import { LogoutButton } from "./AccountControls";
 import { Avatar } from "./Avatar";
 import { Icon, type IconName } from "./Icon";
+import { PopMenu } from "./PopMenu";
 
 /** Ce que la navigation montre du membre connecté. */
 export type NavAccount = {
@@ -253,7 +254,7 @@ function AccountFooter({ account }: { account: NavAccount }) {
   const link = "flex min-h-9 items-center rounded-md px-3 text-body hover:bg-hover hover:text-ink-deep";
   const waiting = account.pendingQuestions;
   return (
-    <details key={pathname} className="plain relative">
+    <PopMenu key={pathname} className="plain relative">
       <summary className={`${row} min-h-11 text-ink-deep hover:bg-hover`}>
         <span className="relative">
           <Avatar avatar={account.avatar} size={30} />
@@ -300,7 +301,7 @@ function AccountFooter({ account }: { account: NavAccount }) {
           <LogoutButton className={`${link} w-full text-left`} />
         </div>
       </div>
-    </details>
+    </PopMenu>
   );
 }
 
@@ -314,6 +315,10 @@ export function Brand({ className = "" }: { className?: string }) {
     </Link>
   );
 }
+
+// Pages dont le visiteur a déjà le geste principal sous les yeux : envoyer sa copie, relever le
+// défi, entrer son mot de passe.
+const HAS_OWN_ACTION = /^\/(exercices\/\d+|defi|connexion|inscription|mot-de-passe)/;
 
 /** Contenu de la barre latérale, sur ordinateur comme dans le tiroir du téléphone. */
 export function SidebarContent({
@@ -332,12 +337,12 @@ export function SidebarContent({
   return (
     <div className="flex min-h-full flex-col px-3 pt-6 text-[0.97rem]">
       <Brand className="self-start px-2.5" />
-      {/* Pour un membre, publier est une action parmi d'autres : le corail est gardé pour le
-        geste principal de chaque page (envoyer sa copie, rendre sa relecture). */}
+      {/* Un seul bouton corail à l'écran, le geste principal de la page : ici seulement pour un
+        visiteur, là où la page n'a pas déjà le sien. */}
       <Link
         href={account ? "/exercices/nouveau" : "/inscription"}
         className={`mb-5 mt-6 flex min-h-11 items-center justify-center gap-2 rounded-lg font-semibold ${
-          account
+          account || HAS_OWN_ACTION.test(pathname)
             ? "border border-hairline-strong text-ink-deep hover:bg-hover"
             : "bg-accent text-accent-ink hover:bg-accent-hover"
         }`}
