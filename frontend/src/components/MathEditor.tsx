@@ -115,7 +115,7 @@ export function MathEditor({
   }
 
   return (
-    <div className="rounded-sm border border-hairline bg-surface-soft transition-colors focus-within:border-ink focus-within:bg-canvas">
+    <div className="rounded-sm border border-hairline bg-surface-soft transition-colors focus-within:border-hairline-strong focus-within:bg-canvas">
       <div role="group" aria-label="Symboles LaTeX" className="flex flex-wrap gap-0.5 border-b border-hairline p-1">
         {SNIPPETS.map((snippet) => (
           <button

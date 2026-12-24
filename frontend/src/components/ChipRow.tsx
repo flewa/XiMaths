@@ -1,15 +1,18 @@
 import { Icon } from "./Icon";
 
-// Au-delà, une rangée d'étiquettes repousse la liste d'exercices de plusieurs écrans sur téléphone.
+// Au-delà, une liste de liens repousse les exercices de plusieurs écrans sur téléphone.
 const PHONE_LIMIT = 8;
+// Au-delà, la liste se lit mieux en colonnes qu'en ligne.
+const INLINE_LIMIT = 6;
 
-/** Une rangée d'étiquettes-liens précédée de son libellé (« Par notion : »). Sur téléphone, une
- * rangée longue se replie derrière un bouton qui donne leur nombre ; sur grand écran, elle reste
- * ouverte. Les deux versions coexistent dans la page, une seule est affichée. */
+/** Des liens précédés de leur libellé (« Par notion »). Peu nombreux, ils se suivent sur une
+ * ligne ; nombreux, ils se rangent en colonnes, comme un index. Sur téléphone, une liste longue
+ * se replie derrière un bouton qui donne leur nombre. Les deux versions coexistent dans la
+ * page, une seule est affichée. */
 export function ChipRow({
   label,
   count,
-  className = "mt-4",
+  className = "mt-5",
   children,
 }: {
   label: string;
@@ -18,27 +21,38 @@ export function ChipRow({
   children: React.ReactNode;
 }) {
   if (count === 0) return null;
-  const row = (
-    <p className="flex flex-wrap items-center gap-2 text-sm">
-      <span className="mr-1 text-mute">{label} :</span>
+  const links = (
+    <div
+      className={
+        count > INLINE_LIMIT
+          ? "gap-x-8 sm:columns-2 lg:columns-3 [&>*]:flex [&>*]:break-inside-avoid"
+          : "flex flex-wrap gap-x-6"
+      }
+    >
       {children}
-    </p>
+    </div>
+  );
+  const row = (
+    <>
+      <p className="font-semibold text-ink-deep">{label}</p>
+      <div className="mt-0.5">{links}</div>
+    </>
   );
   if (count <= PHONE_LIMIT) return <div className={className}>{row}</div>;
   return (
     <div className={className}>
       <div className="max-sm:hidden">{row}</div>
       <details className="plain group sm:hidden">
-        <summary className="inline-flex min-h-10 cursor-pointer list-none items-center gap-1.5 rounded-full border border-hairline px-3.5 text-sm text-body [&::-webkit-details-marker]:hidden">
+        <summary className="flex min-h-11 items-center gap-2 font-semibold text-accent-text">
           {label} ({count})
-          <Icon name="chevron" size={14} className="transition-transform group-open:rotate-180" />
+          <Icon name="chevron" size={18} className="transition-transform group-open:rotate-180" />
         </summary>
-        <p className="mt-3 flex flex-wrap gap-2 text-sm">{children}</p>
+        {links}
       </details>
     </div>
   );
 }
 
-/** Classe d'une étiquette-lien de ces rangées. */
+/** Classe d'un lien de ces listes. */
 export const chipLinkClass =
-  "inline-flex min-h-8 items-center rounded-full bg-surface-card px-3 text-ink hover:bg-surface-dark-elevated";
+  "inline-flex min-h-9 items-center gap-1 leading-snug text-accent-text decoration-[1.5px] underline-offset-[3px] hover:underline";

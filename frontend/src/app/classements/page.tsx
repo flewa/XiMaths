@@ -166,7 +166,7 @@ export default async function RankingsPage({ searchParams }: { searchParams: Pro
 
       {board.total === 0 ? (
         <div className="mt-6 rounded-2xl border border-dashed border-hairline-strong px-6 py-10 text-center">
-          <p className="font-serif text-xl text-ink-deep">Le podium est libre.</p>
+          <p className="font-titre text-xl text-ink-deep">Le podium est libre.</p>
           <p className="mt-2 text-body">
             {pastWeek
               ? "Personne n'a marqué de points ici cette semaine-là."
@@ -249,12 +249,12 @@ function MyPosition({ board, me }: { board: Leaderboard; me: Me | null }) {
     >
       <Avatar avatar={me.avatar} size={48} />
       <p className="min-w-0 flex-1">
-        <span className="font-serif text-[2rem] leading-none text-ink-deep">{ordinal(rank)}</span>
+        <span className="font-titre text-[2rem] leading-none text-ink-deep">{ordinal(rank)}</span>
         <span className="text-mute"> sur {board.total}</span>
         <span className="mt-1 block text-sm text-body">{gap}</span>
       </p>
       <p className="text-right">
-        <span className="block font-serif text-[2rem] leading-none text-ink-deep tabular-nums">{points}</span>
+        <span className="block font-titre text-[2rem] leading-none text-ink-deep tabular-nums">{points}</span>
         <span className="text-sm text-mute">{points > 1 ? "points" : "point"}</span>
       </p>
     </section>
@@ -308,7 +308,7 @@ function Podium({ entries }: { entries: LeaderboardEntry[] }) {
             {entry.is_me && <span className="text-mute"> (toi)</span>}
           </Link>
           <span className="mt-0.5 max-w-full truncate text-xs text-mute">{entry.declared_level ?? "sans niveau"}</span>
-          <span className="mt-2 font-serif text-2xl leading-none text-ink-deep tabular-nums sm:mt-3 sm:text-[2rem]">
+          <span className="mt-2 font-titre text-2xl leading-none text-ink-deep tabular-nums sm:mt-3 sm:text-[2rem]">
             {entry.points}
           </span>
           <span className="text-xs text-mute">points</span>
@@ -340,7 +340,7 @@ function Row({ entry, leader }: { entry: LeaderboardEntry; leader: number }) {
         </span>
       </span>
       <span className="w-24 shrink-0 text-right">
-        <span className="block font-serif text-lg leading-tight text-ink-deep tabular-nums">{entry.points}</span>
+        <span className="block font-titre text-lg leading-tight text-ink-deep tabular-nums">{entry.points}</span>
         <span aria-hidden="true" className="mt-1 block h-1 rounded-full bg-surface-card">
           <span className="block h-1 rounded-full bg-mute" style={{ width: `${share}%` }} />
         </span>

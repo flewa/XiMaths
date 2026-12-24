@@ -6,6 +6,8 @@ import { ChipRow, chipLinkClass } from "@/components/ChipRow";
 import { ApiUnavailable, logApiError } from "@/components/ExerciseMeta";
 import { PagedExerciseList, shownCount } from "@/components/ExerciseList";
 import { JsonLd, breadcrumb } from "@/components/JsonLd";
+import { SideColumn } from "@/components/SideColumn";
+import { Trail } from "@/components/Texts";
 import {
   type ExerciseSummary,
   type Level,
@@ -112,62 +114,34 @@ export default async function ChapterPage({ params, searchParams }: Props) {
   ];
 
   return (
-    <>
+    <div className="page-wide">
       <JsonLd data={breadcrumb(trail)} />
-      <nav aria-label="Fil d'Ariane" className="text-sm text-mute">
-        <Link href="/exercices" className="hover:text-ink">
-          Exercices
-        </Link>
-        {parent && (
-          <>
-            {" "}
-            /{" "}
-            <Link href={chapterPath(parent.slug)} className="hover:text-ink">
-              {parent.name}
-            </Link>
-          </>
-        )}{" "}
-        / {topic.name}
-      </nav>
-      <h1 className="mt-3">Exercices {ofChapter(topic.name)}</h1>
-      <p className="mt-4 max-w-[65ch] text-lg text-body">{topicIntro(topic.slug)}</p>
+      <Trail
+        items={[
+          { href: "/exercices", label: "Exercices" },
+          ...(parent ? [{ href: chapterPath(parent.slug), label: parent.name }] : []),
+        ]}
+      />
+      <h1>Exercices {ofChapter(topic.name)}</h1>
+      <p className="mt-5 max-w-[58ch] text-lg text-body">{topicIntro(topic.slug)}</p>
 
       {/* Un chapitre s'ouvre sur ses notions, comme un sommaire ; une notion garde ses
           voisines pour après la liste, qui est ce qu'on vient chercher. */}
       {!parent && <TopicChips label="Par notion" className="mt-6" topics={notionsOf(topics, topic.slug)} />}
 
-      <ChipRow label="Rappels de cours" count={courseNotes.length}>
-        {courseNotes.map((note) => (
-          <Link key={note.slug} href={courseNotePath(note.slug)} className={chipLinkClass}>
-            {note.title} <span className="ml-1 text-mute">{note.published ? note.programs : "brouillon"}</span>
-          </Link>
-        ))}
-      </ChipRow>
-      <ChipRow label="Démonstrations" count={proofs.length}>
-        {proofs.map((proof) => (
-          <Link key={proof.slug} href={demonstrationPath(proof.slug)} className={chipLinkClass}>
-            {proof.title}
-            {!proof.published && <span className="ml-1 text-mute">brouillon</span>}
-          </Link>
-        ))}
-      </ChipRow>
-      <ChipRow label="Articles" count={articles.length}>
-        {articles.map((article) => (
-          <Link key={article.slug} href={articlePath(article.slug)} className={chipLinkClass}>
-            {article.title}
-            {!article.published && <span className="ml-1 text-mute">brouillon</span>}
-          </Link>
-        ))}
-      </ChipRow>
-      <ChipRow label="Par niveau" count={reached.length}>
-        {reached.map((level) => (
-          <Link key={level.code} href={levelPath(level.code)} title={level.name} className={chipLinkClass}>
-            {level.code}
-          </Link>
-        ))}
-      </ChipRow>
+      {reached.length > 0 && (
+        <SideColumn label="Par niveau" className="max-xl:mt-5">
+          <ChipRow label="Par niveau" count={Math.min(reached.length, 6)} className="xl:text-sm">
+            {reached.map((level) => (
+              <Link key={level.code} href={levelPath(level.code)} title={level.name} className={chipLinkClass}>
+                {level.code}
+              </Link>
+            ))}
+          </ChipRow>
+        </SideColumn>
+      )}
 
-      <section aria-labelledby="liste" className="mt-10">
+      <section aria-labelledby="liste" className="mt-12">
         <h2 id="liste" className="mb-4">
           {plural(exercises.length, "exercice")}
         </h2>
@@ -184,13 +158,42 @@ export default async function ChapterPage({ params, searchParams }: Props) {
         )}
       </section>
 
+      {courseNotes.length + proofs.length + articles.length > 0 && (
+        <section aria-labelledby="reviser" className="mt-16">
+          <h2 id="reviser">Revoir le cours</h2>
+          <ChipRow label="Rappels de cours" count={courseNotes.length}>
+            {courseNotes.map((note) => (
+              <Link key={note.slug} href={courseNotePath(note.slug)} className={chipLinkClass}>
+                {note.title} <span className="ml-1 text-mute">{note.published ? note.programs : "brouillon"}</span>
+              </Link>
+            ))}
+          </ChipRow>
+          <ChipRow label="Démonstrations" count={proofs.length}>
+            {proofs.map((proof) => (
+              <Link key={proof.slug} href={demonstrationPath(proof.slug)} className={chipLinkClass}>
+                {proof.title}
+                {!proof.published && <span className="ml-1 text-mute">brouillon</span>}
+              </Link>
+            ))}
+          </ChipRow>
+          <ChipRow label="Articles" count={articles.length}>
+            {articles.map((article) => (
+              <Link key={article.slug} href={articlePath(article.slug)} className={chipLinkClass}>
+                {article.title}
+                {!article.published && <span className="ml-1 text-mute">brouillon</span>}
+              </Link>
+            ))}
+          </ChipRow>
+        </section>
+      )}
+
       {parent && (
         <TopicChips
           label={`Autres notions ${ofChapter(parent.name)}`}
-          className="mt-10"
+          className="mt-16"
           topics={notionsOf(topics, parent.slug).filter((notion) => notion.slug !== topic.slug)}
         />
       )}
-    </>
+    </div>
   );
 }

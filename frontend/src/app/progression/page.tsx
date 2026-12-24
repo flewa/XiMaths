@@ -75,7 +75,7 @@ function Summary({ progress }: { progress: Progress }) {
           className={`flex flex-col-reverse rounded-2xl px-4 py-3 ${tile.alert ? "bg-accent-soft" : "bg-surface-soft"}`}
         >
           <dt className={`text-sm ${tile.alert ? "text-accent-text" : "text-mute"}`}>{tile.label}</dt>
-          <dd className="font-serif text-[2rem] leading-tight text-ink-deep tabular-nums">{tile.value}</dd>
+          <dd className="font-titre text-[2rem] leading-tight text-ink-deep tabular-nums">{tile.value}</dd>
         </div>
       ))}
     </dl>

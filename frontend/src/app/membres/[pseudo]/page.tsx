@@ -110,7 +110,7 @@ export default async function MemberPage({ params }: Props) {
                 <li key={badge.slug} className="flex items-center gap-4 rounded-2xl border border-hairline bg-surface-soft p-4">
                   <BadgeMedal slug={badge.slug} size={64} />
                   <span className="min-w-0">
-                    <span className="block font-serif text-lg text-ink-deep">{badge.name}</span>
+                    <span className="block font-titre text-lg text-ink-deep">{badge.name}</span>
                     <span className="block text-xs text-mute">le {dateFormat.format(new Date(badge.awarded_at))}</span>
                   </span>
                 </li>
@@ -132,7 +132,7 @@ export default async function MemberPage({ params }: Props) {
         {stats(member).map((stat) => (
           <div key={stat.label} className="flex flex-col-reverse rounded-2xl bg-surface-soft px-4 py-3">
             <dt className="text-sm text-mute">{stat.label}</dt>
-            <dd className="font-serif text-[2rem] leading-tight text-ink-deep tabular-nums">{stat.value}</dd>
+            <dd className="font-titre text-[2rem] leading-tight text-ink-deep tabular-nums">{stat.value}</dd>
           </div>
         ))}
       </dl>

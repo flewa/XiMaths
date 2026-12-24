@@ -5,6 +5,8 @@ import { notFound } from "next/navigation";
 import { JsonLd, breadcrumb } from "@/components/JsonLd";
 import { MathMarkdown } from "@/components/MathMarkdown";
 import { primaryButtonClass } from "@/components/Form";
+import { SideColumn } from "@/components/SideColumn";
+import { Trail } from "@/components/Texts";
 import { englishNote, englishNotes, englishPath, frenchPathOf, languages } from "@/lib/english-notes";
 import { SITE_URL } from "@/lib/site";
 
@@ -67,29 +69,26 @@ export default async function EnglishNotePage({ params }: Props) {
           },
         ]}
       />
-      <nav aria-label="Breadcrumb" className="text-sm text-mute">
-        <Link href="/en" className="hover:text-ink">
-          XiMaths in English
-        </Link>{" "}
-        / {section}
-      </nav>
-      <h1 className="mt-3">{note.title}</h1>
-      <p className="mt-3 text-mute">{note.levels}</p>
-      <p className="print-hidden mt-3 text-sm">
-        <Link href={frenchPathOf(note)} lang="fr" hrefLang="fr" className="text-body underline underline-offset-4 hover:text-ink">
-          Version française
-        </Link>
-      </p>
+      <Trail label="Breadcrumb" items={[{ href: "/en", label: "XiMaths in English" }, { label: section }]} />
+      <h1>{note.title}</h1>
+      <p className="mt-4 text-lg text-body">{note.levels}</p>
+      <SideColumn label="Contents" className="print-hidden mt-6">
+        <p className="xl:text-sm">
+          <Link href={frenchPathOf(note)} lang="fr" hrefLang="fr" className="lien">
+            Version française
+          </Link>
+        </p>
+      </SideColumn>
 
-      <div className="course-note mt-8">
+      <div className="course-note mt-12">
         <MathMarkdown>{note.body}</MathMarkdown>
       </div>
 
-      <section aria-labelledby="practice" className="print-hidden mt-10 rounded-2xl border border-hairline bg-surface-soft px-5 py-5">
-        <h2 id="practice" className="text-lg font-semibold text-ink">
+      <section aria-labelledby="practice" className="panneau print-hidden mt-16">
+        <h2 id="practice">
           Practise with other students
         </h2>
-        <p className="mt-2 text-body">
+        <p className="mt-2 max-w-[56ch] text-body">
           XiMaths is a free community for university and prépa maths students. You solve exercises by hand, upload a
           photo of your work, and three other students review it. The exercises and the community are in French.
         </p>
@@ -97,7 +96,7 @@ export default async function EnglishNotePage({ params }: Props) {
           <Link href="/exercices" lang="fr" className={primaryButtonClass}>
             Browse the exercises
           </Link>
-          <Link href="/en" className="inline-flex min-h-8 items-center text-sm text-body underline underline-offset-4 hover:text-ink">
+          <Link href="/en" className="lien inline-flex min-h-10 items-center">
             More formula sheets and proofs
           </Link>
         </p>

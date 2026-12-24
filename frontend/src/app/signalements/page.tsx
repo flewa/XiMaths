@@ -85,7 +85,7 @@ export default async function MyReportsPage() {
           ].map((tile) => (
             <div key={tile.label} className="flex flex-col-reverse rounded-2xl bg-surface-soft px-4 py-3">
               <dt className="text-sm text-mute">{tile.label}</dt>
-              <dd className="font-serif text-[2rem] leading-tight text-ink-deep tabular-nums">{tile.value}</dd>
+              <dd className="font-titre text-[2rem] leading-tight text-ink-deep tabular-nums">{tile.value}</dd>
             </div>
           ))}
         </dl>

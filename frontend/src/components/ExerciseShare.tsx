@@ -2,10 +2,10 @@
 
 import { useEffect, useState } from "react";
 
+import { smallSecondaryButtonClass } from "./Form";
 import { Icon } from "./Icon";
 
-const pill =
-  "inline-flex min-h-8 items-center gap-1.5 rounded-full bg-surface-card px-3 py-1 text-sm text-body hover:bg-hover hover:text-ink";
+const pill = smallSecondaryButtonClass;
 
 /** Adresses de partage des réseaux : de simples liens, sans script ni traceur. */
 function targets(url: string, text: string, image: string) {
@@ -82,7 +82,7 @@ export function ExerciseShare({
           data-umami-event-via="appareil"
           className={pill}
         >
-          <Icon name="share" size={16} />
+          <Icon name="share" size={18} />
           Partager
         </button>
         {copyButton}
@@ -95,7 +95,7 @@ export function ExerciseShare({
   return (
     <details className="plain group">
       <summary className={`${pill} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
-        <Icon name="share" size={16} />
+        <Icon name="share" size={18} />
         Partager
         <Icon name="chevron" size={14} className="transition-transform group-open:rotate-180" />
       </summary>

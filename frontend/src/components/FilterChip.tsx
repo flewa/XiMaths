@@ -28,7 +28,7 @@ export function Tabs({
     <nav
       ref={strip}
       aria-label={label}
-      className={`flex gap-1 overflow-x-auto border-b border-hairline [scrollbar-width:none] max-md:[mask-image:linear-gradient(to_right,#000_88%,transparent)] ${className}`}
+      className={`flex gap-6 overflow-x-auto border-b border-hairline-strong [scrollbar-width:none] max-md:[mask-image:linear-gradient(to_right,#000_88%,transparent)] ${className}`}
     >
       {children}
     </nav>
@@ -52,8 +52,8 @@ export function FilterChip({
       href={href}
       title={title}
       aria-current={active ? "page" : undefined}
-      className={`-mb-px shrink-0 whitespace-nowrap border-b-2 px-2 py-1.5 text-sm leading-7 ${
-        active ? "border-ink-deep text-ink-deep" : "border-transparent text-mute hover:text-ink"
+      className={`-mb-px shrink-0 whitespace-nowrap border-b-3 py-2 text-base ${
+        active ? "border-accent font-semibold text-accent-text" : "border-transparent font-medium text-body hover:text-accent-text"
       }`}
     >
       {label}

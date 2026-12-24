@@ -102,6 +102,22 @@ export function splitWideFormulas() {
 
 // Ponctuation haute précédée d'une espace insécable (typographie française).
 const GLUED_PUNCTUATION = /^\u00a0[:;!?]/;
+// Virgule, point ou parenthèse collés à la formule.
+const CLOSING_PUNCTUATION = /^[,.;)]/;
+
+/** Les morceaux entre lesquels KaTeX laisse la ligne se couper. */
+function breakableParts(node: Element): number {
+  const className = node.properties?.className;
+  if (Array.isArray(className) && className.includes("katex-base")) return 1;
+  return node.children.reduce((sum, child) => sum + (child.type === "element" ? breakableParts(child) : 0), 0);
+}
+
+/** Combien de caractères du texte qui suit restent avec la formule. Une formule longue garde le
+ * droit de se couper : on ne lui attache pas la ponctuation simple. */
+function gluedLength(formula: Element, text: string): number {
+  if (GLUED_PUNCTUATION.test(text)) return 2;
+  return CLOSING_PUNCTUATION.test(text) && breakableParts(formula) === 1 ? 1 : 0;
+}
 
 function isFormula(node: RootContent | ElementContent | undefined): node is Element {
   const className = node?.type === "element" ? node.properties?.className : undefined;
@@ -117,14 +133,15 @@ export function keepPunctuationWithMath() {
       const child = children[index];
       if (child.type === "element") glue(child);
       const next = children[index + 1];
-      if (isFormula(child) && next?.type === "text" && GLUED_PUNCTUATION.test(next.value)) {
+      const glued = isFormula(child) && next?.type === "text" ? gluedLength(child, next.value) : 0;
+      if (glued > 0 && isFormula(child) && next?.type === "text") {
         const wrapper: Element = {
           type: "element",
           tagName: "span",
           properties: { className: ["math-glue"] },
-          children: [child, { type: "text", value: next.value.slice(0, 2) }],
+          children: [child, { type: "text", value: next.value.slice(0, glued) }],
         };
-        const rest = next.value.slice(2);
+        const rest = next.value.slice(glued);
         children.splice(index, 2, wrapper, ...(rest ? [{ type: "text" as const, value: rest }] : []));
       }
     }

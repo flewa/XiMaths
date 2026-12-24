@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { chipLinkClass } from "@/components/ChipRow";
 import { ApiUnavailable, logApiError } from "@/components/ExerciseMeta";
 import { JsonLd, breadcrumb } from "@/components/JsonLd";
 import { fetchTopics } from "@/lib/api";
@@ -31,7 +32,7 @@ export default async function ChaptersPage() {
   const chapters = topics.filter((topic) => topic.parent === null);
 
   return (
-    <>
+    <div className="page-wide">
       <JsonLd
         data={breadcrumb([
           ["Accueil", "/"],
@@ -39,42 +40,47 @@ export default async function ChaptersPage() {
         ])}
       />
       <h1>Exercices par chapitre</h1>
-      <p className="mt-4 max-w-[65ch] text-lg text-body">
+      <p className="mt-5 max-w-[58ch] text-lg text-body">
         Choisis un chapitre, ou directement une notion, pour voir ses exercices.
       </p>
       {chapters.length === 0 ? (
-        <p className="mt-8 text-mute">Aucun chapitre pour l&apos;instant.</p>
+        <p className="mt-10 text-body">Aucun chapitre pour l&apos;instant.</p>
       ) : (
-        <ul className="mt-8 divide-y divide-hairline border-y border-hairline">
+        <div className="mt-12 divide-y divide-hairline-strong border-t border-hairline-strong">
           {chapters.map((chapter) => {
             const notions = notionsOf(topics, chapter.slug);
             return (
-              <li key={chapter.slug} className="py-5">
-                <h2 className="text-xl">
-                  <Link href={chapterPath(chapter.slug)} className="hover:underline">
-                    {chapter.name}
-                  </Link>{" "}
-                  <span className="font-sans text-sm text-mute">{plural(chapter.exercises, "exercice")}</span>
-                </h2>
-                {topicIntro(chapter.slug) && <p className="mt-1 max-w-[65ch] text-sm text-body">{topicIntro(chapter.slug)}</p>}
-                {notions.length > 0 && (
-                  <p className="mt-3 flex flex-wrap gap-2 text-sm">
-                    {notions.map((notion) => (
-                      <Link
-                        key={notion.slug}
-                        href={chapterPath(notion.slug)}
-                        className="inline-flex min-h-8 items-center rounded-full bg-surface-card px-3 text-ink hover:bg-surface-dark-elevated"
-                      >
-                        {notion.name}&nbsp;<span className="text-mute">{notion.exercises}</span>
-                      </Link>
-                    ))}
-                  </p>
-                )}
-              </li>
+              <section key={chapter.slug} className="grid gap-x-10 gap-y-3 py-8 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
+                <div>
+                  <h2>
+                    <Link
+                      href={chapterPath(chapter.slug)}
+                      className="decoration-2 underline-offset-4 hover:text-accent-text hover:underline"
+                    >
+                      {chapter.name}
+                    </Link>
+                  </h2>
+                  <p className="mt-1 text-body">{plural(chapter.exercises, "exercice")}</p>
+                </div>
+                <div>
+                  {topicIntro(chapter.slug) && <p className="max-w-[60ch] text-body">{topicIntro(chapter.slug)}</p>}
+                  {notions.length > 0 && (
+                    <ul className="mt-3 gap-x-8 sm:columns-2 2xl:columns-3">
+                      {notions.map((notion) => (
+                        <li key={notion.slug} className="break-inside-avoid">
+                          <Link href={chapterPath(notion.slug)} className={chipLinkClass}>
+                            {notion.name} <span className="text-mute">{notion.exercises}</span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </section>
             );
           })}
-        </ul>
+        </div>
       )}
-    </>
+    </div>
   );
 }

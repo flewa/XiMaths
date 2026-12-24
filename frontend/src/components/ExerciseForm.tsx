@@ -176,7 +176,7 @@ export function ExerciseForm({
           />
         </Field>
         {title.includes("$") && (
-          <p aria-label="Aperçu du titre" className="-mt-3 font-serif text-xl text-ink-deep">
+          <p aria-label="Aperçu du titre" className="-mt-3 font-titre text-xl text-ink-deep">
             <MathText>{title}</MathText>
           </p>
         )}

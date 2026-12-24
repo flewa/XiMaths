@@ -144,7 +144,7 @@ export function ChallengeCard({ challenge, state = "a-faire" }: { challenge: Dai
         <span className={pill}>{challenge.minutes} minutes</span>
         <span className="sm:ml-auto">Ferme à minuit</span>
       </div>
-      <p className="mt-4 font-serif text-2xl leading-snug text-ink-deep">
+      <p className="mt-4 font-titre text-2xl leading-snug text-ink-deep">
         <MathText>{challenge.exercise_title}</MathText>
       </p>
       <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3">
@@ -173,7 +173,7 @@ export function WeekCard({ progress }: { progress: Progress }) {
         </Link>
       </div>
       <p className="mt-3.5 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-        <span className="font-serif text-[2rem] leading-none text-ink-deep">
+        <span className="font-titre text-[2rem] leading-none text-ink-deep">
           {progress.active_days}/{progress.goal_days}
         </span>
         <span className="text-sm text-body">{progress.active_days > 1 ? "jours actifs" : "jour actif"}</span>

@@ -145,7 +145,7 @@ function Figure({ value, label, note }: { value: number; label: string; note?: s
         {label}
         {note && <span className="block text-xs">{note}</span>}
       </dt>
-      <dd className="font-serif text-[2rem] leading-tight text-ink-deep tabular-nums">{value}</dd>
+      <dd className="font-titre text-[2rem] leading-tight text-ink-deep tabular-nums">{value}</dd>
     </div>
   );
 }
@@ -245,7 +245,7 @@ function Overview({ data, counts }: { data: PanelOverview; counts: { reports: nu
             <div key={serie.title} className="rounded-2xl bg-surface-soft px-4 py-3">
               <p className="flex items-baseline justify-between gap-2">
                 <span className="text-sm text-mute">{serie.title}</span>
-                <span className="font-serif text-xl text-ink-deep tabular-nums">
+                <span className="font-titre text-xl text-ink-deep tabular-nums">
                   {data.days.reduce((total, item) => total + serie.pick(item), 0)}
                 </span>
               </p>

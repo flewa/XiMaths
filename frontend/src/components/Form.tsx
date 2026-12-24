@@ -1,25 +1,25 @@
 import { Icon } from "./Icon";
 
-// Champs : fond légèrement relevé, filet discret, filet corail au focus.
 export const inputClass =
-  "w-full rounded-lg border border-hairline bg-surface-soft px-3 py-2 text-ink outline-none transition-colors placeholder:text-stone focus:border-accent";
+  "w-full rounded-lg border border-hairline-strong bg-surface-soft px-3.5 py-2.5 text-ink outline-none placeholder:text-mute focus:border-accent focus:ring-3 focus:ring-accent/20";
 
-// Trois tailles de bouton sur tout le site : petit (32 px), moyen (40 px, par défaut) et grand
-// (48 px, pour l'action unique d'un écran d'accueil).
-const button = "inline-flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-center";
-const small = "min-h-8 px-3 text-sm";
-const medium = "min-h-10 px-4 text-sm";
-const large = "min-h-12 px-6 text-base";
+// Trois tailles de bouton sur tout le site : petit, moyen (par défaut) et grand (l'action unique
+// d'un écran d'accueil). Plein et corail : ce que l'élève vient faire. Encadré : le reste.
+const button = "inline-flex items-center justify-center gap-2 rounded-lg text-center font-semibold leading-tight";
+const small = "min-h-9 px-3 py-1 text-sm";
+const medium = "min-h-11 px-5 py-2 text-base";
+const large = "min-h-13 px-7 py-2.5 text-lg";
 const primary =
-  "bg-accent font-semibold text-accent-ink hover:brightness-110 disabled:bg-surface-card disabled:text-ash disabled:hover:brightness-100";
-const secondary = "bg-surface-card font-medium text-ink hover:bg-surface-dark-elevated disabled:text-ash";
+  "bg-accent text-accent-ink hover:bg-accent-hover disabled:bg-surface-card disabled:text-mute disabled:hover:bg-surface-card";
+const secondary =
+  "border border-hairline-strong text-ink-deep hover:border-accent hover:text-accent-text disabled:border-hairline-strong disabled:text-mute";
 
 export const primaryButtonClass = `${button} ${medium} ${primary}`;
 export const largePrimaryButtonClass = `${button} ${large} ${primary}`;
 export const secondaryButtonClass = `${button} ${medium} ${secondary}`;
 export const smallSecondaryButtonClass = `${button} ${small} ${secondary}`;
-export const smallOutlineButtonClass = `${button} ${small} border border-hairline-strong font-medium text-ink hover:bg-hover`;
-export const dangerButtonClass = `${button} ${medium} bg-danger font-semibold text-white hover:brightness-110 disabled:bg-surface-card disabled:text-ash`;
+export const smallOutlineButtonClass = `${button} ${small} ${secondary}`;
+export const dangerButtonClass = `${button} ${medium} bg-danger text-white hover:brightness-90 disabled:bg-surface-card disabled:text-mute`;
 
 export function Field({
   label,
@@ -34,7 +34,7 @@ export function Field({
 }) {
   return (
     <div className="space-y-1.5">
-      <label htmlFor={htmlFor} className="block font-medium">
+      <label htmlFor={htmlFor} className="block font-semibold text-ink-deep">
         {label}
       </label>
       {children}
@@ -46,7 +46,7 @@ export function Field({
 export function FormMessage({ error, success }: { error?: string | null; success?: string | null }) {
   if (error) {
     return (
-      <p role="alert" className="flex gap-2 rounded-lg bg-danger/10 px-3 py-2 text-danger-text">
+      <p role="alert" className="flex gap-2 rounded-lg bg-accent-soft px-3 py-2 text-danger-text">
         <Icon name="alert" className="mt-0.5" />
         {error}
       </p>

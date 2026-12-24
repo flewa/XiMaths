@@ -270,7 +270,7 @@ export function TrainingRoom({ initial }: { initial: TrainingSession }) {
             aria-selected={panel === item.value}
             onClick={() => setPanel(item.value)}
             className={`-mb-px border-b-2 px-4 py-1 font-medium leading-8 ${
-              panel === item.value ? "border-ink text-ink" : "border-transparent text-mute"
+              panel === item.value ? "border-hairline-strong text-ink" : "border-transparent text-mute"
             }`}
           >
             {item.label}
@@ -279,7 +279,7 @@ export function TrainingRoom({ initial }: { initial: TrainingSession }) {
       </div>
 
       {session.status === "en_pause" ? (
-        <p className="mt-8 border-l-2 border-ink pl-3">[pause] L&apos;énoncé est masqué pendant la pause.</p>
+        <p className="mt-8 border-l-2 border-hairline-strong pl-3">[pause] L&apos;énoncé est masqué pendant la pause.</p>
       ) : (
         <section aria-label="Énoncé" className={`mt-6 ${panelClass("enonce")}`}>
           <h2>Énoncé</h2>

@@ -41,7 +41,7 @@ export default async function BadgesPage() {
               <BadgeMedal slug={badge.slug} size={64} locked={!badge.awarded_at} />
               <div className="min-w-0">
                 <p className="flex flex-wrap items-center gap-2">
-                  <span className="font-serif text-lg text-ink-deep">{badge.name}</span>
+                  <span className="font-titre text-lg text-ink-deep">{badge.name}</span>
                   {!badge.available && <Tag>bientôt</Tag>}
                 </p>
                 {meaning && <p className="text-xs italic text-mute">{meaning}</p>}

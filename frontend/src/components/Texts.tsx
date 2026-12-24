@@ -1,0 +1,117 @@
+import Link from "next/link";
+
+/** Fil d'Ariane au-dessus du titre : les pages parentes, en liens. La page elle-même n'y est
+ * pas répétée, son titre est juste dessous. */
+export function Trail({ label = "Fil d'Ariane", items }: { label?: string; items: { href?: string; label: string }[] }) {
+  return (
+    <nav aria-label={label} className="mb-3 flex flex-wrap gap-x-2 text-base text-mute">
+      {items.map((item, index) => (
+        <span key={item.label}>
+          {index > 0 && <span className="mr-2 text-stone">/</span>}
+          {item.href ? (
+            <Link href={item.href} className="hover:text-accent-text hover:underline">
+              {item.label}
+            </Link>
+          ) : (
+            item.label
+          )}
+        </span>
+      ))}
+    </nav>
+  );
+}
+
+export type TextRow = {
+  key: string;
+  href: string;
+  title: React.ReactNode;
+  /** Le chapitre, ou les classes concernées. */
+  detail?: string | null;
+  /** Une précision courte, à droite : niveaux, place au programme. */
+  note?: string | null;
+  /** Pour l'équipe : publié ou brouillon. */
+  draft?: boolean;
+  action?: React.ReactNode;
+};
+
+/** Une table des matières : titres en grand à gauche, chapitre et précision en colonnes. */
+export function TextList({ rows, ordered = false }: { rows: TextRow[]; ordered?: boolean }) {
+  const List = ordered ? "ol" : "ul";
+  return (
+    <div className="@container mt-4">
+      <List className="divide-y divide-hairline border-y border-hairline">
+        {rows.map((row) => (
+          <li
+            key={row.key}
+            className={`group relative py-4 @3xl:grid @3xl:items-baseline @3xl:gap-x-6 ${
+              row.action ? "@3xl:grid-cols-[minmax(0,1fr)_16rem_auto]" : "@3xl:grid-cols-[minmax(0,1fr)_15rem_11rem]"
+            }`}
+          >
+            <Link
+              href={row.href}
+              className="font-titre block text-[1.45rem] leading-snug after:absolute after:inset-0 group-hover:!text-accent-text"
+            >
+              {row.title}
+              {row.draft && <span className="ml-2 font-sans text-sm font-semibold text-accent-text">Brouillon</span>}
+            </Link>
+            <span className="text-sm text-body @3xl:text-base">{row.detail}</span>
+            {row.note && <span className="text-sm text-body @max-3xl:ml-3">{row.note}</span>}
+            {row.action && <span className="relative z-10 @max-3xl:mt-2 @max-3xl:block">{row.action}</span>}
+          </li>
+        ))}
+      </List>
+    </div>
+  );
+}
+
+/** Pour l'équipe : combien de textes attendent d'être relus et publiés. */
+export function DraftNotice({ children }: { children: React.ReactNode }) {
+  return <p className="mt-6 rounded-lg bg-accent-soft px-4 py-3 text-ink">{children}</p>;
+}
+
+/** Après un texte : le cours, les preuves, les exercices du même chapitre. */
+export function SeeAlso({ items }: { items: { href: string; kind: string; title: string }[] }) {
+  if (items.length === 0) return null;
+  return (
+    <section aria-labelledby="pour-continuer" className="print-hidden mt-16">
+      <h2 id="pour-continuer">Sur le même chapitre</h2>
+      <ul className="mt-3">
+        {items.map((item) => (
+          <li key={item.href} className="py-1.5">
+            {item.kind}&nbsp;:{" "}
+            <Link href={item.href} className="lien">
+              {item.title}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** Le texte précédent et le suivant, dans l'ordre du cours. */
+export function Neighbours({
+  label,
+  previous,
+  next,
+}: {
+  label: string;
+  previous?: { href: string; title: string } | null;
+  next?: { href: string; title: string } | null;
+}) {
+  if (!previous && !next) return null;
+  const cell = (item: { href: string; title: string }, word: string, right: boolean) => (
+    <Link href={item.href} className={`group block ${right ? "sm:col-start-2 sm:text-right" : ""}`}>
+      <span className="block text-sm text-body">{word}</span>
+      <span className="font-titre block text-xl leading-snug group-hover:!text-accent-text">
+        {item.title}
+      </span>
+    </Link>
+  );
+  return (
+    <nav aria-label={label} className="print-hidden mt-16 grid gap-6 border-t border-hairline-strong pt-6 sm:grid-cols-2">
+      {previous && cell(previous, "Précédent", false)}
+      {next && cell(next, "Suivant", true)}
+    </nav>
+  );
+}

@@ -14,7 +14,7 @@ import {
 } from "@/components/HomeHero";
 import { secondaryButtonClass } from "@/components/Form";
 import { JsonLd } from "@/components/JsonLd";
-import { Landing } from "@/components/Landing";
+import { Landing, type LandingData } from "@/components/Landing";
 import { LevelPicker } from "@/components/LevelPicker";
 import {
   type ExerciseSummary,
@@ -22,12 +22,14 @@ import {
   type Level,
   fetchCourseNotes,
   fetchDailyChallenges,
+  fetchDemonstrations,
   fetchExercises,
   fetchFeed,
   fetchLeaderboard,
   fetchLevels,
   fetchMe,
   fetchProgress,
+  fetchTopics,
 } from "@/lib/api";
 import { ALL_LEVELS, HOME_VIEWS, dayLabel, homeHref, homeView, suggestedNotes, todayChallenge } from "@/lib/home";
 import { SITE_DESCRIPTION, SITE_URL, SOCIAL_PROFILES } from "@/lib/site";
@@ -145,6 +147,27 @@ async function weekLeaders() {
   }
 }
 
+/** Ce que l'accueil du visiteur montre. Chaque partie est secondaire : si l'une ne répond pas,
+ * la page s'affiche sans elle. */
+async function visitorHome(levels: Level[]): Promise<LandingData> {
+  const [popular, topics, challenges, notes, proofs] = await Promise.all([
+    fetchExercises(undefined, "popular").catch(() => []),
+    fetchTopics().catch(() => []),
+    fetchDailyChallenges().catch(() => []),
+    fetchCourseNotes().catch(() => []),
+    fetchDemonstrations().catch(() => []),
+  ]);
+  return {
+    levels,
+    topics,
+    exercises: popular.slice(0, 5),
+    exerciseCount: popular.length,
+    challenges,
+    notes: notes.filter((note) => note.published),
+    proofs: proofs.filter((proof) => proof.published),
+  };
+}
+
 export default async function Home({
   searchParams,
 }: {
@@ -153,13 +176,13 @@ export default async function Home({
   const { niveau, vue } = await searchParams;
   const view = homeView(vue);
   let data;
-  let visitorLevels: Level[] = [];
+  let visitor: LandingData | null = null;
   try {
     const [levels, me] = await Promise.all([fetchLevels(), fetchMe()]);
     // Le visiteur a son propre accueil : ni fil d'exercices ni suivi à charger.
     if (!me) {
       data = null;
-      visitorLevels = levels;
+      visitor = await visitorHome(levels);
     } else {
       // Par défaut, les exercices du niveau déclaré.
       const level = niveau === ALL_LEVELS ? undefined : (niveau ?? me.declared_level ?? undefined);
@@ -176,15 +199,15 @@ export default async function Home({
     logApiError(error);
     return <ApiUnavailable />;
   }
-  if (!data) {
+  if (visitor) {
     return (
       <>
         <JsonLd data={SITE_DATA} />
-        <Landing levels={visitorLevels} />
+        <Landing {...visitor} />
       </>
     );
   }
-  const { levels, me, level, exercises, progress, challenges, notes, leaders } = data;
+  const { levels, me, level, exercises, progress, challenges, notes, leaders } = data!;
   // Un niveau inconnu dans l'adresse : le fil n'existe pas.
   if (!exercises) notFound();
 

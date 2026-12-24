@@ -14,9 +14,9 @@ export function SearchBox({
     <form
       action="/exercices"
       role="search"
-      className={`flex h-10 items-center gap-2.5 rounded-[10px] border border-hairline bg-surface-soft px-3.5 text-mute focus-within:border-accent ${className}`}
+      className={`flex h-12 items-center gap-2.5 rounded-md border border-stone bg-canvas px-3.5 text-mute focus-within:border-accent focus-within:ring-3 focus-within:ring-accent/20 ${className}`}
     >
-      <Icon name="search" size={16} />
+      <Icon name="search" size={20} />
       <label htmlFor={id} className="sr-only">
         Chercher un exercice
       </label>
@@ -26,7 +26,7 @@ export function SearchBox({
         type="search"
         defaultValue={defaultValue}
         placeholder="Chercher un exercice, une notion…"
-        className="min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-mute"
+        className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-mute"
       />
     </form>
   );

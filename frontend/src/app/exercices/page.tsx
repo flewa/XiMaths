@@ -3,7 +3,8 @@ import type { Metadata } from "next";
 import { ApiUnavailable, logApiError } from "@/components/ExerciseMeta";
 import { PAGE_STEP, PagedExerciseList, shownCount } from "@/components/ExerciseList";
 import { FilterChip, Tabs } from "@/components/FilterChip";
-import { LevelPicker } from "@/components/LevelPicker";
+import { LevelColumn, LevelPicker } from "@/components/LevelPicker";
+import { SideColumn } from "@/components/SideColumn";
 import { SearchBox } from "@/components/SearchBox";
 import { fetchExercises, fetchLevels, type ExerciseSort } from "@/lib/api";
 import { plural } from "@/lib/labels";
@@ -74,37 +75,47 @@ export default async function BrowsePage({
   const [levels, exercises] = data;
 
   return (
-    <>
+    <div className="page-wide">
       <h1>Parcourir les exercices</h1>
-      <p className="mt-2 max-w-[70ch] text-body">{current.intro}</p>
-      <SearchBox id="recherche-catalogue" defaultValue={q ?? ""} className="mt-6 max-w-[28rem]" />
+      <SearchBox id="recherche-catalogue" defaultValue={q ?? ""} className="mt-7 max-w-[34rem]" />
       {q && (
         <p className="mt-4 text-body">
-          {plural(exercises.length, "exercice")} pour « {q} ».{" "}
-          <a href={browseHref(niveau, current.value)} className="text-mute underline underline-offset-4 hover:text-ink">
+          {plural(exercises.length, "exercice")} pour « {q} ».{" "}
+          <a href={browseHref(niveau, current.value)} className="lien">
             Effacer la recherche
           </a>
         </p>
       )}
 
-      {/* Vingt niveaux ne tiennent plus sur une ligne d'onglets : un menu, rangé par filière. */}
-      <div className="mt-10 flex items-center justify-between gap-3">
-        <p className="text-sm text-mute">{plural(exercises.length, "exercice")}</p>
+      {/* Vingt niveaux ne tiennent pas sur une ligne d'onglets : dans la marge, rangés par filière,
+          et derrière un menu sur les écrans plus étroits. */}
+      <SideColumn label="Niveaux" className="max-xl:hidden">
+        <LevelColumn levels={levels} current={niveau} hrefFor={(code) => browseHref(code, current.value, q)} />
+      </SideColumn>
+      <div className="mt-10 flex items-center justify-between gap-3 xl:hidden">
+        <p className="text-body">{plural(exercises.length, "exercice")}</p>
         <LevelPicker levels={levels} current={niveau} hrefFor={(code) => browseHref(code, current.value, q)} />
       </div>
-      <Tabs label="Trier" className="mt-2">
-        {SORTS.map((sort) => (
-          <FilterChip
-            key={sort.value}
-            href={browseHref(niveau, sort.value, q)}
-            label={sort.label}
-            active={sort.value === current.value}
-          />
-        ))}
-      </Tabs>
+      <div className="mt-2 flex items-end justify-between gap-8 border-b border-hairline-strong xl:mt-12">
+        <Tabs label="Trier" className="border-b-0">
+          {SORTS.map((sort) => (
+            <FilterChip
+              key={sort.value}
+              href={browseHref(niveau, sort.value, q)}
+              label={sort.label}
+              active={sort.value === current.value}
+            />
+          ))}
+        </Tabs>
+        <p className="shrink-0 py-2 text-body max-xl:hidden">
+          {plural(exercises.length, "exercice")}
+          {niveau && ` en ${niveau}`}
+        </p>
+      </div>
+      <p className="mb-8 mt-4 max-w-[62ch] text-body">{current.intro}</p>
 
       {exercises.length === 0 ? (
-        <p className="py-6 text-mute">Aucun exercice ici pour l&apos;instant.</p>
+        <p className="py-6 text-body">Aucun exercice ici pour l&apos;instant.</p>
       ) : (
         <PagedExerciseList
           exercises={exercises}
@@ -112,6 +123,6 @@ export default async function BrowsePage({
           moreHref={(count) => browseHref(niveau, current.value, q, count)}
         />
       )}
-    </>
+    </div>
   );
 }
