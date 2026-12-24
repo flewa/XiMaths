@@ -7,7 +7,8 @@ import { VerifyBanner } from "@/components/AccountControls";
 import { AudienceTracker } from "@/components/Audience";
 import { BottomNav } from "@/components/BottomNav";
 import { SiteFooter } from "@/components/SiteFooter";
-import { SiteHeader, type NavAccount } from "@/components/SiteHeader";
+import { Sidebar, type NavAccount } from "@/components/SidebarNav";
+import { SiteHeader } from "@/components/SiteHeader";
 import { canReview, fetchArticles, fetchLevels, fetchMe, fetchTopics, isTeam, nullOnError } from "@/lib/api";
 import { chaptersOf } from "@/lib/seo-pages";
 import { DEFAULT_THEME, SITE_DESCRIPTION, SITE_URL, THEME_COOKIE, type Theme } from "@/lib/site";
@@ -96,9 +97,9 @@ export default async function RootLayout({
   const audience = process.env.UMAMI_WEBSITE_ID;
   return (
     <html lang="fr" data-theme={theme}>
-      {/* Sous 1280 px, la barre d'onglets du bas recouvrirait la fin de la page : on lui fait de la place. */}
+      {/* Sous 1024 px, la barre d'onglets du bas recouvrirait la fin de la page : on lui fait de la place. */}
       <body
-        className={`${texte.variable} ${titre.variable} pb-[calc(3.75rem+env(safe-area-inset-bottom))] font-sans antialiased has-[.landing]:pb-0 xl:pb-0`}
+        className={`${texte.variable} ${titre.variable} pb-[calc(3.75rem+env(safe-area-inset-bottom))] font-sans antialiased has-[.landing]:pb-0 lg:pb-0`}
       >
         <a
           href="#contenu"
@@ -106,16 +107,22 @@ export default async function RootLayout({
         >
           Aller au contenu
         </a>
-        {me && !me.email_verified && <VerifyBanner email={me.email} />}
-        {/* La largeur commune : voir .feuille dans globals.css. */}
-        <div className="feuille">
-          <SiteHeader account={account} levels={levels} articles={articles} />
-          {/* La colonne de lecture garde sa largeur ; une page qui contient .page-wide (une liste,
-              un tableau de bord) prend toute la largeur. */}
-          <main id="contenu" tabIndex={-1} className="relative py-8 outline-none has-[.landing]:p-0 sm:py-14">
-            <div className="max-w-[48rem] has-[.page-wide]:max-w-none">{children}</div>
-          </main>
-          <SiteFooter levels={levels} topics={topics} articles={articles} />
+        {/* La barre latérale, puis la page ; l'accueil du visiteur n'a pas de barre. */}
+        <div className="lg:has-[>.barre]:grid lg:has-[>.barre]:grid-cols-[var(--barre)_minmax(0,1fr)]">
+          <Sidebar account={account} levels={levels} topics={topics} articles={articles} />
+          <div className="min-w-0">
+            <SiteHeader account={account} levels={levels} topics={topics} articles={articles} />
+            {me && !me.email_verified && <VerifyBanner email={me.email} />}
+            {/* La largeur commune : voir .feuille dans globals.css. */}
+            <div className="feuille">
+              {/* La colonne de lecture garde sa largeur ; une page qui contient .page-wide (une
+                  liste, un tableau de bord) prend toute la largeur. */}
+              <main id="contenu" tabIndex={-1} className="relative py-8 outline-none has-[.landing]:p-0 sm:py-14">
+                <div className="max-w-[48rem] has-[.page-wide]:max-w-none">{children}</div>
+              </main>
+              <SiteFooter levels={levels} topics={topics} articles={articles} />
+            </div>
+          </div>
         </div>
         <BottomNav signedIn={me !== null} />
         {audience && <AudienceTracker websiteId={audience} domain={new URL(SITE_URL).hostname} />}

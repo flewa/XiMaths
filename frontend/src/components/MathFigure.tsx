@@ -9,7 +9,7 @@ export function PageFigure({ name }: { name: string | null }) {
   if (!figure) return null;
   return (
     <div aria-hidden="true" className="figure-maths figure-page print-hidden bg-canvas">
-      <Image src={figure.src} width={figure.width} height={figure.height} alt="" sizes="(min-width: 768px) 58vw, 100vw" loading="eager" />
+      <Image src={figure.src} width={figure.width} height={figure.height} alt="" sizes="(min-width: 768px) 48vw, 100vw" loading="eager" />
     </div>
   );
 }

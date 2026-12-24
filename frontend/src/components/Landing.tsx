@@ -49,11 +49,11 @@ export function Landing(data: LandingData) {
 function Opening() {
   const figure = figureOf("accueil")!;
   return (
-    <section className="relative -mt-16 overflow-hidden bg-canvas xl:-mt-24">
+    <section className="relative -mt-16 overflow-hidden bg-canvas min-[75rem]:-mt-24">
       <div aria-hidden="true" className="figure-maths figure-accueil">
         <Image src={figure.src} width={figure.width} height={figure.height} alt="" sizes="(min-width: 768px) 82vw, 150vw" preload />
       </div>
-      <div className="cadre relative flex min-h-[min(56rem,100svh)] flex-col pb-8 pt-16 xl:pt-24">
+      <div className="cadre relative flex min-h-[min(56rem,100svh)] flex-col pb-8 pt-16 min-[75rem]:pt-24">
         <div className="my-auto pt-[38svh] md:pt-0">
           <h1 className="max-w-[10.2em] !text-[clamp(2.7rem,1.1rem+5vw,5.6rem)] !leading-[1.02]">
             Ta copie de maths, corrigée par d&apos;autres étudiants.

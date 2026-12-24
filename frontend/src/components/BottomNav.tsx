@@ -46,7 +46,7 @@ const VISITOR: Item[] = [FEED, BROWSE, CHALLENGE, RANKINGS];
 // Pendant une session chronométrée, la barre ne doit pas inviter à quitter la page.
 const HIDDEN_ON = [/\/chrono$/, /^\/entrainement\//];
 
-/** Barre d'onglets en bas d'écran, sous 1280 px : à portée du pouce. */
+/** Barre d'onglets en bas d'écran, sous 1024 px : à portée du pouce. */
 export function BottomNav({ signedIn }: { signedIn: boolean }) {
   const pathname = usePathname();
   if (HIDDEN_ON.some((pattern) => pattern.test(pathname))) return null;
@@ -56,7 +56,7 @@ export function BottomNav({ signedIn }: { signedIn: boolean }) {
   return (
     <nav
       aria-label="Navigation du bas"
-      className="print-hidden fixed inset-x-0 bottom-0 z-20 border-t border-hairline bg-canvas pb-[env(safe-area-inset-bottom)] xl:hidden"
+      className="print-hidden fixed inset-x-0 bottom-0 z-20 border-t border-hairline bg-canvas pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
       <ul className={`grid ${items.length === 5 ? "grid-cols-5" : "grid-cols-4"}`}>
         {items.map((item) => {

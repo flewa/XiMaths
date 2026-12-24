@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 /** Ce qui entoure le texte d'une page : niveau, sommaire, filtres, actions. À droite sur grand
- * écran, où il reste en vue pendant la lecture ; à sa place dans la page en dessous de 1280 px. */
+ * écran, où il reste en vue pendant la lecture ; à sa place dans la page en dessous de 1360 px. */
 export function SideColumn({
   label,
   className = "",
@@ -18,7 +18,7 @@ export function SideColumn({
   );
 }
 
-/** Une liste de liens de cette colonne, sous son titre : masquée sous 1280 px quand la page en a
+/** Une liste de liens de cette colonne, sous son titre : masquée sous 1360 px quand la page en a
  * déjà une version pour petit écran (`wideOnly`). */
 export function SideList({
   title,
