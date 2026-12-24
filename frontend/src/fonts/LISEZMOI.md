@@ -8,6 +8,7 @@
   Pradil), graisses 100 à 900, renommée « XiMaths Texte » parce que modifiée.
 
 Dans les trois fichiers, l'apostrophe droite (U+0027) a le dessin de l'apostrophe typographique : un
-texte saisi au clavier est bien composé. Le code garde la police à chasse fixe du système.
+texte saisi au clavier est bien composé. Dans les titres, l'espace insécable (U+00A0) a la largeur de
+l'espace ordinaire. Le code garde la police à chasse fixe du système.
 
 Licences : `GUST-newcomputermodern.txt` et `OFL-hanken-grotesk.txt` (SIL Open Font License 1.1).

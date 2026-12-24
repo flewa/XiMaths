@@ -180,7 +180,7 @@ def open_today(now=None):
     now = now or timezone.now()
     return Challenge.objects.filter(opens_at__lte=now, closes_at__gt=now).select_related(
         "level", "template__exercise"
-    )
+    ).prefetch_related("template__exercise__topics")
 
 
 @transaction.atomic

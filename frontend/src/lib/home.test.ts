@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { CourseNoteSummary, DailyChallenge, ExerciseSummary, Skill } from "./api";
-import { dayLabel, firstExercise, homeHref, homeView, nextSkill, suggestedNotes, todayChallenge } from "./home";
+import { dayLabel, firstExercise, homeHref, homeView, litPart, nextSkill, suggestedNotes, todayChallenge } from "./home";
 
 const skill = (topic: string, solved: number, mastery: number, next = true): Skill => ({
   topic,
@@ -10,6 +10,17 @@ const skill = (topic: string, solved: number, mastery: number, next = true): Ski
   solved,
   target: 1,
   next: next ? { id: 1, title: `Exercice de ${topic}`, difficulty: 2 } : null,
+});
+
+describe("litPart", () => {
+  it("n'allume rien tant que rien n'est résolu, et tout à la maîtrise complète", () => {
+    expect(litPart({ mastery: 0, solved: 0 })).toBe(0);
+    expect(litPart({ mastery: 5, solved: 9 })).toBe(100);
+  });
+
+  it("montre déjà quelque chose au premier exercice résolu", () => {
+    expect(litPart({ mastery: 0.2, solved: 1 })).toBeGreaterThan(14);
+  });
 });
 
 describe("nextSkill", () => {

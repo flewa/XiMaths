@@ -9,6 +9,9 @@
 //   node scripts/fiches-pdf.mjs          # fiches modifiées depuis le dernier passage
 //   node scripts/fiches-pdf.mjs --all    # toutes
 //
+// Le haut de la première page de chaque fiche de cours devient une image, public/apercus/<slug>.webp,
+// que montre l'accueil des membres (il faut aussi pdftoppm).
+//
 // Le manifeste src/lib/fiches-pdf.json garde l'empreinte du texte de chaque fiche et son
 // nombre de pages : un test échoue si une fiche change sans que son PDF soit refait, ou si un
 // PDF dépasse deux pages.
@@ -19,14 +22,19 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import sharp from "sharp";
+
 const SITE = "https://ximaths.fr";
 const HOST = "ximaths.fr";
 const NOTES = fileURLToPath(new URL("../../backend/courses/notes/", import.meta.url));
 const OUT = fileURLToPath(new URL("../public/fiches-pdf/", import.meta.url));
+const PREVIEWS = fileURLToPath(new URL("../public/apercus/", import.meta.url));
 const MANIFEST = fileURLToPath(new URL("../src/lib/fiches-pdf.json", import.meta.url));
 const MAX_PAGES = 2;
 // Du plus confortable au plus serré : on garde le premier qui tient sur deux pages.
 const SIZES = [10, 9, 8];
+// Les mêmes que dans src/lib/fiches-pdf.ts.
+const PREVIEW = { width: 440, height: 520 };
 
 const FOLDERS = [
   { folder: "sup", base: "/rappels/", cycle: "Première année" },
@@ -86,6 +94,24 @@ function notes() {
         };
       }),
   );
+}
+
+/** L'aperçu d'une fiche : le haut de sa première page, à la taille où l'accueil la montre. */
+async function preview(slug) {
+  const folder = mkdtempSync(join(tmpdir(), "apercu-"));
+  try {
+    execFileSync("pdftoppm", [
+      ...["-f", "1", "-l", "1", "-singlefile", "-scale-to-x", String(PREVIEW.width), "-scale-to-y", "-1", "-png"],
+      `${OUT}${slug}.pdf`,
+      join(folder, "page"),
+    ]);
+    await sharp(join(folder, "page.png"))
+      .extract({ left: 0, top: 0, ...PREVIEW })
+      .webp({ quality: 58, effort: 6 })
+      .toFile(`${PREVIEWS}${slug}.webp`);
+  } finally {
+    rmSync(folder, { recursive: true });
+  }
 }
 
 /** Échappe un texte brut (titre, programme) pour LaTeX. */
@@ -238,10 +264,11 @@ function build(note) {
   }
 }
 
-function main() {
+async function main() {
   const all = process.argv.includes("--all");
   const manifest = existsSync(MANIFEST) ? JSON.parse(readFileSync(MANIFEST, "utf8")) : {};
   mkdirSync(OUT, { recursive: true });
+  mkdirSync(PREVIEWS, { recursive: true });
   const everything = notes();
   const todo = everything.filter(
     (note) =>
@@ -260,6 +287,13 @@ function main() {
     if (count > MAX_PAGES) tooLong.push(note.slug);
   }
 
+  // Les démonstrations n'ont pas d'aperçu : l'accueil ne montre que des fiches de cours.
+  const redone = new Set(todo.map((note) => note.slug));
+  for (const { slug, path } of everything) {
+    if (!path.startsWith("/rappels/")) continue;
+    if (redone.has(slug) || !existsSync(`${PREVIEWS}${slug}.webp`)) await preview(slug);
+  }
+
   // Les fiches supprimées sortent du manifeste.
   const known = new Set(everything.map((note) => note.slug));
   const sorted = Object.fromEntries(
@@ -274,4 +308,4 @@ function main() {
   }
 }
 
-main();
+await main();

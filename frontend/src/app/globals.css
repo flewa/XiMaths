@@ -395,13 +395,13 @@ header.site > .cadre,
 }
 
 :root[data-theme="light"] .figure-maths img {
-  filter: invert(1) hue-rotate(180deg);
+  filter: invert(1) hue-rotate(180deg) grayscale(var(--gris, 0));
   mix-blend-mode: multiply;
 }
 
 @media (prefers-color-scheme: light) {
   :root[data-theme="system"] .figure-maths img {
-    filter: invert(1) hue-rotate(180deg);
+    filter: invert(1) hue-rotate(180deg) grayscale(var(--gris, 0));
     mix-blend-mode: multiply;
   }
 }
@@ -442,6 +442,157 @@ header.site > .cadre,
     height: 21rem;
     opacity: 0.55;
   }
+}
+
+/* L'accueil d'un membre : la figure de l'exercice du jour prend presque toute la largeur. */
+.figure-page-grande {
+  width: min(78vw, 84rem);
+  height: 45rem;
+  mask-image: linear-gradient(to right, transparent 6%, rgb(0 0 0 / 0.35) 34%, #000 66%), linear-gradient(to top, transparent, #000 34%);
+}
+
+@media (max-width: 1023px) {
+  .figure-page-grande {
+    width: 100vw;
+  }
+}
+
+@media (max-width: 767px) {
+  .figure-page-grande {
+    height: 36rem;
+    opacity: 1;
+    mask-image: linear-gradient(to top, transparent 28%, #000 58%);
+  }
+}
+
+/* Les titres en grand de l'accueil : une formule n'y écarte pas les lignes. */
+.titre-formule .katex {
+  font-size: 1.06em;
+  line-height: 1;
+}
+
+/* Une tuile d'exercice : le dessin du chapitre en haut, effacé vers le titre, en bas. */
+.tuile {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 100%;
+  border-radius: 18px;
+  background: var(--surface-soft);
+}
+
+.tuile .figure-maths {
+  z-index: -1;
+  background: var(--surface-soft);
+  mask-image: linear-gradient(to top, transparent 24%, rgb(0 0 0 / 0.32) 52%, #000 84%);
+}
+
+.tuile .figure-maths img,
+.chapitre-dessin .figure-maths img {
+  transition: scale 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .tuile:hover .figure-maths img,
+  a:hover .chapitre-dessin .figure-maths img {
+    scale: 1.06;
+  }
+}
+
+/* Les exercices de l'accueil : une grande tuile, quatre petites, deux larges. */
+.mosaique {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: 20rem;
+  grid-auto-rows: 14rem;
+}
+
+.mosaique > li:first-child {
+  grid-column: span 2;
+}
+
+@media (min-width: 40rem) {
+  .mosaique {
+    grid-template-rows: none;
+  }
+
+  .mosaique > li:first-child {
+    grid-row: span 2;
+  }
+}
+
+@media (min-width: 85rem) {
+  .mosaique {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .mosaique > li:nth-child(n + 6) {
+    grid-column: span 2;
+  }
+}
+
+.chapitres-membre {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1.75rem;
+}
+
+@media (max-width: 1023px) {
+  .chapitres-membre {
+    grid-template-columns: repeat(7, 9rem);
+    margin-inline: calc(50% - 50vw);
+    padding-inline: calc(50vw - 50%);
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 1.25rem;
+    scrollbar-width: none;
+  }
+
+  .chapitres-membre > li {
+    scroll-snap-align: start;
+  }
+}
+
+.fiche-apercu {
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+  transition: translate 0.35s ease-out;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  a:hover > .fiche-apercu {
+    translate: 0 -6px;
+  }
+}
+
+/* Le dessin d'un chapitre, éteint, puis allumé par le bas à mesure que le membre progresse. */
+.chapitre-dessin {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--surface-soft);
+}
+
+.chapitre-dessin .figure-maths {
+  background: var(--surface-soft);
+}
+
+.chapitre-dessin .eteint img {
+  --gris: 1;
+  opacity: 0.6;
+  filter: grayscale(1);
+}
+
+.chapitre-dessin .allume {
+  mask-image: linear-gradient(to top, #000 calc(var(--part) - 10%), transparent calc(var(--part) + 10%));
 }
 
 /* L'ouverture de l'accueil : la figure derrière le titre, à droite sur grand écran, au-dessus de
