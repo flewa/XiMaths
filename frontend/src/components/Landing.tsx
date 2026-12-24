@@ -55,7 +55,7 @@ function Opening() {
       </div>
       <div className="cadre relative flex min-h-[min(56rem,100svh)] flex-col pb-8 pt-16 min-[75rem]:pt-24">
         <div className="my-auto pt-[38svh] md:pt-0">
-          <h1 className="max-w-[10.2em] !text-[clamp(2.7rem,1.1rem+5vw,5.6rem)] !leading-[1.02]">
+          <h1 className="max-w-[10.2em] !text-[clamp(2.7rem,min(1.1rem+5vw,12vh),5.6rem)] !leading-[1.02]">
             Ta copie de maths, corrigée par d&apos;autres étudiants.
           </h1>
           <p className="mt-6 max-w-[26em] text-pretty text-lg text-ink sm:mt-8 sm:text-[1.3rem] sm:leading-normal">

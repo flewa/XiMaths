@@ -142,7 +142,7 @@ function itemsFor(account: NavAccount | null, articles: boolean): Item[] {
   return items;
 }
 
-const row = "flex min-h-9 items-center gap-3 rounded-md px-2.5";
+const row = "flex min-h-9 bas:min-h-8 items-center gap-3 rounded-md px-2.5";
 
 /** Nom court d'un niveau dans le menu : « Licence 1 », « MPSI », « BCPST », « ECG ». L'année
  * est donnée par l'intertitre de la filière, l'étiquette de code ferait doublon. */
@@ -335,13 +335,13 @@ export function SidebarContent({
 }) {
   const pathname = usePathname();
   return (
-    <div className="flex min-h-full flex-col px-3 pt-6 text-[0.97rem]">
+    <div className="flex min-h-full flex-col px-3 pt-6 text-[0.97rem] bas:pt-4">
       <Brand className="self-start px-2.5" />
       {/* Un seul bouton corail à l'écran, le geste principal de la page : ici seulement pour un
         visiteur, là où la page n'a pas déjà le sien. */}
       <Link
         href={account ? "/exercices/nouveau" : "/inscription"}
-        className={`mb-5 mt-6 flex min-h-11 items-center justify-center gap-2 rounded-lg font-semibold ${
+        className={`mb-5 mt-6 flex min-h-11 items-center justify-center bas:mb-3 bas:mt-4 bas:min-h-10 gap-2 rounded-lg font-semibold ${
           account || HAS_OWN_ACTION.test(pathname)
             ? "border border-hairline-strong text-ink-deep hover:bg-hover"
             : "bg-accent text-accent-ink hover:bg-accent-hover"
@@ -379,7 +379,7 @@ export function SidebarContent({
 
         {/* Niveaux et chapitres repliés sous une seule entrée : « Parcourir » mène déjà au
             catalogue, et cinq lignes de plus allongeaient le menu de chaque page. */}
-        <div className="mt-4 border-t border-hairline pt-3">
+        <div className="mt-4 border-t border-hairline pt-3 bas:mt-2 bas:pt-2">
           <MenuGroup
             id="niveaux"
             label="Niveaux et chapitres"
@@ -405,7 +405,7 @@ export function SidebarContent({
       </nav>
 
       {/* Le compte reste visible en bas, même quand le menu défile. */}
-      <div className="sticky bottom-0 mt-auto border-t border-hairline bg-sidebar py-3">
+      <div className="sticky bottom-0 mt-auto border-t border-hairline bg-sidebar py-3 bas:py-1.5">
         {account ? (
           <AccountFooter account={account} />
         ) : (

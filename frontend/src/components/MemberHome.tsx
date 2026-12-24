@@ -88,7 +88,7 @@ export function Opening({
         </div>
         <SearchBox id="recherche-accueil" className="w-full sm:w-[21rem]" />
       </header>
-      <div className="mt-24 max-w-[46rem] sm:mt-28 xl:mt-32">{children}</div>
+      <div className="mt-24 max-w-[52rem] sm:mt-[clamp(2.75rem,13vh,8rem)]">{children}</div>
     </>
   );
 }
@@ -96,12 +96,13 @@ export function Opening({
 /** Un titre en grand ne laisse pas ses deux-points passer seuls à la ligne. */
 const keepColon = (title: string) => title.replace(/ ([:;?!])/g, "\u00a0$1");
 
-/** Le titre de l'ouverture, en très grand ; un titre long se fait plus petit. */
+/** Le titre de l'ouverture, en très grand ; un titre long, ou une fenêtre basse, le fait plus
+ * petit : le bouton doit se voir sans défiler. */
 function LeadTitle({ children }: { children: string }) {
   const size =
     children.length > 42
-      ? "!text-[clamp(2.1rem,1.5rem+2.2vw,3.4rem)]"
-      : "!text-[clamp(2.7rem,1.7rem+4vw,5rem)]";
+      ? "!text-[clamp(2.1rem,min(1.5rem+2.2vw,6.6vh),3.4rem)]"
+      : "!text-[clamp(2.6rem,min(1.7rem+4vw,10.5vh),5rem)]";
   return (
     <h2 id="a-chercher" className={`titre-formule text-balance !leading-[1.06] !tracking-[-0.025em] ${size}`}>
       <MathText>{keepColon(children)}</MathText>
@@ -109,22 +110,22 @@ function LeadTitle({ children }: { children: string }) {
   );
 }
 
-const leadText = "mt-5 max-w-[50ch] text-lg text-body";
-const leadActions = "mt-6 sm:mt-8 flex flex-wrap items-center gap-x-6 gap-y-3";
+const leadText = "mt-5 max-w-[50ch] text-lg text-body bas:mt-4 bas:text-[1.05rem]";
+const leadActions = "mt-6 sm:mt-8 bas:mt-6 flex flex-wrap items-center gap-x-6 gap-y-3";
 
 /** Pour qui n'a encore rien envoyé : un exercice facile de son niveau, énoncé compris. */
 export function FirstCopy({ exercise }: { exercise: ExerciseDetail }) {
   return (
     <section aria-labelledby="a-chercher">
       <LeadTitle>{exercise.title}</LeadTitle>
-      <div className="mt-3 text-xl text-ink">
+      <div className="mt-3 text-xl text-ink bas:text-lg">
         <MathMarkdown>{exercise.statement}</MathMarkdown>
       </div>
       <p className={leadText}>
         Un exercice court pour ta première copie. Cherche sur papier, prends ta copie en photo&nbsp;: trois étudiants la
         relisent.
         {exercise.submitted_solutions === 0 && (
-          <span className="max-sm:hidden">
+          <span className="max-sm:hidden bas:hidden">
             {" "}
             Personne ne l&apos;a encore résolu&nbsp;: la première copie validée rapporte le badge Pionnier.
           </span>

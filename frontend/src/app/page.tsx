@@ -262,7 +262,7 @@ export default async function Home({
       <Opening me={me} levelName={declared?.name ?? null} today={dayLabel(new Date())} figure={lead?.figure ?? null}>
         {lead?.content}
       </Opening>
-      <div className="mt-20">
+      <div className="mt-20 lg:mt-[clamp(3rem,9vh,5rem)]">
         <Today me={me} progress={progress} challenge={first && daily?.state === "a-faire" ? daily.challenge : null} />
       </div>
       <div className="mt-24">
