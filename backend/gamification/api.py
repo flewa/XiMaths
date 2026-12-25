@@ -96,6 +96,8 @@ class MemberOut(Schema):
     joined: date
     bio: str
     avatar: AvatarOut
+    # Dessin choisi en bannière ; vide, le site prend celui d'un chapitre favori.
+    banner: str
     # Vitrine choisie par le membre, puis tous ses badges.
     featured_badges: list[EarnedBadgeOut]
     favorite_topics: list[TopicLinkOut]
@@ -203,8 +205,8 @@ def list_badges(request):
     ]
 
 
-# Derniers exercices publiés montrés sur un profil.
-RECENT_EXERCISES = 6
+# Derniers exercices publiés montrés sur un profil, dans leur onglet.
+RECENT_EXERCISES = 30
 
 
 def _earned_out(earned):
@@ -227,6 +229,7 @@ def member(request, username: str):
         "joined": user.date_joined.date(),
         "bio": user.bio,
         "avatar": avatar_of(user),
+        "banner": user.banner,
         "featured_badges": [_earned_out(earned[slug]) for slug in user.featured_badges if slug in earned],
         "favorite_topics": list(user.favorite_topics.values("slug", "name")),
         "points": points,

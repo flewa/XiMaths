@@ -169,6 +169,7 @@ def export_user_data(user):
                 "presentation": user.bio,
                 "couleur_avatar": user.avatar_color,
                 "symbole_avatar": user.avatar_symbol,
+                "banniere": user.banner,
                 "vitrine_de_badges": user.featured_badges,
                 "chapitres_favoris": list(user.favorite_topics.values_list("slug", flat=True)),
             },

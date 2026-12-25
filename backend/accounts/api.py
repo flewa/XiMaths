@@ -33,7 +33,7 @@ from gamification.skills import contributor_level
 from . import academic, attempts, google
 from .permissions import is_moderator
 from .models import User
-from .profile import AVATAR_COLORS, AVATAR_SYMBOLS, avatar_of, profile_problems
+from .profile import AVATAR_COLORS, AVATAR_SYMBOLS, BANNERS, avatar_of, profile_problems
 from .schemas import AvatarOut
 from .services import (
     delete_account,
@@ -81,6 +81,8 @@ class MeOut(Schema):
     # Profil public.
     bio: str
     avatar: AvatarOut
+    # Dessin choisi en bannière ; vide, le site prend celui d'un chapitre favori.
+    banner: str
     featured_badges: list[str]
     favorite_topics: list[str]
 
@@ -186,6 +188,7 @@ class ProfileIn(Schema):
     bio: str = Field(default="", max_length=400)
     avatar_color: str = Field(default="", max_length=16)
     avatar_symbol: str = Field(default="", max_length=4)
+    banner: str = Field(default="", max_length=20)
     featured_badges: list[str] = Field(default_factory=list, max_length=10)
     favorite_topics: list[str] = Field(default_factory=list, max_length=10)
 
@@ -193,6 +196,7 @@ class ProfileIn(Schema):
 class ProfileOptionsOut(Schema):
     colors: list[str]
     symbols: list[str]
+    banners: list[str]
 
 
 class EmailIn(Schema):
@@ -298,13 +302,13 @@ def me(request):
 
 @router.get("/profile-options", response=ProfileOptionsOut)
 def profile_options(request):
-    """Couleurs et symboles proposés pour l'avatar."""
-    return {"colors": AVATAR_COLORS, "symbols": AVATAR_SYMBOLS}
+    """Couleurs et symboles proposés pour l'avatar, dessins proposés en bannière."""
+    return {"colors": AVATAR_COLORS, "symbols": AVATAR_SYMBOLS, "banners": BANNERS}
 
 
 @router.put("/profile", response=MeOut, auth=django_auth)
 def update_profile(request, payload: ProfileIn):
-    """Profil public : avatar, présentation, vitrine de badges et chapitres favoris."""
+    """Profil public : avatar, bannière, présentation, vitrine de badges et chapitres favoris."""
     user = request.auth
     bio = " ".join(payload.bio.split())
     featured = list(dict.fromkeys(payload.featured_badges))
@@ -314,6 +318,7 @@ def update_profile(request, payload: ProfileIn):
         bio=bio,
         avatar_color=payload.avatar_color,
         avatar_symbol=payload.avatar_symbol,
+        banner=payload.banner,
         featured_badges=featured,
         owned_badges=set(user.badges.values_list("badge", flat=True)),
         favorite_topics=topics,
@@ -324,8 +329,9 @@ def update_profile(request, payload: ProfileIn):
     user.bio = bio
     user.avatar_color = payload.avatar_color
     user.avatar_symbol = payload.avatar_symbol
+    user.banner = payload.banner
     user.featured_badges = featured
-    user.save(update_fields=["bio", "avatar_color", "avatar_symbol", "featured_badges"])
+    user.save(update_fields=["bio", "avatar_color", "avatar_symbol", "banner", "featured_badges"])
     user.favorite_topics.set([known[slug] for slug in topics])
     return user
 

@@ -104,6 +104,32 @@ test("un membre s'entraîne en temps limité, et l'abandon demande confirmation"
   expect(plaintes).toEqual([]);
 });
 
+test("un membre choisit la bannière de son profil, que les autres voient", async ({ page, browser }) => {
+  const plaintes = reproches(page);
+  await connecter(page, "yanis");
+  await page.goto("/membres/yanis");
+  await page.getByRole("link", { name: "Personnaliser" }).click();
+  await page.getByText("Spirale d'Euler").click();
+  await page.getByLabel("Présentation").fill("En ce moment : intégrales.");
+  await page.getByRole("button", { name: "Enregistrer mon profil" }).click();
+  await expect(page.getByText("Profil enregistré.")).toBeVisible();
+
+  const visiteur = await browser.newPage();
+  await visiteur.goto("/membres/yanis");
+  await expect(visiteur.getByText("En ce moment : intégrales.")).toBeVisible();
+  await expect(visiteur.locator("main .figure-tracee img").first()).toHaveAttribute("src", /integrales-craie/);
+  await expect(visiteur.getByRole("link", { name: "Personnaliser" })).toBeHidden();
+  await visiteur.close();
+
+  // Chez soi, chaque onglet est là, même vide.
+  await page.goto("/membres/yanis");
+  const onglets = page.getByRole("navigation", { name: "Profil de yanis" });
+  await onglets.getByRole("link", { name: "Exercices" }).click();
+  await expect(page).toHaveURL(/onglet=exercices/);
+  await expect(onglets.getByRole("link", { name: "Exercices" })).toHaveAttribute("aria-current", "page");
+  expect(plaintes).toEqual([]);
+});
+
 test("l'équipe ouvre l'administration avec son mot de passe, puis un code reçu par email", async ({ page }) => {
   await connecter(page, "moderateur");
   await page.goto("/moderation");

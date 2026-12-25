@@ -206,6 +206,7 @@ Sur `/progression` :
 Sur `/progression` également :
 
 - **Niveau de contributeur**, de 1 à 30, sur une courbe quadratique : le niveau n demande 20 (n − 1)² points (20 pour le niveau 2, 1 620 pour le 10, 16 820 pour le 30). Il suit le solde du ledger. Sur le profil public, il est masqué avec les points.
+- **Profil public** (`/membres/<pseudo>`) : une bannière (un des dessins du site, choisi dans les réglages ; sinon celui d'un chapitre favori, sinon un dessin tiré du pseudo), l'avatar, la présentation et les badges, puis trois onglets (`?onglet=exercices`, `?onglet=badges`). Chez les autres, un onglet vide n'est pas montré. La liste des bannières est `BANNERS` dans `backend/accounts/profile.py`, leurs noms `FIGURE_NAMES` dans `frontend/src/lib/figures.ts` ; un test vérifie qu'elles concordent.
 - **Carte de compétences**, visible de soi seul : dans chaque chapitre, la maîtrise (de 0 à 5) est la moyenne des difficultés de ses 5 exercices résolus les plus difficiles, une case vide comptant 0. Une solution avec l'aide de l'IA sur une idée compte pour moitié, une solution générée pas du tout ; un exercice et ses doublons fusionnés comptent une fois.
 - **Prochain exercice** : dans chaque chapitre, un exercice publié ni écrit ni tenté, au plus près d'un cran au-dessus de la maîtrise, de son année d'études ou d'avant de préférence.
 

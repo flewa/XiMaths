@@ -1,6 +1,6 @@
 import Image from "next/image";
 
-import { type Figure, figureCrop, figureFocus, figureLarge, figureOf } from "@/lib/figures";
+import { type Figure, bannerFocus, figureCrop, figureFocus, figureLarge, figureOf } from "@/lib/figures";
 import { TRACES } from "@/lib/traces";
 
 import { Corail } from "./Corail";
@@ -70,6 +70,28 @@ export function PageFigure({
         style={{ objectPosition: figureLarge(name) }}
       />
       <Trace name={name} figure={figure} position={figureLarge(name)} />
+    </div>
+  );
+}
+
+/** La bannière d'un profil : un dessin du site sur toute la largeur, dont le corail se trace à
+ * l'arrivée. Décorative. */
+export function Banniere({ name, className = "" }: { name: string; className?: string }) {
+  const figure = figureOf(name);
+  if (!figure) return null;
+  return (
+    <div aria-hidden="true" className={`figure-maths figure-tracee print-hidden bg-planche ${className}`}>
+      <Image
+        src={figure.craie}
+        width={figure.width}
+        height={figure.height}
+        alt=""
+        sizes="(min-width: 40rem) 48rem, 100vw"
+        loading="eager"
+        className="size-full object-cover"
+        style={{ objectPosition: bannerFocus(name) }}
+      />
+      <Trace name={name} figure={figure} position={bannerFocus(name)} />
     </div>
   );
 }

@@ -71,6 +71,22 @@ const FIGURES: Record<string, Omit<Figure, "src" | "craie"> & { fichier?: string
   },
 };
 
+/** Le nom de chaque dessin, pour le choisir en bannière de son profil. */
+export const FIGURE_NAMES: Record<string, string> = {
+  accueil: "Surface de Clebsch",
+  analyse: "Pendule amorti",
+  algebre: "Racines de polynômes",
+  "algebre-lineaire": "Valeurs propres",
+  topologie: "Fibration de Hopf",
+  probabilites: "Loi normale",
+  arithmetique: "Table de 8",
+  geometrie: "Développée d'une ellipse",
+  suites: "Suite logistique",
+  fonctions: "Polynômes de Taylor",
+  series: "Série de Fourier",
+  integrales: "Spirale d'Euler",
+};
+
 /** Les notions qui ont leur propre figure ; les autres prennent celle de leur chapitre. */
 const NOTIONS: Record<string, string> = {
   "suites-numeriques": "suites",
@@ -155,4 +171,19 @@ export function figureFor(topics: Topic[], names: string[]): string | null {
   if (notion) return NOTIONS[notion.slug];
   const chapters = found.map((topic) => topic.parent ?? topic.slug);
   return chapters.find((chapter) => chapter in FIGURES) ?? null;
+}
+
+/** Où cadrer une figure sur toute la largeur d'un profil : très basse, elle perdrait le sommet de la
+ * cloche. */
+export function bannerFocus(name: string) {
+  return name === "probabilites" ? "50% 30%" : figureFocus(name);
+}
+
+/** La bannière d'un profil : le dessin choisi, sinon celui d'un chapitre favori, sinon un dessin
+ * tiré du pseudo, toujours le même. */
+export function bannerOf(chosen: string, topics: Topic[], favorites: string[], username: string): string {
+  if (chosen in FIGURES) return chosen;
+  const names = Object.keys(FIGURES);
+  const seed = [...username.toLowerCase()].reduce((sum, letter) => sum + letter.charCodeAt(0), 0);
+  return figureFor(topics, favorites) ?? names[seed % names.length];
 }

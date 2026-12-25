@@ -8,6 +8,12 @@ import re
 AVATAR_COLORS = ["corail", "ambre", "jade", "ciel", "lavande", "rose", "menthe", "sable"]
 # Symboles proposés pour l'avatar ; sans symbole, l'initiale du pseudo.
 AVATAR_SYMBOLS = ["∑", "∫", "∂", "∇", "∞", "π", "φ", "λ", "ξ", "ζ", "Ω", "ℵ", "∀", "∃", "√", "ε"]
+# Dessins proposés en bannière du profil : ceux du site (frontend/src/lib/figures.ts). Sans choix, le
+# site prend celui d'un chapitre favori.
+BANNERS = [
+    "accueil", "analyse", "algebre", "algebre-lineaire", "topologie", "probabilites", "arithmetique", "geometrie",
+    "suites", "fonctions", "series", "integrales",
+]
 # Compte de la rédaction : il publie les exercices du site, ce n'est pas un membre comme
 # les autres (les listes ne le montrent pas comme auteur).
 EDITORIAL_USERNAME = "XiMaths"
@@ -41,13 +47,17 @@ def trust_label(user):
     return "Rédaction" if is_editorial(user) else user.get_trust_level_display()
 
 
-def profile_problems(*, bio, avatar_color, avatar_symbol, featured_badges, owned_badges, favorite_topics, known_topics):
+def profile_problems(
+    *, bio, avatar_color, avatar_symbol, banner, featured_badges, owned_badges, favorite_topics, known_topics
+):
     """Erreurs d'un profil soumis, dans l'ordre des champs du formulaire."""
     problems = []
     if avatar_color and avatar_color not in AVATAR_COLORS:
         problems.append("Couleur d'avatar inconnue.")
     if avatar_symbol and avatar_symbol not in AVATAR_SYMBOLS:
         problems.append("Symbole d'avatar inconnu.")
+    if banner and banner not in BANNERS:
+        problems.append("Bannière inconnue.")
     if len(bio) > BIO_MAX_LENGTH:
         problems.append(f"Ta présentation fait {BIO_MAX_LENGTH} caractères au plus.")
     if LINK.search(bio):

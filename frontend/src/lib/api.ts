@@ -130,6 +130,8 @@ export type Me = {
   /** Profil public. */
   bio: string;
   avatar: Avatar;
+  /** Dessin choisi en bannière ; vide, celui d'un chapitre favori (bannerOf). */
+  banner: string;
   featured_badges: string[];
   /** Slugs des chapitres et notions favoris. */
   favorite_topics: string[];
@@ -390,6 +392,8 @@ export type Member = {
   joined: string;
   bio: string;
   avatar: Avatar;
+  /** Dessin choisi en bannière ; vide, celui d'un chapitre favori (bannerOf). */
+  banner: string;
   featured_badges: EarnedBadge[];
   favorite_topics: { slug: string; name: string }[];
   /** null, comme le niveau, si le membre a masqué sa présence dans les classements. */
@@ -403,7 +407,7 @@ export type Member = {
   recent_exercises: ExerciseSummary[];
 };
 
-export type ProfileOptions = { colors: string[]; symbols: string[] };
+export type ProfileOptions = { colors: string[]; symbols: string[]; banners: string[] };
 
 export type SolutionStatus = "under_review" | "validated" | "needs_work" | "hidden";
 
@@ -772,7 +776,7 @@ export async function fetchBadges() {
 
 /** Couleurs et symboles proposés pour l'avatar. */
 export async function fetchProfileOptions() {
-  return (await get<ProfileOptions>("/auth/profile-options")) ?? { colors: [], symbols: [] };
+  return (await get<ProfileOptions>("/auth/profile-options")) ?? { colors: [], symbols: [], banners: [] };
 }
 
 export function fetchMember(username: string) {
