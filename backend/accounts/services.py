@@ -42,7 +42,8 @@ def send_verification_email(user):
         "Confirme ton adresse email XiMaths",
         f"Bonjour {user.username},\n\n"
         f"Pour confirmer ton adresse et pouvoir contribuer, ouvre ce lien :\n{link}\n\n"
-        "Il est valable 3 jours.",
+        "Il est valable 3 jours.\n\n"
+        "Si tu n'as pas créé de compte sur XiMaths, n'ouvre pas ce lien et ignore cet email.",
         None,
         [user.email],
     )

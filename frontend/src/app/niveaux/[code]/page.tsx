@@ -3,7 +3,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ChipRow, chipLinkClass } from "@/components/ChipRow";
-import { ApiUnavailable, logApiError } from "@/components/ExerciseMeta";
 import { PagedExerciseList, shownCount } from "@/components/ExerciseList";
 import { JsonLd, breadcrumb } from "@/components/JsonLd";
 import { PageFigure } from "@/components/MathFigure";
@@ -47,25 +46,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function LevelPage({ params, searchParams }: Props) {
   const { code } = await params;
   const shown = shownCount((await searchParams)?.voir);
-  let data;
-  try {
-    const level = await findLevel(code);
-    if (!level) notFound();
-    const [exercises, topics, notes, proofs] = await Promise.all([
-      fetchExercises(level.code),
-      fetchTopics(),
-      fetchCourseNotes().catch(() => []),
-      fetchDemonstrations().catch(() => []),
-    ]);
-    data = { level, exercises, topics, notes, proofs };
-  } catch (error) {
-    logApiError(error);
-    return <ApiUnavailable />;
-  }
-  const { level, exercises, topics } = data;
+  const level = await findLevel(code);
+  if (!level) notFound();
+  const [exercises, topics, notes, proofs] = await Promise.all([
+    fetchExercises(level.code),
+    fetchTopics(),
+    fetchCourseNotes().catch(() => []),
+    fetchDemonstrations().catch(() => []),
+  ]);
   // Le cours et les démonstrations au programme de ce niveau, pour réviser après la liste.
-  const lessons = forLevel(data.notes, level.code);
-  const theorems = forLevel(data.proofs, level.code);
+  const lessons = forLevel(notes, level.code);
+  const theorems = forLevel(proofs, level.code);
   // Les chapitres présents à ce niveau, dans l'ordre du catalogue.
   const present = new Set(exercises.flatMap((exercise) => exercise.topics));
   const chapters = topics.filter((topic) => topic.parent === null && present.has(topic.name));

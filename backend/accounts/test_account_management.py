@@ -131,6 +131,33 @@ class GoogleTests(AccountTestCase):
         self.assertEqual(self.user.google_sub, "g-2")
         self.assertEqual(self.client.get("/api/auth/me").json()["username"], "lea")
 
+        # Son adresse était vérifiée : son mot de passe reste le sien.
+        self.assertTrue(self.user.check_password(PASSWORD))
+
+    def test_linking_an_unverified_account_locks_out_whoever_opened_it(self):
+        """Quelqu'un s'inscrit avec l'adresse d'un autre, qui arrive ensuite avec Google."""
+        intruder = self.client_class()
+        signup = intruder.post(
+            "/api/auth/signup",
+            {"username": "intrus", "email": "marie@gmail.com", "password": PASSWORD},
+            content_type="application/json",
+        )
+        self.assertEqual(signup.status_code, 201)
+        account = User.objects.get(username="intrus")
+        account.push_subscriptions.create(endpoint="https://push.example.com/1", p256dh="cle", auth="secret")
+
+        self.callback({"sub": "g-4", "email": "marie@gmail.com", "email_verified": True}, self.start())
+
+        self.assertEqual(self.client.get("/api/auth/me").json()["id"], account.pk)
+        self.assertEqual(intruder.get("/api/auth/me").status_code, 401)
+        retry = intruder.post(
+            "/api/auth/login", {"login": "marie@gmail.com", "password": PASSWORD}, content_type="application/json"
+        )
+        self.assertEqual(retry.status_code, 401)
+        self.assertFalse(account.push_subscriptions.exists())
+        # Le propriétaire peut choisir son mot de passe, sans connaître l'ancien.
+        self.assertEqual(self.post("/api/auth/password", {"new_password": NEW_PASSWORD}).status_code, 204)
+
     def test_a_forged_state_is_refused(self):
         self.start()
         response = self.callback({"sub": "g-3", "email": "x@gmail.com", "email_verified": True}, "faux")

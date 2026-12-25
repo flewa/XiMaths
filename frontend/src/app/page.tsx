@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { ApiUnavailable, logApiError } from "@/components/ExerciseMeta";
 import { FilterChip, Tabs } from "@/components/FilterChip";
 import { secondaryButtonClass } from "@/components/Form";
 import { JsonLd } from "@/components/JsonLd";
@@ -192,41 +191,27 @@ export default async function Home({
 }) {
   const { niveau, vue } = await searchParams;
   const view = homeView(vue);
-  let data;
-  let visitor: LandingData | null = null;
-  try {
-    const [levels, me] = await Promise.all([fetchLevels(), fetchMe()]);
-    // Le visiteur a son propre accueil : ni fil d'exercices ni suivi à charger.
-    if (!me) {
-      data = null;
-      visitor = await visitorHome(levels);
-    } else {
-      // Par défaut, les exercices du niveau déclaré.
-      const level = niveau === ALL_LEVELS ? undefined : (niveau ?? me.declared_level ?? undefined);
-      const [exercises, progress, challenges, notes, leaders, topics] = await Promise.all([
-        view.sort ? fetchExercises(level, view.sort) : fetchFeed(level),
-        fetchProgress(),
-        fetchDailyChallenges(),
-        fetchCourseNotes().catch(() => []),
-        weekLeaders(),
-        fetchTopics().catch(() => []),
-      ]);
-      const first = await starterExercise(me, progress);
-      data = { levels, me, level, exercises, progress, challenges, notes, leaders, topics, first };
-    }
-  } catch (error) {
-    logApiError(error);
-    return <ApiUnavailable />;
-  }
-  if (visitor) {
+  const [levels, me] = await Promise.all([fetchLevels(), fetchMe()]);
+  // Le visiteur a son propre accueil : ni fil d'exercices ni suivi à charger.
+  if (!me) {
     return (
       <>
         <JsonLd data={SITE_DATA} />
-        <Landing {...visitor} />
+        <Landing {...await visitorHome(levels)} />
       </>
     );
   }
-  const { levels, me, level, exercises, progress, challenges, notes, leaders, topics, first } = data!;
+  // Par défaut, les exercices du niveau déclaré.
+  const level = niveau === ALL_LEVELS ? undefined : (niveau ?? me.declared_level ?? undefined);
+  const [exercises, progress, challenges, notes, leaders, topics] = await Promise.all([
+    view.sort ? fetchExercises(level, view.sort) : fetchFeed(level),
+    fetchProgress(),
+    fetchDailyChallenges(),
+    fetchCourseNotes().catch(() => []),
+    weekLeaders(),
+    fetchTopics().catch(() => []),
+  ]);
+  const first = await starterExercise(me, progress);
   // Un niveau inconnu dans l'adresse : le fil n'existe pas.
   if (!exercises) notFound();
 

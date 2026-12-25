@@ -5,7 +5,6 @@ import { notFound, redirect } from "next/navigation";
 import { BulkActions, BulkCheckbox, SolutionDecision } from "@/components/AdminActions";
 import { VolunteerButton } from "@/components/ContributionForms";
 import { CopyPhotoList } from "@/components/CopyPhotos";
-import { ApiUnavailable, logApiError } from "@/components/ExerciseMeta";
 import { inputClass, secondaryButtonClass } from "@/components/Form";
 import { MathText } from "@/components/MathText";
 import { Tag } from "@/components/Tag";
@@ -627,22 +626,14 @@ export default async function AdministrationPage({
   const sens: Direction = params.sens === "asc" ? "asc" : "desc";
   const sort = { sort: tri || undefined, direction: sens };
 
-  let data;
-  try {
-    const [me, summary, overview, solutions, members, exercises] = await Promise.all([
-      fetchMe(),
-      fetchModerationSummary(),
-      view === "apercu" ? fetchPanelOverview() : null,
-      view === "copies" ? fetchPanelSolutions({ status: statut, q, page }) : null,
-      view === "membres" ? fetchPanelMembers({ show: statut, q, page, ...sort }) : null,
-      view === "exercices" ? fetchPanelExercises({ status: statut, q, page, ...sort }) : null,
-    ]);
-    data = { me, summary, overview, solutions, members, exercises };
-  } catch (error) {
-    logApiError(error);
-    return <ApiUnavailable />;
-  }
-  const { me, summary, overview, solutions, members, exercises } = data;
+  const [me, summary, overview, solutions, members, exercises] = await Promise.all([
+    fetchMe(),
+    fetchModerationSummary(),
+    view === "apercu" ? fetchPanelOverview() : null,
+    view === "copies" ? fetchPanelSolutions({ status: statut, q, page }) : null,
+    view === "membres" ? fetchPanelMembers({ show: statut, q, page, ...sort }) : null,
+    view === "exercices" ? fetchPanelExercises({ status: statut, q, page, ...sort }) : null,
+  ]);
   if (!me) redirect("/connexion?suivant=/administration");
   // Réservé aux administrateurs : pour les autres, la page n'existe pas.
   if (!me.is_staff) notFound();

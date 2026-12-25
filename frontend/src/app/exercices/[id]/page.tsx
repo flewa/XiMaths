@@ -14,7 +14,7 @@ import { Figures } from "@/components/Figures";
 import { CopyPhotoList } from "@/components/CopyPhotos";
 import { Discussion } from "@/components/Discussion";
 import { ExerciseShare, ReadBeacon } from "@/components/ExerciseShare";
-import { ApiUnavailable, Difficulty, License, logApiError } from "@/components/ExerciseMeta";
+import { Difficulty, License } from "@/components/ExerciseMeta";
 import { ExerciseList } from "@/components/ExerciseList";
 import { primaryButtonClass, secondaryButtonClass } from "@/components/Form";
 import { HideWhileVisible } from "@/components/HideWhileVisible";
@@ -37,17 +37,14 @@ import {
   fetchTopics,
   fetchCourseNotes,
   fetchDemonstrations,
+  isTeam,
   nullOnError,
   type AuthorReview,
-  type CourseNoteSummary,
-  type DiscussionMessage,
   type ExerciseDetail,
   type ExerciseStats,
   type ExerciseSummary,
   type Me,
   type MemberRef,
-  type ModelCandidate,
-  type ModelCopy,
   type MySolution,
   type Topic,
 } from "@/lib/api";
@@ -80,7 +77,6 @@ function voteBlocker(me: Me | null, author: string | null) {
 
 // Signaler un doublon est un droit du niveau Relecteur.
 const REVIEWER_TRUST_LEVEL = 2;
-const MODERATOR_TRUST_LEVEL = 4;
 
 /** Bouton « Signaler », pour un membre vérifié et sur le contenu des autres seulement. */
 function Report({ me, author, ...target }: { me: Me | null; author: string | null } & Omit<
@@ -168,37 +164,20 @@ function trail(exercise: ExerciseDetail, topics: Topic[]): [string, string][] {
 
 export default async function ExercisePage({ params }: Props) {
   const { id } = await params;
-  let exercise: ExerciseDetail | null;
-  let me: Me | null;
-  let topics: Topic[];
-  let related: ExerciseSummary[];
-  let mySolutions: MySolution[] = [];
-  let messages: DiscussionMessage[];
-  let modelCopy: ModelCopy | null;
-  let candidates: ModelCandidate[] = [];
-  let courseNotes: CourseNoteSummary[];
-  let proofs: CourseNoteSummary[];
-  try {
-    [exercise, me, topics, related, messages, modelCopy, courseNotes, proofs] = await Promise.all([
-      fetchExercise(id),
-      fetchMe(),
-      fetchTopics(),
-      fetchRelated(Number(id)),
-      fetchMessages(Number(id)),
-      fetchModelCopy(Number(id)),
-      // Le cours de la notion, à côté de l'exercice : sans lui, la page ne vit pas.
-      fetchCourseNotes().catch(() => []),
-      fetchDemonstrations().catch(() => []),
-    ]);
-    if (exercise && me) mySolutions = await fetchMySolutions(exercise.id);
-    // L'équipe choisit la copie modèle depuis la page de l'exercice.
-    if (exercise && me && (me.is_staff || me.trust_level >= MODERATOR_TRUST_LEVEL)) {
-      candidates = await fetchModelCandidates(exercise.id);
-    }
-  } catch (error) {
-    logApiError(error);
-    return <ApiUnavailable />;
-  }
+  const [exercise, me, topics, related, messages, modelCopy, courseNotes, proofs] = await Promise.all([
+    fetchExercise(id),
+    fetchMe(),
+    fetchTopics(),
+    fetchRelated(Number(id)),
+    fetchMessages(Number(id)),
+    fetchModelCopy(Number(id)),
+    // Le cours de la notion, à côté de l'exercice : sans lui, la page ne vit pas.
+    fetchCourseNotes().catch(() => []),
+    fetchDemonstrations().catch(() => []),
+  ]);
+  const mySolutions = exercise && me ? await fetchMySolutions(exercise.id) : [];
+  // L'équipe choisit la copie modèle depuis la page de l'exercice.
+  const candidates = exercise && isTeam(me) ? await fetchModelCandidates(exercise.id) : [];
   if (!exercise) notFound();
   // Doublon fusionné : son adresse redirige vers l'exercice canonique, qui a repris ses solutions.
   if (exercise.merged_into) permanentRedirect(`/exercices/${exercise.merged_into}`);

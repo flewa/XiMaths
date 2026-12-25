@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
-import { ApiUnavailable, logApiError } from "@/components/ExerciseMeta";
 import { ExerciseForm } from "@/components/ExerciseForm";
 import { VerifyEmailNotice } from "@/components/AccountControls";
 import { fetchLevels, fetchMe, fetchTopics } from "@/lib/api";
@@ -9,14 +8,7 @@ import { fetchLevels, fetchMe, fetchTopics } from "@/lib/api";
 export const metadata: Metadata = { title: "Publier un exercice" };
 
 export default async function NewExercisePage() {
-  let data;
-  try {
-    data = await Promise.all([fetchMe(), fetchLevels(), fetchTopics()]);
-  } catch (error) {
-    logApiError(error);
-    return <ApiUnavailable />;
-  }
-  const [me, levels, topics] = data;
+  const [me, levels, topics] = await Promise.all([fetchMe(), fetchLevels(), fetchTopics()]);
   if (!me) redirect("/connexion?suivant=/exercices/nouveau");
 
   return (

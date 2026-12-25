@@ -3,7 +3,6 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { GoogleButton, SignupForm } from "@/components/AuthForms";
-import { ApiUnavailable, logApiError } from "@/components/ExerciseMeta";
 import { PageFigure } from "@/components/MathFigure";
 import { MathText } from "@/components/MathText";
 import { fetchLevels, fetchMe, fetchProviders } from "@/lib/api";
@@ -15,14 +14,7 @@ export const metadata: Metadata = { title: "Créer un compte" };
 export default async function SignupPage({ searchParams }: { searchParams: Promise<{ suivant?: string }> }) {
   // Venu d'un exercice, on y revient une fois le compte créé.
   const next = safeNext((await searchParams).suivant);
-  let data;
-  try {
-    data = await Promise.all([fetchMe(), fetchLevels(), fetchProviders(), signInReason(next)]);
-  } catch (error) {
-    logApiError(error);
-    return <ApiUnavailable />;
-  }
-  const [me, levels, providers, reason] = data;
+  const [me, levels, providers, reason] = await Promise.all([fetchMe(), fetchLevels(), fetchProviders(), signInReason(next)]);
   if (me) redirect(next);
   return (
     <>

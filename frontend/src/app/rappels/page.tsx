@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { ApiUnavailable, logApiError } from "@/components/ExerciseMeta";
 import { SideColumn, SideList } from "@/components/SideColumn";
 import { MathMarkdown } from "@/components/MathMarkdown";
 import { DraftNotice, TextList } from "@/components/Texts";
@@ -17,15 +16,7 @@ export const metadata: Metadata = {
 };
 
 export default async function CourseNotesPage() {
-  let data;
-  try {
-    const [notes, me] = await Promise.all([fetchCourseNotes(), fetchMe().catch(nullOnError)]);
-    data = { notes, me };
-  } catch (error) {
-    logApiError(error);
-    return <ApiUnavailable />;
-  }
-  const { notes, me } = data;
+  const [notes, me] = await Promise.all([fetchCourseNotes(), fetchMe().catch(nullOnError)]);
   // Rien de publié, et pas de l'équipe : la page n'existe pas encore pour ce visiteur.
   if (notes.length === 0) notFound();
   // L'équipe voit l'état de chaque fiche, brouillons compris.

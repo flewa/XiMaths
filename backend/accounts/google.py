@@ -109,6 +109,12 @@ def user_for_claims(claims):
         user = User.objects.filter(email__iexact=email).first()
         if user is not None:
             user.google_sub = subject
+            if user.email_verified_at is None:
+                # Personne n'avait prouvé que l'adresse était la sienne : le compte a pu être
+                # ouvert par quelqu'un d'autre. Google désigne le vrai propriétaire ; l'ancien mot
+                # de passe, les sessions ouvertes avec lui et les appareils abonnés s'arrêtent là.
+                user.set_unusable_password()
+                user.push_subscriptions.all().delete()
     if user is None:
         user = User(username=available_username(email), email=email, google_sub=subject)
         user.set_unusable_password()

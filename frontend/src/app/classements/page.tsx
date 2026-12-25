@@ -5,7 +5,6 @@ import { notFound } from "next/navigation";
 import { LeaderboardVisibility } from "@/components/AccountControls";
 import { Avatar } from "@/components/Avatar";
 import { BadgeMedal } from "@/components/BadgeMedal";
-import { ApiUnavailable, logApiError } from "@/components/ExerciseMeta";
 import { FilterChip, Tabs } from "@/components/FilterChip";
 import { secondaryButtonClass } from "@/components/Form";
 import { Icon } from "@/components/Icon";
@@ -55,18 +54,11 @@ function rankingsHref({
 export default async function RankingsPage({ searchParams }: { searchParams: Promise<Search> }) {
   const { classement = "global", semaine, pairs } = await searchParams;
   const peers = pairs === "1";
-  let data;
-  try {
-    data = await Promise.all([
-      fetchLevels(),
-      fetchMe(),
-      fetchLeaderboard({ board: classement, week: semaine, peers }),
-    ]);
-  } catch (error) {
-    logApiError(error);
-    return <ApiUnavailable />;
-  }
-  const [levels, me, board] = data;
+  const [levels, me, board] = await Promise.all([
+    fetchLevels(),
+    fetchMe(),
+    fetchLeaderboard({ board: classement, week: semaine, peers }),
+  ]);
   if (!board) notFound();
   const pantheon = board.board === "pantheon";
   const neighbours = board.me?.neighbours ?? [];

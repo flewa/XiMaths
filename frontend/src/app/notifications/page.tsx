@@ -2,20 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
-import { ApiUnavailable, logApiError } from "@/components/ExerciseMeta";
 import { NotificationList } from "@/components/NotificationList";
 import { fetchNotifications } from "@/lib/api";
 
 export const metadata: Metadata = { title: "Notifications", robots: { index: false } };
 
 export default async function NotificationsPage() {
-  let data;
-  try {
-    data = await fetchNotifications();
-  } catch (error) {
-    logApiError(error);
-    return <ApiUnavailable />;
-  }
+  const data = await fetchNotifications();
   if (!data) redirect("/connexion?suivant=/notifications");
   return (
     <>

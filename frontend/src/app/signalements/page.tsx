@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
-import { ApiUnavailable, logApiError } from "@/components/ExerciseMeta";
 import { Icon } from "@/components/Icon";
 import { MathText } from "@/components/MathText";
 import { Figures } from "@/components/Figures";
@@ -55,13 +54,7 @@ function ReportRow({ report }: { report: MyReport }) {
 }
 
 export default async function MyReportsPage() {
-  let reports;
-  try {
-    reports = await fetchMyReports();
-  } catch (error) {
-    logApiError(error);
-    return <ApiUnavailable />;
-  }
+  const reports = await fetchMyReports();
   if (!reports) redirect("/connexion?suivant=/signalements");
 
   const open = reports.filter((report) => report.status === "ouvert");

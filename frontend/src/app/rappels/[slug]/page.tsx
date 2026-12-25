@@ -4,7 +4,6 @@ import { notFound, permanentRedirect } from "next/navigation";
 
 import { CourseNoteReview } from "@/components/CourseNotes";
 import { ExerciseShare } from "@/components/ExerciseShare";
-import { ApiUnavailable, logApiError } from "@/components/ExerciseMeta";
 import { JsonLd, breadcrumb } from "@/components/JsonLd";
 import { PageFigure } from "@/components/MathFigure";
 import { MathMarkdown } from "@/components/MathMarkdown";
@@ -89,28 +88,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function CourseNotePage({ params }: Props) {
   const { slug } = await params;
-  let data;
-  try {
-    const [note, notes, me, topics] = await Promise.all([
-      fetchCourseNote(slug),
-      fetchCourseNotes(),
-      fetchMe().catch(nullOnError),
-      fetchTopics(),
-    ]);
-    if (!note) notFound();
-    // Une démonstration ou un article a sa propre adresse.
-    if (note.kind !== "fiche") permanentRedirect(notePath(note));
-    // Les démonstrations et les articles du même chapitre, pour aller plus loin que le rappel.
-    const [proofs, articles] = note.topic
-      ? await Promise.all([fetchDemonstrations(note.topic), fetchArticles(note.topic).then(newestFirst)])
-      : [[], []];
-    const exercises = topics.find((topic) => topic.slug === note.topic)?.exercises ?? 0;
-    data = { note, notes, me, topics, proofs, articles, exercises };
-  } catch (error) {
-    logApiError(error);
-    return <ApiUnavailable />;
-  }
-  const { note, notes, me, topics, proofs, articles, exercises } = data;
+  const [note, notes, me, topics] = await Promise.all([
+    fetchCourseNote(slug),
+    fetchCourseNotes(),
+    fetchMe().catch(nullOnError),
+    fetchTopics(),
+  ]);
+  if (!note) notFound();
+  // Une démonstration ou un article a sa propre adresse.
+  if (note.kind !== "fiche") permanentRedirect(notePath(note));
+  // Les démonstrations et les articles du même chapitre, pour aller plus loin que le rappel.
+  const [proofs, articles] = note.topic
+    ? await Promise.all([fetchDemonstrations(note.topic), fetchArticles(note.topic).then(newestFirst)])
+    : [[], []];
+  const exercises = topics.find((topic) => topic.slug === note.topic)?.exercises ?? 0;
   // Un visiteur voit l'invitation à s'entraîner ; un membre, le simple lien.
   const invite = !me && exercises > 0;
   const cycle = cycleOf(note);

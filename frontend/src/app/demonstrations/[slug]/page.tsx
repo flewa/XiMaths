@@ -4,7 +4,6 @@ import { notFound, permanentRedirect } from "next/navigation";
 
 import { CourseNoteReview } from "@/components/CourseNotes";
 import { ExerciseShare } from "@/components/ExerciseShare";
-import { ApiUnavailable, logApiError } from "@/components/ExerciseMeta";
 import { JsonLd, breadcrumb } from "@/components/JsonLd";
 import { PageFigure } from "@/components/MathFigure";
 import { MathMarkdown } from "@/components/MathMarkdown";
@@ -61,26 +60,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function DemonstrationPage({ params }: Props) {
   const { slug } = await params;
-  let data;
-  try {
-    const [proof, proofs, me, topics] = await Promise.all([
-      fetchCourseNote(slug),
-      fetchDemonstrations(),
-      fetchMe().catch(nullOnError),
-      fetchTopics(),
-    ]);
-    if (!proof) notFound();
-    // Une fiche de rappels ou un article a sa propre adresse.
-    if (proof.kind !== "demonstration") permanentRedirect(notePath(proof));
-    // La fiche du même chapitre, pour revoir le cours autour du théorème.
-    const notes = proof.topic ? await fetchCourseNotes(proof.topic) : [];
-    const exercises = topics.find((topic) => topic.slug === proof.topic)?.exercises ?? 0;
-    data = { proof, proofs, me, topics, notes, exercises };
-  } catch (error) {
-    logApiError(error);
-    return <ApiUnavailable />;
-  }
-  const { proof, proofs, me, topics, notes, exercises } = data;
+  const [proof, proofs, me, topics] = await Promise.all([
+    fetchCourseNote(slug),
+    fetchDemonstrations(),
+    fetchMe().catch(nullOnError),
+    fetchTopics(),
+  ]);
+  if (!proof) notFound();
+  // Une fiche de rappels ou un article a sa propre adresse.
+  if (proof.kind !== "demonstration") permanentRedirect(notePath(proof));
+  // La fiche du même chapitre, pour revoir le cours autour du théorème.
+  const notes = proof.topic ? await fetchCourseNotes(proof.topic) : [];
+  const exercises = topics.find((topic) => topic.slug === proof.topic)?.exercises ?? 0;
   // Un visiteur voit l'invitation à s'entraîner ; un membre, le simple lien.
   const invite = !me && exercises > 0;
   const { previous, next } = neighbours(proofs, proof.slug);

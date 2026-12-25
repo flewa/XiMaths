@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
-import { ApiUnavailable, logApiError } from "@/components/ExerciseMeta";
 import { secondaryButtonClass } from "@/components/Form";
 import { ProfileForm } from "@/components/ProfileForm";
 import { ProseSection } from "@/components/Prose";
@@ -34,14 +33,7 @@ function sections(withPush: boolean) {
 }
 
 export default async function SettingsPage() {
-  let data;
-  try {
-    data = await Promise.all([fetchMe(), fetchLevels(), fetchPushKey(), fetchProfileOptions(), fetchBadges(), fetchTopics()]);
-  } catch (error) {
-    logApiError(error);
-    return <ApiUnavailable />;
-  }
-  const [me, levels, pushKey, profileOptions, badges, topics] = data;
+  const [me, levels, pushKey, profileOptions, badges, topics] = await Promise.all([fetchMe(), fetchLevels(), fetchPushKey(), fetchProfileOptions(), fetchBadges(), fetchTopics()]);
   if (!me) redirect("/connexion?suivant=/reglages");
   const theme = ((await cookies()).get(THEME_COOKIE)?.value ?? DEFAULT_THEME) as Theme;
 

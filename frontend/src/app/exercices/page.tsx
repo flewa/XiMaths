@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { ApiUnavailable, Difficulty, logApiError } from "@/components/ExerciseMeta";
+import { Difficulty } from "@/components/ExerciseMeta";
 import { PAGE_STEP, PagedExerciseList, shownCount } from "@/components/ExerciseList";
 import { FilterChip, Tabs } from "@/components/FilterChip";
 import { ActiveFilter, type Filter, FilterColumn, FilterMenus } from "@/components/Filters";
@@ -69,14 +69,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
     difficulte: readDifficulty(params.difficulte),
     tri: sort.value,
   };
-  let data;
-  try {
-    data = await Promise.all([fetchLevels(), fetchTopics(), fetchExercises(undefined, sort.sort, undefined, state.q)]);
-  } catch (error) {
-    logApiError(error);
-    return <ApiUnavailable />;
-  }
-  const [levels, topics, all] = data;
+  const [levels, topics, all] = await Promise.all([fetchLevels(), fetchTopics(), fetchExercises(undefined, sort.sort, undefined, state.q)]);
   const filter = { level: state.niveau, topic: state.chapitre, difficulty: state.difficulte };
   const exercises = filterExercises(all, filter, topics);
   const counts = facetCounts(all, filter, topics);

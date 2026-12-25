@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
-import { ApiUnavailable, logApiError } from "@/components/ExerciseMeta";
 import { MathMarkdown } from "@/components/MathMarkdown";
 import { MathText } from "@/components/MathText";
 import { MemberAdmin } from "@/components/AdminActions";
@@ -25,14 +24,7 @@ const section = "mt-10";
 
 export default async function MemberFilePage({ params }: Props) {
   const username = decodeURIComponent((await params).pseudo);
-  let data;
-  try {
-    data = await Promise.all([fetchMe(), fetchMemberFile(username)]);
-  } catch (error) {
-    logApiError(error);
-    return <ApiUnavailable />;
-  }
-  const [me, file] = data;
+  const [me, file] = await Promise.all([fetchMe(), fetchMemberFile(username)]);
   if (!me) redirect(`/connexion?suivant=/moderation/membres/${encodeURIComponent(username)}`);
   // Réservé à l'équipe, et membre inconnu : la page n'existe pas.
   if (!file) notFound();

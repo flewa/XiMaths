@@ -192,3 +192,26 @@ class FeedApiTests(FeedTestCase):
         self.assertEqual(found("matrice puissances"), [matrix.pk])
         self.assertEqual(found("rayon matrice"), [])
         self.assertEqual(found("   "), [series.pk, matrix.pk])
+
+    def test_search_ignores_accents_ligatures_and_plurals(self):
+        Exercise.objects.all().delete()
+        series = self.published(days_ago=1)
+        Exercise.objects.filter(pk=series.pk).update(title="Série entière et nœud", statement="Tracer la courbe.")
+        ideal = self.published(days_ago=2)
+        Exercise.objects.filter(pk=ideal.pk).update(title="Un idéal de $\\mathbb{Z}$", statement="C'est l'énoncé.")
+
+        found = lambda q: [e["id"] for e in self.client.get("/api/exercises", {"q": q}).json()]
+        for query in ("serie entiere", "SÉRIES", "series entieres", "noeud", "nœuds"):
+            self.assertEqual(found(query), [series.pk], query)
+        for query in ("ideal", "idéaux", "l’enonce"):
+            self.assertEqual(found(query), [ideal.pk], query)
+        # Un pluriel ne devient pas un bout de mot : « cours » ne trouve pas « courbe ».
+        self.assertEqual(found("cours"), [])
+        # Une saisie qui ressemble à une expression régulière reste du texte.
+        self.assertEqual(found("(serie.*"), [])
+
+    def test_search_never_shows_an_unpublished_exercise(self):
+        Exercise.objects.all().delete()
+        hidden = self.published(days_ago=1)
+        Exercise.objects.filter(pk=hidden.pk).update(title="Secret", status=Exercise.Status.DRAFT)
+        self.assertEqual(self.client.get("/api/exercises", {"q": "secret"}).json(), [])

@@ -4,7 +4,6 @@ import { redirect } from "next/navigation";
 
 import { ReviewForm, VolunteerButton } from "@/components/ContributionForms";
 import { ReportButton } from "@/components/ReportButton";
-import { ApiUnavailable, logApiError } from "@/components/ExerciseMeta";
 import { primaryButtonClass } from "@/components/Form";
 import { CopyPhotoList, ExpectedAnswer } from "@/components/CopyPhotos";
 import { MathMarkdown } from "@/components/MathMarkdown";
@@ -32,14 +31,7 @@ function waiting(hours: number) {
 }
 
 export default async function ReviewsPage() {
-  let data;
-  try {
-    data = await Promise.all([fetchMe(), fetchReviewTasks(), fetchOpenSolutions()]);
-  } catch (error) {
-    logApiError(error);
-    return <ApiUnavailable />;
-  }
-  const [me, tasks, open] = data;
+  const [me, tasks, open] = await Promise.all([fetchMe(), fetchReviewTasks(), fetchOpenSolutions()]);
   if (!me) redirect("/connexion?suivant=/relectures");
   // L'équipe du site : sa relecture vaut décision, et elle voit toutes les copies en attente.
   const team = me.is_staff || me.trust_level >= MODERATOR_TRUST_LEVEL;

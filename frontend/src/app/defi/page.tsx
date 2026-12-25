@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { ApiUnavailable, Difficulty, logApiError } from "@/components/ExerciseMeta";
+import { Difficulty } from "@/components/ExerciseMeta";
 import { VerifyEmailNotice } from "@/components/AccountControls";
 import { primaryButtonClass } from "@/components/Form";
 import { SideColumn } from "@/components/SideColumn";
@@ -111,14 +111,7 @@ function OtherChallenge({ challenge, me }: { challenge: DailyChallenge; me: Me |
 }
 
 export default async function ChallengePage() {
-  let data;
-  try {
-    data = await Promise.all([fetchMe(), fetchDailyChallenges()]);
-  } catch (error) {
-    logApiError(error);
-    return <ApiUnavailable />;
-  }
-  const [me, challenges] = data;
+  const [me, challenges] = await Promise.all([fetchMe(), fetchDailyChallenges()]);
   // Le groupe de ton niveau déclaré d'abord : c'est le défi de tes pairs.
   const mine = (challenge: DailyChallenge) =>
     Boolean(me?.declared_level && challenge.group_levels.includes(me.declared_level));

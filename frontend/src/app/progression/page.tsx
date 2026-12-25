@@ -3,7 +3,6 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { BadgeMedal } from "@/components/BadgeMedal";
-import { ApiUnavailable, logApiError } from "@/components/ExerciseMeta";
 import { Figures } from "@/components/Figures";
 import { largePrimaryButtonClass, smallSecondaryButtonClass } from "@/components/Form";
 import { MathText } from "@/components/MathText";
@@ -472,15 +471,8 @@ function NextBadges({ badges }: { badges: BadgeProgress[] }) {
 /* ---------- Page ---------- */
 
 export default async function ProgressPage() {
-  let data;
-  try {
-    const [progress, topics, me] = await Promise.all([fetchProgress(), fetchTopics(), fetchMe()]);
-    data = { progress, topics, starter: me && (await starterExercise(me, progress)) };
-  } catch (error) {
-    logApiError(error);
-    return <ApiUnavailable />;
-  }
-  const { progress, topics, starter } = data;
+  const [progress, topics, me] = await Promise.all([fetchProgress(), fetchTopics(), fetchMe()]);
+  const starter = me && (await starterExercise(me, progress));
   if (!progress) redirect("/connexion?suivant=/progression");
 
   return (

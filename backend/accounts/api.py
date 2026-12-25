@@ -13,7 +13,7 @@ from django.contrib.auth import authenticate, login, logout, update_session_auth
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
-from django.db.models import F, Q
+from django.db.models import F
 from django.http import HttpResponse, HttpResponseRedirect
 from django.middleware.csrf import get_token
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -31,7 +31,7 @@ from moderation.models import ComprehensionQuestion
 from gamification.services import balance
 from gamification.skills import contributor_level
 
-from . import academic, google
+from . import academic, attempts, google
 from .permissions import is_moderator
 from .models import User
 from .profile import AVATAR_COLORS, AVATAR_SYMBOLS, avatar_of, profile_problems
@@ -264,15 +264,15 @@ def signup(request, payload: SignupIn):
 @router.post("/login", response=MeOut, throttle=[AnonRouteThrottle("connexion", "10/m")])
 def login_view(request, payload: LoginIn):
     require_csrf(request)
-    identifier = payload.login.strip()
-    account = User.objects.filter(
-        Q(username__iexact=identifier) | Q(email__iexact=identifier)
-    ).first()
+    if not attempts.allowed(request, payload.login):
+        raise HttpError(429, attempts.TOO_MANY)
+    account = attempts.account_for(payload.login)
     user = account and authenticate(
         request, username=account.username, password=payload.password
     )
     if not user:
         raise HttpError(401, "Pseudo, email ou mot de passe incorrect.")
+    attempts.reset(request, payload.login)
     # Un compte suspendu se connecte encore, pour lire la décision et faire appel ;
     # contributor() lui refuse toute contribution.
     login(request, user)
@@ -423,9 +423,10 @@ def password_reset(request, payload: EmailIn):
 def password_reset_confirm(request, payload: ResetIn):
     require_csrf(request)
     try:
-        reset_password(payload.uid, payload.token, payload.password)
+        user = reset_password(payload.uid, payload.token, payload.password)
     except RuleError as error:
         raise HttpError(400, str(error))
+    attempts.reset(request, user.username)
     return 204, None
 
 

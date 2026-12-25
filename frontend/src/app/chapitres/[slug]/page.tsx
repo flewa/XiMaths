@@ -3,7 +3,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ChipRow, chipLinkClass } from "@/components/ChipRow";
-import { ApiUnavailable, logApiError } from "@/components/ExerciseMeta";
 import { PagedExerciseList, shownCount } from "@/components/ExerciseList";
 import { JsonLd, breadcrumb } from "@/components/JsonLd";
 import { PageFigure } from "@/components/MathFigure";
@@ -91,23 +90,16 @@ function TopicChips({ label, topics, className }: { label: string; topics: Topic
 export default async function ChapterPage({ params, searchParams }: Props) {
   const { slug } = await params;
   const shown = shownCount((await searchParams)?.voir);
-  let data;
-  try {
-    const found = await load(slug);
-    if (!found) notFound();
-    const [exercises, levels, courseNotes, proofs, articles] = await Promise.all([
-      fetchExercises(undefined, "recent", found.topic.slug),
-      fetchLevels(),
-      fetchCourseNotes(found.topic.slug),
-      fetchDemonstrations(found.topic.slug),
-      fetchArticles(found.topic.slug).then(newestFirst),
-    ]);
-    data = { ...found, exercises, levels, courseNotes, proofs, articles };
-  } catch (error) {
-    logApiError(error);
-    return <ApiUnavailable />;
-  }
-  const { topic, parent, topics, exercises, levels, courseNotes, proofs, articles } = data;
+  const found = await load(slug);
+  if (!found) notFound();
+  const { topic, parent, topics } = found;
+  const [exercises, levels, courseNotes, proofs, articles] = await Promise.all([
+    fetchExercises(undefined, "recent", topic.slug),
+    fetchLevels(),
+    fetchCourseNotes(topic.slug),
+    fetchDemonstrations(topic.slug),
+    fetchArticles(topic.slug).then(newestFirst),
+  ]);
   const reached = levelsOf(exercises, levels);
   const trail: [string, string][] = [
     ["Accueil", "/"],

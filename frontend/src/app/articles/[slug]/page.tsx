@@ -4,7 +4,6 @@ import { notFound, permanentRedirect } from "next/navigation";
 
 import { CourseNoteReview } from "@/components/CourseNotes";
 import { ExerciseShare } from "@/components/ExerciseShare";
-import { ApiUnavailable, logApiError } from "@/components/ExerciseMeta";
 import { JsonLd, breadcrumb } from "@/components/JsonLd";
 import { PageFigure } from "@/components/MathFigure";
 import { MathMarkdown } from "@/components/MathMarkdown";
@@ -68,28 +67,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ArticlePage({ params }: Props) {
   const { slug } = await params;
-  let data;
-  try {
-    const [article, articles, me, topics] = await Promise.all([
-      fetchCourseNote(slug),
-      fetchArticles(),
-      fetchMe().catch(nullOnError),
-      fetchTopics(),
-    ]);
-    if (!article) notFound();
-    // Une fiche ou une démonstration a sa propre adresse.
-    if (article.kind !== "article") permanentRedirect(notePath(article));
-    // Le cours et les démonstrations du même chapitre.
-    const [notes, proofs] = article.topic
-      ? await Promise.all([fetchCourseNotes(article.topic), fetchDemonstrations(article.topic)])
-      : [[], []];
-    const exercises = topics.find((topic) => topic.slug === article.topic)?.exercises ?? 0;
-    data = { article, articles, me, topics, notes, proofs, exercises };
-  } catch (error) {
-    logApiError(error);
-    return <ApiUnavailable />;
-  }
-  const { article, articles, me, topics, notes, proofs, exercises } = data;
+  const [article, articles, me, topics] = await Promise.all([
+    fetchCourseNote(slug),
+    fetchArticles(),
+    fetchMe().catch(nullOnError),
+    fetchTopics(),
+  ]);
+  if (!article) notFound();
+  // Une fiche ou une démonstration a sa propre adresse.
+  if (article.kind !== "article") permanentRedirect(notePath(article));
+  // Le cours et les démonstrations du même chapitre.
+  const [notes, proofs] = article.topic
+    ? await Promise.all([fetchCourseNotes(article.topic), fetchDemonstrations(article.topic)])
+    : [[], []];
+  const exercises = topics.find((topic) => topic.slug === article.topic)?.exercises ?? 0;
   // Un visiteur voit l'invitation à s'entraîner ; un membre, le simple lien.
   const invite = !me && exercises > 0;
   // Dans l'ordre de publication : le précédent est le plus ancien.

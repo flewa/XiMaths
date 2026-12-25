@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { CopyPhotoList } from "@/components/CopyPhotos";
-import { ApiUnavailable, logApiError } from "@/components/ExerciseMeta";
 import { MathMarkdown } from "@/components/MathMarkdown";
 import { MathText } from "@/components/MathText";
 import { EvaluateQuestion } from "@/components/Questions";
@@ -13,14 +12,7 @@ export const metadata: Metadata = { title: "Réponses à évaluer", robots: { in
 
 /** Réponses aux questions de compréhension, à évaluer par les experts et l'équipe. */
 export default async function EvaluationsPage() {
-  let data;
-  try {
-    data = await Promise.all([fetchMe(), fetchQuestionsToEvaluate()]);
-  } catch (error) {
-    logApiError(error);
-    return <ApiUnavailable />;
-  }
-  const [me, questions] = data;
+  const [me, questions] = await Promise.all([fetchMe(), fetchQuestionsToEvaluate()]);
   if (!me) redirect("/connexion?suivant=/evaluations");
 
   return (
