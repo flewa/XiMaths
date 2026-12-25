@@ -337,14 +337,14 @@ export function SidebarContent({
   return (
     <div className="flex min-h-full flex-col px-3 pt-6 text-sm bas:pt-4">
       <Brand className="self-start px-2.5" />
-      {/* Un seul bouton corail à l'écran, le geste principal de la page : ici seulement pour un
+      {/* Un seul bouton plein à l'écran, le geste principal de la page : ici seulement pour un
         visiteur, là où la page n'a pas déjà le sien. */}
       <Link
         href={account ? "/exercices/nouveau" : "/inscription"}
         className={`mb-5 mt-6 flex min-h-11 items-center justify-center bas:mb-3 bas:mt-4 bas:min-h-10 gap-2 rounded-lg font-semibold ${
           account || HAS_OWN_ACTION.test(pathname)
             ? "border border-hairline-strong text-ink-deep hover:bg-hover"
-            : "bg-accent text-accent-ink hover:bg-accent-hover"
+            : "bg-action text-action-ink hover:bg-action-hover"
         }`}
       >
         {account && <Icon name="plus" size={16} />}
@@ -362,7 +362,7 @@ export function SidebarContent({
                   aria-current={active ? "page" : undefined}
                   className={`${row} ${active ? selected : idle}`}
                 >
-                  <Icon name={item.icon} size={18} className={active ? "text-accent" : "text-mute"} />
+                  <Icon name={item.icon} size={18} className={active ? "text-ink-deep" : "text-mute"} />
                   {item.label}
                   {item.count ? (
                     <span

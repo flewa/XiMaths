@@ -217,7 +217,7 @@ export function ExerciseForm({
               ))}
           </div>
           <details className="pt-1">
-            <summary className="py-1.5 text-accent-text hover:underline">
+            <summary className="py-1.5 text-ink-deep hover:underline">
               Préciser la notion (facultatif) : l&apos;exercice apparaîtra aussi sur sa page
             </summary>
             <div className="mt-3 space-y-3">

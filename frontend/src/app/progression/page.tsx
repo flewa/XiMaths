@@ -220,7 +220,7 @@ function Pips({ mastery }: { mastery: number }) {
       {[0, 1, 2, 3, 4].map((index) => (
         <span key={index} className="h-1.5 w-7 overflow-hidden rounded-full bg-hairline-strong">
           <span
-            className="block h-full rounded-full bg-accent"
+            className="block h-full rounded-full bg-ink-deep"
             style={{ width: `${Math.max(0, Math.min(1, mastery - index)) * 100}%` }}
           />
         </span>
@@ -328,7 +328,7 @@ function Goals({ progress, topics }: { progress: Progress; topics: Parameters<ty
 
 // Couleur de chaque semaine passée selon son état ; l'état est aussi dit en toutes lettres.
 const WEEK_FILL: Record<WeekStatus, string> = {
-  atteint: "bg-accent",
+  atteint: "bg-ink-deep",
   joker: "bg-stone",
   vacances: "bg-hairline-strong",
   manque: "bg-mute/50",
@@ -420,7 +420,7 @@ function Regularity({ progress }: { progress: Progress }) {
       {progress.history.length > 0 && <WeeksChart history={progress.history} />}
 
       <details className="mt-3">
-        <summary className="py-1.5 text-sm text-accent-text hover:underline">Régler mon rythme</summary>
+        <summary className="py-1.5 text-sm text-ink-deep hover:underline">Régler mon rythme</summary>
         <div className="mt-3 space-y-5">
           <WeeklyGoalForm days={progress.goal_days} />
           <div>
@@ -501,7 +501,7 @@ export default async function ProgressPage() {
       </div>
 
       <details className="mt-16 text-body">
-        <summary className="py-1.5 text-accent-text hover:underline">Comment sont calculés ces chiffres ?</summary>
+        <summary className="py-1.5 text-ink-deep hover:underline">Comment sont calculés ces chiffres ?</summary>
         <div className="mt-3 max-w-[70ch] space-y-2">
           <p>
             <span className="font-semibold text-ink-deep">Jour actif.</span> Une tentative de solution, une relecture ou 15 minutes de

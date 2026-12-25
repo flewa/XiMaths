@@ -482,7 +482,7 @@ export function MemberAdmin({
               />
               <span>
                 <span className="font-medium text-ink">{option.label}</span>
-                {option.value === role && <span className="text-accent-text"> · actuel</span>}
+                {option.value === role && <span className="text-mute">, actuel</span>}
                 <span className="text-mute"> · {option.help}</span>
               </span>
             </label>

@@ -30,7 +30,7 @@ export function Outline({ items }: { items: { id: string; title: string }[] }) {
         <ol className="px-4 pb-3">
           {items.map((item) => (
             <li key={item.id}>
-              <a href={`#${item.id}`} className="flex min-h-11 items-center text-accent-text">
+              <a href={`#${item.id}`} className="flex min-h-11 items-center text-ink-deep">
                 <MathText>{item.title}</MathText>
               </a>
             </li>

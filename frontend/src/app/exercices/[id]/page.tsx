@@ -305,7 +305,7 @@ export default async function ExercisePage({ params }: Props) {
           </h2>
           {exercise.hints.map((hint, index) => (
             <details key={index} className="border-b border-hairline py-2.5 first-of-type:border-t">
-              <summary className="py-1.5 font-semibold text-accent-text">Indication {index + 1}</summary>
+              <summary className="py-1.5 font-semibold text-ink-deep">Indication {index + 1}</summary>
               <div className="pb-2">
                 <MathMarkdown>{hint}</MathMarkdown>
               </div>
@@ -548,7 +548,7 @@ function MySolutionCard({ solution, exerciseId }: { solution: MySolution; exerci
         )}
       </p>
       <details className="mt-2">
-        <summary className="py-1.5 font-semibold text-accent-text">Relire ma solution</summary>
+        <summary className="py-1.5 font-semibold text-ink-deep">Relire ma solution</summary>
         <CopyPhotoList photos={solution.photos} compact />
         {solution.body && <MathMarkdown>{solution.body}</MathMarkdown>}
       </details>

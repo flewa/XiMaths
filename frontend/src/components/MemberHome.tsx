@@ -32,7 +32,8 @@ const DAY_NAMES = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", 
 
 const bandTitle = "font-titre !text-xl leading-snug text-ink-deep";
 
-/** La semaine, un rond par jour : plein si le membre a travaillé, cerclé pour aujourd'hui. */
+/** La semaine, une lettre par jour : sur un rond plein si le membre a travaillé, soulignée pour
+ * aujourd'hui. */
 export function WeekDays({ days }: { days: Progress["days"] }) {
   const today = days.findLastIndex((day) => !day.future);
   const active = days.flatMap((day, index) => (day.active ? [DAY_NAMES[index]] : []));
@@ -40,18 +41,14 @@ export function WeekDays({ days }: { days: Progress["days"] }) {
     <span
       role="img"
       aria-label={active.length ? `Jours actifs : ${active.join(", ")}` : "Aucun jour actif cette semaine"}
-      className="mt-4 flex max-w-[17rem] justify-between"
+      className="-ml-2 mt-3 flex max-w-[15.5rem] justify-between"
     >
       {days.map((day, index) => (
         <span
           key={day.date}
-          className={`grid size-8 place-items-center rounded-full border text-sm font-semibold ${
-            day.active
-              ? "border-ink-deep bg-ink-deep text-canvas"
-              : index === today
-                ? "border-ink-deep text-ink-deep"
-                : "border-hairline text-mute"
-          }`}
+          className={`grid size-8 place-items-center rounded-full text-sm font-semibold ${
+            day.active ? "bg-ink-deep text-canvas" : index === today ? "text-ink-deep" : "text-mute"
+          } ${index === today ? "underline decoration-2 underline-offset-4" : ""}`}
         >
           {DAY_LETTERS[index]}
         </span>
@@ -60,16 +57,14 @@ export function WeekDays({ days }: { days: Progress["days"] }) {
   );
 }
 
-/** L'ouverture : le membre, la recherche, et une seule chose à chercher, en très grand sur le
- * dessin de son chapitre. */
+/** L'ouverture : la date, la recherche, et une seule chose à chercher, en grand à côté du dessin
+ * de son chapitre. */
 export function Opening({
-  me,
   levelName,
   today,
   figure,
   children,
 }: {
-  me: Me;
   levelName: string | null;
   today: string;
   figure: string | null;
@@ -80,15 +75,12 @@ export function Opening({
       <PageFigure name={figure ?? "accueil"} large />
       <header className="flex flex-wrap items-center justify-between gap-x-10 gap-y-5">
         <div>
-          <h1 className="!text-xl">Bonjour, {me.username}</h1>
-          <p className="mt-1 text-body">
-            {today}
-            {levelName && `, ${levelName}`}
-          </p>
+          <h1 className="!text-xl">{today}</h1>
+          {levelName && <p className="mt-1 text-body">{levelName}</p>}
         </div>
         <SearchBox id="recherche-accueil" className="w-full sm:w-[21rem]" />
       </header>
-      <div className="mt-24 max-w-[52rem] sm:mt-[clamp(2.75rem,13vh,8rem)]">{children}</div>
+      <div className="mt-[13rem] max-w-[52rem] md:mt-[clamp(2.75rem,13vh,8rem)]">{children}</div>
     </>
   );
 }
@@ -289,22 +281,26 @@ export function ExerciseMosaic({ exercises, topics }: { exercises: ExerciseSumma
         const wide = index === 0 || index > 4;
         return (
           <li key={exercise.id}>
-            <Link href={`/exercices/${exercise.id}`} className="tuile group p-4">
-              <FigureCrop
-                name={figure}
-                crop={crop}
-                sizes={wide ? "(min-width: 640px) 60rem, 150vw" : "(min-width: 640px) 34rem, 130vw"}
-              />
-              <span
-                className={`titre-formule font-titre text-pretty text-ink-deep group-hover:text-accent-text ${
-                  index === 0 ? "text-xl leading-[1.18] sm:text-2xl sm:leading-[1.14]" : "text-base leading-[1.24] sm:text-lg sm:leading-[1.24]"
-                }`}
-              >
-                <MathText>{exercise.title}</MathText>
+            <Link href={`/exercices/${exercise.id}`} className="tuile group">
+              <span className="tuile-dessin">
+                <FigureCrop
+                  name={figure}
+                  crop={crop}
+                  sizes={wide ? "(min-width: 640px) 60rem, 150vw" : "(min-width: 640px) 34rem, 130vw"}
+                />
               </span>
-              <span className="mt-2.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-sm text-body">
-                {exercise.topics[0] ?? exercise.primary_level}
-                <Difficulty value={exercise.difficulty} />
+              <span className="tuile-texte">
+                <span
+                  className={`titre-formule font-titre block text-pretty text-ink-deep group-hover:text-accent-text ${
+                    index === 0 ? "text-xl leading-[1.18] sm:text-2xl sm:leading-[1.14]" : "text-base leading-[1.24] sm:text-lg sm:leading-[1.24]"
+                  }`}
+                >
+                  <MathText>{exercise.title}</MathText>
+                </span>
+                <span className="mt-2.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-sm text-body">
+                  {exercise.topics[0] ?? exercise.primary_level}
+                  <Difficulty value={exercise.difficulty} />
+                </span>
               </span>
             </Link>
           </li>

@@ -52,7 +52,7 @@ function Opening() {
   return (
     <section className="relative -mt-16 overflow-hidden bg-canvas min-[75rem]:-mt-24">
       <div aria-hidden="true" className="figure-maths figure-accueil">
-        <Image src={figure.src} width={figure.width} height={figure.height} alt="" sizes="(min-width: 768px) 82vw, 150vw" preload />
+        <Image src={figure.src} width={figure.width} height={figure.height} alt="" sizes="(min-width: 768px) 62vw, 112vw" preload />
       </div>
       <div className="cadre relative flex min-h-[min(56rem,100svh)] flex-col pb-8 pt-16 min-[75rem]:pt-24">
         <div className="my-auto pt-[38svh] md:pt-0">
@@ -85,7 +85,7 @@ function Now({ data }: { data: LandingData }) {
   const { exercises, challenges, levels } = data;
   return (
     <section aria-labelledby="exercices" className="cadre pt-16 sm:pt-20">
-      <div className="grid gap-x-20 gap-y-14 lg:grid-cols-[minmax(0,1fr)_27rem]">
+      <div className={`grid gap-x-20 gap-y-14 ${challenges.length > 0 ? "lg:grid-cols-[minmax(0,1fr)_27rem]" : ""}`}>
         <div>
           <h2 id="exercices" className="grand-titre">
             Les exercices du moment
@@ -180,19 +180,19 @@ function Chapters({ topics }: { topics: Topic[] }) {
         Choisis ton chapitre
       </h2>
       <p className="mt-4 max-w-[52ch] text-lg text-body">
-        Chaque image est un objet du chapitre, calculé point par point.
+        Chaque dessin est un objet du chapitre, calculé. En corail, ce qu&apos;il faut y regarder.
       </p>
       <ul className="mt-10 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-12">
         {shown.map(({ slug, span, crop, topic, figure }) => (
           <li key={slug} className={`group relative ${span}`}>
-            <div className="figure-maths h-60 overflow-hidden rounded-2xl bg-canvas sm:h-72 lg:h-[23rem]">
+            <div className="figure-maths h-60 overflow-hidden rounded-xl bg-planche sm:h-72 lg:h-[23rem]">
               <Image
                 src={figure.src}
                 width={figure.width}
                 height={figure.height}
                 alt=""
                 sizes="(min-width: 1024px) 50vw, (min-width: 640px) 50vw, 100vw"
-                className={`size-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transform-none ${crop}`}
+                className={`size-full object-cover ${crop}`}
               />
             </div>
             <h3 className="mt-4 !text-2xl">

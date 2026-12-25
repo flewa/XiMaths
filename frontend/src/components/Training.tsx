@@ -271,7 +271,7 @@ export function TrainingRoom({ initial }: { initial: TrainingSession }) {
             aria-selected={panel === item.value}
             onClick={() => setPanel(item.value)}
             className={`-mb-px border-b-2 px-4 py-1 font-medium leading-8 ${
-              panel === item.value ? "border-accent text-accent-text" : "border-transparent text-mute"
+              panel === item.value ? "border-ink-deep text-ink-deep" : "border-transparent text-mute"
             }`}
           >
             {item.label}

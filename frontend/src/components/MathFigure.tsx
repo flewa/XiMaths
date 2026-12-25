@@ -1,10 +1,10 @@
 import Image from "next/image";
 
-import { figureCrop, figureFocus, figureOf } from "@/lib/figures";
+import { figureCrop, figureFocus, figureLarge, figureOf } from "@/lib/figures";
 
-/** La figure d'un chapitre derrière le titre d'une page (voir .figure-page). Elle accompagne le
+/** La figure d'un chapitre à côté du titre d'une page (voir .figure-page). Elle accompagne le
  * titre sans rien apprendre de plus : les lecteurs d'écran l'ignorent. `large` : pour l'accueil,
- * presque toute la largeur. */
+ * plus grande. */
 export function PageFigure({ name, large = false }: { name: string | null; large?: boolean }) {
   const figure = name ? figureOf(name) : null;
   if (!name || !figure) return null;
@@ -15,9 +15,9 @@ export function PageFigure({ name, large = false }: { name: string | null; large
         width={figure.width}
         height={figure.height}
         alt=""
-        sizes={large ? "(min-width: 768px) 80vw, 130vw" : "(min-width: 768px) 48vw, 100vw"}
+        sizes={large ? "(min-width: 768px) 60vw, 130vw" : "(min-width: 768px) 40vw, 100vw"}
         loading="eager"
-        style={large ? { objectPosition: figureFocus(name) } : undefined}
+        style={{ objectPosition: figureLarge(name) }}
       />
     </div>
   );

@@ -142,7 +142,7 @@ export default async function ChallengePage() {
 
       <SideColumn label="Règles du défi" className="max-xl:mt-10">
         <details className="xl:hidden">
-          <summary className="py-1.5 text-accent-text hover:underline">Les règles du défi</summary>
+          <summary className="py-1.5 text-ink-deep hover:underline">Les règles du défi</summary>
           <Rules />
         </details>
         <div className="max-xl:hidden">

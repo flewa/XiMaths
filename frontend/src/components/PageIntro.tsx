@@ -19,7 +19,7 @@ export async function PageIntro({ id, children }: { id: string; children: React.
   }
   return (
     <details className="mt-4">
-      <summary className="inline-flex min-h-8 items-center text-accent-text hover:underline">Comment ça marche ?</summary>
+      <summary className="inline-flex min-h-8 items-center text-ink-deep hover:underline">Comment ça marche ?</summary>
       <p className="mt-1 max-w-[62ch] text-body">{children}</p>
     </details>
   );

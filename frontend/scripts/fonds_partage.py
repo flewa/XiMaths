@@ -10,7 +10,7 @@ import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
-CANVAS = np.array([15, 17, 21]) / 255  # --canvas
+CANVAS = np.array([16, 17, 19]) / 255  # --canvas
 WIDTH, HEIGHT = 1200, 630
 # Largeur donnée à la figure, et part de l'image qui sort à droite.
 SCALE, OVERFLOW = 900, 130
@@ -31,7 +31,7 @@ def background(source):
     return Image.fromarray((mixed * 255 + 0.5).astype("uint8"))
 
 
-for source in sorted((ROOT / "public/figures").glob("*.webp")):
+for source in sorted((ROOT / "public/planches").glob("*.webp")):
     target = ROOT / f"assets/og/fond-{source.stem}.jpg"
     background(source).save(target, quality=86, optimize=True, progressive=False)
     print(target.name, target.stat().st_size // 1024, "ko")

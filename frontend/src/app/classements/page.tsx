@@ -112,7 +112,7 @@ export default async function RankingsPage({ searchParams }: { searchParams: Pro
             <span
               aria-hidden="true"
               className={`grid size-5 place-items-center rounded-[5px] border ${
-                board.peers_level ? "border-accent bg-accent text-accent-ink" : "border-stone"
+                board.peers_level ? "border-ink-deep bg-ink-deep text-canvas" : "border-stone"
               }`}
             >
               {board.peers_level && <Icon name="check" size={16} />}
@@ -279,11 +279,7 @@ function Name({ entry, className }: { entry: LeaderboardEntry; className: string
 function Leader({ entry }: { entry: LeaderboardEntry }) {
   return (
     <li className="group relative grid grid-cols-[2.5rem_auto_minmax(0,1fr)_auto] items-center gap-x-4 py-5 sm:grid-cols-[4rem_auto_minmax(0,1fr)_auto] sm:gap-x-6">
-      <span
-        className={`font-titre text-3xl leading-none ${entry.rank === 1 ? "text-accent-text" : "text-ink-deep"}`}
-      >
-        {entry.rank}
-      </span>
+      <span className="font-titre text-3xl leading-none text-ink-deep">{entry.rank}</span>
       <Avatar avatar={entry.avatar} size={60} className="max-sm:[--avatar:46px]" />
       <span className="min-w-0">
         <Name entry={entry} className="font-titre block text-xl leading-tight" />

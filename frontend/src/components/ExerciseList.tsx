@@ -18,7 +18,7 @@ type Tag = { label: string; className: string };
  * (« à résoudre », « à découvrir ») restent internes : l'élève voit l'état de l'exercice,
  * pas la mécanique qui l'a choisi. */
 function tagOf(exercise: ExerciseSummary | FeedItem): Tag | null {
-  if ("reason" in exercise && exercise.reason === "tendance") return { label: "Tendance", className: "font-semibold text-accent-text" };
+  if ("reason" in exercise && exercise.reason === "tendance") return { label: "Tendance", className: "font-semibold text-ink-deep" };
   if (exercise.is_new) return { label: "Nouveau", className: "text-body" };
   return null;
 }

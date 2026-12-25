@@ -192,10 +192,10 @@ function Overview({ data, counts }: { data: PanelOverview; counts: { reports: nu
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className="flex h-full flex-col gap-2 rounded-2xl border border-accent bg-surface-soft px-5 py-4 hover:bg-hover"
+                  className="flex h-full flex-col gap-2 rounded-2xl border border-hairline-strong bg-surface-soft px-5 py-4 hover:bg-hover"
                 >
                   <span className="text-ink">{item.text}</span>
-                  <span className="text-sm font-medium text-accent-text">{item.action}</span>
+                  <span className="text-sm font-medium text-ink-deep">{item.action}</span>
                 </Link>
               </li>
             ))}
@@ -462,7 +462,7 @@ function SolutionRow({ solution, me }: { solution: PanelSolution; me: string }) 
         {mine && (
           <p className="mt-3 text-sm text-mute">
             Elle attend ta correction, qui vaut décision :{" "}
-            <Link href="/relectures" className="text-accent-text underline underline-offset-4">
+            <Link href="/relectures" className="lien">
               la corriger dans Relectures
             </Link>
           </p>

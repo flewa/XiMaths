@@ -68,7 +68,7 @@ export function BottomNav({ signedIn }: { signedIn: boolean }) {
                 aria-label={item.label === item.short ? undefined : item.label}
                 aria-current={active ? "page" : undefined}
                 className={`flex min-h-15 flex-col items-center justify-center gap-1 px-1 text-2xs leading-none ${
-                  active ? "font-semibold text-accent-text" : "font-medium text-body"
+                  active ? "font-semibold text-ink-deep" : "font-medium text-body"
                 }`}
               >
                 <Icon name={item.icon} size={22} />

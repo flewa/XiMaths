@@ -154,7 +154,7 @@ export function ProfileForm({
                   disabled={full}
                   onClick={() => setFeatured(toggle(featured, badge.slug, FEATURED_MAX))}
                   className={`flex w-24 flex-col items-center gap-1.5 rounded-xl border p-2 text-xs ${
-                    on ? "border-accent bg-accent-soft text-ink" : "border-hairline text-mute hover:text-ink"
+                    on ? "border-ink bg-selected text-ink-deep" : "border-hairline text-mute hover:text-ink"
                   } disabled:opacity-40`}
                 >
                   <BadgeMedal slug={badge.slug} size={44} />

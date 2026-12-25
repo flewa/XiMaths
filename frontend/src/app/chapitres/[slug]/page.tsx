@@ -127,7 +127,7 @@ export default async function ChapterPage({ params, searchParams }: Props) {
         ]}
       />
       <h1>Exercices {ofChapter(topic.name)}</h1>
-      <p className="mt-5 max-w-[58ch] text-lg text-body">{topicIntro(topic.slug)}</p>
+      <p className="mt-5 max-w-[58ch] text-lg text-body">{insecables(topicIntro(topic.slug))}</p>
 
       {/* Un chapitre s'ouvre sur ses notions, comme un sommaire ; une notion garde ses
           voisines pour après la liste, qui est ce qu'on vient chercher. */}

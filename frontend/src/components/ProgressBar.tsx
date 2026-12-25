@@ -6,7 +6,7 @@ export function ProgressBar({ done, target, className = "" }: { done: number; ta
       aria-hidden="true"
       className={`inline-block h-1.5 w-40 overflow-hidden rounded-full bg-hairline-strong align-middle ${className}`}
     >
-      <span className="block h-full rounded-full bg-accent" style={{ width: `${ratio * 100}%` }} />
+      <span className="block h-full rounded-full bg-ink-deep" style={{ width: `${ratio * 100}%` }} />
     </span>
   );
 }

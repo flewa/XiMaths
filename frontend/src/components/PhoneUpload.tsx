@@ -96,7 +96,7 @@ export function PhoneUpload({ token }: { token: string }) {
         </p>
       ) : full ? (
         <p className="flex gap-2 text-body">
-          <Icon name="check" className="mt-0.5 text-accent" />
+          <Icon name="check" className="mt-0.5 text-success" />
           <span>
             C&apos;est complet : tes {upload.max_photos} photos sont sur ton ordinateur.{" "}
             {upload.timed ? "Rends ta copie là-bas." : "Termine l'envoi de ta solution là-bas."}

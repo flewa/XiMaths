@@ -225,7 +225,7 @@ export default async function Home({
   const daily = todayChallenge(challenges, me.declared_level);
   const skill = progress && nextSkill(progress.skills);
 
-  // Une seule chose en grand, sur le dessin de son chapitre : la première copie d'un nouveau, le
+  // Une seule chose en grand, à côté du dessin de son chapitre : la première copie d'un nouveau, le
   // défi du jour, ou l'exercice qui fait progresser quand le défi est rendu.
   let lead: { title: string; figure: string | null; content: React.ReactNode } | null = null;
   if (first) {
@@ -259,7 +259,7 @@ export default async function Home({
   return (
     <div className="page-wide">
       <JsonLd data={SITE_DATA} />
-      <Opening me={me} levelName={declared?.name ?? null} today={dayLabel(new Date())} figure={lead?.figure ?? null}>
+      <Opening levelName={declared?.name ?? null} today={dayLabel(new Date())} figure={lead?.figure ?? null}>
         {lead?.content}
       </Opening>
       <div className="mt-20 lg:mt-[clamp(3rem,9vh,5rem)]">

@@ -10,6 +10,7 @@ import { figureOf } from "@/lib/figures";
 import { plural } from "@/lib/labels";
 import { chapterPath, notionsOf, topicIntro } from "@/lib/seo-pages";
 import { SHARE_IMAGE } from "@/lib/site";
+import { insecables } from "@/lib/typography";
 
 const description =
   "Tous les chapitres de maths du supérieur, de l'analyse aux probabilités, et leurs notions : choisis-en un pour voir ses exercices, de la L1 au M2 et en prépa.";
@@ -63,7 +64,7 @@ export default async function ChaptersPage() {
                         height={figure.height}
                         alt=""
                         sizes="(min-width: 1024px) 24rem, 100vw"
-                        className="size-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transform-none"
+                        className="size-full object-cover"
                       />
                     </span>
                   </Link>
@@ -75,7 +76,7 @@ export default async function ChaptersPage() {
                     </Link>
                     <span className="font-sans text-base tracking-normal text-mute">{plural(chapter.exercises, "exercice")}</span>
                   </h2>
-                  {topicIntro(chapter.slug) && <p className="mt-2 max-w-[60ch] text-body">{topicIntro(chapter.slug)}</p>}
+                  {topicIntro(chapter.slug) && <p className="mt-2 max-w-[60ch] text-body">{insecables(topicIntro(chapter.slug))}</p>}
                   {notions.length > 0 && (
                     <ul className="mt-4 gap-x-8 sm:columns-2">
                       {notions.map((notion) => (

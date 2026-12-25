@@ -53,7 +53,7 @@ export function FilterChip({
       title={title}
       aria-current={active ? "page" : undefined}
       className={`-mb-px shrink-0 whitespace-nowrap border-b-3 py-2 text-base ${
-        active ? "border-accent font-semibold text-accent-text" : "border-transparent font-medium text-body hover:text-accent-text"
+        active ? "border-ink-deep font-semibold text-ink-deep" : "border-transparent font-medium text-body hover:text-accent-text"
       }`}
     >
       {label}

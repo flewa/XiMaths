@@ -43,7 +43,7 @@ export function ChipRow({
     <div className={className}>
       <div className="max-sm:hidden">{row}</div>
       <details className="plain group sm:hidden">
-        <summary className="flex min-h-11 items-center gap-2 font-semibold text-accent-text">
+        <summary className="flex min-h-11 items-center gap-2 font-semibold text-ink-deep">
           {label} ({count})
           <Icon name="chevron" size={18} className="transition-transform group-open:rotate-180" />
         </summary>

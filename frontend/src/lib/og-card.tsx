@@ -16,7 +16,7 @@ const [titles, math, body] = await Promise.all(
   ["ximaths-titres.ttf", "latinmodern-math.otf", "ximaths-texte-500.ttf"].map((name) => readFile(join(DIRECTORY, name))),
 );
 
-const COLORS = { canvas: "#0f1115", title: "#fff8ec", text: "#c9cbd1", accent: "#ff8d72" };
+const COLORS = { canvas: "#101113", title: "#fff8ec", text: "#c9cbd1", accent: "#ff8d72" };
 const TITLE_FONT = "Titres, Symboles";
 const TEXT_FONT = "Texte, Titres, Symboles";
 
