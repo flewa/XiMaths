@@ -31,7 +31,7 @@ export default async function CourseNotesPage() {
 
   return (
     <div className="page-wide">
-      <h1>Rappels de cours</h1>
+      <h1>Cours</h1>
       <p className="mt-5 max-w-[58ch] text-lg text-body">
         Le programme de prépa scientifique et de licence, chapitre par chapitre : définitions, théorèmes avec leurs
         hypothèses exactes, méthodes et pièges fréquents. De quoi revoir le cours avant d&apos;attaquer les exercices.

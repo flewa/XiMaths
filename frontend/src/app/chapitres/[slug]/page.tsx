@@ -157,7 +157,7 @@ export default async function ChapterPage({ params, searchParams }: Props) {
       {courseNotes.length + proofs.length + articles.length > 0 && (
         <section aria-labelledby="reviser" className="mt-16">
           <h2 id="reviser">Revoir le cours</h2>
-          <ChipRow label="Rappels de cours" count={courseNotes.length}>
+          <ChipRow label="Cours" count={courseNotes.length}>
             {courseNotes.map((note) => (
               <Link key={note.slug} href={courseNotePath(note.slug)} className={chipLinkClass}>
                 {insecables(note.title)}{" "}

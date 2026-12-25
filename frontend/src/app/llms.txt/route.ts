@@ -26,7 +26,7 @@ export async function GET() {
     "",
     link("Tous les exercices", "/exercices", "exercices corrigés par les étudiants, filtrables par niveau et par chapitre"),
     link("Exercices par chapitre", "/chapitres"),
-    link("Rappels de cours", "/rappels", "résumés de cours de prépa et de licence, chapitre par chapitre"),
+    link("Cours", "/rappels", "résumés de cours de prépa et de licence, chapitre par chapitre"),
     link("Fiches de révision en PDF", "/fiches-revision", "formulaires et résumés de cours à imprimer, deux pages au plus"),
     link("Démonstrations", "/demonstrations", "les grands théorèmes prouvés pas à pas"),
     link("Défi du jour", "/defi", "un exercice chronométré par niveau, chaque jour"),

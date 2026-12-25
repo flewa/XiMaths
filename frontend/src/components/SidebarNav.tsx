@@ -7,11 +7,13 @@ import { useEffect, useId, useState } from "react";
 import type { Avatar as AvatarData, Level, Topic } from "@/lib/api";
 import { LEVEL_TRACKS } from "@/lib/labels";
 import { chapterPath, levelPath } from "@/lib/seo-pages";
+import { languageOf } from "@/lib/site";
 
 import { LogoutButton } from "./AccountControls";
 import { Avatar } from "./Avatar";
 import { Icon, type IconName } from "./Icon";
 import { PopMenu } from "./PopMenu";
+import { SearchBox } from "./SearchBox";
 
 /** Ce que la navigation montre du membre connecté. */
 export type NavAccount = {
@@ -54,7 +56,7 @@ function itemsFor(account: NavAccount | null, articles: boolean): Item[] {
     {
       href: "/exercices",
       icon: "browse",
-      label: "Parcourir",
+      label: "Exercices",
       match: (path) =>
         path.startsWith("/exercices") && path !== "/exercices/nouveau",
     },
@@ -68,7 +70,7 @@ function itemsFor(account: NavAccount | null, articles: boolean): Item[] {
     {
       href: "/rappels",
       icon: "book",
-      label: "Rappels de cours",
+      label: "Cours",
       match: (path) => path.startsWith("/rappels"),
     },
     {
@@ -334,6 +336,51 @@ export function Brand({ className = "" }: { className?: string }) {
 // défi, entrer son mot de passe.
 const HAS_OWN_ACTION = /^\/(exercices\/\d+|defi|connexion|inscription|mot-de-passe)/;
 
+/** Le menu des pages anglaises : les textes traduits, puis la porte vers le site en français. */
+function EnglishContent() {
+  return (
+    <div className="flex min-h-full flex-col px-3 pt-6 text-sm bas:pt-4">
+      <Brand className="self-start px-2.5" />
+      <nav aria-label="Main navigation" className="mt-6">
+        <ul>
+          {(
+            [
+              ["/en#sheets", "book", "Formula sheets"],
+              ["/en#proofs", "proof", "Proofs"],
+              ["/en#articles", "article", "Articles"],
+            ] as const
+          ).map(([href, icon, label]) => (
+            <li key={href}>
+              <Link href={href} className={`${row} ${idle}`}>
+                <Icon name={icon} size={18} className="text-mute" />
+                {label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-4 border-t border-hairline pt-3">
+          <p className="px-2.5 pb-1 text-sm text-mute">In French</p>
+          <ul>
+            {(
+              [
+                ["/", "home", "Accueil"],
+                ["/exercices", "browse", "Exercices"],
+              ] as const
+            ).map(([href, icon, label]) => (
+              <li key={href}>
+                <Link href={href} lang="fr" hrefLang="fr" className={`${row} ${idle}`}>
+                  <Icon name={icon} size={18} className="text-mute" />
+                  {label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </nav>
+    </div>
+  );
+}
+
 /** Contenu de la barre latérale, sur ordinateur comme dans le tiroir du téléphone. */
 export function SidebarContent({
   account,
@@ -348,14 +395,17 @@ export function SidebarContent({
   articles?: boolean;
 }) {
   const pathname = usePathname();
+  const searchId = useId();
+  if (languageOf(pathname) === "en") return <EnglishContent />;
   return (
     <div className="flex min-h-full flex-col px-3 pt-6 text-sm bas:pt-4">
       <Brand className="self-start px-2.5" />
+      <SearchBox id={searchId} className="mt-5 h-10 bas:mt-3.5 bas:h-9 [&_input]:!text-sm" />
       {/* Un seul bouton plein à l'écran, le geste principal de la page : ici seulement pour un
         visiteur, là où la page n'a pas déjà le sien. */}
       <Link
         href={account ? "/exercices/nouveau" : "/inscription"}
-        className={`mb-5 mt-6 flex min-h-11 items-center justify-center bas:mb-3 bas:mt-4 bas:min-h-10 gap-2 rounded-lg font-semibold ${
+        className={`mb-5 mt-3 flex min-h-11 items-center justify-center bas:mb-3 bas:mt-2 bas:min-h-9 gap-2 rounded-lg font-semibold ${
           account || HAS_OWN_ACTION.test(pathname)
             ? "border border-hairline-strong text-ink-deep hover:bg-hover"
             : "bg-action text-action-ink hover:bg-action-hover"
@@ -390,7 +440,7 @@ export function SidebarContent({
           })}
         </ul>
 
-        {/* Niveaux et chapitres repliés sous une seule entrée : « Parcourir » mène déjà au
+        {/* Niveaux et chapitres repliés sous une seule entrée : « Exercices » mène déjà au
             catalogue, et cinq lignes de plus allongeaient le menu de chaque page. */}
         <div className="mt-4 border-t border-hairline pt-3 bas:mt-2 bas:pt-2">
           <MenuGroup
@@ -442,7 +492,7 @@ export function Sidebar(props: React.ComponentProps<typeof SidebarContent>) {
   if (!props.account && pathname === "/") return null;
   return (
     <aside
-      aria-label="Barre latérale"
+      aria-label={languageOf(pathname) === "en" ? "Sidebar" : "Barre latérale"}
       className="barre thin-scroll print-hidden sticky top-0 z-10 h-dvh overflow-y-auto bg-sidebar max-lg:hidden"
     >
       <SidebarContent {...props} />

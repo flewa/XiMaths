@@ -37,7 +37,7 @@ function Option({ option }: { option: FilterOption }) {
       {option.count !== undefined && (
         <span className={`shrink-0 tabular-nums ${option.active ? "" : "text-mute"}`}>
           {option.count}
-          <span className="sr-only"> exercices</span>
+          <span className="sr-only"> {option.count > 1 ? "exercices" : "exercice"}</span>
         </span>
       )}
     </>

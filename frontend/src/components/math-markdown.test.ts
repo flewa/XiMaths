@@ -2,7 +2,9 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { MathMarkdown, splitFormula } from "./MathMarkdown";
+import { renderMarkdown, safeUrl, splitFormula } from "@/lib/markdown";
+
+import { MathMarkdown } from "./MathMarkdown";
 
 function render(markdown: string) {
   return renderToStaticMarkup(createElement(MathMarkdown, null, markdown));
@@ -30,6 +32,29 @@ describe("MathMarkdown", () => {
     const html = render("Soit $x$ : alors $y$ fin.");
     expect(html).not.toContain("math-glue");
     expect(html).toContain("katex");
+  });
+});
+
+describe("textes des membres", () => {
+  it("n'exécute rien de ce qu'écrit un membre", () => {
+    const html = render(
+      "<script>alert(1)</script><img src=x onerror=alert(1)>\n\n[a](javascript:alert(1)) [b](JaVaScRiPt:alert(1)) [c](data:text/html,x) ![d](vbscript:x)\n\n$\\href{javascript:alert(1)}{x}$",
+    );
+    expect(html).not.toMatch(/<script|onerror|href="(?:java|data|vb)|src="vb/i);
+    expect(html).toContain('<a href="">a</a>');
+  });
+
+  it("garde les liens ordinaires", () => {
+    for (const url of ["/rappels/x", "#partie", "https://ximaths.fr/a:b", "mailto:a@b.fr", "?q=a:b"]) {
+      expect(safeUrl(url)).toBe(url);
+    }
+    expect(safeUrl("javascript:alert(1)//")).toBe("");
+  });
+
+  it("pose les ancres du sommaire et range chaque partie dans sa section", () => {
+    const html = renderMarkdown("Début\n\n## Un\n\ntexte\n\n## Deux", ["un", "deux"]);
+    expect(html).toMatch(/<h2 id="un" class="scroll-mt-20">Un<\/h2>/);
+    expect(html.match(/<section class="partie"/g)).toHaveLength(2);
   });
 });
 

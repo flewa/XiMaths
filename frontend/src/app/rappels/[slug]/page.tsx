@@ -66,7 +66,7 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const note = await fetchCourseNote(slug).catch(nullOnError);
-  if (!note) return { title: "Rappels de cours" };
+  if (!note) return { title: "Cours" };
   const cycle = cycleOf(note);
   // Titre et résumé choisis pour Google quand le texte en a (en-tête titre_seo, description).
   const title = note.seo_title || `${noteHeading(note)} (${note.programs})`;
@@ -117,7 +117,7 @@ export default async function CourseNotePage({ params }: Props) {
           data={[
             breadcrumb([
               ["Accueil", "/"],
-              ["Rappels de cours", "/rappels"],
+              ["Cours", "/rappels"],
               [note.title, courseNotePath(note.slug)],
             ]),
             noteData(note, {
@@ -129,7 +129,7 @@ export default async function CourseNotePage({ params }: Props) {
           ]}
         />
       )}
-      <Trail items={[{ href: "/rappels", label: "Rappels de cours" }, { label: cycle.label }]} />
+      <Trail items={[{ href: "/rappels", label: "Cours" }, { label: cycle.label }]} />
       <h1>{insecables(note.title)}</h1>
       <p className="mt-5 text-lg text-body">
         Pour {note.programs}

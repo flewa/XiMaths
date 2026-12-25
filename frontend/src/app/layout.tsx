@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import localFont from "next/font/local";
 import "katex/dist/katex.min.css";
 
@@ -10,9 +10,19 @@ import { EnVue } from "@/components/EnVue";
 import { SiteFooter } from "@/components/SiteFooter";
 import { Sidebar, type NavAccount } from "@/components/SidebarNav";
 import { SiteHeader } from "@/components/SiteHeader";
+import { Suivi } from "@/components/Suivi";
 import { canReview, fetchArticles, fetchLevels, fetchMe, fetchTopics, isTeam, nullOnError } from "@/lib/api";
 import { chaptersOf } from "@/lib/seo-pages";
-import { DEFAULT_THEME, SITE_DESCRIPTION, SITE_URL, THEME_COOKIE, type Theme } from "@/lib/site";
+import { preloadFormulaFonts } from "@/lib/polices";
+import {
+  DEFAULT_THEME,
+  LANGUAGE_HEADER,
+  NONCE_HEADER,
+  SITE_DESCRIPTION,
+  SITE_URL,
+  THEME_COOKIE,
+  type Theme,
+} from "@/lib/site";
 
 import "./globals.css";
 
@@ -68,6 +78,9 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const theme = await chosenTheme();
+  preloadFormulaFonts();
+  const requested = await headers();
+  const english = requested.get(LANGUAGE_HEADER) === "en";
   const [me, levels, topics, articles] = await Promise.all([
     fetchMe().catch(nullOnError),
     fetchLevels().catch(() => []),
@@ -97,7 +110,7 @@ export default async function RootLayout({
   // aucune mesure d'audience.
   const audience = process.env.UMAMI_WEBSITE_ID;
   return (
-    <html lang="fr" data-theme={theme}>
+    <html lang={english ? "en" : "fr"} data-theme={theme}>
       {/* Sous 1024 px, la barre d'onglets du bas recouvrirait la fin de la page : on lui fait de la place. */}
       <body
         className={`${texte.variable} ${titre.variable} pb-[calc(3.75rem+env(safe-area-inset-bottom))] font-sans antialiased has-[.landing]:pb-0 lg:pb-0`}
@@ -106,7 +119,7 @@ export default async function RootLayout({
           href="#contenu"
           className="sr-only z-50 rounded-md bg-accent px-4 py-2 font-semibold text-accent-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-3"
         >
-          Aller au contenu
+          {english ? "Skip to content" : "Aller au contenu"}
         </a>
         {/* La barre latérale, puis la page ; l'accueil du visiteur n'a pas de barre. */}
         <div className="lg:has-[>.barre]:grid lg:has-[>.barre]:grid-cols-[var(--barre)_minmax(0,1fr)]">
@@ -125,9 +138,16 @@ export default async function RootLayout({
             </div>
           </div>
         </div>
+        <Suivi />
         <EnVue />
         <BottomNav signedIn={me !== null} />
-        {audience && <AudienceTracker websiteId={audience} domain={new URL(SITE_URL).hostname} />}
+        {audience && (
+          <AudienceTracker
+            websiteId={audience}
+            domain={new URL(SITE_URL).hostname}
+            nonce={requested.get(NONCE_HEADER) ?? undefined}
+          />
+        )}
       </body>
     </html>
   );

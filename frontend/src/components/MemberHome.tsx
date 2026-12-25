@@ -81,7 +81,8 @@ export function Opening({
           <h1 className="!text-xl">{today}</h1>
           {levelName && <p className="mt-1 text-body">{levelName}</p>}
         </div>
-        <SearchBox id="recherche-accueil" className="w-full sm:w-[21rem]" />
+        {/* Sur ordinateur, la recherche est dans la barre latérale. */}
+        <SearchBox id="recherche-accueil" className="h-12 w-full sm:w-[21rem] lg:hidden" />
       </header>
       <div className="mt-[13rem] max-w-[52rem] md:mt-[clamp(2.75rem,13vh,8rem)]">{children}</div>
     </>

@@ -51,6 +51,14 @@ export function parseEnglishNote(slug: string, text: string): EnglishNote {
 
 /** Tous les textes anglais : les formulaires, les démonstrations, puis les articles, par titre. */
 export function englishNotes(): EnglishNote[] {
+  if (process.env.NODE_ENV !== "production") return readNotes();
+  return (known ??= readNotes());
+}
+
+// Les fichiers ne changent pas entre deux mises en ligne : lus une seule fois.
+let known: EnglishNote[] | undefined;
+
+function readNotes(): EnglishNote[] {
   return readdirSync(DIRECTORY)
     .filter((name) => name.endsWith(".md"))
     .map((name) => parseEnglishNote(name.slice(0, -3), readFileSync(join(DIRECTORY, name), "utf8")))

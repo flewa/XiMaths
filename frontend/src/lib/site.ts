@@ -25,3 +25,14 @@ export const SOCIAL_PROFILES = [{ label: "YouTube", url: "https://www.youtube.co
 
 /** Sans choix dans les réglages, le site est sombre. */
 export const DEFAULT_THEME: Theme = "dark";
+
+// En-têtes que proxy.ts ajoute à la demande, pour la mise en page.
+export const NONCE_HEADER = "x-nonce";
+export const LANGUAGE_HEADER = "x-langue";
+
+export type Language = "fr" | "en";
+
+/** Les pages anglaises sont toutes sous /en. */
+export function languageOf(pathname: string): Language {
+  return pathname === "/en" || pathname.startsWith("/en/") ? "en" : "fr";
+}

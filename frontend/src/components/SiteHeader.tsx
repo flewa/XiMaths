@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
+import { languageOf } from "@/lib/site";
+
 import { smallSecondaryButtonClass } from "./Form";
 import { Icon } from "./Icon";
 import { Brand, SidebarContent } from "./SidebarNav";
@@ -14,6 +16,7 @@ export function SiteHeader(props: React.ComponentProps<typeof SidebarContent>) {
   const { account, articles } = props;
   const pathname = usePathname();
   const landing = !account && pathname === "/";
+  const english = languageOf(pathname) === "en";
   // Le tiroir reste ouvert sur la page où on l'a ouvert : changer de page le referme.
   const [openedOn, setOpenedOn] = useState<string | null>(null);
   const open = openedOn === pathname;
@@ -90,7 +93,7 @@ export function SiteHeader(props: React.ComponentProps<typeof SidebarContent>) {
             ) : (
               <>
                 <Link href="/connexion" className="inline-flex min-h-10 items-center whitespace-nowrap text-ink hover:text-ink-deep">
-                  Se connecter
+                  {english ? "Sign in" : "Se connecter"}
                 </Link>
                 <Link href="/inscription" className={`${smallSecondaryButtonClass} whitespace-nowrap max-[75rem]:hidden`}>
                   Créer un compte
@@ -123,7 +126,7 @@ export function SiteHeader(props: React.ComponentProps<typeof SidebarContent>) {
             <button
               ref={closeButton}
               type="button"
-              aria-label="Fermer le menu"
+              aria-label={english ? "Close the menu" : "Fermer le menu"}
               onClick={close}
               className="absolute right-2 top-4 grid size-11 place-items-center rounded-md text-body hover:bg-hover hover:text-ink-deep"
             >

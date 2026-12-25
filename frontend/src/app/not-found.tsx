@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { primaryButtonClass, secondaryButtonClass } from "@/components/Form";
+import { SearchBox } from "@/components/SearchBox";
 
 export const metadata: Metadata = { title: "Page introuvable", robots: { index: false } };
 
@@ -13,9 +14,10 @@ export default function NotFound() {
       <p className="mt-5 text-lg text-body">
         L&apos;adresse est peut-être mal écrite, ou la page a été retirée.
       </p>
+      <SearchBox id="recherche-introuvable" className="mt-6 h-12 max-w-[26rem]" />
       <p className="mt-6 flex flex-wrap gap-3">
         <Link href="/exercices" className={primaryButtonClass}>
-          Parcourir les exercices
+          Voir les exercices
         </Link>
         <Link href="/" className={secondaryButtonClass}>
           Retour à l&apos;accueil

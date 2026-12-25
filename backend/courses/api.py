@@ -6,6 +6,8 @@ from ninja import Router, Schema
 from ninja.errors import HttpError
 from ninja.security import django_auth
 
+from content.search import fold, matcher
+
 from . import services
 from .models import CourseNote
 
@@ -73,6 +75,22 @@ def list_course_notes(request, topic: str | None = None, kind: str = CourseNote.
     if topic:
         notes = notes.filter(topic__slug=topic)
     return list(notes)
+
+
+@router.get("/search", response=list[CourseNoteSummaryOut])
+def search_texts(request, q: str):
+    """Fiches, démonstrations et articles qui contiennent les mots cherchés : d'abord ceux dont
+    le titre ou la notion en parle, puis ceux qui les citent dans leur texte."""
+    if not q.strip():
+        return []
+    matches = matcher(q)
+    titled, cited = [], []
+    for note in visible_notes(request.user):
+        if matches(fold(f"{note.title} {note.topic.name if note.topic else ''}")):
+            titled.append(note)
+        elif matches(fold(note.body)):
+            cited.append(note)
+    return titled + cited
 
 
 @router.get("/course-notes/{slug}", response=CourseNoteOut)

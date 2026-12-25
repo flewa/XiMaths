@@ -465,13 +465,22 @@ export type ReviewTask = {
   ai_usage: AiUsage;
 };
 
+// Les réponses faites aux visiteurs sont gardées une minute : elles sont les mêmes pour tous. Si
+// l'API redémarre, la dernière connue sert en attendant.
+const VISITOR_CACHE_SECONDS = Number(process.env.VISITOR_CACHE_SECONDS ?? 60);
+// Sauf celles dont l'adresse est libre (un mot cherché, une semaine) : elles rempliraient le disque.
+const NEVER_CACHED = /[?&](q|week)=/;
+
 /** null pour 401 et 404 ; une erreur pour le reste, dont l'API injoignable. */
 async function get<T>(path: string): Promise<T | null> {
-  const cookieHeader = (await cookies()).toString();
-  const response = await fetch(`${API_URL}/api${path}`, {
-    cache: "no-store",
-    headers: cookieHeader ? { cookie: cookieHeader } : undefined,
-  });
+  const jar = await cookies();
+  const signedIn = jar.has("sessionid");
+  const response = await fetch(
+    `${API_URL}/api${path}`,
+    signedIn || NEVER_CACHED.test(path) || VISITOR_CACHE_SECONDS === 0
+      ? { cache: "no-store", headers: signedIn ? { cookie: jar.toString() } : undefined }
+      : { next: { revalidate: VISITOR_CACHE_SECONDS } },
+  );
   if (response.status === 401 || response.status === 404) return null;
   if (!response.ok) throw new Error(`API ${path} : HTTP ${response.status}`);
   return (await response.json()) as T;
@@ -548,6 +557,11 @@ export function fetchArticles(topic?: string) {
   return fetchCourseNotes(topic, "article");
 }
 
+/** Fiches, démonstrations et articles qui parlent de ces mots, les mieux titrés d'abord. */
+export async function searchTexts(query: string) {
+  return (await get<CourseNoteSummary[]>(`/search?q=${encodeURIComponent(query)}`)) ?? [];
+}
+
 export function fetchCourseNote(slug: string) {
   return get<CourseNote>(`/course-notes/${encodeURIComponent(slug)}`);
 }
@@ -584,8 +598,8 @@ export async function fetchRelated(id: number) {
 }
 
 /** Le visiteur connecté, ou null. */
-export function fetchMe() {
-  return get<Me>("/auth/me");
+export async function fetchMe() {
+  return (await cookies()).has("sessionid") ? get<Me>("/auth/me") : null;
 }
 
 /** Un message du fil d'un exercice. Retiré, il n'a plus ni auteur ni texte. */
