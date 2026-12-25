@@ -53,7 +53,7 @@ export default async function MemberFilePage({ params }: Props) {
         ← {me.is_staff ? "Membres" : "Modération"}
       </Link>
       <h1 className="mt-3 break-words">{file.username}</h1>
-      <p className="mt-2 flex flex-wrap items-center gap-2 text-sm">
+      <p className="mt-5 flex flex-wrap items-center gap-2 text-sm">
         <Tag strong={file.status !== "active"}>{file.status_label}</Tag>
         <Tag>{file.is_staff ? "Administrateur" : file.trust_label}</Tag>
         {!file.email_verified && <Tag>Adresse non vérifiée</Tag>}

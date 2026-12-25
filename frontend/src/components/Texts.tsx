@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { insecables } from "@/lib/typography";
+
 /** Fil d'Ariane au-dessus du titre : les pages parentes, en liens. La page elle-même n'y est
  * pas répétée, son titre est juste dessous. */
 export function Trail({ label = "Fil d'Ariane", items }: { label?: string; items: { href?: string; label: string }[] }) {
@@ -41,9 +43,9 @@ export function TextList({ rows, ordered = false }: { rows: TextRow[]; ordered?:
   const title = (row: TextRow) => (
     <Link
       href={row.href}
-      className="font-titre block text-[1.32rem] leading-snug after:absolute after:inset-0 group-hover:!text-accent-text"
+      className="font-titre block text-pretty text-xl leading-snug after:absolute after:inset-0 group-hover:!text-accent-text"
     >
-      {row.title}
+      {typeof row.title === "string" ? insecables(row.title) : row.title}
       {row.draft && <span className="ml-2 font-sans text-sm font-semibold text-accent-text">Brouillon</span>}
     </Link>
   );
@@ -91,7 +93,7 @@ export function SeeAlso({ items }: { items: { href: string; kind: string; title:
           <li key={item.href} className="py-1.5">
             {item.kind}&nbsp;:{" "}
             <Link href={item.href} className="lien">
-              {item.title}
+              {insecables(item.title)}
             </Link>
           </li>
         ))}
@@ -115,7 +117,7 @@ export function Neighbours({
     <Link href={item.href} className={`group block ${right ? "sm:col-start-2 sm:text-right" : ""}`}>
       <span className="block text-sm text-body">{word}</span>
       <span className="font-titre block text-xl leading-snug group-hover:!text-accent-text">
-        {item.title}
+        {insecables(item.title)}
       </span>
     </Link>
   );

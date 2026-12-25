@@ -26,7 +26,7 @@ export default async function LoginPage({
       <div className="max-w-[27rem]">
         <h1>Connexion</h1>
         {reason && (
-          <p className="mt-4 text-lg text-body">
+          <p className="mt-5 text-lg text-body">
             <MathText>{reason}</MathText>
           </p>
         )}

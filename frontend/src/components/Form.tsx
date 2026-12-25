@@ -21,6 +21,24 @@ export const smallSecondaryButtonClass = `${button} ${small} ${secondary}`;
 export const smallOutlineButtonClass = `${button} ${small} ${secondary}`;
 export const dangerButtonClass = `${button} ${medium} bg-danger text-white hover:brightness-90 disabled:bg-surface-card disabled:text-mute`;
 
+/** Une valeur à choisir parmi d'autres (un niveau, un chapitre) : case à cocher ou bouton
+ * `aria-pressed`, partout la même forme. */
+export const choiceClass =
+  "inline-flex min-h-9 cursor-pointer items-center rounded-lg border border-hairline-strong px-3 text-sm text-body hover:text-ink-deep has-checked:border-accent has-checked:bg-accent-soft has-checked:text-accent-text aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:text-accent-text disabled:opacity-40 has-focus-visible:outline-2 has-focus-visible:outline-accent has-focus-visible:outline";
+
+/** La même, en case à cocher : toute la surface se clique. */
+export function ChoiceChip({
+  label,
+  ...input
+}: { label: string } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "type" | "className">) {
+  return (
+    <label className={choiceClass}>
+      <input type="checkbox" {...input} className="sr-only" />
+      {label}
+    </label>
+  );
+}
+
 export function Field({
   label,
   htmlFor,

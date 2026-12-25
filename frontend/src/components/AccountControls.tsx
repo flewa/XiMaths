@@ -100,12 +100,12 @@ export function VerifyEmailNotice({ email, action, compact = false }: { email: s
   return (
     <div className="rounded-xl bg-accent-soft px-4 py-3 leading-relaxed">
       <p className="flex gap-2.5">
-        <Icon name="alert" size={17} className="mt-1 shrink-0 text-accent-text" />
+        <Icon name="alert" size={18} className="mt-1 shrink-0 text-accent-text" />
         <span>
           Confirme ton adresse <strong>{email}</strong> pour {action} : clique sur le lien reçu par email.
         </span>
       </p>
-      <p className="mt-2 pl-[27px] text-sm">
+      <p className="mt-2 pl-7 text-sm">
         {message ? (
           <span role="status">{message}</span>
         ) : (

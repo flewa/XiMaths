@@ -139,7 +139,7 @@ export function ActiveFilter({ href, children }: { href: string; children: React
     >
       <span className="sr-only">Retirer le filtre </span>
       {children}
-      <Icon name="close" size={14} />
+      <Icon name="close" size={16} />
     </Link>
   );
 }

@@ -43,7 +43,7 @@ export function TeamHeader({ staff, counts, active }: { staff: boolean; counts: 
       {/* Le principe, une fois, sur le premier onglet : répété partout, il prenait un demi-écran
           sur téléphone avant chaque liste. */}
       {active === (staff ? "apercu" : "signalements") && (
-        <p className="mt-2 max-w-[70ch] text-body">
+        <p className="mt-5 max-w-[70ch] text-body">
           Chaque décision est prise par un humain, motivée, envoyée à la personne concernée, contestable en appel et
           inscrite au journal. Tu ne tranches jamais ce qui te concerne : un autre membre de l&apos;équipe le fait.
         </p>

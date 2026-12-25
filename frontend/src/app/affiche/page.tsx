@@ -15,7 +15,7 @@ const DOMAIN = new URL(SITE_URL).host;
 const STRIPS = 8;
 
 const POINTS = [
-  ["Choisis un exercice", "de la L1 au master, et dans toutes les prépas : MPSI à PT, BCPST, ECG, B/L."],
+  ["Choisis un exercice", "de la L1 au master, et dans toutes les prépas\u00a0: MPSI à PT, BCPST, ECG, B/L."],
   ["Rédige à la main, envoie la photo", "de ta copie, depuis ton téléphone."],
   ["Trois étudiants la relisent", "tirés au sort parmi ceux de ton niveau, et te disent ce qui manque."],
 ];
@@ -27,11 +27,11 @@ export default async function PosterPage() {
     <div className="max-w-[720px]">
       <div className="affiche-consignes">
         <h1>Affiche à imprimer</h1>
-        <p className="mt-2 text-body">
+        <p className="mt-5 text-body">
           Imprime cette page en A4 (Ctrl + P, ou Partager puis Imprimer sur téléphone), avec les marges à zéro et sans
           en-têtes. Le QR code mène au site, et chaque languette du bas porte l&apos;adresse : on en détache une en passant.
         </p>
-        <p className="mt-2 text-sm text-mute">
+        <p className="mt-3 text-sm text-mute">
           Demande l&apos;accord avant d&apos;afficher : bibliothèque universitaire, salle de travail de la prépa, CDI, panneau
           du bureau des étudiants.
         </p>
@@ -45,7 +45,11 @@ export default async function PosterPage() {
             </span>
             XiMaths
           </p>
-          <h2 className="affiche-titre">Ta copie de maths, corrigée par trois étudiants.</h2>
+          <h2 className="affiche-titre">
+            Ta copie de maths,
+            <br /> corrigée par
+            <br /> trois étudiants
+          </h2>
           <p className="affiche-sous-titre">Des exercices de maths du supérieur, gratuits et sans publicité.</p>
           <ol className="affiche-points">
             {POINTS.map(([strong, rest]) => (

@@ -50,7 +50,7 @@ function WaitingQuestion({ question }: { question: ComprehensionQuestion }) {
       <p className="font-semibold text-accent-text">
         {question.status === "ouverte" ? "Question ouverte : réponds avant la fin du chrono" : "Une question sur ta solution"}
       </p>
-      <p className="font-titre mt-1 text-[1.6rem] leading-tight">
+      <p className="font-titre mt-1 text-2xl leading-tight">
         <ExerciseLink question={question} />
       </p>
       {question.status === "envoyee" ? (
@@ -79,7 +79,7 @@ function PastQuestion({ question }: { question: ComprehensionQuestion }) {
         <span
           className={`inline-flex items-center gap-1 text-sm font-semibold ${outcome?.className ?? ""}`}
         >
-          {question.status === "reussie" && <Icon name="check" size={14} />}
+          {question.status === "reussie" && <Icon name="check" size={16} />}
           {question.status_label}
         </span>
       </div>

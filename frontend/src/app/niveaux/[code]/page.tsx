@@ -13,6 +13,7 @@ import { fetchCourseNotes, fetchDemonstrations, fetchExercises, fetchLevels, fet
 import { courseNotePath, demonstrationPath, forLevel } from "@/lib/course-notes";
 import { plural } from "@/lib/labels";
 import { LEVEL_INTROS, chapterPath, levelPath } from "@/lib/seo-pages";
+import { insecables } from "@/lib/typography";
 
 type Props = { params: Promise<{ code: string }>; searchParams?: Promise<{ voir?: string }> };
 
@@ -86,7 +87,7 @@ export default async function LevelPage({ params, searchParams }: Props) {
 
       {chapters.length > 0 && (
         <SideColumn label="Par chapitre" className="max-xl:mt-5">
-          <ChipRow label="Par chapitre" count={Math.min(chapters.length, 6)} className="xl:text-sm xl:[&_a]:min-h-8">
+          <ChipRow label="Par chapitre" count={Math.min(chapters.length, 6)} className="xl:text-sm">
             {chapters.map((topic) => (
               <Link key={topic.slug} href={chapterPath(topic.slug)} className={chipLinkClass}>
                 {topic.name}
@@ -98,7 +99,7 @@ export default async function LevelPage({ params, searchParams }: Props) {
       <ChipRow label="Par notion" count={notions.length}>
         {notions.map((topic) => (
           <Link key={topic.slug} href={chapterPath(topic.slug)} className={chipLinkClass}>
-            {topic.name} <span className="ml-1 text-mute">{notionCount.get(topic.name)}</span>
+            {topic.name}&nbsp;&nbsp;<span className="text-mute tabular-nums">{notionCount.get(topic.name)}</span>
           </Link>
         ))}
       </ChipRow>
@@ -137,14 +138,14 @@ export default async function LevelPage({ params, searchParams }: Props) {
           <ChipRow label="Résumés de cours" count={lessons.length}>
             {lessons.map((note) => (
               <Link key={note.slug} href={courseNotePath(note.slug)} className={chipLinkClass}>
-                {note.title}
+                {insecables(note.title)}
               </Link>
             ))}
           </ChipRow>
           <ChipRow label="Démonstrations" count={theorems.length}>
             {theorems.map((proof) => (
               <Link key={proof.slug} href={demonstrationPath(proof.slug)} className={chipLinkClass}>
-                {proof.title}
+                {insecables(proof.title)}
               </Link>
             ))}
           </ChipRow>

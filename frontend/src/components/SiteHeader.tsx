@@ -83,7 +83,7 @@ export function SiteHeader(props: React.ComponentProps<typeof SidebarContent>) {
                 {account.unreadNotifications > 0 && (
                   <span
                     aria-hidden="true"
-                    className="absolute right-0 top-0.5 grid min-w-[1.15rem] place-items-center rounded-full bg-accent px-1 text-[0.72rem] font-bold leading-[1.15rem] text-accent-ink"
+                    className="absolute right-0 top-0.5 grid min-w-5 place-items-center rounded-full bg-accent px-1 text-2xs font-semibold leading-5 text-accent-ink"
                   >
                     {account.unreadNotifications > 99 ? "99+" : account.unreadNotifications}
                   </span>
@@ -129,7 +129,7 @@ export function SiteHeader(props: React.ComponentProps<typeof SidebarContent>) {
               onClick={close}
               className="absolute right-2 top-4 grid size-11 place-items-center rounded-md text-body hover:bg-hover hover:text-ink-deep"
             >
-              <Icon name="close" size={20} />
+              <Icon name="close" size={22} />
             </button>
             <SidebarContent {...props} />
           </div>

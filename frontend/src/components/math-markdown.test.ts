@@ -10,15 +10,20 @@ function render(markdown: string) {
 
 describe("MathMarkdown", () => {
   it("colle à la formule la ponctuation précédée d'une espace insécable", () => {
-    const html = render("Soit $x \\in \\R$\u00a0: alors $y$\u00a0; fin.");
+    const html = render("Soit $x$\u00a0: alors $y$\u00a0; fin.");
     expect(html.match(/class="math-glue"/g)).toHaveLength(2);
     expect(html).toContain("\u00a0:</span> alors");
     expect(html).toContain("\u00a0;</span> fin.");
   });
 
-  it("garde la virgule et le point avec une formule courte, pas avec une formule qui se coupe", () => {
+  it("garde la virgule et le point avec une formule courte", () => {
     expect(render("Soit $x$, puis $y$.").match(/class="math-glue"/g)).toHaveLength(2);
-    expect(render("On a $a + b = c + d$, donc.")).not.toContain("math-glue");
+  });
+
+  it("met la ponctuation dans le dernier morceau d'une formule qui se coupe", () => {
+    const html = render("On a $a + b = c$\u00a0: donc.");
+    expect(html).not.toContain("math-glue");
+    expect(html).toMatch(/<span class="math-ponctuation">\u00a0:<\/span><\/span><\/span><\/span> donc\./);
   });
 
   it("ne touche ni au texte ordinaire ni à une ponctuation séparée par une espace ordinaire", () => {

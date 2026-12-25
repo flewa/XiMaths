@@ -12,13 +12,13 @@ export async function PageIntro({ id, children }: { id: string; children: React.
   if (!seen) {
     return (
       <>
-        <p className="mt-4 max-w-[62ch] text-lg text-body">{children}</p>
+        <p className="mt-5 max-w-[62ch] text-lg text-body">{children}</p>
         <MarkSeen id={id} />
       </>
     );
   }
   return (
-    <details className="mt-3">
+    <details className="mt-4">
       <summary className="inline-flex min-h-8 items-center text-accent-text hover:underline">Comment ça marche ?</summary>
       <p className="mt-1 max-w-[62ch] text-body">{children}</p>
     </details>

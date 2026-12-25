@@ -29,7 +29,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
       <PageFigure name="accueil" />
       <div className="max-w-[27rem]">
         <h1>Créer un compte</h1>
-        <p className="mt-4 text-lg text-body">
+        <p className="mt-5 text-lg text-body">
           <MathText>
             {reason ?? "Envoie tes copies, fais-les relire par trois étudiants, et relis celles des autres."}
           </MathText>{" "}

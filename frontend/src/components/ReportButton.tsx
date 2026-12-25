@@ -66,7 +66,7 @@ export function ReportButton({
         onClick={() => setOpen(true)}
         className="inline-flex min-h-8 items-center gap-1.5 text-sm text-mute hover:text-ink"
       >
-        <Icon name="flag" size={15} />
+        <Icon name="flag" size={16} />
         {target === "exercise" ? "Signaler" : "Signaler cette copie"}
       </button>
     );

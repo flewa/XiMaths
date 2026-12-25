@@ -198,7 +198,7 @@ function MenuGroup({ id, label, current, children }: { id: string; label: string
       <summary className={`${row} ${idle}`}>
         {/* Le chevron suit son propre groupe : avec « group-open », un groupe imbriqué fermé
             prenait l'état ouvert de son parent. */}
-        <Icon name="chevron" size={19} className="p-0.5 -rotate-90 text-mute transition-transform [details[open]>summary>&]:rotate-0" />
+        <Icon name="chevron" size={18} className="p-0.5 -rotate-90 text-mute transition-transform [details[open]>summary>&]:rotate-0" />
         {label}
       </summary>
       {children}
@@ -307,7 +307,7 @@ function AccountFooter({ account }: { account: NavAccount }) {
 
 export function Brand({ className = "" }: { className?: string }) {
   return (
-    <Link href="/" className={`font-titre inline-flex items-baseline gap-2 text-[1.75rem] leading-none ${className}`}>
+    <Link href="/" className={`font-titre inline-flex items-baseline gap-2 text-2xl leading-none ${className}`}>
       <span aria-hidden="true" className="font-math text-[1.12em] italic leading-none text-accent">
         ξ
       </span>
@@ -335,7 +335,7 @@ export function SidebarContent({
 }) {
   const pathname = usePathname();
   return (
-    <div className="flex min-h-full flex-col px-3 pt-6 text-[0.97rem] bas:pt-4">
+    <div className="flex min-h-full flex-col px-3 pt-6 text-sm bas:pt-4">
       <Brand className="self-start px-2.5" />
       {/* Un seul bouton corail à l'écran, le geste principal de la page : ici seulement pour un
         visiteur, là où la page n'a pas déjà le sien. */}
@@ -362,7 +362,7 @@ export function SidebarContent({
                   aria-current={active ? "page" : undefined}
                   className={`${row} ${active ? selected : idle}`}
                 >
-                  <Icon name={item.icon} size={19} className={active ? "text-accent" : "text-mute"} />
+                  <Icon name={item.icon} size={18} className={active ? "text-accent" : "text-mute"} />
                   {item.label}
                   {item.count ? (
                     <span
@@ -413,7 +413,7 @@ export function SidebarContent({
             href="/connexion"
             className={`${row} ${idle}`}
           >
-            <Icon name="user" size={19} className="text-mute" />
+            <Icon name="user" size={18} className="text-mute" />
             Se connecter
           </Link>
         )}

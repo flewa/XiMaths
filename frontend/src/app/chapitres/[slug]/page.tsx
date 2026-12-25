@@ -24,6 +24,7 @@ import { articlePath, courseNotePath, demonstrationPath, newestFirst } from "@/l
 import { figureChapter } from "@/lib/figures";
 import { plural } from "@/lib/labels";
 import { chapterPath, levelPath, notionsOf, ofChapter, topicIntro } from "@/lib/seo-pages";
+import { insecables } from "@/lib/typography";
 
 type Props = { params: Promise<{ slug: string }>; searchParams?: Promise<{ voir?: string }> };
 
@@ -80,7 +81,7 @@ function TopicChips({ label, topics, className }: { label: string; topics: Topic
     <ChipRow label={label} count={topics.length} className={className}>
       {topics.map((topic) => (
         <Link key={topic.slug} href={chapterPath(topic.slug)} className={chipLinkClass}>
-          {topic.name} <span className="ml-1 text-mute">{topic.exercises}</span>
+          {topic.name}&nbsp;&nbsp;<span className="text-mute tabular-nums">{topic.exercises}</span>
         </Link>
       ))}
     </ChipRow>
@@ -167,14 +168,15 @@ export default async function ChapterPage({ params, searchParams }: Props) {
           <ChipRow label="Rappels de cours" count={courseNotes.length}>
             {courseNotes.map((note) => (
               <Link key={note.slug} href={courseNotePath(note.slug)} className={chipLinkClass}>
-                {note.title} <span className="ml-1 text-mute">{note.published ? note.programs : "brouillon"}</span>
+                {insecables(note.title)}{" "}
+                <span className="ml-1 text-mute">{note.published ? note.programs : "brouillon"}</span>
               </Link>
             ))}
           </ChipRow>
           <ChipRow label="Démonstrations" count={proofs.length}>
             {proofs.map((proof) => (
               <Link key={proof.slug} href={demonstrationPath(proof.slug)} className={chipLinkClass}>
-                {proof.title}
+                {insecables(proof.title)}
                 {!proof.published && <span className="ml-1 text-mute">brouillon</span>}
               </Link>
             ))}
@@ -182,7 +184,7 @@ export default async function ChapterPage({ params, searchParams }: Props) {
           <ChipRow label="Articles" count={articles.length}>
             {articles.map((article) => (
               <Link key={article.slug} href={articlePath(article.slug)} className={chipLinkClass}>
-                {article.title}
+                {insecables(article.title)}
                 {!article.published && <span className="ml-1 text-mute">brouillon</span>}
               </Link>
             ))}

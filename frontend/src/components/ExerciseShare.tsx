@@ -97,7 +97,7 @@ export function ExerciseShare({
       <summary className={`${pill} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
         <Icon name="share" size={18} />
         Partager
-        <Icon name="chevron" size={14} className="transition-transform group-open:rotate-180" />
+        <Icon name="chevron" size={16} className="transition-transform group-open:rotate-180" />
       </summary>
       <div className="mt-2 flex flex-wrap gap-2">
         {targets(url, text, image).map((target) => (

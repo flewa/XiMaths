@@ -17,7 +17,7 @@ function day(iso: string) {
 }
 
 const STATUS: Record<MyReport["status"], { label: string; className: string }> = {
-  ouvert: { label: "À traiter", className: "bg-surface-card text-body" },
+  ouvert: { label: "À traiter", className: "text-ink" },
   confirme: { label: "Confirmé", className: "text-success" },
   rejete: { label: "Non retenu", className: "text-mute" },
 };
@@ -43,10 +43,10 @@ function ReportRow({ report }: { report: MyReport }) {
           {report.decided_at && ` · tranché le ${day(report.decided_at)}`}
         </span>
       </span>
-      <span className="flex items-center gap-2 text-sm">
+      <span className="flex items-center gap-4 text-sm">
         {report.points > 0 && <span className="tabular-nums text-ink">+{report.points} points</span>}
-        <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-medium ${status.className}`}>
-          {report.status === "confirme" && <Icon name="check" size={14} />}
+        <span className={`inline-flex items-center gap-1 font-semibold ${status.className}`}>
+          {report.status === "confirme" && <Icon name="check" size={16} />}
           {status.label}
         </span>
       </span>

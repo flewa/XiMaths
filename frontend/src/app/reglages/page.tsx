@@ -49,7 +49,7 @@ export default async function SettingsPage() {
   return (
     <>
       <h1>Réglages</h1>
-      <p className="mt-4 text-lg text-body">
+      <p className="mt-5 text-lg text-body">
         {me.username}, {me.email}
         {me.google_linked && ", compte Google lié"}
       </p>

@@ -91,7 +91,7 @@ export function ModelConsent({ solution }: { solution: MySolution }) {
         {MODEL_CONSENT_LABEL}
       </Checkbox>
       {solution.is_model && (
-        <p className="mt-1.5 pl-[1.625rem] text-mute">
+        <p className="mt-1.5 pl-7 text-mute">
           C&apos;est la copie modèle de cet exercice. Décoche la case pour la retirer aussitôt.
         </p>
       )}

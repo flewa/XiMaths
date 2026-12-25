@@ -271,7 +271,7 @@ export function CopyPhotoPicker({
                   onClick={() => remove(photo.id)}
                   className="inline-flex items-center gap-1 text-sm text-mute hover:text-ink"
                 >
-                  <Icon name="close" size={14} />
+                  <Icon name="close" size={16} />
                   Retirer la page {index + 1}
                 </button>
               )}

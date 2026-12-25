@@ -29,6 +29,7 @@ import { englishVersionOf } from "@/lib/english-notes";
 import { figureChapter } from "@/lib/figures";
 import { chapterPath } from "@/lib/seo-pages";
 import { SHARE_IMAGE, SITE_URL } from "@/lib/site";
+import { insecables } from "@/lib/typography";
 
 function describeProof(proof: { title: string; programs: string }) {
   return `${proof.title} : énoncé, idée de la preuve et démonstration complète, étape par étape (niveau ${proof.programs}).`;
@@ -108,8 +109,8 @@ export default async function DemonstrationPage({ params }: Props) {
         />
       )}
       <Trail items={[{ href: "/demonstrations", label: "Démonstrations" }, ...(proof.topic_name ? [{ label: proof.topic_name }] : [])]} />
-      <h1>{proof.title}</h1>
-      <p className="mt-4 text-lg text-body">
+      <h1>{insecables(proof.title)}</h1>
+      <p className="mt-5 text-lg text-body">
         {status ? status.label : "Démonstration"} · niveau {proof.programs}
       </p>
       {me?.is_staff && <CourseNoteReview slug={proof.slug} published={proof.published} noun="démonstration" />}

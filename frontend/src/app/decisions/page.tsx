@@ -14,15 +14,13 @@ function day(value: string) {
   return dateFormat.format(new Date(value));
 }
 
-const pill = "inline-flex items-center rounded-full px-2.5 py-0.5 text-sm font-medium";
-
 /** Où en est la décision : la sanction court-elle encore, et l'appel ? */
 function DecisionState({ decision }: { decision: Decision }) {
   const chips: { text: string; className: string }[] = [];
   if (decision.state === "en_cours") {
     chips.push({
       text: decision.ends_at ? `En cours jusqu'au ${day(decision.ends_at)}` : "En cours",
-      className: "bg-accent-soft text-accent-text",
+      className: "text-accent-text",
     });
   } else if (decision.state === "levee") {
     chips.push({ text: "Levée", className: "text-success" });
@@ -36,15 +34,15 @@ function DecisionState({ decision }: { decision: Decision }) {
         decision.appeal_status === "annulee"
           ? "text-success"
           : decision.appeal_status === "en_attente"
-            ? "bg-surface-card text-body"
+            ? "text-ink"
             : "text-mute",
     });
   }
   if (chips.length === 0) return null;
   return (
-    <span className="flex flex-wrap gap-2">
+    <span className="flex flex-wrap gap-x-4 gap-y-1 text-sm font-semibold">
       {chips.map((chip) => (
-        <span key={chip.text} className={`${pill} ${chip.className}`}>
+        <span key={chip.text} className={chip.className}>
           {chip.text}
         </span>
       ))}
@@ -80,7 +78,7 @@ export default async function MyDecisionsPage() {
           {decisions.map((decision) => (
             <li key={`${decision.type}-${decision.id}`} className="py-6">
               <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
-                <span className="font-titre min-w-0 flex-1 basis-64 text-[1.32rem] leading-snug text-ink-deep">
+                <span className="font-titre min-w-0 flex-1 basis-64 text-xl leading-snug text-ink-deep">
                   <MathText>{decision.title}</MathText>
                 </span>
                 <DecisionState decision={decision} />

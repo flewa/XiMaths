@@ -19,6 +19,12 @@ describe("MathText", () => {
     expect(render("Longueur de l'astroïde")).toBe("Longueur de l&#x27;astroïde");
   });
 
+  it("garde la ponctuation avec la formule, et avec son mot", () => {
+    expect(render("Intégrale sur $[0, 1]$ : calcul")).toContain("<span>\u00a0:</span></span></span></span></span> calcul");
+    expect(render("Rolle : énoncé")).toBe("Rolle\u00a0: énoncé");
+    expect(render("Suite $u_n$ et somme")).toContain("</span> et somme");
+  });
+
   it("n'exécute rien : le texte d'une formule est échappé", () => {
     expect(render("$\\text{<script>}$")).not.toContain("<script>");
   });

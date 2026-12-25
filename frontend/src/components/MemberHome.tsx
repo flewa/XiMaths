@@ -30,7 +30,7 @@ import { SearchBox } from "./SearchBox";
 const DAY_LETTERS = ["L", "M", "M", "J", "V", "S", "D"];
 const DAY_NAMES = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"];
 
-const bandTitle = "font-titre !text-[1.55rem] leading-snug text-ink-deep";
+const bandTitle = "font-titre !text-xl leading-snug text-ink-deep";
 
 /** La semaine, un rond par jour : plein si le membre a travaillé, cerclé pour aujourd'hui. */
 export function WeekDays({ days }: { days: Progress["days"] }) {
@@ -80,7 +80,7 @@ export function Opening({
       <PageFigure name={figure ?? "accueil"} large />
       <header className="flex flex-wrap items-center justify-between gap-x-10 gap-y-5">
         <div>
-          <h1 className="!text-[1.6rem]">Bonjour, {me.username}</h1>
+          <h1 className="!text-xl">Bonjour, {me.username}</h1>
           <p className="mt-1 text-body">
             {today}
             {levelName && `, ${levelName}`}
@@ -93,9 +93,6 @@ export function Opening({
   );
 }
 
-/** Un titre en grand ne laisse pas ses deux-points passer seuls à la ligne. */
-const keepColon = (title: string) => title.replace(/ ([:;?!])/g, "\u00a0$1");
-
 /** Le titre de l'ouverture, en très grand ; un titre long, ou une fenêtre basse, le fait plus
  * petit : le bouton doit se voir sans défiler. */
 function LeadTitle({ children }: { children: string }) {
@@ -105,12 +102,12 @@ function LeadTitle({ children }: { children: string }) {
       : "!text-[clamp(2.6rem,min(1.7rem+4vw,10.5vh),5rem)]";
   return (
     <h2 id="a-chercher" className={`titre-formule text-balance !leading-[1.06] !tracking-[-0.025em] ${size}`}>
-      <MathText>{keepColon(children)}</MathText>
+      <MathText>{children}</MathText>
     </h2>
   );
 }
 
-const leadText = "mt-5 max-w-[50ch] text-lg text-body bas:mt-4 bas:text-[1.05rem]";
+const leadText = "mt-5 max-w-[50ch] text-lg text-body bas:mt-4 bas:text-base";
 const leadActions = "mt-6 sm:mt-8 bas:mt-6 flex flex-wrap items-center gap-x-6 gap-y-3";
 
 /** Pour qui n'a encore rien envoyé : un exercice facile de son niveau, énoncé compris. */
@@ -300,10 +297,10 @@ export function ExerciseMosaic({ exercises, topics }: { exercises: ExerciseSumma
               />
               <span
                 className={`titre-formule font-titre text-pretty text-ink-deep group-hover:text-accent-text ${
-                  index === 0 ? "text-[clamp(1.45rem,1.2rem+0.8vw,1.95rem)] leading-[1.14]" : "text-[1.05rem] leading-[1.24] sm:text-[1.15rem]"
+                  index === 0 ? "text-xl leading-[1.18] sm:text-2xl sm:leading-[1.14]" : "text-base leading-[1.24] sm:text-lg sm:leading-[1.24]"
                 }`}
               >
-                <MathText>{keepColon(exercise.title)}</MathText>
+                <MathText>{exercise.title}</MathText>
               </span>
               <span className="mt-2.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-sm text-body">
                 {exercise.topics[0] ?? exercise.primary_level}
@@ -338,7 +335,7 @@ export function ChapterLights({ skills }: { skills: Skill[] }) {
                 <FigureCrop name={skill.slug} whole sizes="40rem" className="eteint" />
                 {skill.solved > 0 && <FigureCrop name={skill.slug} whole sizes="40rem" className="allume" />}
               </span>
-              <span className="font-titre mt-3 block text-[1.15rem] leading-tight text-ink-deep group-hover:text-accent-text">
+              <span className="font-titre mt-3 block text-lg leading-tight text-ink-deep group-hover:text-accent-text">
                 {skill.topic}
               </span>
               <span className="mt-0.5 block text-sm text-mute">

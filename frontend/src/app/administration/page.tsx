@@ -145,7 +145,7 @@ function Figure({ value, label, note }: { value: number; label: string; note?: s
         {label}
         {note && <span className="block text-xs">{note}</span>}
       </dt>
-      <dd className="font-titre text-[2rem] leading-tight text-ink-deep tabular-nums">{value}</dd>
+      <dd className="font-titre text-2xl leading-tight text-ink-deep tabular-nums">{value}</dd>
     </div>
   );
 }

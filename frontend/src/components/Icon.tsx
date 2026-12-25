@@ -84,7 +84,8 @@ export function Icon({ name, size = 18, className = "" }: { name: IconName; size
       viewBox="0 0 20 20"
       fill="none"
       stroke="currentColor"
-      strokeWidth={1.5}
+      // Le trait garde la même épaisseur à toutes les tailles.
+      strokeWidth={(1.5 * 20) / size}
       strokeLinecap="round"
       strokeLinejoin="round"
       className={`shrink-0 ${className}`}

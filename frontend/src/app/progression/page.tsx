@@ -134,7 +134,7 @@ function Step({
       <h2 id="la-suite" className="font-sans !text-base !font-semibold !tracking-normal text-body">
         {title}
       </h2>
-      <p className="font-titre mt-2 text-[1.9rem] leading-tight">
+      <p className="font-titre mt-2 text-2xl leading-tight">
         <MathText>{exercise}</MathText>
       </p>
       <p className="mt-3 max-w-[56ch] text-body">{children}</p>
@@ -184,7 +184,7 @@ function Copies({ progress }: { progress: Progress }) {
                 href={`/exercices/${copy.exercise_id}#ta-solution`}
                 className="group grid gap-x-6 py-3.5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline"
               >
-                <span className="font-titre text-[1.32rem] leading-snug group-hover:text-accent-text">
+                <span className="font-titre text-xl leading-snug group-hover:text-accent-text">
                   <MathText>{copy.exercise_title}</MathText>
                 </span>
                 <span className={`font-semibold sm:text-right ${status?.className ?? ""}`}>{status?.label ?? copy.status}</span>
@@ -254,7 +254,7 @@ function Chapters({ skills }: { skills: Skill[] }) {
             </div>
             <div>
               {skill.next ? (
-                <Link href={`/exercices/${skill.next.id}`} className="font-titre text-[1.2rem] leading-snug hover:text-accent-text">
+                <Link href={`/exercices/${skill.next.id}`} className="font-titre text-lg leading-snug hover:text-accent-text">
                   <MathText>{skill.next.title}</MathText>
                 </Link>
               ) : (
@@ -314,7 +314,7 @@ function Goals({ progress, topics }: { progress: Progress; topics: Parameters<ty
       )}
       <details className="plain mt-4">
         <summary className={smallSecondaryButtonClass}>
-          <Icon name="plus" size={15} /> Nouvel objectif
+          <Icon name="plus" size={16} /> Nouvel objectif
         </summary>
         <div className="mt-5 max-w-[44rem]">
           <GoalForm topics={topics} />
@@ -398,7 +398,7 @@ function Regularity({ progress }: { progress: Progress }) {
   const missing = Math.max(0, progress.goal_days - progress.active_days);
   return (
     <section aria-labelledby="regularite">
-      <h2 id="regularite" className="!text-[1.4rem]">
+      <h2 id="regularite" className="!text-xl">
         Ta régularité
       </h2>
       <p className="mt-1 text-body">Semaine {weekRange(progress.days[0].date, progress.days[6].date)}</p>

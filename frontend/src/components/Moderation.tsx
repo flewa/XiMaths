@@ -7,6 +7,7 @@ import type { Claim, DiscussionMessage, SanctionKind } from "@/lib/api";
 import { apiDelete, apiPost } from "@/lib/client-api";
 
 import { FormMessage, inputClass, primaryButtonClass, secondaryButtonClass } from "./Form";
+import { Tag } from "./Tag";
 
 /** Motifs fréquents d'un retrait de message : un clic les écrit, on peut les compléter. */
 const MESSAGE_REASONS = [
@@ -25,7 +26,7 @@ export const SANCTIONS: { value: SanctionKind; label: string }[] = [
 ];
 
 const presetClass =
-  "rounded-full bg-surface-card px-3 py-1 text-left text-sm text-body hover:bg-surface-dark-elevated hover:text-ink";
+  "rounded-lg bg-surface-card px-3 py-1.5 text-left text-sm text-body hover:bg-surface-dark-elevated hover:text-ink";
 
 function useAction() {
   const router = useRouter();
@@ -101,7 +102,7 @@ export function ClaimControl({ claimKey, claim, since }: { claimKey: string; cla
         </button>
       ) : claim.mine ? (
         <>
-          <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-accent-text">Tu t&apos;en occupes</span>
+          <Tag strong>Tu t&apos;en occupes</Tag>
           <button
             type="button"
             disabled={pending}
@@ -113,9 +114,9 @@ export function ClaimControl({ claimKey, claim, since }: { claimKey: string; cla
         </>
       ) : (
         <>
-          <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-accent-text">
+          <Tag strong>
             {claim.username} s&apos;en occupe {since}
-          </span>
+          </Tag>
           <button type="button" disabled={pending} onClick={() => take(true)} className={`${small} text-mute hover:bg-hover hover:text-ink`}>
             Prendre le relais
           </button>

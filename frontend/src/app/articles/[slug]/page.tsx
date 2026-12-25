@@ -37,6 +37,7 @@ import { englishVersionOf } from "@/lib/english-notes";
 import { figureChapter } from "@/lib/figures";
 import { chapterPath } from "@/lib/seo-pages";
 import { SHARE_IMAGE, SITE_URL } from "@/lib/site";
+import { insecables } from "@/lib/typography";
 
 function describeArticle(article: { title: string; programs: string }) {
   return `${article.title} : explications pas à pas, exemples et exercices pour s'entraîner (niveau ${article.programs}).`;
@@ -119,8 +120,8 @@ export default async function ArticlePage({ params }: Props) {
         />
       )}
       <Trail items={[{ href: "/articles", label: "Articles" }, ...(article.topic_name ? [{ label: article.topic_name }] : [])]} />
-      <h1>{article.title}</h1>
-      <p className="mt-4 text-lg text-body">
+      <h1>{insecables(article.title)}</h1>
+      <p className="mt-5 text-lg text-body">
         {status ? `${status.label} · ` : ""}niveau {article.programs}
       </p>
       {me?.is_staff && <CourseNoteReview slug={article.slug} published={article.published} noun="article" />}

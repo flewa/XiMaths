@@ -40,6 +40,7 @@ import { englishVersionOf } from "@/lib/english-notes";
 import { figureChapter } from "@/lib/figures";
 import { chapterPath } from "@/lib/seo-pages";
 import { SHARE_IMAGE, SITE_URL } from "@/lib/site";
+import { insecables } from "@/lib/typography";
 
 // Ce que tapent les élèves : « formulaire de trigonométrie », « primitives usuelles »,
 // « résumé de cours » plutôt que « rappels ».
@@ -138,8 +139,8 @@ export default async function CourseNotePage({ params }: Props) {
         />
       )}
       <Trail items={[{ href: "/rappels", label: "Rappels de cours" }, { label: cycle.label }]} />
-      <h1>{note.title}</h1>
-      <p className="mt-4 text-lg text-body">
+      <h1>{insecables(note.title)}</h1>
+      <p className="mt-5 text-lg text-body">
         Pour {note.programs}
       </p>
       {me?.is_staff && <CourseNoteReview slug={note.slug} published={note.published} />}

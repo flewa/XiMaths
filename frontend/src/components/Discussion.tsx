@@ -13,10 +13,10 @@ import { BadgeMedal } from "./BadgeMedal";
 import { FormMessage, inputClass, primaryButtonClass } from "./Form";
 import { MathMarkdown } from "./MathMarkdown";
 import { ModerateMessage } from "./Moderation";
+import { Tag } from "./Tag";
 
 const MAX_LENGTH = 2000;
 const action = "text-sm text-mute underline-offset-4 hover:text-ink hover:underline disabled:opacity-60";
-const tag = "rounded-full bg-accent-soft px-2 py-0.5 text-xs font-medium text-accent-text";
 
 /** Qui regarde : null pour un visiteur ; `verified` dit si le membre peut écrire. */
 type Viewer = { verified: boolean; email: string } | null;
@@ -146,8 +146,8 @@ function Entry({
           ) : (
             <span className="text-mute">Compte supprimé</span>
           )}
-          {message.exercise_author && <span className={tag}>Auteur de l&apos;exercice</span>}
-          {message.team && !message.exercise_author && <span className={tag}>Équipe</span>}
+          {message.exercise_author && <Tag strong>Auteur de l&apos;exercice</Tag>}
+          {message.team && !message.exercise_author && <Tag strong>Équipe</Tag>}
           <span className="text-mute">{dateFormat.format(new Date(message.created_at))}</span>
         </p>
         <div className="-my-2 text-body [overflow-wrap:anywhere]">

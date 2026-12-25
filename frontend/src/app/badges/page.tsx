@@ -39,7 +39,7 @@ export default async function BadgesPage() {
               <li key={badge.slug} className="flex items-center gap-5">
                 <BadgeMedal slug={badge.slug} size={80} />
                 <div className="min-w-0">
-                  <h3 className="!text-[1.4rem]">{badge.name}</h3>
+                  <h3 className="!text-xl">{badge.name}</h3>
                   <p className="mt-0.5 text-body">{badge.criterion}</p>
                   <p className="mt-0.5 text-sm text-mute">Obtenu le {dateFormat.format(new Date(badge.awarded_at!))}</p>
                 </div>
@@ -65,7 +65,7 @@ export default async function BadgesPage() {
                   {/* Un visiteur voit les médailles telles qu'elles sont ; un membre, ce qui lui manque. */}
                   <BadgeMedal slug={badge.slug} size={56} locked={Boolean(me)} />
                   <div className="min-w-0">
-                    <h3 className="!text-[1.25rem]">
+                    <h3 className="!text-lg">
                       {badge.name} {!badge.available && <Tag>bientôt</Tag>}
                     </h3>
                     <p className="text-body">{badge.criterion}</p>

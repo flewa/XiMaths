@@ -159,7 +159,7 @@ export function PhoneUpload({ token }: { token: string }) {
                   onClick={() => remove(photo.id)}
                   className="inline-flex min-h-9 items-center gap-1 text-sm text-mute hover:text-ink"
                 >
-                  <Icon name="close" size={14} />
+                  <Icon name="close" size={16} />
                   Retirer
                 </button>
               </li>

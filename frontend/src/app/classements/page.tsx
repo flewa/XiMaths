@@ -115,7 +115,7 @@ export default async function RankingsPage({ searchParams }: { searchParams: Pro
                 board.peers_level ? "border-accent bg-accent text-accent-ink" : "border-stone"
               }`}
             >
-              {board.peers_level && <Icon name="check" size={14} />}
+              {board.peers_level && <Icon name="check" size={16} />}
             </span>
             Seulement les {me.declared_level}
           </Link>
@@ -154,7 +154,7 @@ export default async function RankingsPage({ searchParams }: { searchParams: Pro
 
       {board.total === 0 ? (
         <section className="panneau mt-8">
-          <p className="font-titre text-[1.9rem] leading-tight text-ink-deep">
+          <p className="font-titre text-2xl leading-tight text-ink-deep">
             {pastWeek ? "Personne n'a marqué de points ici cette semaine-là." : "La première place est libre."}
           </p>
           {!pastWeek && (
@@ -280,13 +280,13 @@ function Leader({ entry }: { entry: LeaderboardEntry }) {
   return (
     <li className="group relative grid grid-cols-[2.5rem_auto_minmax(0,1fr)_auto] items-center gap-x-4 py-5 sm:grid-cols-[4rem_auto_minmax(0,1fr)_auto] sm:gap-x-6">
       <span
-        className={`font-titre text-[2.6rem] leading-none sm:text-[3.4rem] ${entry.rank === 1 ? "text-accent-text" : "text-ink-deep"}`}
+        className={`font-titre text-3xl leading-none ${entry.rank === 1 ? "text-accent-text" : "text-ink-deep"}`}
       >
         {entry.rank}
       </span>
       <Avatar avatar={entry.avatar} size={60} className="max-sm:[--avatar:46px]" />
       <span className="min-w-0">
-        <Name entry={entry} className="font-titre block text-[1.4rem] leading-tight" />
+        <Name entry={entry} className="font-titre block text-xl leading-tight" />
         <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-body">
           {entry.declared_level}
           <Showcase badges={entry.featured_badges} size={24} />
@@ -315,7 +315,7 @@ function Row({ entry }: { entry: LeaderboardEntry }) {
 function Points({ value }: { value: number }) {
   return (
     <span className="text-right text-body">
-      <span className="font-titre text-[1.6rem] leading-none text-ink-deep tabular-nums">{value}</span>{" "}
+      <span className="font-titre text-2xl leading-none text-ink-deep tabular-nums">{value}</span>{" "}
       {value > 1 ? "points" : "point"}
     </span>
   );

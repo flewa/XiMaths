@@ -7,6 +7,7 @@ import { pdfPath } from "@/lib/fiches-pdf";
 import { figureOf } from "@/lib/figures";
 import { LEVEL_TRACKS, plural } from "@/lib/labels";
 import { chapterPath, levelPath } from "@/lib/seo-pages";
+import { insecables } from "@/lib/typography";
 
 import { ExerciseList } from "./ExerciseList";
 import { largePrimaryButtonClass, primaryButtonClass, secondaryButtonClass } from "./Form";
@@ -56,9 +57,9 @@ function Opening() {
       <div className="cadre relative flex min-h-[min(56rem,100svh)] flex-col pb-8 pt-16 min-[75rem]:pt-24">
         <div className="my-auto pt-[38svh] md:pt-0">
           <h1 className="max-w-[10.2em] !text-[clamp(2.7rem,min(1.1rem+5vw,12vh),5.6rem)] !leading-[1.02]">
-            Ta copie de maths, corrigée par d&apos;autres étudiants.
+            Ta copie de maths, corrigée par d&apos;autres étudiants
           </h1>
-          <p className="mt-6 max-w-[26em] text-pretty text-lg text-ink sm:mt-8 sm:text-[1.3rem] sm:leading-normal">
+          <p className="mt-6 max-w-[26em] text-pretty text-lg text-ink sm:mt-8 sm:text-xl sm:leading-normal">
             Des exercices de la L1 au M2 et en prépa. Écris ta solution à la main, envoie une photo&nbsp;: trois
             relecteurs te disent ce qui est juste.
           </p>
@@ -194,7 +195,7 @@ function Chapters({ topics }: { topics: Topic[] }) {
                 className={`size-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transform-none ${crop}`}
               />
             </div>
-            <h3 className="mt-4 !text-[1.75rem]">
+            <h3 className="mt-4 !text-2xl">
               <Link href={chapterPath(slug)} className="after:absolute after:inset-0 group-hover:text-accent-text">
                 {topic.name}
               </Link>
@@ -262,7 +263,7 @@ function Reviews() {
                 <p className="text-mute">
                   Relecteur {index + 1}&nbsp;: <span className={`font-semibold ${review.color}`}>{review.verdict}</span>
                 </p>
-                <p className="mt-1.5 max-w-[42ch] text-[1.3rem] leading-normal text-ink-deep">
+                <p className="mt-1.5 max-w-[42ch] text-xl leading-normal text-ink-deep">
                   <MathText>{review.comment}</MathText>
                 </p>
               </li>
@@ -320,8 +321,8 @@ function Proof({ proofs }: { proofs: CourseNoteSummary[] }) {
           <ul className="mt-3 grid gap-x-14 sm:grid-cols-2">
             {others.map((proof) => (
               <li key={proof.slug} className="border-b border-hairline">
-                <Link href={demonstrationPath(proof.slug)} className="font-titre block py-4 text-[1.35rem] leading-snug hover:!text-accent-text">
-                  {proof.title}
+                <Link href={demonstrationPath(proof.slug)} className="font-titre block py-4 text-xl leading-snug hover:!text-accent-text">
+                  {insecables(proof.title)}
                 </Link>
               </li>
             ))}
@@ -355,7 +356,7 @@ function Sheets({ notes, proofs }: { notes: CourseNoteSummary[]; proofs: CourseN
   const caption = (note: CourseNoteSummary) => (
     <figcaption className="mt-3 flex flex-wrap gap-x-4">
       <Link href={notePath(note)} className="lien">
-        {note.title}
+        {insecables(note.title)}
       </Link>
       <a href={pdfPath(note.slug)!} className="lien" data-umami-event="fiche-pdf" data-umami-event-fiche={note.slug}>
         PDF
@@ -440,7 +441,7 @@ function Publish() {
         </div>
         <div className="p-6 sm:p-9">
           <p className="text-mute">Les autres lisent</p>
-          <div className="mt-3 text-[1.3rem] text-ink-deep">
+          <div className="mt-3 text-xl text-ink-deep">
             <MathMarkdown>{SOURCE}</MathMarkdown>
           </div>
         </div>

@@ -57,6 +57,7 @@ import { figureChapter } from "@/lib/figures";
 import { excerpt } from "@/lib/seo";
 import { chapterPath, levelPath, ofChapter } from "@/lib/seo-pages";
 import { SHARE_IMAGE, SITE_URL } from "@/lib/site";
+import { insecables } from "@/lib/typography";
 import { MathText } from "@/components/MathText";
 
 type Props = { params: Promise<{ id: string }> };
@@ -281,7 +282,7 @@ export default async function ExercisePage({ params }: Props) {
           <HideWhileVisible target="ta-solution">
             <p className="mt-5 xl:mt-8">
               <a href="#ta-solution" className={`${pending ? secondaryButtonClass : primaryButtonClass} xl:w-full`}>
-                {!pending && <Icon name="camera" size={20} />}
+                {!pending && <Icon name="camera" size={18} />}
                 {pending ? "Copie en relecture" : "Envoyer ma copie"}
               </a>
             </p>
@@ -290,7 +291,7 @@ export default async function ExercisePage({ params }: Props) {
       </SideColumn>
 
       {/* L'énoncé est la page : la plus grande taille de texte courant du site. */}
-      <section aria-labelledby="enonce" className={`${reading} mt-9 text-[1.3rem] leading-[1.7] text-ink-deep sm:mt-12`}>
+      <section aria-labelledby="enonce" className={`${reading} mt-9 text-lg leading-[1.7] text-ink-deep sm:mt-12`}>
         <h2 id="enonce" className="sr-only">
           Énoncé
         </h2>
@@ -323,7 +324,7 @@ export default async function ExercisePage({ params }: Props) {
               <li key={note.slug} className="py-1.5">
                 Cours&nbsp;:{" "}
                 <Link href={courseNotePath(note.slug)} className="lien">
-                  {note.title}
+                  {insecables(note.title)}
                 </Link>
               </li>
             ))}
@@ -331,7 +332,7 @@ export default async function ExercisePage({ params }: Props) {
               <li key={proof.slug} className="py-1.5">
                 Démonstration&nbsp;:{" "}
                 <Link href={demonstrationPath(proof.slug)} className="lien">
-                  {proof.title}
+                  {insecables(proof.title)}
                 </Link>
               </li>
             ))}

@@ -25,7 +25,7 @@ export function Outline({ items }: { items: { id: string; title: string }[] }) {
       <details className="plain group rounded-lg border border-hairline-strong xl:hidden">
         <summary className="flex min-h-12 items-center justify-between gap-3 px-4 font-semibold text-ink-deep">
           Sommaire
-          <Icon name="chevron" size={20} className="transition-transform group-open:rotate-180" />
+          <Icon name="chevron" size={18} className="transition-transform group-open:rotate-180" />
         </summary>
         <ol className="px-4 pb-3">
           {items.map((item) => (

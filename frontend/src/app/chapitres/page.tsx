@@ -81,7 +81,7 @@ export default async function ChaptersPage() {
                       {notions.map((notion) => (
                         <li key={notion.slug} className="break-inside-avoid">
                           <Link href={chapterPath(notion.slug)} className={chipLinkClass}>
-                            {notion.name} <span className="text-mute">{notion.exercises}</span>
+                            {notion.name}&nbsp;&nbsp;<span className="text-mute tabular-nums">{notion.exercises}</span>
                           </Link>
                         </li>
                       ))}

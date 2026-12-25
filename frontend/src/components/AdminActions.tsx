@@ -7,7 +7,7 @@ import type { Level, MemberRole, PanelExerciseDetail, SolutionStatus, Topic } fr
 import { apiPost, apiPut } from "@/lib/client-api";
 import { LEVEL_TRACKS } from "@/lib/labels";
 
-import { Field, FormMessage, inputClass, primaryButtonClass, secondaryButtonClass } from "./Form";
+import { ChoiceChip, Field, FormMessage, inputClass, primaryButtonClass, secondaryButtonClass } from "./Form";
 import { LevelOptions } from "./LevelOptions";
 
 const DIFFICULTIES = [1, 2, 3, 4, 5];
@@ -214,16 +214,6 @@ export function BulkActions({ formId, kind }: { formId: string; kind: keyof type
 
 // ---------------------------------------------------------------- exercices
 
-/** Case à cocher en pastille : toute la pastille se clique, au moins 32 px de haut. */
-function ToggleChip({ label, checked, onChange }: { label: string; checked: boolean; onChange: () => void }) {
-  return (
-    <label className="inline-flex min-h-8 cursor-pointer items-center rounded-full border border-hairline-strong px-3 text-sm text-mute hover:text-ink has-checked:border-accent has-checked:bg-accent-soft has-checked:text-accent-text has-focus-visible:outline-2 has-focus-visible:outline-accent has-focus-visible:outline">
-      <input type="checkbox" checked={checked} onChange={onChange} className="sr-only" />
-      {label}
-    </label>
-  );
-}
-
 /** Corriger un exercice : tout ce qu'un auteur peut écrire, plus son statut. */
 export function ExerciseEditor({ initial, levels, topics }: { initial: PanelExerciseDetail; levels: Level[]; topics: Topic[] }) {
   const [form, setForm] = useState({ ...initial, hints: initial.hints.length ? initial.hints : [""] });
@@ -266,7 +256,7 @@ export function ExerciseEditor({ initial, levels, topics }: { initial: PanelExer
         <fieldset className="space-y-2">
           <legend className="font-medium text-ink">Indications</legend>
           {form.hints.map((hint, index) => (
-            <div key={index} className="flex gap-2">
+            <div key={index} className="flex items-start gap-2">
               <label htmlFor={`indication-${index}`} className="sr-only">
                 Indication {index + 1}
               </label>
@@ -316,7 +306,7 @@ export function ExerciseEditor({ initial, levels, topics }: { initial: PanelExer
                 {levels
                   .filter((level) => level.track === track)
                   .map((level) => (
-                    <ToggleChip
+                    <ChoiceChip
                       key={level.code}
                       label={level.code}
                       checked={form.levels.includes(level.code)}
@@ -332,7 +322,7 @@ export function ExerciseEditor({ initial, levels, topics }: { initial: PanelExer
           <p className="mt-1 text-sm text-mute">Les notions d&apos;un chapitre s&apos;affichent quand il est coché.</p>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {chapters.map((chapter) => (
-              <ToggleChip
+              <ChoiceChip
                 key={chapter.slug}
                 label={chapter.name}
                 checked={form.topics.includes(chapter.slug)}
@@ -353,7 +343,7 @@ export function ExerciseEditor({ initial, levels, topics }: { initial: PanelExer
                   {topics
                     .filter((topic) => topic.parent === chapter.slug)
                     .map((topic) => (
-                      <ToggleChip
+                      <ChoiceChip
                         key={topic.slug}
                         label={topic.name}
                         checked={form.topics.includes(topic.slug)}

@@ -35,7 +35,7 @@ export default async function EditExercisePage({ params }: Props) {
       <h1 className="mt-3">
         <MathText>{exercise.title}</MathText>
       </h1>
-      <p className="mt-2 text-sm text-mute">
+      <p className="mt-5 text-sm text-mute">
         {exercise.author ? `Par ${exercise.author}` : "Auteur supprimé"} · {exercise.status_label}
         {exercise.published_at && ` · publié le ${dateFormat.format(new Date(exercise.published_at))}`}
         {exercise.edited_by_team_at && ` · modifié par l'équipe le ${dateFormat.format(new Date(exercise.edited_by_team_at))}`}

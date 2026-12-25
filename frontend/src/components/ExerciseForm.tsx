@@ -8,7 +8,7 @@ import { apiPost, apiPut } from "@/lib/client-api";
 import { DIFFICULTIES } from "@/lib/labels";
 
 import { DuplicateScreen, SimilarPanel, type PublishChoice } from "./Duplicates";
-import { Field, FormMessage, SubmitButton, inputClass } from "./Form";
+import { ChoiceChip, Field, FormMessage, SubmitButton, inputClass } from "./Form";
 import { MathEditor } from "./MathEditor";
 import { MathMarkdown } from "./MathMarkdown";
 import { MathText } from "./MathText";
@@ -32,16 +32,6 @@ function duplicateCandidates(body: unknown) {
 
 export const LATEX_HELP =
   "Markdown et LaTeX : $x^2$ dans le texte, $$\\sum_n u_n$$ en bloc. Macros disponibles : \\R, \\N, \\Z, \\Q, \\C, \\K.";
-
-/** Choix multiple : la case se remplit quand elle est cochée. */
-function Chip({ name, value, label }: { name: string; value: string; label: string }) {
-  return (
-    <label className="cursor-pointer rounded-lg border border-hairline-strong px-3 py-1.5 text-sm text-body hover:text-ink-deep has-checked:border-accent has-checked:bg-accent-soft has-checked:text-accent-text has-focus-visible:outline-2 has-focus-visible:outline-accent has-focus-visible:outline">
-      <input type="checkbox" name={name} value={value} className="sr-only" />
-      {label}
-    </label>
-  );
-}
 
 export function ExerciseForm({
   levels,
@@ -212,7 +202,7 @@ export function ExerciseForm({
             {levels
               .filter((level) => level.code !== primaryLevel)
               .map((level) => (
-                <Chip key={level.code} name="levels" value={level.code} label={level.code} />
+                <ChoiceChip key={level.code} name="levels" value={level.code} label={level.code} />
               ))}
           </div>
         </fieldset>
@@ -223,7 +213,7 @@ export function ExerciseForm({
             {topics
               .filter((topic) => topic.parent === null)
               .map((topic) => (
-                <Chip key={topic.slug} name="topics" value={topic.slug} label={topic.name} />
+                <ChoiceChip key={topic.slug} name="topics" value={topic.slug} label={topic.name} />
               ))}
           </div>
           <details className="pt-1">
@@ -241,7 +231,7 @@ export function ExerciseForm({
                       <p className="mb-1.5 text-sm text-mute">{chapter.name}</p>
                       <div className="flex flex-wrap gap-2">
                         {notions.map((topic) => (
-                          <Chip key={topic.slug} name="topics" value={topic.slug} label={topic.name} />
+                          <ChoiceChip key={topic.slug} name="topics" value={topic.slug} label={topic.name} />
                         ))}
                       </div>
                     </div>

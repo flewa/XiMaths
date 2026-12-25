@@ -127,7 +127,7 @@ export default async function MemberPage({ params }: Props) {
               <li key={badge.slug} className="flex items-center gap-4">
                 <BadgeMedal slug={badge.slug} size={featured.has(badge.slug) ? 72 : 56} />
                 <span className="min-w-0">
-                  <span className="font-titre block text-[1.25rem] leading-tight text-ink-deep">{badge.name}</span>
+                  <span className="font-titre block text-lg leading-tight text-ink-deep">{badge.name}</span>
                   <span className="mt-0.5 block text-sm text-mute">{badge.criterion}</span>
                 </span>
               </li>

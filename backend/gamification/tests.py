@@ -456,4 +456,4 @@ class BadgeTests(ContentTestCase):
         self.assertEqual(len(catalog), 13)  # les 12 badges du document, plus Étudiant vérifié
         self.assertTrue(all(badge["available"] for badge in catalog))
         profile = self.client.get(f"/api/members/{self.student.username}").json()
-        self.assertEqual({b["name"] for b in profile["badges"]}, {"Premier pas", "Validé !"})
+        self.assertEqual({b["name"] for b in profile["badges"]}, {"Premier pas", "Validé"})

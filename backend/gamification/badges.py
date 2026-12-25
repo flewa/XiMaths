@@ -177,7 +177,7 @@ BADGES = [
     ),
     Badge(
         "valide",
-        "Validé !",
+        "Validé",
         "Obtenir ta première solution validée par les pairs.",
         _validated,
         _up_to(1, lambda user: _validated_solutions(user).count()),

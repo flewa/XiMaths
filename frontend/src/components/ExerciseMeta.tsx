@@ -59,7 +59,7 @@ export function ApiUnavailable() {
   return (
     <div role="alert">
       <h1>L&apos;API ne répond pas</h1>
-      <p className="mt-2 text-mute">Lance le backend Django sur le port 8000, puis recharge la page.</p>
+      <p className="mt-5 text-body">Lance le backend Django sur le port 8000, puis recharge la page.</p>
     </div>
   );
 }

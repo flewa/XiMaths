@@ -18,8 +18,8 @@ type Tag = { label: string; className: string };
  * (« à résoudre », « à découvrir ») restent internes : l'élève voit l'état de l'exercice,
  * pas la mécanique qui l'a choisi. */
 function tagOf(exercise: ExerciseSummary | FeedItem): Tag | null {
-  if ("reason" in exercise && exercise.reason === "tendance") return { label: "Tendance", className: "text-accent-text" };
-  if (exercise.is_new) return { label: "Nouveau", className: "text-success" };
+  if ("reason" in exercise && exercise.reason === "tendance") return { label: "Tendance", className: "font-semibold text-accent-text" };
+  if (exercise.is_new) return { label: "Nouveau", className: "text-body" };
   return null;
 }
 
@@ -49,7 +49,7 @@ export function ExerciseList({
             {/* Le lien s'étend à toute la ligne (after:) ; le pseudo de l'auteur passe au-dessus. */}
             <Link
               href={`/exercices/${exercise.id}`}
-              className="font-titre text-[1.32rem] leading-snug after:absolute after:inset-0 group-hover:!text-accent-text"
+              className="font-titre text-pretty text-xl leading-snug after:absolute after:inset-0 group-hover:!text-accent-text"
             >
               <MathText>{exercise.title}</MathText>
             </Link>
@@ -57,7 +57,6 @@ export function ExerciseList({
               <Difficulty value={exercise.difficulty} />
             </p>
             <p className="col-span-2 flex flex-wrap items-center gap-x-4 gap-y-0.5 text-sm text-mute">
-              {tag && <span className={`font-semibold ${tag.className}`}>{tag.label}</span>}
               {exercise.topics.length > 0 && <span className="text-body">{exercise.topics.join(", ")}</span>}
               <span title={exercise.levels.join(", ")}>
                 <span className="sr-only">Niveaux : {exercise.levels.join(", ")}.</span>
@@ -66,6 +65,7 @@ export function ExerciseList({
                   {more > 0 && ` +${more}`}
                 </span>
               </span>
+              {tag && <span className={tag.className}>{tag.label}</span>}
               {sent && <span>{sent}</span>}
               {author && (
                 <Link

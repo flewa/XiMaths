@@ -255,7 +255,7 @@ export function TrainingRoom({ initial }: { initial: TrainingSession }) {
       <h1 className="mt-8">
         <MathText>{session.exercise_title}</MathText>
       </h1>
-      <p className="mt-2 text-sm text-mute">
+      <p className="mt-4 text-sm text-mute">
         {ranked
           ? "Ton cours est autorisé, l'IA est interdite. Le chrono continue même si tu fermes l'onglet."
           : "Entraînement non classé, documents autorisés."}{" "}
@@ -370,7 +370,7 @@ function TrainingResult({ session }: { session: TrainingSession }) {
         <h1>
           <MathText>{session.exercise_title}</MathText>
         </h1>
-        <p className="mt-4 text-lg text-body">
+        <p className="mt-5 text-lg text-body">
           {ranked
             ? "Défi abandonné. Ta tentative est consommée, sans autre pénalité."
             : "Session abandonnée. Rien n'a été envoyé."}
@@ -397,12 +397,12 @@ function TrainingResult({ session }: { session: TrainingSession }) {
       <dl className="mt-10 flex flex-wrap gap-x-12 gap-y-5">
         <div className="flex flex-col-reverse">
           <dt className="text-body">temps utilisé, sur {clock(session.limit_s)}</dt>
-          <dd className="font-titre text-[2.6rem] leading-none text-ink-deep tabular-nums">{clock(session.elapsed_s)}</dd>
+          <dd className="font-titre text-3xl leading-none text-ink-deep tabular-nums">{clock(session.elapsed_s)}</dd>
         </div>
         {median !== null && (
           <div className="flex flex-col-reverse">
             <dt className="text-body">temps médian des autres</dt>
-            <dd className="font-titre text-[2.6rem] leading-none text-ink-deep tabular-nums">{clock(median)}</dd>
+            <dd className="font-titre text-3xl leading-none text-ink-deep tabular-nums">{clock(median)}</dd>
           </div>
         )}
       </dl>
