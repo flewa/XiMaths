@@ -108,7 +108,9 @@ class Planche:
         data = np.ndarray((self.h, surface.get_stride()), np.uint8, surface.get_data())[:, : self.w]
         return data.astype(np.float32) / 255
 
-    def save(self, name, craie=None, quality=74):
+    def save(self, name, craie=None, quality=74, fichier=None):
+        """`fichier` : le nom des images si ce n'est pas celui du chapitre (voir lib/figures.ts)."""
+
         def moitie(a):
             return (a[::2, ::2] + a[1::2, ::2] + a[::2, 1::2] + a[1::2, 1::2]) / 4
 
@@ -118,7 +120,7 @@ class Planche:
         k = moitie(self.lire("corail"))[..., None]
         for suite, part in (("", k), ("-craie", 0 * k)):
             rgb = c[..., None] * CRAIE * (1 - part) + CORAIL * part
-            path = OUT / f"{name}{suite}.webp"
+            path = OUT / f"{fichier or name}{suite}.webp"
             Image.fromarray(np.clip(rgb + 0.5, 0, 255).astype("uint8")).save(path, quality=quality, method=6)
             print(path.name, path.stat().st_size // 1024, "Ko", flush=True)
         traces = json.loads(TRACES.read_text()) if TRACES.exists() else {}
@@ -417,17 +419,41 @@ def topologie():
 
 
 def probabilites():
-    """Marches aléatoires sur Z : 130 trajectoires de 900 pas, parties de 0 ; on en suit une."""
-    fig = Planche(2200, 1500, (0, 900, -85, 85))
-    rng = np.random.default_rng(5)
-    walk = np.concatenate([np.zeros((130, 1)), rng.choice([-1.0, 1.0], (130, 900)).cumsum(1)], 1)
-    steps = np.arange(901)
-    # Celle qu'on suit finit haut sans sortir du cadre.
-    suivie = next(i for i in range(130) if 34 < walk[i, -1] < 50 and np.abs(walk[i]).max() < 58 and walk[i, 450] > 12)
-    for w in walk:
-        fig.trait(steps, w, 1.05, 0.36)
-    fig.trait(steps, walk[suivie], 3, 1, "corail")
-    fig.save("probabilites", quality=66)
+    """La densité normale dans le plan, vue de biais et gravée par 72 coupes : chacune cache ce qui est
+    derrière elle, et le trait s'épaissit du côté éclairé. En corail, la coupe par le sommet."""
+    fig = Planche(2200, 1400, (-4.6, 4.6, -1.96, 3.895))
+    hauteur, variance, rayon, biais = 2.7, 0.92, 4.1, np.radians(20)
+    c = cairo.Context(fig.calques["craie"])
+    for y in np.linspace(rayon, -rayon, 73)[1:-1]:
+        x = np.linspace(-1, 1, 1201) * np.sqrt(rayon**2 - y * y)
+        z = hauteur * np.exp(-(x * x + y * y) / 2 / variance)
+        v = y * np.sin(biais) + z * np.cos(biais)
+        p, q = fig.pixels(x, v)
+        c.set_operator(cairo.OPERATOR_CLEAR)
+        c.move_to(p[0], fig.h)
+        for point in zip(p, q):
+            c.line_to(*point)
+        c.line_to(p[-1], fig.h)
+        c.fill()
+        c.set_operator(cairo.OPERATOR_OVER)
+        # La lumière vient de la droite, un peu de face ; la gravure s'efface vers le bord du disque.
+        gx, gy = x / variance * z, y / variance * z
+        jour = np.clip((0.62 * gx - 0.45 * gy + 0.55) / np.sqrt(1 + gx**2 + gy**2), 0, 1)
+        bord = np.clip((rayon - np.hypot(x, y)) / 1.5, 0, 1)
+        bord = bord * bord * (3 - 2 * bord)
+        for k in range(0, 1200, 4):
+            c.set_line_width(2 * (0.75 + 1.25 * jour[k + 2]))
+            c.set_source_rgba(0, 0, 0, (0.34 + 0.6 * jour[k + 2]) * bord[k + 2])
+            c.move_to(p[k], q[k])
+            for m in range(k + 1, k + 5):
+                c.line_to(p[m], q[m])
+            c.stroke()
+        # Rien n'est devant la coupe par le sommet : elle reste entière.
+        if abs(y) < 1e-9:
+            milieu = np.abs(x) < 3.6
+            coupe = x[milieu], v[milieu]
+    fig.trait(*coupe, 4, 1, "corail")
+    fig.save("probabilites", quality=70, fichier="cloche")
 
 
 def arithmetique():

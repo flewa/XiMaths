@@ -450,6 +450,12 @@ header.site > .cadre,
   mix-blend-mode: screen;
 }
 
+/* Le mélange se fait dans la figure, sur son propre fond : le reste de la page n'est pas recalculé. */
+.figure-tracee,
+.figure-accueil {
+  isolation: isolate;
+}
+
 :root[data-theme="light"] .figure-maths {
   --craie: rgb(29 24 12);
   --corail: rgb(204 77 47);
@@ -503,6 +509,15 @@ header.site > .cadre,
 
 .trace circle {
   fill: var(--corail);
+}
+
+/* Le même, pendant qu'il se trace (lib/corail.ts) : posé là où il faut par le script. */
+.figure-maths > .corail {
+  position: absolute;
+  inset: auto;
+  max-width: none;
+  translate: none;
+  pointer-events: none;
 }
 
 /* La figure d'un chapitre, à droite du titre de la page, jusqu'au bord de l'écran. Elle ne
@@ -760,8 +775,9 @@ header.site > .cadre,
 }
 
 /* La surface a son propre contour : elle tient à droite du titre, sans fondu. L'image, ses droites
- * et la version qui tourne (SurfaceTournante) partagent la même boîte. */
-.figure-accueil > * {
+ * la version qui tourne (SurfaceTournante) et le cache de l'arrivée partagent la même boîte. */
+.figure-accueil > *,
+.figure-accueil::after {
   position: absolute;
   top: 50%;
   left: auto;
@@ -772,16 +788,16 @@ header.site > .cadre,
   translate: 0 -50%;
 }
 
-.figure-accueil canvas {
+.figure-accueil .surface {
   aspect-ratio: 2200 / 1900;
   visibility: hidden;
 }
 
-.figure-accueil[data-tourne] canvas {
+.figure-accueil[data-tourne] .surface {
   visibility: visible;
 }
 
-.figure-accueil[data-tourne] > :not(canvas) {
+.figure-accueil[data-tourne] > :not(.surface) {
   visibility: hidden;
 }
 
@@ -791,7 +807,8 @@ section:has(> .figure-accueil) {
 }
 
 @media (max-width: 767px) {
-  .figure-accueil > * {
+  .figure-accueil > *,
+  .figure-accueil::after {
     top: 3.75rem;
     right: -6vw;
     width: min(100vw, 43svh);
@@ -1134,12 +1151,6 @@ select:not([multiple]) {
  * se trace, un résultat s'encadre, un chapitre s'allume. Chaque mouvement se joue une fois.
  * Sans script, à l'impression, ou si l'on a demandé moins d'animations, tout est déjà en place.
  *   data-etat="attente" : pas encore à l'écran ; "joue" : on vient d'y arriver (lib/en-vue.ts). */
-@property --leve {
-  syntax: "<percentage>";
-  inherits: false;
-  initial-value: 100%;
-}
-
 @property --part {
   syntax: "<percentage>";
   inherits: true;
@@ -1157,12 +1168,20 @@ select:not([multiple]) {
     interpolate-size: allow-keywords;
   }
 
+  /* Pour les petits signes seulement (badge, coche, logo) : repeindre un grand tracé à chaque image
+   * coûte trop cher à un téléphone. Celui des dessins passe par lib/corail.ts. */
   @keyframes trace {
     from {
       stroke-dashoffset: 1.002;
     }
     to {
       stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes montre {
+    to {
+      visibility: visible;
     }
   }
 
@@ -1194,8 +1213,9 @@ select:not([multiple]) {
   }
 
   @keyframes grave {
-    from {
-      --leve: 6%;
+    to {
+      transform: translateY(-100%);
+      visibility: hidden;
     }
   }
 
@@ -1205,56 +1225,45 @@ select:not([multiple]) {
     }
   }
 
-  /* Le cadre d'un résultat, tiré comme à la règle : en haut, à droite, en bas, à gauche. */
-  @keyframes encadre {
-    0% {
-      background-size: 0 1px, 1px 0, 0 1px, 1px 0;
-    }
-    38% {
-      background-size: 100% 1px, 1px 0, 0 1px, 1px 0;
-    }
-    50% {
-      background-size: 100% 1px, 1px 100%, 0 1px, 1px 0;
-    }
-    88% {
-      background-size: 100% 1px, 1px 100%, 100% 1px, 1px 0;
-    }
-    100% {
-      background-size: 100% 1px, 1px 100%, 100% 1px, 1px 100%;
+  @keyframes tire {
+    from {
+      transform: scale(var(--sx, 1), var(--sy, 1));
     }
   }
 
-  /* Les dessins : la craie est là, le corail se trace. */
-  .trace path {
-    stroke-dasharray: 1 1.1;
-    animation: trace var(--duree, 1700ms) var(--ease-trace) var(--debut, 250ms) both;
+  /* Les dessins : la craie est là, le corail attend que le script le trace (Corail.tsx). S'il
+   * tarde trop, le corail se montre sans lui. */
+  @media (scripting: enabled) {
+    .trace:not([data-etat="fini"]) {
+      visibility: hidden;
+      animation: montre 0s 5s forwards;
+    }
   }
 
-  .trace circle {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: pose var(--lent) var(--ease-out) calc(var(--debut) + 250ms) both;
+  .trace[data-etat="attente"],
+  .trace[data-etat="joue"] {
+    animation: none !important;
   }
 
-  /* L'accueil : la surface se grave de bas en haut, puis ses 27 droites partent une à une. */
-  .figure-accueil img {
-    mask-image: linear-gradient(to top, #000 var(--leve), transparent calc(var(--leve) + 14%));
+  /* L'accueil : la surface se grave de bas en haut, puis ses 27 droites partent une à une. Un cache
+   * de la couleur du fond, au bord fondu, remonte et la découvre. */
+  .figure-accueil::after {
+    content: "";
+    aspect-ratio: 2200 / 1900;
+    background: linear-gradient(to top, transparent, var(--canvas) 14%);
+    pointer-events: none;
     animation: grave 1050ms cubic-bezier(0.35, 0.2, 0.3, 1) both;
   }
 
-  .figure-accueil .trace path {
-    animation-timing-function: linear;
+  .figure-accueil > :is(.trace, .corail, .surface) {
+    z-index: 1;
   }
 
-  [data-etat="attente"] :is(.trace path, .trace circle, .barre-pleine, .jour-actif) {
+  [data-etat="attente"] :is(.barre-pleine, .jour-actif) {
     animation-name: none;
   }
 
-  [data-etat="attente"] .trace path {
-    stroke-dashoffset: 1.002;
-  }
-
-  [data-etat="attente"] :is(.trace circle, .jour-actif) {
+  [data-etat="attente"] .jour-actif {
     opacity: 0;
   }
 
@@ -1271,22 +1280,50 @@ select:not([multiple]) {
     animation: pose var(--lent) var(--ease-out) calc(150ms + var(--rang) * 70ms) both;
   }
 
-  /* Un résultat s'encadre quand on y arrive. */
+  /* Un résultat s'encadre quand on y arrive : en haut et en bas de gauche à droite, puis les côtés,
+   * comme à la règle. */
   :is(.course-note, .copie) blockquote[data-etat],
   .avis[data-etat] .copie blockquote {
+    position: relative;
     border-color: transparent;
-    background:
-      linear-gradient(var(--stone) 0 0) 0 0 / 0 1px,
-      linear-gradient(var(--stone) 0 0) 100% 0 / 1px 0,
-      linear-gradient(var(--stone) 0 0) 100% 100% / 0 1px,
-      linear-gradient(var(--stone) 0 0) 0 100% / 1px 0;
-    background-origin: border-box;
-    background-repeat: no-repeat;
   }
 
-  :is(.course-note, .copie) blockquote[data-etat="joue"],
-  .avis[data-etat="joue"] .copie blockquote {
-    animation: encadre 900ms var(--ease-trace) 80ms both;
+  :is(.course-note, .copie) blockquote[data-etat]::before,
+  :is(.course-note, .copie) blockquote[data-etat]::after,
+  .avis[data-etat] .copie blockquote::before,
+  .avis[data-etat] .copie blockquote::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border: 0 solid var(--stone);
+    border-block-width: 1px;
+    transform-origin: 0 0;
+    pointer-events: none;
+    --sx: 0;
+  }
+
+  :is(.course-note, .copie) blockquote[data-etat]::after,
+  .avis[data-etat] .copie blockquote::after {
+    border-width: 0 1px;
+    --sx: 1;
+    --sy: 0;
+  }
+
+  blockquote[data-etat="attente"]::before,
+  blockquote[data-etat="attente"]::after,
+  .avis[data-etat="attente"] .copie blockquote::before,
+  .avis[data-etat="attente"] .copie blockquote::after {
+    transform: scale(var(--sx), var(--sy, 1));
+  }
+
+  blockquote[data-etat="joue"]::before,
+  .avis[data-etat="joue"] .copie blockquote::before {
+    animation: tire 620ms var(--ease-trace) var(--debut, 80ms) both;
+  }
+
+  blockquote[data-etat="joue"]::after,
+  .avis[data-etat="joue"] .copie blockquote::after {
+    animation: tire 480ms var(--ease-trace) calc(var(--debut, 80ms) + 380ms) both;
   }
 
   /* La copie d'exemple : les trois avis tombent, la conclusion s'encadre, la copie est validée. */
@@ -1305,7 +1342,7 @@ select:not([multiple]) {
   }
 
   .avis[data-etat="joue"] .copie blockquote {
-    animation-delay: 1600ms;
+    --debut: 1600ms;
   }
 
   .avis[data-etat="joue"] .valide {
@@ -1315,6 +1352,12 @@ select:not([multiple]) {
   /* Un chapitre qui a avancé s'allume depuis ce qu'on en avait vu ; un badge gagné se grave. */
   [data-chapitre][data-etat="attente"] {
     --part: var(--avant) !important;
+  }
+
+  /* Sur un calque à part : seul ce petit dessin est repeint. */
+  [data-chapitre][data-etat],
+  [data-badge][data-etat] svg {
+    will-change: transform;
   }
 
   [data-chapitre][data-etat="joue"] {
@@ -1354,16 +1397,26 @@ select:not([multiple]) {
     transform-origin: bottom left;
   }
 
-  details:not(.plain)::details-content {
-    height: 0;
-    overflow: clip;
-    transition:
-      height var(--base) var(--ease-out),
-      content-visibility var(--base) allow-discrete;
+  /* Pousser toute la page image par image va bien à un ordinateur. Au doigt, le contenu prend sa
+   * place d'un coup et n'a plus qu'à paraître. */
+  @media (hover: hover) and (pointer: fine) {
+    details:not(.plain)::details-content {
+      height: 0;
+      overflow: clip;
+      transition:
+        height var(--base) var(--ease-out),
+        content-visibility var(--base) allow-discrete;
+    }
+
+    details[open]:not(.plain)::details-content {
+      height: auto;
+    }
   }
 
-  details[open]:not(.plain)::details-content {
-    height: auto;
+  @media not all and (hover: hover) and (pointer: fine) {
+    details[open]:not(.plain)::details-content {
+      animation: arrive var(--base) var(--ease-out);
+    }
   }
 
   .coche path {

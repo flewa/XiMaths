@@ -5,8 +5,11 @@ export function sansMouvement() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
+/** Départ et arrivée en douceur, pour ce qu'un script fait avancer image par image. */
+export const douce = (part: number) => part * part * part * (part * (6 * part - 15) + 10);
+
 /** `aussi` : jouer aussi ce qui est déjà à l'écran. Renvoie de quoi arrêter. */
-export function guette(elements: Iterable<HTMLElement>, { aussi = false, joue }: { aussi?: boolean; joue?: (element: HTMLElement) => void } = {}) {
+export function guette<E extends HTMLElement | SVGElement>(elements: Iterable<E>, { aussi = false, joue }: { aussi?: boolean; joue?: (element: E) => void } = {}) {
   if (sansMouvement()) return () => {};
   // Un peu après l'entrée dans l'écran : le mouvement se voit du début.
   const observer = new IntersectionObserver(
@@ -14,13 +17,13 @@ export function guette(elements: Iterable<HTMLElement>, { aussi = false, joue }:
       for (const { isIntersecting, target } of entries) {
         if (!isIntersecting) continue;
         observer.unobserve(target);
-        (target as HTMLElement).dataset.etat = "joue";
-        joue?.(target as HTMLElement);
+        (target as E).dataset.etat = "joue";
+        joue?.(target as E);
       }
     },
     { rootMargin: "0px 0px -14% 0px" },
   );
-  const waiting: HTMLElement[] = [];
+  const waiting: E[] = [];
   for (const element of elements) {
     if (element.dataset.etat || (!aussi && element.getBoundingClientRect().top < window.innerHeight)) continue;
     element.dataset.etat = "attente";

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-import { guette } from "@/lib/en-vue";
+import { douce, guette } from "@/lib/en-vue";
 
 // f(x) = x(1 - x)(K - x), ramenée à [a, b] : f(a) = f(b), un maximum et un minimum à l'intérieur.
 const K = 0.64;
@@ -13,6 +13,8 @@ const ZEROS = [(1 + K - ROOT) / 3, (1 + K + ROOT) / 3];
 
 const W = 760;
 const H = 470;
+// L'axe des abscisses.
+const BASE = 430;
 const px = (x: number) => 90 + x * 600;
 const py = (y: number) => 268 - y * 1750;
 const CURVE = Array.from({ length: 121 }, (_, i) => `${i ? "L" : "M"}${px(i / 120).toFixed(1)} ${py(f(i / 120)).toFixed(1)}`).join("");
@@ -25,6 +27,59 @@ const SNAP = 0.02;
 // La première fois qu'on la voit, la tangente parcourt la courbe d'elle-même jusqu'au maximum.
 const START = 0.93;
 const TRIP_MS = 2600;
+const trip = (part: number) => START + (ZEROS[0] - START) * douce(part);
+
+/** Le point choisi, posé sur un zéro de la dérivée s'il en est tout près, et où mettre les calques
+ * qui bougent : le pointillé, la tangente, la lettre. Ils glissent et tournent sans être redessinés. */
+function place(raw: number) {
+  const zero = ZEROS.find((c) => Math.abs(c - raw) < SNAP);
+  const x = zero ?? raw;
+  const m = zero === undefined ? slope(x) : 0;
+  const at = (left: number, top: number) => `translate(${((100 * left) / W).toFixed(3)}%, ${((100 * top) / H).toFixed(3)}%)`;
+  const turn = (Math.atan2(-m * 1750, 600) * 180) / Math.PI;
+  const point = at(px(x), py(f(x)));
+  return { zero, x, m, layers: [point, `${point} rotate(${turn.toFixed(3)}deg)`, at(px(x), 0)] };
+}
+
+const DOTS = { strokeDasharray: "2 7", strokeLinecap: "round" } as const;
+const LETTER = {
+  textAnchor: "middle",
+  style: { fontFamily: "KaTeX_Math, KaTeX_Main, serif", fontStyle: "italic", fontSize: 28 },
+} as const;
+
+/** Un calque de la figure, dont l'origine se pose où l'on veut. */
+const LAYER = {
+  "data-calque": "",
+  "aria-hidden": true,
+  viewBox: `0 0 ${W} ${H}`,
+  className: "pointer-events-none absolute left-0 top-0 size-full origin-top-left overflow-visible will-change-transform",
+} as const;
+
+/** Ce qui ne bouge pas : l'axe, la courbe et ses deux bouts. */
+const GRAPH = (
+  <svg
+    viewBox={`0 0 ${W} ${H}`}
+    role="img"
+    aria-label="Le graphe d'une fonction f, de même hauteur en a et en b, avec sa tangente au point choisi."
+    className="h-auto w-full"
+  >
+    <g stroke="var(--hairline-strong)" strokeWidth="1.5" fill="none">
+      <path d={`M30 ${BASE}H${W - 20}`} />
+      <path {...DOTS} d={`M${px(0)} ${py(0)}V${BASE}M${px(1)} ${py(0)}V${BASE}`} />
+    </g>
+    <path d={CURVE} fill="none" stroke="var(--ink-deep)" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+    <g fill="var(--ink-deep)">
+      <circle cx={px(0)} cy={py(0)} r="5" />
+      <circle cx={px(1)} cy={py(0)} r="5" />
+      <text x={px(0)} y="460" {...LETTER}>
+        a
+      </text>
+      <text x={px(1)} y="460" {...LETTER}>
+        b
+      </text>
+    </g>
+  </svg>
+);
 
 const number = new Intl.NumberFormat("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
@@ -40,76 +95,64 @@ export function RolleFigure({
 }) {
   const [raw, setRaw] = useState(ZEROS[0]);
   const root = useRef<HTMLDivElement>(null);
-  const frame = useRef(0);
+  const halt = useRef(() => {});
 
   useEffect(() => {
     const element = root.current!;
+    let frame = 0;
     const stop = guette([element], {
       joue: () => {
-        let from = 0;
-        const step = (now: number) => {
-          from ||= now;
-          const part = Math.min(1, (now - from) / TRIP_MS);
-          // Départ et arrivée en douceur.
-          const eased = part * part * part * (part * (6 * part - 15) + 10);
-          setRaw(START + (ZEROS[0] - START) * eased);
-          if (part < 1) frame.current = requestAnimationFrame(step);
+        // Tout le trajet est confié d'avance au navigateur, qui le joue sans nous attendre ; le
+        // curseur et le nombre suivent, une image sur deux.
+        const stops = Array.from({ length: 91 }, (_, i) => place(trip(i / 90)).layers);
+        const moves = [...element.querySelectorAll("[data-calque]")].map((layer, k) =>
+          layer.animate(stops.map((stop) => ({ transform: stop[k] })), { duration: TRIP_MS, fill: "forwards" }),
+        );
+        let odd = false;
+        const step = () => {
+          const part = Number(moves[0].currentTime ?? 0) / TRIP_MS;
+          odd = !odd;
+          if (part >= 1) return halt.current();
+          if (odd) setRaw(trip(part));
+          frame = requestAnimationFrame(step);
         };
-        frame.current = requestAnimationFrame(step);
+        frame = requestAnimationFrame(step);
+        halt.current = () => {
+          halt.current = () => {};
+          cancelAnimationFrame(frame);
+          setRaw(ZEROS[0]);
+          frame = requestAnimationFrame(() => moves.forEach((move) => move.cancel()));
+        };
       },
     });
     // Elle attend au départ, hors de l'écran.
-    if (element.dataset.etat === "attente") frame.current = requestAnimationFrame(() => setRaw(START));
+    if (element.dataset.etat === "attente") frame = requestAnimationFrame(() => setRaw(START));
     return () => {
       stop();
-      cancelAnimationFrame(frame.current);
+      cancelAnimationFrame(frame);
     };
   }, []);
-  const zero = ZEROS.find((c) => Math.abs(c - raw) < SNAP);
-  const x = zero ?? raw;
-  const m = zero === undefined ? slope(x) : 0;
-  // La pente à l'écran, pour une tangente de longueur constante.
-  const dx = 600;
-  const dy = -m * 1750;
-  const half = 135 / Math.hypot(dx, dy);
+  const { zero, x, m, layers: poses } = place(raw);
   const color = zero === undefined ? "var(--mute)" : "var(--accent)";
-  const text = { fontFamily: "KaTeX_Math, KaTeX_Main, serif", fontStyle: "italic", fontSize: 28 } as const;
   return (
     <div ref={root}>
-      <svg
-        viewBox={`0 0 ${W} ${H}`}
-        role="img"
-        aria-label="Le graphe d'une fonction f, de même hauteur en a et en b, avec sa tangente au point choisi."
-        className="h-auto w-full"
-      >
-        <g stroke="var(--hairline-strong)" strokeWidth="1.5" fill="none">
-          <path d={`M30 430H${W - 20}`} />
-          <path strokeDasharray="2 7" strokeLinecap="round" d={`M${px(0)} ${py(0)}V430M${px(1)} ${py(0)}V430M${px(x)} ${py(f(x))}V430`} />
-        </g>
-        <path d={CURVE} fill="none" stroke="var(--ink-deep)" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
-        <path
-          d={`M${px(x) - dx * half} ${py(f(x)) - dy * half}L${px(x) + dx * half} ${py(f(x)) + dy * half}`}
-          stroke={color}
-          strokeWidth="3"
-          strokeLinecap="round"
-        />
-        <circle cx={px(0)} cy={py(0)} r="5" fill="var(--ink-deep)" />
-        <circle cx={px(1)} cy={py(0)} r="5" fill="var(--ink-deep)" />
-        <circle cx={px(x)} cy={py(f(x))} r="8" fill={color} stroke="var(--canvas)" strokeWidth="3" />
-        <g fill="var(--ink-deep)" style={text} textAnchor="middle">
-          <text x={px(0)} y="460">
-            a
+      <div className="relative overflow-clip">
+        {GRAPH}
+        <div className="absolute inset-x-0 top-0 overflow-hidden" style={{ height: `${(100 * BASE) / H}%` }}>
+          <svg {...LAYER} style={{ height: `${(100 * H) / BASE}%`, transform: poses[0] }}>
+            <path stroke="var(--hairline-strong)" strokeWidth="1.5" {...DOTS} d={`M0 0V${BASE}`} />
+          </svg>
+        </div>
+        <svg {...LAYER} style={{ transform: poses[1] }}>
+          <path d="M-135 0H135" stroke={color} strokeWidth="3" strokeLinecap="round" />
+          <circle r="8" fill={color} stroke="var(--canvas)" strokeWidth="3" />
+        </svg>
+        <svg {...LAYER} style={{ transform: poses[2], opacity: x > 0.06 && x < 0.94 ? 1 : 0 }}>
+          <text y="460" fill={color} {...LETTER}>
+            {zero === undefined ? "x" : "c"}
           </text>
-          <text x={px(1)} y="460">
-            b
-          </text>
-          {x > 0.06 && x < 0.94 && (
-            <text x={px(x)} y="460" fill={color}>
-              {zero === undefined ? "x" : "c"}
-            </text>
-          )}
-        </g>
-      </svg>
+        </svg>
+      </div>
       <label className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2">
         <span className="text-body">Déplace le point</span>
         <input
@@ -119,13 +162,13 @@ export function RolleFigure({
           step={0.005}
           value={raw}
           onChange={(event) => {
-            cancelAnimationFrame(frame.current);
+            halt.current();
             setRaw(Number(event.target.value));
           }}
           aria-valuetext={zero === undefined ? `Pente ${number.format(slope(raw))}` : "Tangente horizontale"}
-          className="h-8 min-w-48 flex-1 cursor-grab accent-accent active:cursor-grabbing"
+          className="h-8 min-w-48 flex-1 cursor-grab accent-accent will-change-transform active:cursor-grabbing"
         />
-        <span aria-hidden="true" className={`w-36 text-lg tabular-nums ${zero === undefined ? "text-ink" : "text-accent-text"}`}>
+        <span aria-hidden="true" className={`h-8 w-36 text-lg/8 tabular-nums will-change-transform [contain:strict] ${zero === undefined ? "text-ink" : "text-accent-text"}`}>
           {zero === undefined ? (
             <>
               {slopeLabel} <span className="font-titre !text-inherit">{number.format(m).replace("-", "−")}</span>

@@ -3,18 +3,20 @@ import Image from "next/image";
 import { type Figure, figureCrop, figureFocus, figureLarge, figureOf } from "@/lib/figures";
 import { TRACES } from "@/lib/traces";
 
+import { Corail } from "./Corail";
+
 // La surface de l'accueil : ses 27 droites partent une à une, une fois la surface à moitié gravée.
 const DEPART = 620;
 const ECART = 34;
 const DROITE = 520;
 
-/** Le corail d'une figure, posé trait pour trait sur sa version à la craie, et qui se trace (voir
- * « Mouvement » dans globals.css). `position` : le cadrage de l'image, en %, s'il la recadre. */
+/** Le corail d'une figure, posé trait pour trait sur sa version à la craie, et qui se trace
+ * (Corail.tsx). `position` : le cadrage de l'image, en %, s'il la recadre. */
 export function Trace({ name, figure, position }: { name: string; figure: Figure; position?: string }) {
   const { largeur, traits = [], points = [] } = TRACES[name] ?? {};
   const [x, y] = (position ?? "50% 50%").split(" ").map((value) => parseFloat(value) / 100);
   return (
-    <svg
+    <Corail
       aria-hidden="true"
       viewBox={`0 0 ${figure.width} ${figure.height}`}
       className="trace"
@@ -24,7 +26,6 @@ export function Trace({ name, figure, position }: { name: string; figure: Figure
         <path
           key={index}
           d={d}
-          pathLength={1}
           strokeWidth={largeur}
           style={
             rang === undefined
@@ -39,7 +40,7 @@ export function Trace({ name, figure, position }: { name: string; figure: Figure
       {points.map(([cx, cy, r], index) => (
         <circle key={index} cx={cx} cy={cy} r={r} style={{ "--debut": `${index * 70}ms` } as React.CSSProperties} />
       ))}
-    </svg>
+    </Corail>
   );
 }
 

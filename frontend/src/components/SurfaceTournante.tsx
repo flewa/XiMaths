@@ -7,9 +7,10 @@ import { sansMouvement } from "@/lib/en-vue";
 
 // Au plus deux millions de pixels à calculer par image.
 const PIXELS = 2_000_000;
-// Une image plus longue que cela (ms) : la machine peine, on calcule moins de pixels tant que ça
-// bouge, et tous à l'arrêt.
-const LENTE = 34;
+// Tant que ça bouge, une image doit tenir en 16 ms : au-delà de ceci (ms), la machine peine et on
+// calcule moins de pixels ; à l'arrêt, tous. Un téléphone part d'emblée d'une image plus légère.
+const LENTE = 21;
+const LEGERE = 0.6;
 
 /** Couleur CSS → trois nombres entre 0 et 1. */
 function couleur(css: string): Couleurs["craie"] {
@@ -43,8 +44,11 @@ export function SurfaceTournante() {
     let pulled: { id: number; x: number; y: number } | null = null;
     let frame = 0;
     let last = 0;
-    let slow = 0;
-    let scale = 1;
+    // Les durées des dernières images, et ce qu'elles valaient avant d'alléger le calcul.
+    let durees: number[] = [];
+    let essai: { duree: number; scale: number } | null = null;
+    let ajuste = true;
+    let scale = window.matchMedia("(pointer: coarse)").matches ? LEGERE : 1;
 
     function show(share: number) {
       const { clientWidth: w, clientHeight: h } = canvas!;
@@ -56,13 +60,24 @@ export function SurfaceTournante() {
       draw?.(depart.azimut + now.a, depart.hauteur + now.h);
     }
 
+    function alleger() {
+      const duree = durees.reduce((sum, value) => sum + value) / durees.length;
+      durees = [];
+      if (essai && duree > essai.duree * 0.9) {
+        // Moins de pixels n'y change rien : c'est l'écran qui va à ce rythme (économie d'énergie).
+        scale = essai.scale;
+        ajuste = false;
+      } else if (duree > LENTE && scale > 0.3) {
+        essai = { duree, scale };
+        scale *= 0.7;
+      } else essai = null;
+    }
+
     function step(time: number) {
       frame = 0;
       const dt = last ? Math.min(time - last, 100) : 16;
-      if (last && dt > LENTE && scale > 0.4 && ++slow > 6) {
-        scale *= 0.7;
-        slow = 0;
-      }
+      if (last && ajuste) durees.push(dt);
+      if (durees.length > 5) alleger();
       last = time;
       if (!pulled && Math.abs(elan) > 0.002) {
         pose.a += elan * dt;
@@ -82,12 +97,15 @@ export function SurfaceTournante() {
       if (draw && !frame) frame = requestAnimationFrame(step);
     }
 
-    async function start() {
+    /** `presse` : on la tire ; sinon, elle attend que ses droites aient fini de se tracer. */
+    async function start(presse = false) {
+      const trace = figure!.querySelector<SVGElement>(".trace");
+      if (presse) trace?.dispatchEvent(new Event("finir"));
       if (loading) return;
       loading = true;
       const { clebsch, DEPART } = await import("@/lib/clebsch");
-      // Les droites finissent de se tracer avant que la surface bouge.
-      await Promise.all(figure!.getAnimations({ subtree: true }).map((animation) => animation.finished.catch(() => null)));
+      const etat = trace?.dataset.etat;
+      if (etat && etat !== "fini") await new Promise((resolve) => trace.addEventListener("fini", resolve, { once: true }));
       if (gone) return;
       const style = getComputedStyle(figure!);
       draw = clebsch(canvas!, {
@@ -117,7 +135,7 @@ export function SurfaceTournante() {
 
     function onMove(event: PointerEvent) {
       if (pulled?.id === event.pointerId) {
-        void start();
+        void start(true);
         const dx = event.clientX - pulled.x;
         const dy = event.clientY - pulled.y;
         pulled = { id: pulled.id, x: event.clientX, y: event.clientY };
@@ -177,5 +195,5 @@ export function SurfaceTournante() {
     };
   }, []);
 
-  return <canvas ref={ref} />;
+  return <canvas ref={ref} className="surface" />;
 }
