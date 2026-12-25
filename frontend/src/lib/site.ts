@@ -8,6 +8,8 @@ export const SITE_DESCRIPTION =
 
 export type Theme = "system" | "light" | "dark";
 export const THEME_COOKIE = "theme";
+/** « toujours » : jouer les animations même si l'appareil demande de les couper (lib/mouvement.ts). */
+export const MOUVEMENT_COOKIE = "mouvement";
 /** Pages dont l'explication a été lue (PageIntro) : identifiants séparés par des points. */
 export const SEEN_COOKIE = "vu";
 /** Image de partage (app/opengraph-image.png), à redonner aux pages qui définissent leur

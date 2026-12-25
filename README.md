@@ -140,7 +140,7 @@ uv run python manage.py scan_duplicates --reindex --all   # après un changement
 
 - **Accueil d'un membre** : sa semaine en sept cases, le défi du jour de son groupe de niveaux présenté comme un énoncé de manuel, puis ce qui l'attend (relectures à rendre, prochain exercice tiré de la carte de compétences, notifications non lues). Un visiteur voit la promesse, un bouton d'inscription et les trois étapes du site.
 - **Mobile et tablette** (sous 1 024 px) : barre d'onglets en bas d'écran, à portée du pouce, avec un nom sous chaque icône (Accueil, Parcourir, Défi au centre, Classements, Progression), masquée pendant une session chronométrée ; en-tête réduit au logo, aux notifications et au menu.
-- **Accessibilité** : contrastes d'au moins 4,5:1 (marqueurs d'état, textes sur la surface sombre, indications des champs), anneau de focus de 2 px sur toutes les surfaces, lien « Aller au contenu », cibles tactiles d'au moins 24 px, onglets qui ramènent l'onglet actif dans la vue.
+- **Accessibilité** : contrastes d'au moins 4,5:1 (marqueurs d'état, textes sur la surface sombre, indications des champs), anneau de focus de 2 px sur toutes les surfaces, lien « Aller au contenu », cibles tactiles d'au moins 24 px, onglets qui ramènent l'onglet actif dans la vue, aucune animation si l'appareil le demande (sauf choix contraire dans les réglages ou en pied de page, `src/lib/mouvement.ts`).
 
 ## Titres d'exercices
 

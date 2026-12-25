@@ -108,3 +108,58 @@ test("un exercice et l'affiche s'impriment chacun sur une seule feuille", async 
     expect(pdf.match(/\/Type\s*\/Page\b/g), adresse).toHaveLength(1);
   }
 });
+
+/** Les animations jouées depuis l'ouverture de la page, et le corail qui se trace. */
+async function jouees(page: Page) {
+  await page.addInitScript(() => {
+    const vues = new Set<string>();
+    Object.assign(window, { vues });
+    const noter = () => {
+      for (const animation of document.getAnimations()) vues.add((animation as CSSAnimation).animationName ?? "transition");
+      if (document.querySelector("canvas.corail")) vues.add("corail");
+      requestAnimationFrame(noter);
+    };
+    noter();
+  });
+  return () => page.evaluate(() => [...(window as unknown as { vues: Set<string> }).vues]);
+}
+
+test("un appareil sans animations n'en voit pas, sauf si on les demande", async ({ browser }) => {
+  const contexte = await browser.newContext({ reducedMotion: "reduce" });
+  const page = await contexte.newPage();
+  const erreurs = reproches(page);
+  const vues = await jouees(page);
+  await page.goto("/");
+  await page.waitForTimeout(1200);
+  expect(await vues()).toEqual([]);
+
+  await page.getByRole("button", { name: "Jouer les animations" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-mouvement", "toujours");
+  await page.goto("/");
+  await expect.poll(vues).toEqual(expect.arrayContaining(["grave", "corail"]));
+  await page.goto("/exercices/1");
+  await expect.poll(vues).toContain("corail");
+
+  await connecter(page, "camille");
+  await page.goto("/reglages");
+  const choix = page.getByRole("checkbox", { name: /Toujours jouer les animations/ });
+  await expect(choix).toBeChecked();
+  await choix.click();
+  await expect(page.locator("html")).not.toHaveAttribute("data-mouvement");
+  await expect(choix).not.toBeChecked();
+  expect(erreurs).toEqual([]);
+  await contexte.close();
+});
+
+test("la surface de l'accueil n'est jamais coupée, même tournée", async ({ page }) => {
+  await page.goto("/");
+  for (const [width, height] of [[1024, 700], [1274, 571], [1366, 650], [1536, 730], [1920, 950]]) {
+    await page.setViewportSize({ width, height });
+    // Le disque où elle tourne : RAYON et LARGEUR dans lib/clebsch.ts.
+    const reste = await page.locator(".figure-accueil .surface").evaluate((surface) => {
+      const boite = surface.getBoundingClientRect();
+      return document.documentElement.clientWidth - (boite.left + boite.width * (0.5 + 2.05 / 5.1));
+    });
+    expect(reste, `${width} × ${height}`).toBeGreaterThan(8);
+  }
+});

@@ -13,10 +13,12 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { Suivi } from "@/components/Suivi";
 import { canReview, fetchArticles, fetchLevels, fetchMe, fetchTopics, isTeam, nullOnError } from "@/lib/api";
 import { chaptersOf } from "@/lib/seo-pages";
+import { SCRIPT_MOUVEMENT, TOUJOURS } from "@/lib/mouvement";
 import { preloadFormulaFonts } from "@/lib/polices";
 import {
   DEFAULT_THEME,
   LANGUAGE_HEADER,
+  MOUVEMENT_COOKIE,
   NONCE_HEADER,
   SITE_DESCRIPTION,
   SITE_URL,
@@ -84,8 +86,10 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const theme = await chosenTheme();
+  const toujours = (await cookies()).get(MOUVEMENT_COOKIE)?.value === TOUJOURS;
   preloadFormulaFonts();
   const requested = await headers();
+  const nonce = requested.get(NONCE_HEADER) ?? undefined;
   const english = requested.get(LANGUAGE_HEADER) === "en";
   const [me, levels, topics, articles] = await Promise.all([
     fetchMe().catch(nullOnError),
@@ -116,11 +120,12 @@ export default async function RootLayout({
   // aucune mesure d'audience.
   const audience = process.env.UMAMI_WEBSITE_ID;
   return (
-    <html lang={english ? "en" : "fr"} data-theme={theme}>
+    <html lang={english ? "en" : "fr"} data-theme={theme} data-mouvement={toujours ? TOUJOURS : undefined}>
       {/* Sous 1024 px, la barre d'onglets du bas recouvrirait la fin de la page : on lui fait de la place. */}
       <body
         className={`${texte.variable} ${italique.variable} ${titre.variable} pb-[calc(3.75rem+env(safe-area-inset-bottom))] font-sans antialiased has-[.landing]:pb-0 lg:pb-0`}
       >
+        {toujours && <script nonce={nonce} dangerouslySetInnerHTML={{ __html: SCRIPT_MOUVEMENT }} />}
         <a
           href="#contenu"
           className="sr-only z-50 rounded-md bg-accent px-4 py-2 font-semibold text-accent-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-3"
@@ -140,7 +145,7 @@ export default async function RootLayout({
               <main id="contenu" tabIndex={-1} className="relative py-8 outline-none has-[.landing]:p-0 sm:py-14">
                 <div className="max-w-[48rem] has-[.page-wide]:max-w-none">{children}</div>
               </main>
-              <SiteFooter levels={levels} topics={topics} articles={articles} />
+              <SiteFooter levels={levels} topics={topics} articles={articles} toujours={toujours} />
             </div>
           </div>
         </div>
@@ -151,7 +156,7 @@ export default async function RootLayout({
           <AudienceTracker
             websiteId={audience}
             domain={new URL(SITE_URL).hostname}
-            nonce={requested.get(NONCE_HEADER) ?? undefined}
+            nonce={nonce}
           />
         )}
       </body>

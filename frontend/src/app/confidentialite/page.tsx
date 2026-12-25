@@ -108,7 +108,7 @@ export default function PrivacyPage() {
       <ProseSection title="Cookies">
         <p>
           Seulement ceux nécessaires au service : la session, la protection contre la falsification de
-          requêtes (CSRF), ton choix de thème, et la liste des pages dont tu as déjà lu l&apos;explication
+          requêtes (CSRF), ton choix de thème et d&apos;animations, et la liste des pages dont tu as déjà lu l&apos;explication
           (pour la replier ensuite). La mesure d&apos;audience n&apos;en pose pas. Aucun ne demande ton consentement, et il n&apos;y a pas
           de bandeau.
         </p>
