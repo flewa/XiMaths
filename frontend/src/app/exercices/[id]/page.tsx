@@ -333,7 +333,7 @@ export default async function ExercisePage({ params }: Props) {
         <h2 id="ta-solution-titre" className={sectionTitle}>
           Ta solution
         </h2>
-        <ExerciseStatsLine stats={exercise.stats} />
+        {mySolutions.length === 0 && <ExerciseStatsLine stats={exercise.stats} />}
         {!me ? (
           <FirstCopy exerciseId={exercise.id} />
         ) : !me.email_verified ? (
@@ -359,6 +359,13 @@ export default async function ExercisePage({ params }: Props) {
           </>
         )}
       </section>
+
+      {/* Ces nombres parlent de l'exercice : à côté de sa propre copie, on croirait qu'elle a été lue. */}
+      {mySolutions.length > 0 && exercise.stats.senders > 0 && (
+        <div className={`${reading} mt-14`}>
+          <ExerciseStatsLine stats={exercise.stats} />
+        </div>
+      )}
 
       {/* Après la copie, pas avant : voter et partager viennent une fois l'exercice lu. */}
       <div className={`${reading} mt-14 flex flex-wrap items-center gap-3 border-t border-hairline pt-6`}>
@@ -476,7 +483,7 @@ function ExerciseStatsLine({ stats }: { stats: ExerciseStats }) {
   }
   const share = (count: number) => `${Math.round((100 * count) / stats.readers)} %`;
   const items = [
-    { value: stats.readers, label: stats.readers > 1 ? "personnes l'ont lu" : "personne l'a lu", share: null },
+    { value: stats.readers, label: stats.readers > 1 ? "personnes ont lu l'exercice" : "personne a lu l'exercice", share: null },
     { value: stats.senders, label: stats.senders > 1 ? "ont envoyé une copie" : "a envoyé une copie", share: share(stats.senders) },
     { value: stats.solvers, label: stats.solvers > 1 ? "l'ont réussi" : "l'a réussi", share: share(stats.solvers) },
   ];
