@@ -426,6 +426,9 @@ export type MySolution = {
   reviews: AuthorReview[];
   /** Relectures attendues (trois au moins) ; 0 tant que la copie n'est pas en relecture. */
   reviews_expected: number;
+  /** En relecture depuis plus de 72 heures : l'équipe est prévenue (« team »), ou l'auteur y est seul
+   * et personne d'autre ne peut la relire (« nobody »). Vide sinon. */
+  late: "" | "team" | "nobody";
   /** Copie modèle : l'accord de l'auteur, et si l'équipe a choisi cette copie. */
   model_consent: boolean;
   is_model: boolean;

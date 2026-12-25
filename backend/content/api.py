@@ -44,6 +44,7 @@ from .services import (
     with_active_reviews,
     can_review,
     cast_vote,
+    lateness,
     publish_solution,
     review_progress,
     revise_solution,
@@ -444,6 +445,8 @@ class MySolutionOut(Schema):
     # l'auteur dès qu'elles arrivent ; et le nombre de relectures attendues.
     reviews: list[AuthorReviewOut]
     reviews_expected: int
+    # En relecture depuis plus de 72 heures : qui peut encore s'en charger (services.lateness).
+    late: str
     # Copie modèle : l'accord de l'auteur, et si l'équipe a choisi cette copie.
     model_consent: bool
     is_model: bool
@@ -467,6 +470,10 @@ class MySolutionOut(Schema):
         if obj.status == Solution.Status.DRAFT:
             return 0
         return review_progress(obj)[1]
+
+    @staticmethod
+    def resolve_late(obj):
+        return lateness(obj)
 
 
 class VoteOut(Schema):

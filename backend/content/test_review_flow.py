@@ -179,6 +179,25 @@ class TeamTests(ReviewFlowTestCase):
         self.assertEqual(alert_team(now=sent + timedelta(hours=130)), 0)
         self.assertFalse(Notification.objects.filter(kind=kind).exclude(user=self.team).exists())
 
+    def test_the_author_of_a_late_copy_reads_who_can_still_review_it(self):
+        def late(solution, hours):
+            Solution.objects.filter(pk=solution.pk).update(updated_at=timezone.now() - timedelta(hours=hours))
+            self.client.force_login(solution.author)
+            [mine] = self.client.get(f"/api/exercises/{self.exercise.pk}/my-solutions").json()
+            return mine["late"]
+
+        solution = self.publish()
+        self.assertEqual(late(solution, 71), "")
+        self.assertEqual(late(solution, 73), "team")
+        # Seul dans l'équipe : personne d'autre ne peut relire sa copie, on ne promet rien.
+        own = self.publish(author=self.team)
+        self.assertEqual(late(own, 73), "nobody")
+        make_user("equipe2", is_staff=True, email_verified_at=timezone.now())
+        self.assertEqual(late(own, 73), "team")
+        # Une copie décidée n'attend plus personne.
+        submit_review(volunteer_review(solution, self.team), Verdict.CORRECT, feedback="Juste.")
+        self.assertEqual(late(solution, 500), "")
+
     def test_a_team_member_is_never_asked_to_correct_their_own_copy(self):
         # Pas assez de relecteurs : la copie du membre de l'équipe attend l'équipe…
         for reviewer in self.reviewers[1:]:

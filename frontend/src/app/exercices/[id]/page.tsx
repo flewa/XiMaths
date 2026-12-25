@@ -548,9 +548,11 @@ function ReviewsReceived({ solution }: { solution: MySolution }) {
       </p>
       {solution.status === "under_review" && (
         <p className="mt-1 text-mute">
-          {done === 0 && "Tes relecteurs ont 72 heures, et une notification t'annonce chaque correction. "}
-          Si la relecture n&apos;est pas terminée sous 3 jours, l&apos;équipe du site est prévenue et prend le
-          relais.
+          {solution.late === "team"
+            ? "Ta copie attend depuis plus de 3 jours. L'équipe du site est prévenue, et son avis suffira à décider."
+            : solution.late === "nobody"
+              ? "Ta copie attend depuis plus de 3 jours. Un autre membre de l'équipe peut la relire et décider, mais il n'y en a pas encore."
+              : `${done === 0 ? "Tes relecteurs ont 72 heures, et une notification t'annonce chaque correction. " : ""}Si la relecture n'est pas terminée sous 3 jours, l'équipe du site est prévenue et prend le relais.`}
         </p>
       )}
       {done > 0 && (

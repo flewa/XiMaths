@@ -588,6 +588,25 @@ def waiting_solutions(*, now=None, viewer=None):
     return queryset
 
 
+def team_members():
+    """L'équipe du site : administrateurs et modérateurs, comptes actifs."""
+    return User.objects.filter(is_active=True, status=User.Status.ACTIVE).filter(
+        Q(is_staff=True) | Q(trust_level__gte=User.TrustLevel.MODERATOR)
+    )
+
+
+def lateness(solution, *, now=None):
+    """Ce qu'on peut dire à l'auteur d'une copie en relecture depuis plus de 72 heures :
+    « team » (l'équipe est prévenue) ou « nobody » (l'auteur est seul dans l'équipe, et ne
+    relit pas sa propre copie) ; vide si elle n'est pas en retard."""
+    now = now or timezone.now()
+    if solution.status != Solution.Status.UNDER_REVIEW or now - solution.updated_at < TEAM_ALERT_AFTER:
+        return ""
+    author = solution.author_id
+    others = team_members().exclude(pk=author).exclude(pk__in=linked_ids(author))
+    return "team" if others.exists() else "nobody"
+
+
 def alert_team(*, now=None):
     """Prévient l'équipe du site, au plus une fois par jour, des copies qui attendent
     depuis plus de 72 heures : elle peut les corriger elle-même, sa relecture vaut décision.
@@ -595,11 +614,8 @@ def alert_team(*, now=None):
     now = now or timezone.now()
     if not waiting_solutions(now=now).exists():
         return 0
-    team = User.objects.filter(is_active=True, status=User.Status.ACTIVE).filter(
-        Q(is_staff=True) | Q(trust_level__gte=User.TrustLevel.MODERATOR)
-    )
     alerted = 0
-    for member in team:
+    for member in team_members():
         # Ses propres copies ne lui sont pas confiées : rien à lui signaler pour elles.
         waiting = waiting_solutions(now=now, viewer=member).count()
         if waiting == 0:
