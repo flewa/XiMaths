@@ -265,6 +265,8 @@ def submit_review(review, verdict, *, feedback="", now=None):
             f"Un relecteur a corrigé ta copie de « {solution.exercise.title} » "
             f"({done} relecture{'s' if done > 1 else ''} sur {expected}). Son commentaire t'attend.",
             f"/exercices/{solution.exercise_id}",
+            # Un email au premier avis, un autre au résultat : pas un par relecteur.
+            email=done == 1,
             now=now,
         )
     return status
@@ -444,7 +446,7 @@ def _validate(solution, *, now=None):
             )
 
 
-def _close_as_needs_work(solution, *, agreeing, now=None):
+def _close_as_needs_work(solution, *, agreeing, email=None, now=None):
     solution.status = Solution.Status.NEEDS_WORK
     solution.save(update_fields=["status", "updated_at"])
     _settle_reviews(solution, agreeing=agreeing, now=now)
@@ -455,6 +457,7 @@ def _close_as_needs_work(solution, *, agreeing, now=None):
         f"Ta copie de « {solution.exercise.title} » n'a pas été jugée juste. "
         "Lis les commentaires de relecture, puis renvoie-la : les points viennent avec la validation.",
         f"/exercices/{solution.exercise_id}",
+        email=email,
         now=now,
     )
 

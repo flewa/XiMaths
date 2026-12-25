@@ -179,6 +179,22 @@ class TeamTests(ReviewFlowTestCase):
         self.assertEqual(alert_team(now=sent + timedelta(hours=130)), 0)
         self.assertFalse(Notification.objects.filter(kind=kind).exclude(user=self.team).exists())
 
+    def test_the_author_gets_one_email_at_the_first_review_and_one_at_the_result(self):
+        def subjects():
+            # Aussitôt, ou à 8 h si le test tourne pendant les heures calmes.
+            sent = Notification.objects.filter(user=self.student).exclude(emailed_at=None, email_pending=False)
+            return [notification.title for notification in sent.order_by("created_at")]
+
+        solution = self.publish()
+        first, second, third = self.assigned(solution)
+        self.assertEqual(subjects(), [])
+        submit_review(first, Verdict.CORRECT, feedback="Juste.")
+        self.assertEqual(subjects(), ["Ta copie a été relue"])
+        submit_review(second, Verdict.CORRECT, feedback="Juste.")
+        self.assertEqual(subjects(), ["Ta copie a été relue"])
+        submit_review(third, Verdict.CORRECT, feedback="Juste.")
+        self.assertEqual(subjects(), ["Ta copie a été relue", "Ta copie est validée"])
+
     def test_the_author_of_a_late_copy_reads_who_can_still_review_it(self):
         def late(solution, hours):
             Solution.objects.filter(pk=solution.pk).update(updated_at=timezone.now() - timedelta(hours=hours))

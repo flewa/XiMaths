@@ -3,6 +3,7 @@ concerne directement le membre, hors heures calmes, et en résumé hebdomadaire 
 En Web Push, sur les appareils abonnés, une fois par jour au plus (push.py).
 """
 
+import logging
 from datetime import time, timedelta
 
 from django.conf import settings
@@ -17,9 +18,13 @@ from . import push
 from .models import DigestLog, Notification
 
 Kind = Notification.Kind
+logger = logging.getLogger(__name__)
 
-# Emails envoyés tout de suite (hors heures calmes) : ce qui engage le membre.
+# Emails envoyés tout de suite (hors heures calmes) : ce qui engage le membre, et la réponse
+# qu'il attend. Sans email, qui a quitté le site après sa première copie n'apprend rien.
 IMMEDIATE_EMAIL = {
+    Kind.SOLUTION_VALIDATED,
+    Kind.SOLUTION_NEEDS_WORK,
     Kind.CONTENT_REMOVED,
     Kind.SANCTION,
     Kind.APPEAL_DECIDED,
@@ -27,6 +32,8 @@ IMMEDIATE_EMAIL = {
 }
 QUIET_START, QUIET_END = time(22, 0), time(8, 0)
 RETENTION = timedelta(days=183)
+# Un email que le relais refuse encore après ce délai ne partira pas : on cesse d'essayer.
+EMAIL_RETRY = timedelta(days=2)
 UNSUBSCRIBE_SALT = "ximaths.unsubscribe"
 
 
@@ -45,7 +52,12 @@ def notify(user, kind, title, body="", url="", *, email=None, now=None):
         email_pending=wants_email and user.email_notifications,
     )
     if notification.email_pending and not in_quiet_hours(now):
-        _send(notification, now=now)
+        try:
+            _send(notification, now=now)
+        except OSError as error:  # erreurs SMTP (SMTPException en hérite) et de connexion
+            # Rendre un avis ne doit pas échouer parce que le relais d'emails est en panne :
+            # l'email reste en attente, et repart avec la tâche de l'heure suivante.
+            logger.error("Email de notification reporté : %r", error)
     if kind in push.PUSH_KINDS:
         push.deliver_after_commit(user, now=now)
     return notification
@@ -109,8 +121,15 @@ def send_pending_emails(*, now=None):
     count = 0
     for notification in pending:
         if notification.user.email_notifications and notification.user.is_active:
-            _send(notification, now=now)
-            count += 1
+            try:
+                _send(notification, now=now)
+                count += 1
+            except OSError as error:
+                # Une adresse refusée ne retient pas les emails des autres.
+                logger.error("Email de notification reporté : %r", error)
+                if notification.created_at < (now or timezone.now()) - EMAIL_RETRY:
+                    notification.email_pending = False
+                    notification.save(update_fields=["email_pending"])
         else:
             notification.email_pending = False
             notification.save(update_fields=["email_pending"])

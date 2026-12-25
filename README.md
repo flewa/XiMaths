@@ -93,7 +93,7 @@ Tout passe par des variables d'environnement, décrites dans `.env.example` (dé
 
 ## Notifications
 
-Dans l'application (`/notifications`) pour tout ce qui concerne le membre. Par email seulement pour ce qui le touche directement : retrait d'un contenu, sanction, appel tranché, question de compréhension ; et, pour l'équipe, les copies qui attendent une correction depuis plus de 3 jours. Jamais d'email entre 22 h et 8 h : ils partent à 8 h. Résumé hebdomadaire le lundi, sur opt-in. Chaque email porte un lien de désinscription en un clic.
+Dans l'application (`/notifications`) pour tout ce qui concerne le membre. Par email seulement pour ce qui le touche directement : premier avis et résultat d'une copie, retrait d'un contenu, sanction, appel tranché, question de compréhension ; et, pour l'équipe, les copies qui attendent une correction depuis plus de 3 jours. Jamais d'email entre 22 h et 8 h : ils partent à 8 h. Résumé hebdomadaire le lundi, sur opt-in. Chaque email porte un lien de désinscription en un clic.
 
 **PWA et Web Push.** XiMaths s'installe sur l'écran d'accueil (manifeste, icônes ; sur iPhone et iPad, l'installation ouvre aussi le push). Les notifications push s'activent appareil par appareil dans `/reglages`, sur opt-in :
 

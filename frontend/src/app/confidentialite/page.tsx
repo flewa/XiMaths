@@ -71,7 +71,7 @@ export default function PrivacyPage() {
       <ProseSection title="Sur quelle base">
         <Bullets
           items={[
-            "Le contrat que tu acceptes en créant un compte : le compte, tes contributions, la relecture, les points, et les emails indispensables (confirmation d'adresse, mot de passe oublié).",
+            "Le contrat que tu acceptes en créant un compte : le compte, tes contributions, la relecture, les points, et les emails qui vont avec (confirmation d'adresse, mot de passe oublié, réponse à ta copie ; ce dernier se coupe dans les réglages).",
             "Ton consentement, que tu retires quand tu veux : la copie modèle, les notifications push, l'email académique, le résumé hebdomadaire, l'exercice de la semaine et les autres emails facultatifs.",
             "Notre intérêt légitime à protéger le site et à l'améliorer : limites de débit, lutte contre la fraude, modération, mesure d'audience. Tu peux t'y opposer.",
             "La loi, quand elle impose de garder ou de retirer un contenu signalé.",
