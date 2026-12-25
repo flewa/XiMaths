@@ -3,6 +3,8 @@
 from datetime import datetime
 
 from django.conf import settings
+from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
 from django.http import HttpResponseRedirect
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -11,9 +13,10 @@ from ninja.errors import HttpError
 from ninja.security import django_auth
 from pydantic import Field
 
-from config.throttles import AuthRouteThrottle
+from catalog.models import Level
+from config.throttles import AnonRouteThrottle, AuthRouteThrottle
 
-from . import push
+from . import push, weekly_exercise
 from .models import Notification, PushSubscription
 from .services import unsubscribe
 
@@ -61,11 +64,61 @@ def read_one(request, notification_id: int):
     return 204, None
 
 
-@router.get("/notifications/unsubscribe")
+# En POST aussi : c'est ainsi que Gmail et les autres appellent le lien « Se désabonner » qu'ils
+# affichent à côté de l'expéditeur (RFC 8058).
+@router.api_operation(["GET", "POST"], "/notifications/unsubscribe")
 def unsubscribe_view(request, token: str = ""):
     """Lien des emails : désabonne sans connexion, puis affiche une confirmation."""
     user = unsubscribe(token)
     return HttpResponseRedirect(f"{settings.FRONTEND_URL}/desabonnement?{'ok=1' if user else 'erreur=1'}")
+
+
+# ---------------------------------------------------------------- L'exercice de la semaine
+
+
+class WeeklyExerciseIn(Schema):
+    email: str = Field(max_length=254)
+    level: str = Field(max_length=16)
+
+
+class TokenIn(Schema):
+    token: str = Field(max_length=500)
+
+
+class WeeklyExerciseOut(Schema):
+    level: str
+
+
+@router.post(
+    "/weekly-exercise",
+    response={204: None},
+    throttle=[AnonRouteThrottle("exercice-semaine", "5/h")],
+)
+def weekly_exercise_subscribe(request, payload: WeeklyExerciseIn):
+    """Demande d'abonnement : envoie un lien à confirmer. Ne dit pas si l'adresse est déjà connue."""
+    level = Level.objects.filter(code=payload.level).first()
+    if level is None:
+        raise HttpError(422, "Choisis un niveau dans la liste.")
+    try:
+        validate_email(payload.email.strip())
+    except ValidationError as error:
+        raise HttpError(422, "Cette adresse email n'est pas valable.") from error
+    weekly_exercise.subscribe(payload.email, level)
+    return 204, None
+
+
+@router.post("/weekly-exercise/confirm", response=WeeklyExerciseOut)
+def weekly_exercise_confirm(request, payload: TokenIn):
+    subscription = weekly_exercise.confirm(payload.token)
+    if subscription is None:
+        raise HttpError(400, "Ce lien n'est plus valable. Inscris-toi de nouveau pour en recevoir un.")
+    return {"level": subscription.level.name}
+
+
+@router.api_operation(["GET", "POST"], "/weekly-exercise/leave")
+def weekly_exercise_leave(request, token: str = ""):
+    left = weekly_exercise.leave(token)
+    return HttpResponseRedirect(f"{settings.FRONTEND_URL}/desabonnement?{'exercice=1' if left else 'erreur=1'}")
 
 
 # ---------------------------------------------------------------- Web Push

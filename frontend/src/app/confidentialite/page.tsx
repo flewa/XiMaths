@@ -43,6 +43,7 @@ export default function PrivacyPage() {
             "Activité : points, badges, sessions chronométrées (temps, nombre de sorties d'onglet, taille des collages venus d'ailleurs, jamais leur contenu), jours actifs, objectifs et mode vacances.",
             "Questions de compréhension, si l'une t'est posée : la question, ta réponse et l'évaluation.",
             "Lecture des exercices : pour chaque exercice que tu ouvres une fois connecté, la date de la première ouverture. Elle sert aux statistiques de l'exercice (combien l'ont lu, tenté, résolu) et n'est montrée à personne. Sans compte, la lecture est seulement comptée, sans rien retenir de toi.",
+            "Exercice de la semaine par email, si tu t'y inscris : ton adresse et ton niveau, sans compte. Une demande jamais confirmée est effacée au bout de 7 jours ; se désabonner efface l'adresse aussitôt.",
             "Connexion Google, si tu l'utilises : ton adresse email et l'identifiant de ton compte Google.",
             "Notifications push, si tu les actives sur un appareil : l'adresse du service de push de ton navigateur et ses clés de chiffrement.",
             "Email académique, si tu en vérifies un : seulement son domaine et une empreinte chiffrée, qui l'empêche de vérifier un second compte. L'adresse elle-même n'est pas conservée.",
@@ -71,7 +72,7 @@ export default function PrivacyPage() {
         <Bullets
           items={[
             "Le contrat que tu acceptes en créant un compte : le compte, tes contributions, la relecture, les points, et les emails indispensables (confirmation d'adresse, mot de passe oublié).",
-            "Ton consentement, que tu retires quand tu veux : la copie modèle, les notifications push, l'email académique, le résumé hebdomadaire et les autres emails facultatifs.",
+            "Ton consentement, que tu retires quand tu veux : la copie modèle, les notifications push, l'email académique, le résumé hebdomadaire, l'exercice de la semaine et les autres emails facultatifs.",
             "Notre intérêt légitime à protéger le site et à l'améliorer : limites de débit, lutte contre la fraude, modération, mesure d'audience. Tu peux t'y opposer.",
             "La loi, quand elle impose de garder ou de retirer un contenu signalé.",
           ]}

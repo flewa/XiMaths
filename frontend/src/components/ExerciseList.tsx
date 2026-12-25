@@ -37,6 +37,8 @@ export function ExerciseList({
   exercises: (ExerciseSummary | FeedItem)[];
   showAuthor?: boolean;
 }) {
+  // Dans l'onglet « Avec corrigé », le redire à chaque ligne n'apprend rien.
+  const mixed = exercises.some((exercise) => !exercise.has_correction);
   return (
     <ul className="divide-y divide-hairline border-b border-hairline">
       {exercises.map((exercise) => {
@@ -66,7 +68,7 @@ export function ExerciseList({
                 </span>
               </span>
               {tag && <span className={tag.className}>{tag.label}</span>}
-              {exercise.has_correction && <span>Avec corrigé</span>}
+              {mixed && exercise.has_correction && <span>Avec corrigé</span>}
               {sent && <span>{sent}</span>}
               {author && (
                 <Link

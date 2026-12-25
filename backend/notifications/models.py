@@ -74,3 +74,21 @@ class PushSubscription(models.Model):
 
     def __str__(self):
         return f"Push → {self.user}"
+
+
+class WeeklyExerciseSubscription(models.Model):
+    """« L'exercice de la semaine » par email, sans compte : une adresse et un niveau. Rien n'est
+    envoyé avant la confirmation ; se désabonner efface la ligne."""
+
+    email = models.EmailField(unique=True)
+    level = models.ForeignKey("catalog.Level", on_delete=models.PROTECT, related_name="+")
+    asked_at = models.DateTimeField(help_text="Dernier lien de confirmation envoyé.")
+    confirmed_at = models.DateTimeField(null=True, blank=True)
+    last_week = models.CharField(max_length=8, blank=True, help_text="Dernière semaine envoyée, « 2026-W44 ».")
+
+    class Meta:
+        verbose_name = "abonnement à l'exercice de la semaine"
+        verbose_name_plural = "abonnements à l'exercice de la semaine"
+
+    def __str__(self):
+        return f"{self.level} ({'confirmé' if self.confirmed_at else 'à confirmer'})"

@@ -30,6 +30,8 @@ export async function GET() {
     link("Fiches de révision en PDF", "/fiches-revision", "formulaires et résumés de cours à imprimer, deux pages au plus"),
     link("Démonstrations", "/demonstrations", "les grands théorèmes prouvés pas à pas"),
     link("Défi du jour", "/defi", "un exercice chronométré par niveau, chaque jour"),
+    link("Exercice de la semaine", "/exercice-de-la-semaine", "un exercice par email chaque lundi, sans compte"),
+    link("Pour les professeurs", "/professeurs", "donner des exercices en lien, imprimer les fiches, reprendre un énoncé"),
   ];
   lines.push(
     "",

@@ -129,6 +129,13 @@ export default async function LevelPage({ params, searchParams }: Props) {
         )}
       </section>
 
+      <p className="mt-10 text-body">
+        Un exercice de {level.code} chaque lundi dans ta boîte mail, sans compte&nbsp;:{" "}
+        <Link href={`/exercice-de-la-semaine?niveau=${level.code}`} className="lien">
+          recevoir l&apos;exercice de la semaine
+        </Link>
+      </p>
+
       {lessons.length + theorems.length > 0 && (
         <section aria-labelledby="reviser" className="mt-16">
           <h2 id="reviser">Réviser le cours de {level.code}</h2>

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 
 import { FilterChip, Tabs } from "@/components/FilterChip";
 import { secondaryButtonClass } from "@/components/Form";
+import { InviteFriend } from "@/components/InviteFriend";
 import { JsonLd } from "@/components/JsonLd";
 import { Landing, type LandingData } from "@/components/Landing";
 import { LevelPicker } from "@/components/LevelPicker";
@@ -271,6 +272,9 @@ export default async function Home({
       <div className="mt-28 grid gap-x-16 gap-y-20 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         {courseNotes.length > 0 && <CourseReview notes={courseNotes} />}
         {leaders && <Leaders board={leaders.board} lastWeek={leaders.lastWeek} />}
+      </div>
+      <div className="mt-20">
+        <InviteFriend />
       </div>
     </div>
   );

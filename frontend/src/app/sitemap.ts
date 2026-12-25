@@ -11,7 +11,7 @@ import { SITE_URL } from "@/lib/site";
 // après chaque mise à jour. Les robots le lisent quelques fois par jour : trois requêtes légères.
 export const dynamic = "force-dynamic";
 
-const PAGES = ["", "/exercices", "/chapitres", "/defi", "/classements", "/badges", "/cgu", "/confidentialite", "/mentions-legales"];
+const PAGES = ["", "/exercices", "/chapitres", "/defi", "/classements", "/badges", "/exercice-de-la-semaine", "/professeurs", "/cgu", "/confidentialite", "/mentions-legales"];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Les pages anglaises sont des fichiers du site : elles n'attendent pas l'API. Chacune déclare

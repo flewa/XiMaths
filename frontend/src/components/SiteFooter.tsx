@@ -68,6 +68,7 @@ export function SiteFooter({ levels, topics, articles }: { levels: Level[]; topi
               ["/demonstrations", "Démonstrations"],
               ...(articles ? [["/articles", "Articles"]] : []),
               ["/defi", "Défi du jour"],
+              ["/exercice-de-la-semaine", "Exercice de la semaine par email"],
               ["/classements", "Classements"],
               ["/badges", "Badges"],
             ].map(([href, label]) => (
@@ -86,6 +87,9 @@ export function SiteFooter({ levels, topics, articles }: { levels: Level[]; topi
         </div>
       </nav>
       <p className="mt-9 flex flex-wrap gap-x-5 text-mute">
+        <Link href="/professeurs" className={link}>
+          Professeurs
+        </Link>
         <Link href="/cgu" className={link}>
           Conditions
         </Link>

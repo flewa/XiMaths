@@ -26,6 +26,7 @@ from gamification.streaks import close_week
 from moderation.services import comprehension_tick, lift_expired, purge_signals
 from notifications.push import send_pending_pushes
 from notifications.services import in_quiet_hours, purge_old, send_digests, send_pending_emails
+from notifications.weekly_exercise import purge_unconfirmed, send_weekly
 from training.challenges import open_challenges
 from training.services import close_expired
 
@@ -41,6 +42,13 @@ def weekly_digests(now):
     return send_digests(now=now)
 
 
+def weekly_exercises(now):
+    # Le lundi, par paquets d'heure en heure ; chaque abonné garde la dernière semaine reçue.
+    if timezone.localtime(now).weekday() != 0 or in_quiet_hours(now):
+        return 0
+    return send_weekly(now=now)
+
+
 HOURLY = {
     "défis du jour à ouvrir": lambda now: len(open_challenges(now=now)),
     "défis à rendre (échéance passée)": lambda now: close_expired(now=now),
@@ -51,6 +59,7 @@ HOURLY = {
     "emails retenus pendant les heures calmes": lambda now: send_pending_emails(now=now),
     "notifications push retenues": lambda now: send_pending_pushes(now=now),
     "résumés hebdomadaires": weekly_digests,
+    "exercice de la semaine": weekly_exercises,
     "photos de copie jamais jointes à une solution": lambda now: purge_photos(now=now),
 }
 
@@ -59,6 +68,7 @@ NIGHTLY = {
     "séries de la semaine écoulée": lambda now: close_week(Week.containing(now).shifted(-1), now=now),
     "doublons": lambda now: call_command("scan_duplicates"),
     "progression et badges": lambda now: call_command("refresh_progress"),
+    "exercice de la semaine : demandes jamais confirmées": lambda now: purge_unconfirmed(now=now),
     "notifications de plus de 6 mois": lambda now: purge_old(now=now),
     "signaux d'intégrité tranchés depuis un an": lambda now: purge_signals(now=now),
     "sessions expirées": lambda now: call_command("clearsessions"),
