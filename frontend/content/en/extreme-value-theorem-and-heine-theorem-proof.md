@@ -40,4 +40,4 @@ By Bolzano–Weierstrass, a subsequence $(x_{\varphi(n)})$ converges to some $\e
 - **Generalization.** Both statements hold for a continuous function on a **compact** subset of a metric space, with the same proof: the Bolzano–Weierstrass property is the sequential definition of compactness.
 - These are existence theorems: they do not say where the maximum is attained. To find it, study the interior critical points ($f'(x) = 0$) and the endpoints $a$ and $b$.
 
-See also: [Bolzano–Weierstrass theorem: statement and proof](/en/bolzano-weierstrass-theorem-proof) and [Limits and continuity](/en/limits-and-continuity).
+See also: [Bolzano–Weierstrass theorem: statement and proof](/en/bolzano-weierstrass-theorem-proof), [Limits and continuity](/en/limits-and-continuity) and [Riemann sums: proof of convergence and limits](/en/riemann-sums-convergence-proof).

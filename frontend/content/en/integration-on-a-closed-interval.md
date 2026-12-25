@@ -114,3 +114,5 @@ Each equality gives **one** antiderivative; the others differ from it by a const
 - Writing $\int_a^b f \leq \int_a^b g$ with $a > b$.
 - Forgetting to change the bounds in a substitution.
 - Writing $\int \frac{dx}{x} = \ln|x| + C$ on $\R^*$ with a single constant: $\R^*$ is not an interval, and the constant can differ on $(-\infty, 0)$ and on $(0, +\infty)$.
+
+See also: [Riemann sums: proof of convergence and limits](/en/riemann-sums-convergence-proof).
