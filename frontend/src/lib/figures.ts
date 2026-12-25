@@ -4,8 +4,10 @@ import type { Topic } from "./api";
 export type Figure = { src: string; craie: string; width: number; height: number; caption: string };
 
 /** Les figures calculées par scripts/figures.py, une par chapitre, et leur légende (les
- * formules entre $…$). Les légendes disent ce que l'image montre : les garder d'accord avec le script. */
-const FIGURES: Record<string, Omit<Figure, "src" | "craie">> = {
+ * formules entre $…$). Les légendes disent ce que l'image montre : les garder d'accord avec le script.
+ * `fichier` : le nom des images si ce n'est pas celui du chapitre. Un nouveau dessin prend un nouveau
+ * nom : sous l'ancien, les navigateurs garderaient l'ancienne image quelques heures. */
+const FIGURES: Record<string, Omit<Figure, "src" | "craie"> & { fichier?: string }> = {
   accueil: {
     width: 2200,
     height: 1900,
@@ -32,9 +34,10 @@ const FIGURES: Record<string, Omit<Figure, "src" | "craie">> = {
     caption: "La fibration de Hopf : des cercles deux à deux enlacés, projetés de la sphère $S^3$. En corail, deux d'entre eux.",
   },
   probabilites: {
+    fichier: "cloche",
     width: 2200,
-    height: 1500,
-    caption: "130 marches aléatoires de 900 pas, parties du même point. En corail, l'une d'elles.",
+    height: 1400,
+    caption: "La densité de la loi normale dans le plan, gravée par ses coupes. En corail, celle qui passe par le sommet : la courbe en cloche.",
   },
   arithmetique: {
     width: 1600,
@@ -49,8 +52,9 @@ const FIGURES: Record<string, Omit<Figure, "src" | "craie">> = {
 };
 
 export function figureOf(name: string): Figure | null {
-  const figure = FIGURES[name];
-  return figure ? { src: `/planches/${name}.webp`, craie: `/planches/${name}-craie.webp`, ...figure } : null;
+  if (!(name in FIGURES)) return null;
+  const { fichier = name, ...figure } = FIGURES[name];
+  return { src: `/planches/${fichier}.webp`, craie: `/planches/${fichier}-craie.webp`, ...figure };
 }
 
 /** Les beaux morceaux de chaque figure : position en %, puis agrandissement. Une tuile prise au
@@ -61,7 +65,7 @@ const CROPS: Record<string, [x: number, y: number, zoom: number][]> = {
   algebre: [[74, 26, 1.9], [24, 70, 2.3], [50, 12, 2.3], [84, 62, 1.8]],
   "algebre-lineaire": [[56, 30, 1.7], [12, 50, 2], [58, 70, 2.1], [76, 50, 1.6]],
   topologie: [[48, 45, 1.5], [58, 55, 2.3], [40, 42, 2.1]],
-  probabilites: [[5, 50, 1.4], [30, 40, 1.5], [85, 30, 1.6]],
+  probabilites: [[50, 55, 1.15], [70, 50, 1.7], [28, 62, 1.8]],
   arithmetique: [[26, 20, 1.9], [84, 34, 2.1], [58, 14, 2.2], [12, 50, 2]],
   geometrie: [[50, 50, 1.3], [50, 24, 1.9], [34, 50, 1.9]],
 };
@@ -81,8 +85,8 @@ const LARGE: Record<string, string> = {
   algebre: "14% 50%",
   "algebre-lineaire": "72% 50%",
   topologie: "46% 45%",
-  probabilites: "100% 30%",
-  arithmetique: "50% 50%",
+  probabilites: "50% 56%",
+  arithmetique: "50% 0%",
   geometrie: "50% 50%",
 };
 

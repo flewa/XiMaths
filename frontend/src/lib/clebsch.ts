@@ -15,7 +15,9 @@ const VERTEX = `attribute vec2 p; void main() { gl_Position = vec4(p, 0., 1.); }
 const FRAGMENT = `precision highp float;
 uniform vec2 taille;
 uniform vec3 droite, haut, vers, craie, corail;
-uniform vec3 P[27], D[27];
+/* Chaque droite vue de face : sa distance signée à un point de l'écran (N), et sa profondeur
+ * au-dessus de ce point (Z), toutes deux affines. */
+uniform vec3 N[27], Z[27];
 const float R = ${RAYON}, PAS = .054, VIDE = -9.;
 const vec3 AXE = vec3(.57735027);
 
@@ -69,7 +71,7 @@ void main() {
   float u = ${LARGEUR} / taille.x, k = taille.x / 4400.;
   vec2 q = (gl_FragCoord.xy - .5 * taille) * u;
   if (dot(q, q) > (R + .02) * (R + .02)) { gl_FragColor = vec4(0.); return; }
-  float z = profondeur(q), c = 0.;
+  float z = profondeur(q), c = 0., saut = .05 / k;
   if (z > VIDE) {
     vec3 p = q.x * droite + q.y * haut + z * vers;
     vec3 n = normalize(vec3(derivee(p.x, p.y, p.z), derivee(p.y, p.x, p.z), derivee(p.z, p.x, p.y)));
@@ -81,19 +83,19 @@ void main() {
     float trait = .5 * min((1. + 7.5 * pow(lumiere, 1.6)) * k, .66 / pente);
     float part = clamp(min(ecart + trait, .5) - max(ecart - trait, -.5), 0., 1.);
     c = mix(part, min(.66, 2. * trait), smoothstep(.45, .9, pente)) * (.42 + .5 * lumiere);
+    /* Le contour : là où la surface s'arrête, ou passe devant elle-même. Ce n'est possible que si
+     * on la voit de profil, ou au bord de la boule : ailleurs, inutile de regarder les voisins. */
+    if (face < .4 || dot(p, p) > (R - .06) * (R - .06)) {
+      vec2 e = vec2(u, 0.);
+      if (z - min(min(profondeur(q + e), profondeur(q - e)), min(profondeur(q + e.yx), profondeur(q - e.yx))) > saut) c = max(c, .8);
+    }
   }
-  /* Le contour : là où la surface s'arrête, ou passe derrière elle-même. */
-  float saut = .05 / k, z1 = profondeur(q + vec2(u, 0.)), z2 = profondeur(q + vec2(0., u));
-  if (abs(z - z1) > saut || abs(z - z2) > saut) c = max(c, .8);
   float d = 0., largeur = 1.6 * taille.x / 2200.;
   for (int i = 0; i < 27; i++) {
-    vec2 a = vec2(dot(P[i], droite), dot(P[i], haut)), v = vec2(dot(D[i], droite), dot(D[i], haut));
-    float l = max(length(v), 1e-4);
-    vec2 w = q - a;
-    float loin = abs(w.x * v.y - w.y * v.x) / l / u;
+    float loin = abs(dot(N[i].xy, q) + N[i].z) / u;
     if (loin > largeur + .5) continue;
-    vec3 m = P[i] + dot(w, v) / (l * l) * D[i];
-    if (dot(m, m) < R*R && dot(m, vers) > z - .05) d = max(d, clamp(largeur - loin + .5, 0., 1.));
+    float zd = dot(Z[i].xy, q) + Z[i].z;
+    if (dot(q, q) + zd * zd < R*R && zd > z - .05) d = max(d, clamp(largeur - loin + .5, 0., 1.));
   }
   gl_FragColor = vec4(craie * c * (1. - d) + corail * d, 1. - (1. - c) * (1. - d));
 }`;
@@ -114,6 +116,21 @@ export function repere(azimut: number, hauteur: number) {
   ) as Vec;
   const droite = unit(cross(axe, vers));
   return { droite, haut: cross(vers, droite), vers };
+}
+
+const dot = (a: Vec, b: Vec) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+
+/** La droite passant par `p` et dirigée par `d`, vue de face : pour un point (x, y) de l'écran,
+ * n = [a, b, c] donne sa distance à la droite, ax + by + c, et z de même la profondeur de celle-ci. */
+export function vue(p: Vec, d: Vec, { droite, haut, vers }: ReturnType<typeof repere>): { n: Vec; z: Vec } {
+  const [px, py] = [dot(p, droite), dot(p, haut)];
+  const [dx, dy] = [dot(d, droite), dot(d, haut)];
+  const l = Math.max(Math.hypot(dx, dy), 1e-4);
+  const pente = dot(d, vers) / (l * l);
+  return {
+    n: [dy / l, -dx / l, (py * dx - px * dy) / l],
+    z: [dx * pente, dy * pente, dot(p, vers) - (px * dx + py * dy) * pente],
+  };
 }
 
 export type Couleurs = { craie: Vec; corail: Vec };
@@ -145,16 +162,17 @@ export function clebsch(canvas: HTMLCanvasElement, { craie, corail }: Couleurs) 
   gl.enableVertexAttribArray(point);
   gl.vertexAttribPointer(point, 2, gl.FLOAT, false, 0, 0);
   const at = (name: string) => gl.getUniformLocation(program, name);
-  gl.uniform3fv(at("P"), droites.flatMap((droite) => droite.slice(0, 3)));
-  gl.uniform3fv(at("D"), droites.flatMap((droite) => droite.slice(3)));
   gl.uniform3fv(at("craie"), craie);
   gl.uniform3fv(at("corail"), corail);
-  const [taille, ...axes] = [at("taille"), at("droite"), at("haut"), at("vers")];
+  const [taille, distance, profondeur, ...axes] = ["taille", "N", "Z", "droite", "haut", "vers"].map(at);
   return (azimut: number, hauteur: number) => {
     const { droite, haut, vers } = repere(azimut, hauteur);
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.uniform2f(taille, canvas.width, canvas.height);
     [droite, haut, vers].forEach((axis, index) => gl.uniform3fv(axes[index], axis));
+    const vues = droites.map((ligne) => vue(ligne.slice(0, 3) as Vec, ligne.slice(3) as Vec, { droite, haut, vers }));
+    gl.uniform3fv(distance, vues.flatMap(({ n }) => n));
+    gl.uniform3fv(profondeur, vues.flatMap(({ z }) => z));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
 }

@@ -169,7 +169,7 @@ const CHAPTERS = [
   { slug: "topologie", span: "lg:col-span-5", position: "50% 50%" },
   { slug: "algebre", span: "lg:col-span-7", position: "0% 100%" },
   { slug: "algebre-lineaire", span: "lg:col-span-4", position: "50% 50%" },
-  { slug: "probabilites", span: "lg:col-span-4", position: "0% 50%" },
+  { slug: "probabilites", span: "lg:col-span-4", position: "50% 56%" },
   { slug: "geometrie", span: "lg:col-span-4", position: "50% 50%" },
 ];
 
@@ -191,7 +191,7 @@ function Chapters({ topics }: { topics: Topic[] }) {
       <ul className="mt-10 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-12">
         {shown.map(({ slug, span, position, topic, figure }) => (
           <li key={slug} className={`group relative ${span}`}>
-            <div data-vue="" className="figure-maths figure-tracee h-60 rounded-xl bg-planche sm:h-72 lg:h-[23rem]">
+            <div className="figure-maths figure-tracee h-60 rounded-xl bg-planche sm:h-72 lg:h-[23rem]">
               <Image
                 src={figure.craie}
                 width={figure.width}

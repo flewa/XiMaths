@@ -14,6 +14,8 @@ CANVAS = np.array([17, 17, 16]) / 255  # --canvas
 WIDTH, HEIGHT = 1200, 630
 # Largeur donnée à la figure, et part de l'image qui sort à droite.
 SCALE, OVERFLOW = 900, 130
+# Les images qui ne portent pas le nom de leur chapitre (`fichier`, dans src/lib/figures.ts).
+CHAPITRES = {"cloche": "probabilites"}
 
 
 def background(source):
@@ -32,6 +34,8 @@ def background(source):
 
 
 for source in sorted((ROOT / "public/planches").glob("*.webp")):
-    target = ROOT / f"assets/og/fond-{source.stem}.jpg"
+    if source.stem.endswith("-craie"):
+        continue
+    target = ROOT / f"assets/og/fond-{CHAPITRES.get(source.stem, source.stem)}.jpg"
     background(source).save(target, quality=86, optimize=True, progressive=False)
     print(target.name, target.stat().st_size // 1024, "ko")
