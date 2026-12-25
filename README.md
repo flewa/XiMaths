@@ -369,9 +369,10 @@ cd frontend
 npm test            # Vitest : utilitaires du front
 npx tsc --noEmit
 npm run lint
+npm run build && npm run e2e   # parcours complets dans Chromium (Playwright), base de démonstration neuve
 ```
 
-Le backend couvre le ledger et le barème, la relecture par les pairs (tours, délais, volontaires, relecture de l'équipe, révisions), les votes, l'authentification (Google compris), les notifications (push compris), la détection des doublons (avec E2 et l'avis du LLM simulés), les classements, les badges et les niveaux de confiance, le niveau de contributeur et la carte de compétences, le fil d'accueil, les signalements, les sanctions et appels, les questions de compréhension, les photos de copie (QR code, sessions chronométrées), l'entraînement chronométré, le défi du jour, les séries et objectifs, et les tâches planifiées. Aucun test n'appelle un service externe : Claude, Google et les embeddings sont simulés.
+Le backend couvre le ledger et le barème, la relecture par les pairs (tours, délais, volontaires, relecture de l'équipe, révisions), les votes, l'authentification (Google compris), les notifications (push compris), la détection des doublons (avec E2 et l'avis du LLM simulés), les classements, les badges et les niveaux de confiance, le niveau de contributeur et la carte de compétences, le fil d'accueil, les signalements, les sanctions et appels, les questions de compréhension, les photos de copie (QR code, sessions chronométrées), l'entraînement chronométré, le défi du jour, les séries et objectifs, et les tâches planifiées. Les parcours (`frontend/e2e/`) vont de la recherche à la copie validée par trois avis, et vérifient sur chaque page l'accessibilité (axe, WCAG 2.2 AA), les écrans de 320 à 1280 pixels et le texte agrandi à 200 %. Aucun test n'appelle un service externe : Claude, Google et les embeddings sont simulés.
 
 ## Limites connues
 

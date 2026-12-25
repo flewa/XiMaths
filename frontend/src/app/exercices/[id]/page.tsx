@@ -17,6 +17,7 @@ import { ExerciseShare, ReadBeacon } from "@/components/ExerciseShare";
 import { Difficulty, License } from "@/components/ExerciseMeta";
 import { ExerciseList } from "@/components/ExerciseList";
 import { primaryButtonClass, secondaryButtonClass } from "@/components/Form";
+import { FirstCopy } from "@/components/FirstCopy";
 import { HideWhileVisible } from "@/components/HideWhileVisible";
 import { JsonLd, breadcrumb } from "@/components/JsonLd";
 import { SideColumn } from "@/components/SideColumn";
@@ -333,7 +334,7 @@ export default async function ExercisePage({ params }: Props) {
         </h2>
         <ExerciseStatsLine stats={exercise.stats} />
         {!me ? (
-          <SignupInvite exerciseId={exercise.id} />
+          <FirstCopy exerciseId={exercise.id} />
         ) : !me.email_verified ? (
           <div className="mt-3">
             <VerifyEmailNotice email={me.email} action="envoyer ta copie" />
@@ -427,32 +428,6 @@ export default async function ExercisePage({ params }: Props) {
         <Report me={me} author={exercise.author} target="exercise" targetId={exercise.id} />
       </div>
     </article>
-  );
-}
-
-/** Le visiteur qui veut envoyer sa copie n'a souvent pas encore de compte : on le lui propose
- * en premier, et on le ramène ici une fois inscrit. */
-function SignupInvite({ exerciseId }: { exerciseId: number }) {
-  const back = encodeURIComponent(`/exercices/${exerciseId}#ta-solution`);
-  return (
-    <div className="mt-6 border-t border-hairline-strong pt-6">
-      <p className="max-w-[52ch] text-lg text-ink">
-        Cherche sur papier et prends ta copie en photo. Trois étudiants la relisent et te disent ce qui est
-        juste, et où ça bloque.
-      </p>
-      <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-        <Link href={`/inscription?suivant=${back}`} className={primaryButtonClass}>
-          Créer un compte
-        </Link>
-        <Link
-          href={`/connexion?suivant=${back}`}
-          className="lien inline-flex min-h-10 items-center"
-        >
-          J&apos;ai déjà un compte
-        </Link>
-      </p>
-      <p className="mt-3 text-sm text-body">Gratuit et sans publicité.</p>
-    </div>
   );
 }
 

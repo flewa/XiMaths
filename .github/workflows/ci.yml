@@ -17,6 +17,7 @@ jobs:
         with:
           version: "0.10.7"
       - run: uv sync --frozen
+      - run: uv run ruff check .
       - run: uv run python manage.py makemigrations --check --dry-run
       - run: uv run python manage.py check
       # Tests sur SQLite, comme en développement : sans Docker ni service à lancer.
@@ -39,6 +40,39 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+
+  # Parcours complets dans un navigateur (frontend/e2e) : s'inscrire, envoyer une copie, la relire ;
+  # accessibilité des pages, petits écrans, texte agrandi. Base de démonstration neuve.
+  parcours:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.10.7"
+      - run: uv sync --frozen
+        working-directory: backend
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npm run e2e -- --trace off
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: rapport-parcours
+          path: |
+            frontend/playwright-report
+            frontend/test-results
+          retention-days: 7
 
   # Routine SEO (seo/PROCEDURE.md) : ses scripts, les calculs des textes refaits par la
   # machine (seo/verifications/), et les règles des textes ajoutés ou changés par la PR.

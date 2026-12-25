@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "fiches-pdf": "node scripts/fiches-pdf.mjs"
+    "fiches-pdf": "node scripts/fiches-pdf.mjs",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.20.4",
@@ -33,18 +34,25 @@
     "unified": "^11.0.5"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.63.0",
     "@tailwindcss/postcss": "4.3.3",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.15",
     "@types/node": "^24.19.2",
     "@types/qrcode": "1.5.6",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "jsdom": "31.3.0",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
     "vitest": "^5.0.5"
   },
   "overrides": {
-    "katex": "$katex"
+    "katex": "$katex",
+    "playwright-core": "1.63.0"
   }
 }

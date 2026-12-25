@@ -445,11 +445,11 @@ function Publish() {
         qu&apos;un autre membre le résout, puis 3 à chaque nouvelle résolution.
       </p>
       <div className="mt-10 grid gap-x-16 gap-y-8 md:grid-cols-2">
-        <div className="border-t border-hairline-strong pt-5">
+        <div className="min-w-0 border-t border-hairline-strong pt-5">
           <p className="text-mute">Tu écris</p>
           <pre className="mt-4 whitespace-pre-wrap font-mono text-sm leading-loose text-ink">{SOURCE}</pre>
         </div>
-        <div className="border-t border-hairline-strong pt-5">
+        <div className="min-w-0 border-t border-hairline-strong pt-5">
           <p className="text-mute">Les autres lisent</p>
           <div className="mt-3 text-xl text-ink-deep">
             <MathMarkdown>{SOURCE}</MathMarkdown>

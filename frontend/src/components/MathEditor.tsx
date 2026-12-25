@@ -137,14 +137,13 @@ export function MathEditor({
             key={snippet.title}
             type="button"
             title={snippet.title}
-            // Un nom écrit en lettres (« lim ») fait partie du nom lu ; un signe (« ∑ »), non.
-            aria-label={/[a-z$]/i.test(snippet.label) ? `${snippet.title} (${snippet.label})` : snippet.title}
             // Garde la sélection de l'éditeur pendant le clic.
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => insert(snippet)}
             className="min-w-8 rounded-sm px-1.5 py-0.5 text-sm text-body hover:bg-surface-card hover:text-ink"
           >
             {snippet.label}
+            <span className="sr-only"> {snippet.title}</span>
           </button>
         ))}
       </div>

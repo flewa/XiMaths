@@ -92,7 +92,20 @@ export function SiteHeader(props: React.ComponentProps<typeof SidebarContent>) {
               </Link>
             ) : (
               <>
-                <Link href="/connexion" className="inline-flex min-h-10 items-center whitespace-nowrap text-ink hover:text-ink-deep">
+                {landing && (
+                  <Link
+                    href="/recherche"
+                    aria-label="Chercher sur le site"
+                    className="grid size-11 place-items-center rounded-md text-ink hover:text-ink-deep max-sm:hidden"
+                  >
+                    <Icon name="search" size={20} />
+                  </Link>
+                )}
+                {/* Sur le plus petit écran, « Se connecter » n'est que dans le menu. */}
+                <Link
+                  href="/connexion"
+                  className="inline-flex min-h-10 items-center whitespace-nowrap text-ink hover:text-ink-deep max-[22.5rem]:hidden"
+                >
                   {english ? "Sign in" : "Se connecter"}
                 </Link>
                 <Link href="/inscription" className={`${smallSecondaryButtonClass} whitespace-nowrap max-[75rem]:hidden`}>
@@ -121,14 +134,14 @@ export function SiteHeader(props: React.ComponentProps<typeof SidebarContent>) {
             role="dialog"
             aria-modal="true"
             aria-label="Menu"
-            className="thin-scroll fixed inset-y-0 left-0 z-40 w-[84%] max-w-80 overflow-y-auto bg-sidebar"
+            className="fixed inset-y-0 left-0 z-40 w-[84%] max-w-80 bg-sidebar"
           >
             <button
               ref={closeButton}
               type="button"
               aria-label={english ? "Close the menu" : "Fermer le menu"}
               onClick={close}
-              className="absolute right-2 top-4 grid size-11 place-items-center rounded-md text-body hover:bg-hover hover:text-ink-deep"
+              className="absolute right-2 top-4 z-10 grid size-11 place-items-center rounded-md text-body hover:bg-hover hover:text-ink-deep"
             >
               <Icon name="close" size={22} />
             </button>

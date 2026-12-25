@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 import type { Avatar as AvatarData, Level, Topic } from "@/lib/api";
 import { LEVEL_TRACKS } from "@/lib/labels";
@@ -339,7 +339,7 @@ const HAS_OWN_ACTION = /^\/(exercices\/\d+|defi|connexion|inscription|mot-de-pas
 /** Le menu des pages anglaises : les textes traduits, puis la porte vers le site en français. */
 function EnglishContent() {
   return (
-    <div className="flex min-h-full flex-col px-3 pt-6 text-sm bas:pt-4">
+    <div className="thin-scroll flex h-full flex-col overflow-y-auto px-3 pt-6 text-sm bas:pt-4">
       <Brand className="self-start px-2.5" />
       <nav aria-label="Main navigation" className="mt-6">
         <ul>
@@ -396,79 +396,90 @@ export function SidebarContent({
 }) {
   const pathname = usePathname();
   const searchId = useId();
+  // La page où l'on est, plus bas que le bord du menu : on la fait venir.
+  const menu = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const box = menu.current;
+    const current = box?.querySelector<HTMLElement>("[aria-current='page']");
+    if (!box || !current) return;
+    const below = current.getBoundingClientRect().bottom - box.getBoundingClientRect().bottom;
+    if (below > 0) box.scrollTop += below + 48;
+  }, [pathname]);
   if (languageOf(pathname) === "en") return <EnglishContent />;
   return (
-    <div className="flex min-h-full flex-col px-3 pt-6 text-sm bas:pt-4">
-      <Brand className="self-start px-2.5" />
-      <SearchBox id={searchId} placeholder="Chercher" className="mt-5 h-10 bas:mt-3.5 bas:h-9 [&_input]:!text-sm" />
-      {/* Un seul bouton plein à l'écran, le geste principal de la page : ici seulement pour un
-        visiteur, là où la page n'a pas déjà le sien. */}
-      <Link
-        href={account ? "/exercices/nouveau" : "/inscription"}
-        className={`mb-5 mt-3 flex min-h-11 items-center justify-center bas:mb-3 bas:mt-2 bas:min-h-9 gap-2 rounded-lg font-semibold ${
-          account || HAS_OWN_ACTION.test(pathname)
-            ? "border border-hairline-strong text-ink-deep hover:bg-hover"
-            : "bg-action text-action-ink hover:bg-action-hover"
-        }`}
-      >
-        {account ? "Publier un exercice" : "Créer un compte"}
-      </Link>
+    <div className="flex h-full flex-col text-sm">
+      <div ref={menu} className="thin-scroll flex min-h-0 flex-1 flex-col overflow-y-auto px-3 pb-3 pt-6 bas:pt-4">
+        <Brand className="self-start px-2.5" />
+        <SearchBox id={searchId} placeholder="Chercher" className="mt-5 h-10 bas:mt-3.5 bas:h-9 [&_input]:!text-sm" />
+        {/* Un seul bouton plein à l'écran, le geste principal de la page : ici seulement pour un
+          visiteur, là où la page n'a pas déjà le sien. */}
+        <Link
+          href={account ? "/exercices/nouveau" : "/inscription"}
+          className={`mb-5 mt-3 flex min-h-11 items-center justify-center bas:mb-3 bas:mt-2 bas:min-h-9 gap-2 rounded-lg font-semibold ${
+            account || HAS_OWN_ACTION.test(pathname)
+              ? "border border-hairline-strong text-ink-deep hover:bg-hover"
+              : "bg-action text-action-ink hover:bg-action-hover"
+          }`}
+        >
+          {account ? "Publier un exercice" : "Créer un compte"}
+        </Link>
 
-      <nav aria-label="Navigation principale">
-        <ul>
-          {itemsFor(account, articles).map((item) => {
-            const active = item.match(pathname);
-            return (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  aria-current={active ? "page" : undefined}
-                  className={`${row} ${active ? selected : idle}`}
-                >
-                  <Icon name={item.icon} size={18} className={active ? "text-ink-deep" : "text-mute"} />
-                  {item.label}
-                  {item.count ? (
-                    <span
-                      className={`ml-auto text-sm font-semibold tabular-nums ${item.hot ? "text-accent-text" : "text-mute"}`}
-                    >
-                      {item.count}
-                    </span>
-                  ) : null}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+        <nav aria-label="Navigation principale">
+          <ul>
+            {itemsFor(account, articles).map((item) => {
+              const active = item.match(pathname);
+              return (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    aria-current={active ? "page" : undefined}
+                    className={`${row} ${active ? selected : idle}`}
+                  >
+                    <Icon name={item.icon} size={18} className={active ? "text-ink-deep" : "text-mute"} />
+                    {item.label}
+                    {item.count ? (
+                      <span
+                        className={`ml-auto text-sm font-semibold tabular-nums ${item.hot ? "text-accent-text" : "text-mute"}`}
+                      >
+                        {item.count}
+                      </span>
+                    ) : null}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
 
-        {/* Niveaux et chapitres repliés sous une seule entrée : « Exercices » mène déjà au
-            catalogue, et cinq lignes de plus allongeaient le menu de chaque page. */}
-        <div className="mt-4 border-t border-hairline pt-3 bas:mt-2 bas:pt-2">
-          <MenuGroup
-            id="niveaux"
-            label="Niveaux et chapitres"
-            current={pathname.startsWith("/niveaux") || pathname.startsWith("/chapitres")}
-          >
-            <div className="pl-3">
-              {LEVEL_TRACKS.map(({ track, label }) => (
-                <LevelGroup key={track} track={track} label={label} levels={levels.filter((level) => level.track === track)} pathname={pathname} />
-              ))}
-              {topics.length > 0 && (
-                <MenuGroup id="chapitres" label="Chapitres" current={pathname.startsWith("/chapitres")}>
-                  <ul>
-                    <MenuLink href="/chapitres" label="Tous les chapitres" active={pathname === "/chapitres"} />
-                    {topics.map((topic) => (
-                      <MenuLink key={topic.slug} href={chapterPath(topic.slug)} label={topic.name} active={pathname === chapterPath(topic.slug)} />
-                    ))}
-                  </ul>
-                </MenuGroup>
-              )}
-            </div>
-          </MenuGroup>
-        </div>
-      </nav>
+          {/* Niveaux et chapitres repliés sous une seule entrée : « Exercices » mène déjà au
+              catalogue, et cinq lignes de plus allongeaient le menu de chaque page. */}
+          <div className="mt-4 border-t border-hairline pt-3 bas:mt-2 bas:pt-2">
+            <MenuGroup
+              id="niveaux"
+              label="Niveaux et chapitres"
+              current={pathname.startsWith("/niveaux") || pathname.startsWith("/chapitres")}
+            >
+              <div className="pl-3">
+                {LEVEL_TRACKS.map(({ track, label }) => (
+                  <LevelGroup key={track} track={track} label={label} levels={levels.filter((level) => level.track === track)} pathname={pathname} />
+                ))}
+                {topics.length > 0 && (
+                  <MenuGroup id="chapitres" label="Chapitres" current={pathname.startsWith("/chapitres")}>
+                    <ul>
+                      <MenuLink href="/chapitres" label="Tous les chapitres" active={pathname === "/chapitres"} />
+                      {topics.map((topic) => (
+                        <MenuLink key={topic.slug} href={chapterPath(topic.slug)} label={topic.name} active={pathname === chapterPath(topic.slug)} />
+                      ))}
+                    </ul>
+                  </MenuGroup>
+                )}
+              </div>
+            </MenuGroup>
+          </div>
+        </nav>
+      </div>
 
-      {/* Le compte reste visible en bas, même quand le menu défile. */}
-      <div className="sticky bottom-0 mt-auto border-t border-hairline bg-sidebar py-3 bas:py-1.5">
+      {/* Le compte reste visible en bas, sous le menu qui défile. */}
+      <div className="mx-3 border-t border-hairline py-3 bas:py-1.5">
         {account ? (
           <AccountFooter account={account} />
         ) : (
@@ -493,7 +504,7 @@ export function Sidebar(props: React.ComponentProps<typeof SidebarContent>) {
   return (
     <aside
       aria-label={languageOf(pathname) === "en" ? "Sidebar" : "Barre latérale"}
-      className="barre thin-scroll print-hidden sticky top-0 z-10 h-dvh overflow-y-auto bg-sidebar max-lg:hidden"
+      className="barre print-hidden sticky top-0 z-10 h-dvh bg-sidebar max-lg:hidden"
     >
       <SidebarContent {...props} />
     </aside>

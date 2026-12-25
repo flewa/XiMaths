@@ -5,6 +5,7 @@ import QRCode from "qrcode";
 import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
 
 import { type ApiResult, apiPost } from "@/lib/client-api";
+import { forgetCopy, keptCopy } from "@/lib/kept-copy";
 import {
   type PhotoUploadState,
   hourFormat,
@@ -117,26 +118,47 @@ export function CopyPhotoPicker({
   async function onFiles(event: React.ChangeEvent<HTMLInputElement>) {
     const files = Array.from(event.target.files ?? []);
     event.target.value = ""; // pour pouvoir reprendre la même photo
-    if (files.length === 0) return;
+    await add(files);
+  }
+
+  /** Dépose ces photos, et dit si toutes sont arrivées. */
+  async function add(files: Blob[]) {
+    if (files.length === 0) return true;
     setError(null);
     let current = await ensureUpload();
-    if (!current) return;
+    if (!current) return false;
     if (!current.open) current = await reopen(current);
-    if (!current) return;
+    if (!current) return false;
     const room = current.max_photos - current.photos.length;
+    let arrived = true;
     if (files.length > room) setError(`3 photos au plus : seules les ${room} premières sont ajoutées.`);
     for (const [index, file] of files.slice(0, room).entries()) {
       setBusy(`Envoi de la photo ${index + 1} sur ${Math.min(files.length, room)}…`);
       const sent = await sendPhoto(current.token, file);
       if (!sent.ok) {
         setError(sent.error);
+        arrived = false;
         break;
       }
     }
     setBusy(null);
     const next = await readUpload(current.token);
     if (next) update(next);
+    return arrived;
   }
+
+  // La copie photographiée avant d'avoir un compte (FirstCopy) attend dans ce navigateur : elle
+  // rejoint l'envoi, puis le navigateur l'oublie.
+  const kept = useEffectEvent(async (exerciseId: number) => {
+    if (await add(await keptCopy(exerciseId))) await forgetCopy(exerciseId);
+  });
+  const exerciseId = timed ? null : source.exerciseId;
+  const once = useRef(false);
+  useEffect(() => {
+    if (exerciseId === null || once.current) return;
+    once.current = true;
+    void kept(exerciseId);
+  }, [exerciseId]);
 
   async function remove(photoId: number) {
     if (!upload) return;
