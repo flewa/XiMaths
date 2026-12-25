@@ -29,6 +29,8 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   const variant = Boolean(classement || semaine || pairs);
   return {
     title: "Classements",
+    description:
+      "Qui a résolu, relu et publié le plus cette semaine sur XiMaths, par niveau d'études, et le panthéon des membres depuis l'ouverture du site.",
     alternates: { canonical: "/classements" },
     ...(variant ? { robots: { index: false, follow: true } } : {}),
   };

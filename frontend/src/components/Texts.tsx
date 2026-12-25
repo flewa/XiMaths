@@ -11,7 +11,7 @@ export function Trail({ label = "Fil d'Ariane", items }: { label?: string; items
         <span key={item.label}>
           {index > 0 && <span className="mr-2 text-stone">/</span>}
           {item.href ? (
-            <Link href={item.href} className="hover:text-accent-text hover:underline">
+            <Link href={item.href} className="inline-block py-0.5 hover:text-accent-text hover:underline">
               {item.label}
             </Link>
           ) : (

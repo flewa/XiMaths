@@ -10,7 +10,7 @@ import { CONTACT_EMAIL } from "@/lib/legal";
 export const metadata: Metadata = {
   title: "Pour les professeurs de maths du supérieur",
   description:
-    "Exercices de prépa et de licence à donner en lien, avec indications et corrigés, fiches de cours à imprimer, énoncés réutilisables sous licence CC BY-SA. Gratuit et sans publicité.",
+    "Exercices de prépa et de licence à donner en lien, avec indications et corrigés, fiches à imprimer, énoncés réutilisables (CC BY-SA). Gratuit, sans publicité.",
   alternates: { canonical: "/professeurs" },
 };
 

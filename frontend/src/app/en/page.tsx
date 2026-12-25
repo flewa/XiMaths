@@ -7,7 +7,7 @@ import { TextList } from "@/components/Texts";
 import { englishNotes, englishPath } from "@/lib/english-notes";
 
 const description =
-  "Free maths formula sheets and proofs for university students: trigonometric identities, derivatives and integrals, and step-by-step proofs of the classic theorems of first-year analysis, algebra and number theory.";
+  "Free maths formula sheets and step-by-step proofs for university students: trigonometry, integrals, and the classic theorems of analysis and algebra.";
 
 export const metadata: Metadata = {
   title: "Maths formula sheets and proofs",

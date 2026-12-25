@@ -10,7 +10,7 @@ import { PROOF_STATUS, demonstrationPath, proofSections } from "@/lib/course-not
 export const metadata: Metadata = {
   title: "Démonstrations de théorèmes, niveau MP et L2",
   description:
-    "Les démonstrations complètes des grands théorèmes de MP et de L2 : réduction, séries entières, suites de fonctions, probabilités, et des classiques hors programme.",
+    "Les démonstrations complètes des grands théorèmes de MP et de L2 : réduction, séries entières, suites de fonctions, probabilités, et des classiques.",
   alternates: { canonical: "/demonstrations" },
 };
 

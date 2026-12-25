@@ -11,7 +11,7 @@ import { CONVENTIONS, CYCLES, courseNotePath, frenchSpacing } from "@/lib/course
 export const metadata: Metadata = {
   title: "Résumés de cours de maths : prépa et licence",
   description:
-    "Les cours de maths de prépa (MPSI, MP2I, PCSI, MP, PSI) et de licence, chapitre par chapitre : définitions, théorèmes avec leurs hypothèses exactes, formulaires, méthodes et pièges fréquents.",
+    "Les cours de maths de prépa (MPSI, PCSI, MP, PSI) et de licence, par chapitre : définitions, théorèmes avec leurs hypothèses exactes, formulaires et pièges.",
   alternates: { canonical: "/rappels" },
 };
 

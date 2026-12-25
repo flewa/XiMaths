@@ -6,7 +6,7 @@ import { fetchArticles, fetchMe, nullOnError } from "@/lib/api";
 import { articlePath, newestFirst } from "@/lib/course-notes";
 
 export const metadata: Metadata = {
-  title: "Articles de maths : méthodes et compléments, prépa et licence",
+  title: "Articles de maths pour la prépa et la licence",
   description:
     "Des articles de maths pour la prépa et la licence : méthodes expliquées pas à pas, démonstrations et compléments de cours, avec des exercices pour s'entraîner.",
   alternates: { canonical: "/articles" },

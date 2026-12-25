@@ -32,7 +32,33 @@ const LIVRES: Record<string, Livre[]> = {
   ],
 };
 
+// Les mêmes sujets en anglais, pour les pages /en.
+const RUDIN_PRINCIPLES = { authors: "Walter Rudin", title: "Principles of Mathematical Analysis", publisher: "McGraw-Hill" };
+const RUDIN_REAL = { authors: "Walter Rudin", title: "Real and Complex Analysis", publisher: "McGraw-Hill" };
+const ARTIN = { authors: "Michael Artin", title: "Algebra", publisher: "Pearson" };
+const DURRETT = { authors: "Rick Durrett", title: "Probability: Theory and Examples", publisher: "Cambridge University Press" };
+
+const BOOKS: Record<string, Livre[]> = {
+  analyse: [RUDIN_PRINCIPLES],
+  algebre: [ARTIN],
+  "algebre-lineaire": [{ authors: "Sheldon Axler", title: "Linear Algebra Done Right", publisher: "Springer" }, ARTIN],
+  topologie: [{ authors: "James Munkres", title: "Topology", publisher: "Pearson" }, RUDIN_PRINCIPLES],
+  probabilites: [DURRETT],
+  arithmetique: [
+    { authors: "G. H. Hardy and E. M. Wright", title: "An Introduction to the Theory of Numbers", publisher: "Oxford University Press" },
+    ARTIN,
+  ],
+  geometrie: [{ authors: "Michèle Audin", title: "Geometry", publisher: "Springer" }],
+  "integration-lebesgue": [RUDIN_REAL, DURRETT],
+  "analyse-fonctionnelle": [
+    { authors: "Haïm Brezis", title: "Functional Analysis, Sobolev Spaces and Partial Differential Equations", publisher: "Springer" },
+    RUDIN_REAL,
+  ],
+  "analyse-complexe": [RUDIN_REAL],
+};
+
 /** Les livres d'une notion ; à défaut, ceux de son chapitre. */
-export function livresOf(topic: string | null, chapter: string | null): Livre[] {
-  return LIVRES[topic ?? ""] ?? LIVRES[chapter ?? ""] ?? [];
+export function livresOf(topic: string | null, chapter: string | null, english = false): Livre[] {
+  const livres = english ? BOOKS : LIVRES;
+  return livres[topic ?? ""] ?? livres[chapter ?? ""] ?? [];
 }
