@@ -79,7 +79,13 @@ export function Opening({
       <header className="flex flex-wrap items-center justify-between gap-x-10 gap-y-5">
         <div>
           <h1 className="!text-xl">{today}</h1>
-          {levelName && <p className="mt-1 text-body">{levelName}</p>}
+          <p className="mt-1 text-body">
+            {levelName ?? (
+              <Link href="/bienvenue" className="lien">
+                Indiquer ton niveau
+              </Link>
+            )}
+          </p>
         </div>
         {/* Sur ordinateur, la recherche est dans la barre latérale. */}
         <SearchBox id="recherche-accueil" className="h-12 w-full sm:w-[21rem] lg:hidden" />

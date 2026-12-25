@@ -38,13 +38,24 @@ test("un visiteur cherche un exercice, photographie sa copie, s'inscrit, et troi
 
   // L'adresse confirmée, la copie photographiée avant l'inscription est déjà là.
   await expect(page.getByText(/confirme ton adresse/i).first()).toBeVisible();
+  await expect(page.getByText("Ta photo est gardée dans ce navigateur.")).toBeVisible();
   const lien = new URL(await lienRecu("/verifier-email\\?token="));
   await page.goto(lien.pathname + lien.search);
   await expect(page.getByText(/confirmée/i).first()).toBeVisible();
-  await page.goto(exercice);
+  // Le lien de l'email ramène à l'exercice, pas à l'accueil.
+  await page.getByRole("link", { name: "Envoyer ma copie" }).click();
+  await expect(page).toHaveURL(new RegExp(`${exercice}#ta-solution$`));
   await expect(page.getByAltText("Page 1 de ta copie")).toBeVisible();
   await page.getByRole("button", { name: "Envoyer en relecture" }).click();
   await expect(page.getByText("Copie en relecture").or(page.getByText(/en relecture/i)).first()).toBeVisible();
+  // Première copie : on lui dit comment il saura, et quoi faire d'ici là.
+  await expect(page.getByRole("heading", { name: "En attendant la réponse" })).toBeVisible();
+  // Sans niveau, l'accueil le demande ; un geste suffit, et on revient où l'on était.
+  await page.goto("/");
+  await page.getByRole("link", { name: "Indiquer ton niveau" }).click();
+  await page.getByRole("button", { name: "L1", exact: true }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole("main").getByText("Licence 1").first()).toBeVisible();
 
   // Les relecteurs tirés au sort rendent leur avis.
   let avis = 0;

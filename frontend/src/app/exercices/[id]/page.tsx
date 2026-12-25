@@ -8,6 +8,7 @@ import {
   VoteButton,
 } from "@/components/ContributionForms";
 import { VerifyEmailNotice } from "@/components/AccountControls";
+import { ApresPremiereCopie } from "@/components/ApresPremiereCopie";
 import { Avatar } from "@/components/Avatar";
 import { BadgeMedal } from "@/components/BadgeMedal";
 import { Figures } from "@/components/Figures";
@@ -34,6 +35,7 @@ import {
   fetchMessages,
   fetchModelCandidates,
   fetchModelCopy,
+  fetchProgress,
   fetchMySolutions,
   fetchRelated,
   fetchTopics,
@@ -194,6 +196,9 @@ export default async function ExercisePage({ params }: Props) {
   if (exercise.merged_into) permanentRedirect(`/exercices/${exercise.merged_into}`);
 
   const pending = mySolutions.some((s) => s.status === "under_review");
+  // Sa toute première copie : on lui dit la suite. Secondaire, la page vit sans.
+  const progress = pending ? await fetchProgress().catch(() => null) : null;
+  const firstCopy = progress?.summary.copies_sent === 1;
   // Les notions de l'exercice d'abord, plus précises que ses chapitres.
   const topicSlugs = [...exercise.notions, ...exercise.topics]
     .map((name) => topics.find((topic) => topic.name === name)?.slug)
@@ -338,13 +343,19 @@ export default async function ExercisePage({ params }: Props) {
           <FirstCopy exerciseId={exercise.id} />
         ) : !me.email_verified ? (
           <div className="mt-3">
-            <VerifyEmailNotice email={me.email} action="envoyer ta copie" />
+            <VerifyEmailNotice
+              email={me.email}
+              action="envoyer ta copie"
+              next={`/exercices/${exercise.id}#ta-solution`}
+              exerciseId={exercise.id}
+            />
           </div>
         ) : (
           <>
             {mySolutions.map((solution) => (
               <MySolutionCard key={solution.id} solution={solution} exerciseId={exercise.id} />
             ))}
+            {me && firstCopy && <ApresPremiereCopie me={me} related={related[0]} />}
             {!pending && (
               <>
                 <SolutionForm exerciseId={exercise.id} />

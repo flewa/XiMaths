@@ -6,9 +6,10 @@ import { useEffect, useRef, useState } from "react";
 
 import type { Level } from "@/lib/api";
 import { apiPost } from "@/lib/client-api";
+import { keptCopy } from "@/lib/kept-copy";
 import { useFailure } from "@/lib/use-failure";
 
-import { Field, FormMessage, SubmitButton, inputClass } from "./Form";
+import { Field, FormMessage, SubmitButton, inputClass, primaryButtonClass } from "./Form";
 import { LevelOptions } from "./LevelOptions";
 import { PasswordInput } from "./PasswordInput";
 
@@ -181,6 +182,7 @@ export function SignupForm({ levels, next = "/" }: { levels: Level[]; next?: str
       email: form.get("email"),
       password: form.get("password"),
       declared_level: form.get("declared_level") || null,
+      next,
     });
     setPending(false);
     if (!result.ok) return failure.fail(result);
@@ -243,8 +245,28 @@ const VERIFICATIONS = {
   },
 };
 
-export function VerifyEmail({ token, kind = "principale" }: { token: string; kind?: keyof typeof VERIFICATIONS }) {
+/** Où mène la page de confirmation : là où le membre en était, sinon aux exercices. */
+function nextLabel(next: string, kept: boolean) {
+  if (kept) return "Envoyer ma copie";
+  if (next.startsWith("/exercices/")) return "Revenir à l'exercice";
+  if (next.startsWith("/defi")) return "Voir le défi du jour";
+  return next === "/" ? "Choisir un exercice" : "Continuer";
+}
+
+export function VerifyEmail({
+  token,
+  kind = "principale",
+  next = "/",
+  signedIn = true,
+}: {
+  token: string;
+  kind?: keyof typeof VERIFICATIONS;
+  next?: string;
+  /** Le lien peut s'ouvrir dans un autre navigateur que celui de l'inscription. */
+  signedIn?: boolean;
+}) {
   const router = useRouter();
+  const [kept, setKept] = useState(false);
   const [state, setState] = useState<{ ok: boolean; message: string } | null>(null);
   const sent = useRef(false);
 
@@ -259,13 +281,32 @@ export function VerifyEmail({ token, kind = "principale" }: { token: string; kin
     });
   }, [token, kind, router]);
 
+  useEffect(() => {
+    const exercise = /^\/exercices\/(\d+)/.exec(next);
+    if (exercise) void keptCopy(Number(exercise[1])).then((files) => setKept(files.length > 0));
+  }, [next]);
+
   if (!state) return <p className="text-mute">Vérification en cours…</p>;
   return (
     <div className="space-y-5">
       <FormMessage error={state.ok ? null : state.message} success={state.ok ? state.message : null} />
-      <Link href="/" className="text-sm underline underline-offset-4">
-        Voir les exercices
-      </Link>
+      {kind === "academique" ? (
+        <Link href="/reglages" className="lien">
+          Revenir aux réglages
+        </Link>
+      ) : !signedIn ? (
+        <Link href={`/connexion?suivant=${encodeURIComponent(next)}`} className={primaryButtonClass}>
+          Me connecter
+        </Link>
+      ) : state.ok ? (
+        <Link href={next} className={primaryButtonClass}>
+          {nextLabel(next, kept)}
+        </Link>
+      ) : (
+        <Link href={next} className="lien">
+          {nextLabel(next, false)}
+        </Link>
+      )}
     </div>
   );
 }

@@ -121,9 +121,15 @@ class GoogleTests(AccountTestCase):
     def test_a_new_google_account_is_created_already_verified(self):
         response = self.callback({"sub": "g-1", "email": "Marie.Curie@gmail.com", "email_verified": True}, self.start())
 
-        self.assertEqual(response["Location"], "http://localhost:3000/classements")
+        # Google ne dit pas le niveau : on le demande, puis retour à la page de départ.
+        self.assertEqual(response["Location"], "http://localhost:3000/bienvenue?suivant=%2Fclassements")
         me = self.client.get("/api/auth/me").json()
         self.assertEqual((me["username"], me["email_verified"], me["has_password"]), ("marie.curie", True, False))
+
+        # Une seule fois : à la connexion suivante, avec ou sans niveau, on ne redemande rien.
+        self.client.post("/api/auth/logout")
+        response = self.callback({"sub": "g-1", "email": "marie.curie@gmail.com", "email_verified": True}, self.start())
+        self.assertEqual(response["Location"], "http://localhost:3000/classements")
 
     def test_an_existing_address_is_linked(self):
         self.callback({"sub": "g-2", "email": "lea@example.com", "email_verified": True}, self.start())
