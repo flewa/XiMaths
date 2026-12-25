@@ -106,14 +106,13 @@ def send_weekly(*, now=None):
         if exercise is None:
             continue
         leaving = leave_url(subscription)
-        after = "Un corrigé t'attend sur la page, fermé jusqu'à ce que tu l'ouvres." if exercise.correction else ""
         EmailMessage(
             f"L'exercice de la semaine : {plain_math(exercise.title)}",
             f"Ton exercice de {level.name} cette semaine, difficulté {exercise.difficulty_declared} sur 5 :\n\n"
             f"{plain_math(exercise.title)}\n"
             f"{settings.FRONTEND_URL}/exercices/{exercise.pk}?utm_source=exercice-semaine\n\n"
-            f"Cherche-le à la main. Avec un compte, tu peux envoyer la photo de ta copie pour qu'elle soit relue. {after}".rstrip()
-            + f"\n\nNe plus recevoir cet email : {leaving}",
+            f"Cherche-le à la main. Avec un compte, tu peux envoyer la photo de ta copie pour qu'elle soit relue.\n\n"
+            f"Ne plus recevoir cet email : {leaving}",
             None,
             [subscription.email],
             headers={"List-Unsubscribe": f"<{leaving}>", "List-Unsubscribe-Post": "List-Unsubscribe=One-Click"},

@@ -29,7 +29,7 @@ from notifications.models import Notification
 from notifications.services import notify
 
 from . import photos
-from .models import CorrectionView, Exercise, ModelCopyView, Review, Solution, Vote
+from .models import Exercise, ModelCopyView, Review, Solution, Vote
 
 Kind = Notification.Kind
 
@@ -80,12 +80,9 @@ def publish_exercise(exercise, *, now=None):
     return exercise
 
 
-def saw_answer(solution):
-    """Vrai si l'auteur a déjà ouvert la copie modèle ou le corrigé de l'exercice."""
-    return any(
-        views.objects.filter(exercise_id=solution.exercise_id, user_id=solution.author_id).exists()
-        for views in (ModelCopyView, CorrectionView)
-    )
+def saw_model_copy(solution):
+    """Vrai si l'auteur a déjà ouvert la copie modèle de l'exercice."""
+    return ModelCopyView.objects.filter(exercise_id=solution.exercise_id, user_id=solution.author_id).exists()
 
 
 def model_copy(exercise):
@@ -165,7 +162,7 @@ def publish_solution(solution, *, rng=None, now=None):
     now = now or timezone.now()
     solution.status = Solution.Status.UNDER_REVIEW
     solution.published_at = now
-    solution.after_model = saw_answer(solution)
+    solution.after_model = saw_model_copy(solution)
     solution.save(update_fields=["status", "published_at", "after_model", "updated_at"])
     if solution.author:
         # « Premier pas » : la première copie envoyée, sans point.
@@ -337,7 +334,7 @@ def award_author_points(solution, *, now=None):
     d'un défi. Idempotent ; appelé aussi quand une question de compréhension est réussie."""
     if solution.author is None:
         return
-    # Envoyée après avoir vu la copie modèle ou le corrigé : elle peut être validée, pas rapporter de points.
+    # Envoyée après avoir vu la copie modèle : elle peut être validée, pas rapporter de points.
     if solution.after_model:
         return
     exercise = solution.exercise
@@ -669,7 +666,7 @@ def revise_solution(solution, body, *, upload=None, rng=None, now=None):
     solution.review_round += 1
     # Une copie révisée n'est plus celle que l'équipe avait choisie comme modèle.
     solution.model_at = None
-    solution.after_model = solution.after_model or saw_answer(solution)
+    solution.after_model = solution.after_model or saw_model_copy(solution)
     solution.save(
         update_fields=["body", "status", "validated_at", "review_round", "model_at", "after_model", "updated_at"]
     )

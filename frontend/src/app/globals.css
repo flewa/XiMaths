@@ -1626,11 +1626,8 @@ select:not([multiple]) {
   .print-sheet a {
     color: inherit;
   }
-  /* Un exercice : son énoncé, et le corrigé si on l'a ouvert. */
-  .print-exercice > :not(.print-garde),
-  .print-exercice > #corrige:not(:has(details[open])),
-  .print-exercice > #corrige > p,
-  .print-exercice > #corrige summary {
+  /* Un exercice : son énoncé seul. */
+  .print-exercice > :not(.print-garde) {
     display: none !important;
   }
   .print-exercice > section {

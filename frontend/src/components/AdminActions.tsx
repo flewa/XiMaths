@@ -233,7 +233,6 @@ export function ExerciseEditor({ initial, levels, topics }: { initial: PanelExer
       title: form.title,
       statement: form.statement,
       hints: form.hints.map((hint) => hint.trim()).filter(Boolean),
-      correction: form.correction,
       final_answer: form.final_answer,
       difficulty: form.difficulty,
       primary_level: form.primary_level,
@@ -280,13 +279,6 @@ export function ExerciseEditor({ initial, levels, topics }: { initial: PanelExer
             </button>
           )}
         </fieldset>
-        <Field
-          label="Corrigé (facultatif, Markdown et LaTeX)"
-          htmlFor="corrige"
-          hint="Fermé sur la page de l'exercice. Une copie envoyée après l'avoir ouvert ne rapporte plus de points."
-        >
-          <textarea id="corrige" rows={10} value={form.correction} onChange={(event) => set("correction", event.target.value)} className={`${inputClass} font-mono text-sm`} />
-        </Field>
         <div className="grid gap-5 sm:grid-cols-3">
           <Field label="Niveau principal" htmlFor="niveau">
             <select id="niveau" value={form.primary_level} onChange={(event) => set("primary_level", event.target.value)} className={inputClass}>

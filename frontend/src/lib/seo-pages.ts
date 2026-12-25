@@ -141,8 +141,7 @@ export function notionsOf<T extends { parent: string | null; exercises: number; 
     .sort((a, b) => b.exercises - a.exercises || a.name.localeCompare(b.name, "fr"));
 }
 
-/** « 66 exercices avec indications, dont 12 corrigés. » : ce qu'une page de niveau ou de chapitre propose. */
-export function stock(exercises: { has_correction: boolean }[]) {
-  const corrected = exercises.filter((exercise) => exercise.has_correction).length;
-  return `${plural(exercises.length, "exercice")} avec indications${corrected > 0 ? `, dont ${plural(corrected, "corrigé")}` : ""}.`;
+/** « 66 exercices avec indications. » : ce qu'une page de niveau ou de chapitre propose. */
+export function stock(exercises: unknown[]) {
+  return `${plural(exercises.length, "exercice")} avec indications.`;
 }

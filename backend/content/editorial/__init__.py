@@ -7,7 +7,6 @@ import_exercises` les publie, en passant par la même validation et la même dé
 doublons qu'un exercice proposé sur le site.
 """
 
-from .corriges import with_corrections
 from .filieres import with_filieres
 from .lot1 import EXERCISES as LOT1
 from .lot2 import EXERCISES as LOT2
@@ -23,5 +22,5 @@ from .lot9 import EXERCISES as LOT9
 # Le lot 5 reprend des démonstrations classiques de MP, en énoncés seuls.
 # Les lots 6, 7 et 8 (prépa première année, deuxième année, L3) donnent leurs niveaux
 # eux-mêmes, filières comprises.
-# Le lot 9 complète la géométrie, l'arithmétique, les exercices difficiles et le master, corrigés compris.
-EXERCISES = with_corrections(with_filieres(LOT1 + LOT2 + LOT3 + LOT5) + LOT4 + LOT6 + LOT7 + LOT8 + LOT9)
+# Le lot 9 complète la géométrie, l'arithmétique, les exercices difficiles et le master.
+EXERCISES = with_filieres(LOT1 + LOT2 + LOT3 + LOT5) + LOT4 + LOT6 + LOT7 + LOT8 + LOT9

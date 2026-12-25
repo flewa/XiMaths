@@ -48,8 +48,6 @@ export type ExerciseSummary = {
   submitted_solutions: number;
   votes: number;
   published_at: string;
-  /** Un corrigé se lit sur la page de l'exercice, à la demande. */
-  has_correction: boolean;
   /** Publié depuis moins d'une semaine. */
   is_new: boolean;
   /** Auteur, quand c'est un membre ; vide pour les exercices de la rédaction. */
@@ -74,9 +72,6 @@ export type ExerciseLink = { id: number; title: string };
 export type ExerciseDetail = ExerciseSummary & {
   statement: string;
   hints: string[];
-  /** Vide s'il n'y en a pas, ou tant que l'exercice est le défi du jour. */
-  correction: string;
-  correction_opened: boolean;
   author: string | null;
   source_type: string;
   source_reference: string;
@@ -434,7 +429,7 @@ export type MySolution = {
   /** Copie modèle : l'accord de l'auteur, et si l'équipe a choisi cette copie. */
   model_consent: boolean;
   is_model: boolean;
-  /** Envoyée après avoir ouvert la copie modèle ou le corrigé : elle ne rapporte pas de points. */
+  /** Envoyée après avoir ouvert la copie modèle : elle ne rapporte pas de points. */
   after_model: boolean;
 };
 
@@ -1114,7 +1109,6 @@ export type PanelExerciseDetail = {
   title: string;
   statement: string;
   hints: string[];
-  correction: string;
   final_answer: string;
   difficulty: number;
   primary_level: string;

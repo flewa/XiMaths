@@ -26,7 +26,7 @@ export async function PrintSource({
       <div className="flex items-center gap-5">
         <div className="size-24 shrink-0" dangerouslySetInnerHTML={{ __html: qr }} />
         <div className="text-sm leading-relaxed text-body">
-          <p className="font-semibold text-ink-deep">XiMaths : des exercices de maths corrigés par d&apos;autres étudiants</p>
+          <p className="font-semibold text-ink-deep">XiMaths : des exercices de maths, et ta copie relue par d&apos;autres étudiants</p>
           <p>
             {what} en ligne : <strong>{host}{path}</strong>
           </p>
