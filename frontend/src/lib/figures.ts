@@ -3,8 +3,8 @@ import type { Topic } from "./api";
 /** `craie` : la même image sans son corail, sous le corail qui se trace (voir lib/traces.ts). */
 export type Figure = { src: string; craie: string; width: number; height: number; caption: string };
 
-/** Les figures calculées par scripts/figures.py, une par chapitre, et leur légende (les
- * formules entre $…$). Les légendes disent ce que l'image montre : les garder d'accord avec le script.
+/** Les figures calculées par scripts/figures.py, une par chapitre et quatre de plus pour l'analyse,
+ * qui a le plus de pages (voir NOTIONS), et leur légende (les formules entre $…$). Les légendes disent ce que l'image montre : les garder d'accord avec le script.
  * `fichier` : le nom des images si ce n'est pas celui du chapitre. Un nouveau dessin prend un nouveau
  * nom : sous l'ancien, les navigateurs garderaient l'ancienne image quelques heures. */
 const FIGURES: Record<string, Omit<Figure, "src" | "craie"> & { fichier?: string }> = {
@@ -49,6 +49,45 @@ const FIGURES: Record<string, Omit<Figure, "src" | "craie"> & { fichier?: string
     height: 1700,
     caption: "Les normales à une ellipse et, en corail, la courbe qu'elles enveloppent.",
   },
+  suites: {
+    width: 2200,
+    height: 1500,
+    caption: "Les valeurs que prend à la longue la suite $u_{n+1} = r u_n(1 - u_n)$, pour $r$ de $2{,}8$ à $4$. En corail, son point fixe $1 - 1/r$.",
+  },
+  fonctions: {
+    width: 2200,
+    height: 1500,
+    caption: "Les polynômes de Taylor du sinus en $0$, jusqu'au degré $61$. En corail, le sinus.",
+  },
+  series: {
+    width: 2200,
+    height: 1500,
+    caption: "Les sommes partielles de la série de Fourier d'un créneau, l'une derrière l'autre. En corail, la première.",
+  },
+  integrales: {
+    width: 2200,
+    height: 1700,
+    caption: "La courbe $t \\mapsto \\left(\\int_0^t \\cos u^2\\,du, \\int_0^t \\sin u^2\\,du\\right)$, en corail, et ses cercles osculateurs.",
+  },
+};
+
+/** Les notions qui ont leur propre figure ; les autres prennent celle de leur chapitre. */
+const NOTIONS: Record<string, string> = {
+  "suites-numeriques": "suites",
+  "nombres-reels": "suites",
+  "limites-continuite": "fonctions",
+  derivation: "fonctions",
+  "fonctions-usuelles": "fonctions",
+  "developpements-limites": "fonctions",
+  "series-entieres": "fonctions",
+  "series-numeriques": "series",
+  "suites-series-fonctions": "series",
+  "series-de-fourier": "series",
+  "analyse-fonctionnelle": "series",
+  "calcul-integral": "integrales",
+  "integrales-generalisees": "integrales",
+  "integrales-a-parametre": "integrales",
+  "integration-lebesgue": "integrales",
 };
 
 export function figureOf(name: string): Figure | null {
@@ -68,6 +107,10 @@ const CROPS: Record<string, [x: number, y: number, zoom: number][]> = {
   probabilites: [[50, 55, 1.15], [70, 50, 1.7], [28, 62, 1.8]],
   arithmetique: [[26, 20, 1.9], [84, 34, 2.1], [58, 14, 2.2], [12, 50, 2]],
   geometrie: [[50, 50, 1.3], [50, 24, 1.9], [34, 50, 1.9]],
+  suites: [[72, 40, 1.4], [58, 18, 2], [92, 30, 1.8]],
+  fonctions: [[50, 48, 1.3], [24, 50, 1.6], [80, 50, 1.6]],
+  series: [[60, 62, 1.25], [22, 80, 1.9], [82, 40, 1.8]],
+  integrales: [[74, 24, 1.7], [50, 50, 1.4], [26, 78, 1.8]],
 };
 
 /** Le style qui cadre la figure `name` sur son morceau numéro `index`. */
@@ -88,6 +131,10 @@ const LARGE: Record<string, string> = {
   probabilites: "50% 56%",
   arithmetique: "50% 0%",
   geometrie: "50% 50%",
+  suites: "50% 40%",
+  fonctions: "50% 50%",
+  series: "50% 70%",
+  integrales: "50% 6%",
 };
 
 export function figureLarge(name: string) {
@@ -100,12 +147,12 @@ export function figureFocus(name: string) {
   return `${x}% ${y}%`;
 }
 
-/** Le chapitre dont une page prend la figure : le chapitre lui-même, ou celui de sa notion. */
-export function figureChapter(topics: Topic[], names: string[]): string | null {
-  for (const name of names) {
-    const topic = topics.find((item) => item.name === name || item.slug === name);
-    const chapter = topic?.parent ?? topic?.slug;
-    if (chapter && chapter in FIGURES) return chapter;
-  }
-  return null;
+/** La figure d'une page, d'après ses chapitres et ses notions (noms ou slugs) : celle d'une de ses
+ * notions s'il y en a une, sinon celle de son chapitre. */
+export function figureFor(topics: Topic[], names: string[]): string | null {
+  const found = names.flatMap((name) => topics.find((item) => item.name === name || item.slug === name) ?? []);
+  const notion = found.find((topic) => topic.slug in NOTIONS);
+  if (notion) return NOTIONS[notion.slug];
+  const chapters = found.map((topic) => topic.parent ?? topic.slug);
+  return chapters.find((chapter) => chapter in FIGURES) ?? null;
 }

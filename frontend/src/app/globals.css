@@ -1519,6 +1519,9 @@ select:not([multiple]) {
   body:has(.affiche) {
     background: #ffffff;
     padding: 0;
+    /* Le reste de la page, invisible, n'ajoute pas une seconde feuille. */
+    height: 296mm;
+    overflow: hidden;
   }
   body:has(.affiche) .affiche {
     position: fixed;
@@ -1547,8 +1550,9 @@ select:not([multiple]) {
 }
 
 @media print {
-  html:has(.print-sheet),
-  html:has(.print-sheet)[data-theme] {
+  /* Toute page s'imprime en noir sur blanc, même lue en thème sombre. L'affiche a ses règles. */
+  html:not(:has(.affiche)),
+  html:not(:has(.affiche))[data-theme] {
     --canvas: #ffffff;
     --sidebar: #ffffff;
     --surface-soft: #f5f5f3;
@@ -1567,27 +1571,29 @@ select:not([multiple]) {
     font-size: 10.5pt;
     background: #ffffff;
   }
-  body:has(.print-sheet) {
+  body:not(:has(.affiche)) {
+    page: fiche;
     padding: 0 !important;
     background: #ffffff;
   }
   /* Sans la barre latérale, sa colonne n'a plus lieu d'être. */
-  body:has(.print-sheet) div:has(> .barre) {
+  body:not(:has(.affiche)) div:has(> .barre) {
     display: block !important;
   }
-  body:has(.print-sheet) .feuille {
+  body:not(:has(.affiche)) .feuille {
     padding: 0;
     max-width: none;
   }
-  body:has(.print-sheet) aside,
-  body:has(.print-sheet) .figure-page,
-  body:has(.print-sheet) header.site,
-  body:has(.print-sheet) nav,
-  body:has(.print-sheet) footer,
-  body:has(.print-sheet) .print-hidden {
+  body:not(:has(.affiche)) aside,
+  body:not(:has(.affiche)) .figure-page,
+  body:not(:has(.affiche)) .figure-accueil,
+  body:not(:has(.affiche)) header.site,
+  body:not(:has(.affiche)) nav,
+  body:not(:has(.affiche)) footer,
+  body:not(:has(.affiche)) .print-hidden {
     display: none !important;
   }
-  body:has(.print-sheet) main {
+  body:not(:has(.affiche)) main {
     padding: 0 !important;
     max-width: none !important;
   }
@@ -1596,9 +1602,6 @@ select:not([multiple]) {
   }
   body:has(.print-sheet) main > div {
     max-width: none !important;
-  }
-  .print-sheet {
-    page: fiche;
   }
   .print-sheet .print-only {
     display: block;
@@ -1627,5 +1630,17 @@ select:not([multiple]) {
   }
   .print-sheet a {
     color: inherit;
+  }
+  /* Un exercice : son énoncé, et le corrigé si on l'a ouvert. */
+  .print-exercice > :not(.print-garde),
+  .print-exercice > #corrige:not(:has(details[open])),
+  .print-exercice > #corrige > p,
+  .print-exercice > #corrige summary {
+    display: none !important;
+  }
+  .print-exercice > section {
+    margin-top: 1.6rem;
+    max-width: none;
+    font-size: inherit;
   }
 }

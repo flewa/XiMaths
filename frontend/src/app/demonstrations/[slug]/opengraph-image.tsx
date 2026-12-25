@@ -1,5 +1,5 @@
 import { fetchCourseNote, fetchTopics, nullOnError } from "@/lib/api";
-import { figureChapter } from "@/lib/figures";
+import { figureFor } from "@/lib/figures";
 import { OG_CONTENT_TYPE, OG_SIZE, fallbackCard, ogCard } from "@/lib/og-card";
 
 export const alt = "Démonstration d'un théorème de maths sur XiMaths";
@@ -13,6 +13,6 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   return ogCard({
     title: proof.title,
     details: ["Démonstration complète", proof.programs],
-    figure: figureChapter(topics, proof.topic ? [proof.topic] : []),
+    figure: figureFor(topics, proof.topic ? [proof.topic] : []),
   });
 }

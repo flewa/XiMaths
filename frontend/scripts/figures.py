@@ -487,6 +487,92 @@ def geometrie():
     fig.save("geometrie")
 
 
+# ------------------------------------------------------------------ quatre notions d'analyse
+
+
+def suites():
+    """Diagramme de bifurcation de u_{n+1} = r u_n (1 - u_n), pour r de 2,8 à 4 : au-dessus de chaque r,
+    les valeurs que la suite continue de prendre. En corail, le point fixe 1 - 1/r."""
+    fig = Planche(2200, 1500, (2.8, 4.0, -0.03, 1.03))
+    r = np.linspace(2.8, 4.0, fig.w)
+    u = np.full(fig.w, 0.5)
+    for _ in range(1200):
+        u = r * u * (1 - u)
+    compte = np.zeros((fig.h, fig.w), np.float32)
+    colonnes = np.arange(fig.w)
+    for _ in range(2600):
+        u = r * u * (1 - u)
+        compte[fig.pixels(r, u)[1].astype(int), colonnes] += 1
+    petit = (compte[::2, ::2] + compte[1::2, ::2] + compte[::2, 1::2] + compte[1::2, 1::2]) / 4
+    # Là où la suite n'a que quelques valeurs, tout tombe au même endroit : on borne.
+    craie = np.clip(petit / 3.2, 0, 1) ** 0.62 * 0.9
+    x = np.linspace(2.8, 4.0, 300)
+    fig.trait(x, 1 - 1 / x, 3.6, 1, "corail")
+    fig.save("suites", craie=craie, quality=62)
+
+
+def fonctions():
+    """Les polynômes de Taylor du sinus en 0, de degré 1 à 61 : chacun le suit un peu plus loin."""
+    fig = Planche(2200, 1500, (-25, 25, -5.2, 5.2))
+    x = np.linspace(-25.5, 25.5, 6000)
+    terme, somme = x.copy(), x.copy()
+    for k in range(31):
+        visible = np.abs(somme) < 6
+        for a, b in _morceaux(visible):
+            fig.trait(x[a:b], somme[a:b], 1.5, 0.62)
+        terme = -terme * x * x / ((2 * k + 2) * (2 * k + 3))
+        somme = somme + terme
+    fig.trait(x, np.sin(x), 3.6, 1, "corail")
+    fig.save("fonctions")
+
+
+def series():
+    """Les sommes partielles de la série de Fourier d'un créneau, une coupe par somme, la première devant."""
+    fig = Planche(2200, 1500, (-4.75, 4.75, -1.9, 4.65))
+    x = np.linspace(-4.71, 4.71, 2400)
+    sommes = np.cumsum([4 / np.pi * np.sin((2 * k + 1) * x) / (2 * k + 1) for k in range(56)], 0)
+    c = cairo.Context(fig.calques["craie"])
+    for n in range(55, -1, -1):
+        p, q = fig.pixels(x, sommes[n] + 0.054 * n)
+        c.set_operator(cairo.OPERATOR_CLEAR)
+        c.move_to(p[0], fig.h)
+        for point in zip(p, q):
+            c.line_to(*point)
+        c.line_to(p[-1], fig.h)
+        c.fill()
+        c.set_operator(cairo.OPERATOR_OVER)
+        c.set_line_width(2 * 1.5)
+        c.set_source_rgba(0, 0, 0, 0.78 - 0.4 * n / 55)
+        c.move_to(p[0], q[0])
+        for point in zip(p[1:], q[1:]):
+            c.line_to(*point)
+        c.stroke()
+    fig.trait(x, sommes[0], 4, 1, "corail")
+    fig.save("series")
+
+
+def integrales():
+    """Les cercles osculateurs de la spirale de Cornu, t -> (intégrale de cos u², intégrale de sin u²) :
+    deux cercles d'une même branche ne se coupent jamais."""
+    fig = Planche(2200, 1700, (-1.62, 1.62, -1.252, 1.252))
+    t = np.linspace(0, 5.6, 40001)
+    dt = t[1] - t[0]
+    cumul = lambda f: np.concatenate([[0], np.cumsum((f[1:] + f[:-1]) / 2) * dt])
+    cx, cy = cumul(np.cos(t * t)), cumul(np.sin(t * t))
+    tour = np.linspace(0, 2 * np.pi, 720)
+    # Des rayons en progression géométrique : les cercles se serrent régulièrement.
+    for rayon in np.geomspace(1.9, 0.1, 58):
+        i = int(round(1 / (2 * rayon) / dt))
+        ox, oy = cx[i] - rayon * np.sin(t[i] ** 2), cy[i] + rayon * np.cos(t[i] ** 2)
+        for signe in (1, -1):
+            fig.trait(signe * (ox + rayon * np.cos(tour)), signe * (oy + rayon * np.sin(tour)), 1.2, 0.46, ferme=True)
+    pas = slice(None, None, 40)
+    x = np.concatenate([-cx[pas][::-1], cx[pas][1:]])
+    y = np.concatenate([-cy[pas][::-1], cy[pas][1:]])
+    fig.trait(x, y, 3.4, 1, "corail")
+    fig.save("integrales")
+
+
 FIGURES = {
     "accueil": accueil,
     "analyse": analyse,
@@ -496,6 +582,10 @@ FIGURES = {
     "probabilites": probabilites,
     "arithmetique": arithmetique,
     "geometrie": geometrie,
+    "suites": suites,
+    "fonctions": fonctions,
+    "series": series,
+    "integrales": integrales,
 }
 
 if __name__ == "__main__":

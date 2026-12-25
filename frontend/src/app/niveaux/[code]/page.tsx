@@ -10,7 +10,7 @@ import { SideColumn } from "@/components/SideColumn";
 import { Trail } from "@/components/Texts";
 import { fetchCourseNotes, fetchDemonstrations, fetchExercises, fetchLevels, fetchTopics, type Level } from "@/lib/api";
 import { courseNotePath, demonstrationPath, forLevel } from "@/lib/course-notes";
-import { figureChapter } from "@/lib/figures";
+import { figureFor } from "@/lib/figures";
 import { plural } from "@/lib/labels";
 import { pageDescription, pageTitle } from "@/lib/seo";
 import { LEVEL_INTROS, chapterPath, levelPath, stock } from "@/lib/seo-pages";
@@ -71,7 +71,7 @@ export default async function LevelPage({ params, searchParams }: Props) {
   // Le dessin de la page : celui du chapitre qui a le plus d'exercices à ce niveau.
   const chapterCount = (name: string) => exercises.filter((exercise) => exercise.topics.includes(name)).length;
   const main = [...chapters].sort((a, b) => chapterCount(b.name) - chapterCount(a.name)).map((topic) => topic.slug);
-  const figure = figureChapter(topics, main);
+  const figure = figureFor(topics, main);
   const browse = `/exercices?niveau=${level.code}`;
 
   return (

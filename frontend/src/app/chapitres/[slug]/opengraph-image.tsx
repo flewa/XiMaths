@@ -1,5 +1,5 @@
 import { fetchTopics } from "@/lib/api";
-import { figureChapter } from "@/lib/figures";
+import { figureFor } from "@/lib/figures";
 import { plural } from "@/lib/labels";
 import { OG_CONTENT_TYPE, OG_SIZE, fallbackCard, ogCard } from "@/lib/og-card";
 import { ofChapter } from "@/lib/seo-pages";
@@ -16,6 +16,6 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   return ogCard({
     title: `Exercices ${ofChapter(topic.name)}`,
     details: [`${plural(topic.exercises, "exercice")}, de la L1 au M2 et en prépa`, "Ta copie relue par trois étudiants"],
-    figure: figureChapter(topics, [topic.slug]),
+    figure: figureFor(topics, [topic.slug]),
   });
 }

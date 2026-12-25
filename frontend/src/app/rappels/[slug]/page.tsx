@@ -38,7 +38,7 @@ import {
   outline,
 } from "@/lib/course-notes";
 import { englishVersionOf } from "@/lib/english-notes";
-import { figureChapter } from "@/lib/figures";
+import { figureFor } from "@/lib/figures";
 import { pageDescription, pageTitle } from "@/lib/seo";
 import { chapterPath } from "@/lib/seo-pages";
 import { SHARE_IMAGE, SITE_URL } from "@/lib/site";
@@ -116,7 +116,7 @@ export default async function CourseNotePage({ params }: Props) {
 
   return (
     <article className="print-sheet">
-      <PageFigure name={figureChapter(topics, note.topic ? [note.topic] : [])} />
+      <PageFigure name={figureFor(topics, note.topic ? [note.topic] : [])} />
       <p className="print-only text-sm text-mute">XiMaths, {cycle.label.toLowerCase()}</p>
       {note.published && (
         <JsonLd

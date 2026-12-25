@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { CourseNoteSummary, DailyChallenge, ExerciseDetail, ExerciseSummary, Level, Topic } from "@/lib/api";
 import { demonstrationPath, notePath } from "@/lib/course-notes";
 import { pdfPath } from "@/lib/fiches-pdf";
-import { figureChapter, figureOf } from "@/lib/figures";
+import { figureFor, figureOf } from "@/lib/figures";
 import { LEVEL_TRACKS, plural } from "@/lib/labels";
 import { chapterPath, levelPath } from "@/lib/seo-pages";
 import { insecables } from "@/lib/typography";
@@ -57,7 +57,7 @@ function Opening() {
   return (
     <section className="relative -mt-16 overflow-hidden bg-canvas min-[75rem]:-mt-24">
       <div aria-hidden="true" className="figure-maths figure-accueil">
-        <Image src={figure.craie} width={figure.width} height={figure.height} alt="" sizes="(min-width: 768px) 62vw, 112vw" preload />
+        <Image src={figure.craie} width={figure.width} height={figure.height} alt="" sizes="(min-width: 768px) 62vw, 112vw" loading="eager" fetchPriority="high" />
         <Trace name="accueil" figure={figure} />
         <SurfaceTournante />
       </div>
@@ -404,7 +404,7 @@ function Sheets({ notes, proofs }: { notes: CourseNoteSummary[]; proofs: CourseN
               </p>
             </div>
             {rest.length > 0 && (
-              <div className="grid grid-cols-2 gap-6 max-lg:order-3 lg:mt-14">
+              <div className="grid grid-cols-2 gap-6 max-lg:order-3 max-sm:hidden lg:mt-14">
                 {rest.map((sheet) => (
                   <figure key={sheet.slug}>
                     <Image
@@ -510,7 +510,7 @@ function Afterwards() {
 
 /** La fin de la page : un vrai exercice à chercher, et le dessin de son chapitre. */
 function Closing({ first, topics }: { first: ExerciseDetail | null; topics: Topic[] }) {
-  const figure = figureOf((first && figureChapter(topics, [...first.topics, ...first.notions])) ?? "geometrie")!;
+  const figure = figureOf((first && figureFor(topics, [...first.topics, ...first.notions])) ?? "geometrie")!;
   return (
     <section aria-labelledby="commencer" className="cadre pt-20 sm:pt-40">
       <div className="grid items-start gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
@@ -523,7 +523,7 @@ function Closing({ first, topics }: { first: ExerciseDetail | null; topics: Topi
           </p>
           {first && (
             <div className="mt-8 border-t border-hairline-strong pt-5">
-              <h3 className="!text-2xl">
+              <h3 className="text-balance !text-2xl">
                 <Link href={`/exercices/${first.id}`} className="hover:text-accent-text">
                   <MathText>{first.title}</MathText>
                 </Link>
@@ -542,7 +542,7 @@ function Closing({ first, topics }: { first: ExerciseDetail | null; topics: Topi
             </Link>
           </p>
         </div>
-        <div aria-hidden="true" className="figure-maths">
+        <div aria-hidden="true" className="figure-maths max-sm:hidden">
           <Image src={figure.src} width={figure.width} height={figure.height} alt="" sizes="(min-width: 1024px) 48vw, 92vw" className="h-auto w-full" />
         </div>
       </div>

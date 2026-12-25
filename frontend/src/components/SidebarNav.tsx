@@ -410,7 +410,7 @@ export function SidebarContent({
     <div className="flex h-full flex-col text-sm">
       <div ref={menu} className="thin-scroll flex min-h-0 flex-1 flex-col overflow-y-auto px-3 pb-3 pt-6 bas:pt-4">
         <Brand className="self-start px-2.5" />
-        <SearchBox id={searchId} placeholder="Chercher" className="mt-5 h-10 bas:mt-3.5 bas:h-9 [&_input]:!text-sm" />
+        <SearchBox id={searchId} placeholder="Chercher" className="mt-5 h-10 shrink-0 bas:mt-3.5 bas:h-9 [&_input]:!text-sm" />
         {/* Un seul bouton plein à l'écran, le geste principal de la page : ici seulement pour un
           visiteur, là où la page n'a pas déjà le sien. */}
         <Link

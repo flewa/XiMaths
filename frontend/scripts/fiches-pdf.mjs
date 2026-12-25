@@ -164,7 +164,7 @@ function document(note, size) {
 \usepackage{fancyhdr}
 \usepackage{lastpage}
 \usepackage{newunicodechar}
-\usepackage[colorlinks,linkcolor=corail,urlcolor=corail,pdftitle={${tex(note.title)} · ${note.kind} · XiMaths},pdfauthor={XiMaths}]{hyperref}
+\usepackage[colorlinks,linkcolor=corail,urlcolor=corail,pdftitle={${tex(note.title)} · ${note.kind} · XiMaths},pdfauthor={XiMaths},pdflang={fr}]{hyperref}
 
 \definecolor{corail}{HTML}{B8372E}
 \definecolor{fond}{HTML}{F5F5F3}

@@ -36,7 +36,7 @@ import {
   fetchTopics,
   fetchExercise,
 } from "@/lib/api";
-import { figureChapter } from "@/lib/figures";
+import { figureFor } from "@/lib/figures";
 import { MIN_RANKED } from "@/lib/labels";
 import {
   ALL_LEVELS,
@@ -227,13 +227,13 @@ export default async function Home({
   if (first) {
     lead = {
       title: first.title,
-      figure: figureChapter(topics, [...first.topics, ...first.notions]),
+      figure: figureFor(topics, [...first.topics, ...first.notions]),
       content: <FirstCopy exercise={first} />,
     };
   } else if (daily && daily.state !== "fait") {
     lead = {
       title: daily.challenge.exercise_title,
-      figure: figureChapter(topics, daily.challenge.topics),
+      figure: figureFor(topics, daily.challenge.topics),
       content: <LeadChallenge challenge={daily.challenge} state={daily.state} />,
     };
   } else if (skill?.next) {

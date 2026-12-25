@@ -23,6 +23,7 @@ import { HideWhileVisible } from "@/components/HideWhileVisible";
 import { JsonLd, breadcrumb } from "@/components/JsonLd";
 import { SideColumn } from "@/components/SideColumn";
 import { PageFigure } from "@/components/MathFigure";
+import { PrintSource } from "@/components/PrintSource";
 import { MathMarkdown } from "@/components/MathMarkdown";
 import { ModelCandidates, ModelConsent, ModelCopyPanel } from "@/components/ModelCopy";
 import { ReportButton } from "@/components/ReportButton";
@@ -52,7 +53,7 @@ import {
 } from "@/lib/api";
 import { aboutTopics, courseNotePath, demonstrationPath } from "@/lib/course-notes";
 import { SOLUTION_STATUS_LABELS, dateFormat } from "@/lib/labels";
-import { figureChapter } from "@/lib/figures";
+import { figureFor } from "@/lib/figures";
 import { excerpt, pageTitle } from "@/lib/seo";
 import { chapterPath, levelPath, ofChapter } from "@/lib/seo-pages";
 import { SHARE_IMAGE, SITE_URL, authorData } from "@/lib/site";
@@ -204,9 +205,9 @@ export default async function ExercisePage({ params }: Props) {
   const theorems = aboutTopics(proofs, topicSlugs).slice(0, 3);
 
   return (
-    <article className="page-wide">
-      <PageFigure name={figureChapter(topics, [...exercise.topics, ...exercise.notions])} />
-      <div className={reading}>
+    <article className="print-sheet print-exercice page-wide">
+      <PageFigure name={figureFor(topics, [...exercise.topics, ...exercise.notions])} />
+      <div className={`print-garde ${reading}`}>
         <Trail items={[{ href: "/exercices", label: "Tous les exercices" }]} />
         <h1>
           <MathText>{exercise.title}</MathText>
@@ -287,7 +288,7 @@ export default async function ExercisePage({ params }: Props) {
       </SideColumn>
 
       {/* L'énoncé est la page : la plus grande taille de texte courant du site. */}
-      <section aria-labelledby="enonce" className={`${reading} mt-9 text-lg leading-[1.7] text-ink-deep sm:mt-12`}>
+      <section aria-labelledby="enonce" className={`print-garde ${reading} mt-9 text-lg leading-[1.7] text-ink-deep sm:mt-12`}>
         <h2 id="enonce" className="sr-only">
           Énoncé
         </h2>
@@ -368,7 +369,7 @@ export default async function ExercisePage({ params }: Props) {
       </section>
 
       {exercise.correction && (
-        <section id="corrige" aria-labelledby="corrige-titre" className={`${section} scroll-mt-20`}>
+        <section id="corrige" aria-labelledby="corrige-titre" className={`print-garde ${section} scroll-mt-20`}>
           <h2 id="corrige-titre" className={sectionTitle}>
             Corrigé
           </h2>
@@ -446,6 +447,7 @@ export default async function ExercisePage({ params }: Props) {
         </p>
         <Report me={me} author={exercise.author} target="exercise" targetId={exercise.id} />
       </div>
+      <PrintSource path={`/exercices/${exercise.id}`} what="Cet exercice" />
     </article>
   );
 }

@@ -1,5 +1,5 @@
 import { fetchExercise, fetchTopics, nullOnError } from "@/lib/api";
-import { figureChapter } from "@/lib/figures";
+import { figureFor } from "@/lib/figures";
 import { OG_CONTENT_TYPE, OG_SIZE, fallbackCard, ogCard } from "@/lib/og-card";
 
 export const alt = "Énoncé d'un exercice de maths sur XiMaths";
@@ -17,6 +17,6 @@ export default async function Image({ params }: { params: Promise<{ id: string }
       [`Exercice de difficulté ${exercise.difficulty} sur 5`, exercise.topics[0]].filter(Boolean).join(", "),
       `${levels.slice(0, 6).join(", ")}${levels.length > 6 ? "…" : ""}`,
     ],
-    figure: figureChapter(topics, [...exercise.topics, ...exercise.notions]),
+    figure: figureFor(topics, [...exercise.topics, ...exercise.notions]),
   });
 }

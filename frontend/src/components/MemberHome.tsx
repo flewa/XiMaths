@@ -14,7 +14,7 @@ import type {
 } from "@/lib/api";
 import { courseNotePath } from "@/lib/course-notes";
 import { sheetPreview } from "@/lib/fiches-pdf";
-import { figureChapter } from "@/lib/figures";
+import { figureFor } from "@/lib/figures";
 import { type ChallengeState, litPart } from "@/lib/home";
 import { ordinal, plural } from "@/lib/labels";
 import { chapterPath } from "@/lib/seo-pages";
@@ -274,7 +274,7 @@ export function Today({ me, progress, challenge }: { me: Me; progress: Progress 
  * chapitre. */
 export function ExerciseMosaic({ exercises, topics }: { exercises: ExerciseSummary[]; topics: Topic[] }) {
   const figures = exercises.map(
-    (exercise) => figureChapter(topics, [...exercise.topics, ...exercise.notions]) ?? "accueil",
+    (exercise) => figureFor(topics, [...exercise.topics, ...exercise.notions]) ?? "accueil",
   );
   return (
     <ul className="mosaique">
