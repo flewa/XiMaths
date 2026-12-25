@@ -66,6 +66,7 @@ export function ExerciseList({
                 </span>
               </span>
               {tag && <span className={tag.className}>{tag.label}</span>}
+              {exercise.has_correction && <span>Avec corrigé</span>}
               {sent && <span>{sent}</span>}
               {author && (
                 <Link

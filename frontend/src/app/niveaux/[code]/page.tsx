@@ -13,7 +13,7 @@ import { courseNotePath, demonstrationPath, forLevel } from "@/lib/course-notes"
 import { figureChapter } from "@/lib/figures";
 import { plural } from "@/lib/labels";
 import { pageDescription, pageTitle } from "@/lib/seo";
-import { LEVEL_INTROS, chapterPath, levelPath } from "@/lib/seo-pages";
+import { LEVEL_INTROS, chapterPath, levelPath, stock } from "@/lib/seo-pages";
 import { insecables } from "@/lib/typography";
 
 type Props = { params: Promise<{ code: string }>; searchParams?: Promise<{ voir?: string }> };
@@ -34,8 +34,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { code } = await params;
   const level = await findLevel(code).catch(() => null);
   if (!level) return { title: "Niveau" };
-  const count = (await fetchExercises(level.code).catch(() => [])).length;
-  const description = pageDescription(`${plural(count, "exercice")} avec indications. ${LEVEL_INTROS[level.code] ?? ""}`.trim());
+  const exercises = await fetchExercises(level.code).catch(() => []);
+  const description = pageDescription(`${stock(exercises)} ${LEVEL_INTROS[level.code] ?? ""}`.trim());
   return {
     title: pageTitle(heading(level), `Exercices de maths en ${level.code}`),
     description,

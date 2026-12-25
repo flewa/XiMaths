@@ -429,7 +429,7 @@ function SolutionRow({ solution, me }: { solution: PanelSolution; me: string }) 
           {solution.review_round > 1 && <span>tour {solution.review_round}</span>}
           {solution.ai_usage !== "aucune" && <span>IA : {solution.ai_usage_label.toLowerCase()}</span>}
           {solution.is_model && <span>copie modèle</span>}
-          {solution.after_model && <span>sans points (envoyée après la copie modèle)</span>}
+          {solution.after_model && <span>sans points (envoyée après le corrigé ou la copie modèle)</span>}
         </p>
         <details className="mt-2">
           <summary className="inline-flex min-h-8 items-center text-sm text-mute hover:text-ink">

@@ -20,6 +20,7 @@ function exercise(id: number, fields: Partial<ExerciseSummary>): ExerciseSummary
     topics: ["Analyse"],
     notions: [],
     validated_solutions: 0,
+    has_correction: false,
     submitted_solutions: 0,
     votes: 0,
     published_at: "2026-11-06T19:18:42Z",

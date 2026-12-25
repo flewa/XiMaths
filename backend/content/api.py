@@ -33,10 +33,12 @@ from duplicates.services import (
     variants_of,
 )
 
+from training.models import Challenge
+
 from . import photos
 from .feed import FEED_LABELS, build_feed, compute_scores, record_impressions
 from .latex import forbidden_commands, plain_math, title_problems
-from .models import TEXT_MAX_LENGTH, Exercise, ExerciseRead, Review, Solution, SolutionPhoto, Vote
+from .models import TEXT_MAX_LENGTH, CorrectionView, Exercise, ExerciseRead, Review, Solution, SolutionPhoto, Vote
 from .search import fold, matcher
 from .services import (
     REASSIGN_AFTER,
@@ -102,6 +104,8 @@ class ExerciseSummary(Schema):
     submitted_solutions: int
     votes: int
     published_at: datetime
+    # Un corrigé se lit sur la page de l'exercice, à la demande.
+    has_correction: bool
     # Publié depuis moins de NEW_FOR : le site l'affiche « Nouveau ».
     is_new: bool
     # Auteur, quand c'est un membre : vide pour les exercices de la rédaction.
@@ -126,6 +130,10 @@ class ExerciseSummary(Schema):
     @staticmethod
     def resolve_votes(obj):
         return obj.vote_count
+
+    @staticmethod
+    def resolve_has_correction(obj):
+        return bool(obj.correction)
 
     @staticmethod
     def resolve_levels(obj):
@@ -171,9 +179,17 @@ def exercise_stats(exercise):
     return {"readers": exercise.visitor_reads + len(members), "senders": len(senders), "solvers": len(solvers)}
 
 
+def is_challenge_of_the_day(exercise):
+    return Challenge.objects.filter(template__exercise=exercise, date=timezone.localdate()).exists()
+
+
 class ExerciseDetail(ExerciseSummary):
     statement: str
     hints: list[str]
+    # Vide tant que l'exercice est le défi du jour.
+    correction: str
+    # Le membre l'a déjà ouvert : ses prochaines copies sur cet exercice ne rapportent plus de points.
+    correction_opened: bool
     author: str | None
     stats: ExerciseStatsOut
     source_type: str
@@ -189,6 +205,19 @@ class ExerciseDetail(ExerciseSummary):
     @staticmethod
     def resolve_stats(obj):
         return exercise_stats(obj)
+
+    @staticmethod
+    def resolve_correction(obj):
+        return "" if is_challenge_of_the_day(obj) else obj.correction
+
+    @staticmethod
+    def resolve_has_correction(obj):
+        return bool(obj.correction) and not is_challenge_of_the_day(obj)
+
+    @staticmethod
+    def resolve_correction_opened(obj, context):
+        user = context["request"].user
+        return user.is_authenticated and obj.correction_views.filter(user=user).exists()
 
     @staticmethod
     def resolve_merged_into(obj):
@@ -268,6 +297,7 @@ def list_exercises(
     topic: str | None = None,
     sort: Literal["recent", "popular", "trending", "unsolved"] = "recent",
     q: str | None = None,
+    corrected: bool = False,
 ):
     """Exercices publiés : les plus récents, les plus populaires (score P), ceux dont on parle
     en ce moment (score T), ou ceux auxquels personne n'a encore envoyé de solution. `topic` : slug
@@ -277,6 +307,8 @@ def list_exercises(
         exercises = exercises.filter(topics__slug=topic).distinct()
     if q and q.strip():
         exercises = matching(exercises, q)
+    if corrected:
+        exercises = exercises.exclude(correction="")
     if sort == "unsolved":
         return exercises.filter(submitted_solutions=0)
     if sort in ("popular", "trending"):
@@ -338,6 +370,16 @@ def read_exercise(request, exercise_id: int):
         Exercise.objects.filter(pk=exercise.pk).update(visitor_reads=F("visitor_reads") + 1)
     elif exercise.author_id != user.pk:
         ExerciseRead.objects.get_or_create(exercise=exercise, user=user)
+    return 204, None
+
+
+@router.post("/exercises/{int:exercise_id}/correction/open", response={204: None}, auth=django_auth)
+def open_correction(request, exercise_id: int):
+    """Le membre ouvre le corrigé : les copies qu'il envoie ensuite sur cet exercice ne
+    rapporteront plus de points. Un visiteur sans compte le lit sans rien signaler."""
+    exercise = get_object_or_404(Exercise, pk=exercise_id, status=Exercise.Status.PUBLISHED)
+    if exercise.correction:
+        CorrectionView.objects.get_or_create(exercise=exercise, user=request.auth)
     return 204, None
 
 

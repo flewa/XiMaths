@@ -30,8 +30,8 @@ from moderation.services import create_report, log_action, resolve_report
 from notifications.models import Notification
 from notifications.services import notify
 
-from .api import ExerciseIn, draft_fields
-from .models import Exercise, Review, Solution
+from .api import ExerciseIn, draft_fields, reject_forbidden_latex
+from .models import TEXT_MAX_LENGTH, Exercise, Review, Solution
 from .panel import admin
 from .services import _close_as_needs_work, _validate, assign_reviewers
 
@@ -162,6 +162,7 @@ class PanelExerciseDetailOut(Schema):
     title: str
     statement: str
     hints: list[str]
+    correction: str
     final_answer: str
     difficulty: int
     primary_level: str
@@ -180,6 +181,8 @@ class PanelExerciseDetailOut(Schema):
 
 
 class ExerciseEditIn(ExerciseIn):
+    # Absent : le corrigé reste tel quel.
+    correction: str | None = Field(None, max_length=TEXT_MAX_LENGTH)
     reason: str = Field(max_length=2000)
 
 
@@ -196,6 +199,7 @@ def exercise_detail(exercise):
         "title": exercise.title,
         "statement": exercise.statement,
         "hints": exercise.hints,
+        "correction": exercise.correction,
         "final_answer": exercise.final_answer,
         "difficulty": exercise.difficulty_declared,
         "primary_level": exercise.primary_level.code,
@@ -229,6 +233,9 @@ def edit_exercise(request, exercise_id: int, payload: ExerciseEditIn):
     reason = reason_of(payload.reason)
     exercise = get_exercise(exercise_id)
     fields, levels, topics = draft_fields(payload)
+    if payload.correction is not None:
+        reject_forbidden_latex([("le corrigé", payload.correction)])
+        fields["correction"] = payload.correction.strip()
     now = timezone.now()
     with transaction.atomic():
         for name, value in fields.items():

@@ -29,13 +29,20 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
 }
 
 // Valeurs de ?tri= dans l'adresse, et tri correspondant de l'API.
-const SORTS: { value: string; sort: ExerciseSort; label: string; intro?: string }[] = [
+const SORTS: { value: string; sort: ExerciseSort; corrected?: boolean; label: string; intro?: string }[] = [
   { value: "recents", sort: "recent", label: "Récents" },
   {
     value: "populaires",
     sort: "popular",
     label: "Populaires",
     intro: "Ceux qui ont reçu le plus de copies et de votes.",
+  },
+  {
+    value: "corriges",
+    sort: "popular",
+    corrected: true,
+    label: "Avec corrigé",
+    intro: "Le corrigé est sur la page de l'exercice, fermé tant que tu ne l'ouvres pas.",
   },
   {
     value: "sans-solution",
@@ -70,7 +77,8 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
     difficulte: readDifficulty(params.difficulte),
     tri: sort.value,
   };
-  const [levels, topics, all] = await Promise.all([fetchLevels(), fetchTopics(), fetchExercises(undefined, sort.sort, undefined, state.q)]);
+  const [levels, topics, found] = await Promise.all([fetchLevels(), fetchTopics(), fetchExercises(undefined, sort.sort, undefined, state.q)]);
+  const all = sort.corrected ? found.filter((exercise) => exercise.has_correction) : found;
   const filter = { level: state.niveau, topic: state.chapitre, difficulty: state.difficulte };
   const exercises = filterExercises(all, filter, topics);
   const counts = facetCounts(all, filter, topics);

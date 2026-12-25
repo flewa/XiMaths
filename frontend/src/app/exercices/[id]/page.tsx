@@ -12,6 +12,7 @@ import { Avatar } from "@/components/Avatar";
 import { BadgeMedal } from "@/components/BadgeMedal";
 import { Figures } from "@/components/Figures";
 import { CopyPhotoList } from "@/components/CopyPhotos";
+import { Correction } from "@/components/Correction";
 import { Discussion } from "@/components/Discussion";
 import { ExerciseShare, ReadBeacon } from "@/components/ExerciseShare";
 import { Difficulty, License } from "@/components/ExerciseMeta";
@@ -88,6 +89,8 @@ function Report({ me, author, ...target }: { me: Me | null; author: string | nul
   return <ReportButton {...target} canReportDuplicates={me.trust_level >= REVIEWER_TRUST_LEVEL} />;
 }
 
+const wordOf = (exercise: ExerciseSummary) => (exercise.has_correction ? "exercice corrigé" : "exercice");
+
 // Longueur qu'un moteur affiche pour une description.
 const DESCRIPTION_MAX = 158;
 const DESCRIBED_LEVELS = 3;
@@ -95,7 +98,7 @@ const DESCRIBED_LEVELS = 3;
 /** « exercice de séries entières » : la notion d'abord, plus précise que le chapitre. */
 function kindOf(exercise: ExerciseSummary) {
   const subject = exercise.notions[0] ?? exercise.topics[0];
-  return subject ? `exercice ${ofChapter(subject)}` : "exercice de maths";
+  return `${wordOf(exercise)} ${subject ? ofChapter(subject) : "de maths"}`;
 }
 
 /** « Exercice de séries entières, niveau L2, MP, PSI. Déterminer le rayon… 2 indications. » */
@@ -120,7 +123,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = pageTitle(
     `${name} : ${kindOf(exercise)} (${exercise.primary_level})`,
     `${name} : ${kindOf(exercise)}`,
-    `${name} : exercice (${exercise.primary_level})`,
+    `${name} : ${wordOf(exercise)} (${exercise.primary_level})`,
     `${name} (${exercise.primary_level})`,
     name,
   );
@@ -143,7 +146,7 @@ function exerciseData(exercise: ExerciseDetail, topics: Topic[]) {
     description: excerpt(exercise.statement),
     url,
     inLanguage: "fr",
-    learningResourceType: "Exercice",
+    learningResourceType: exercise.has_correction ? "Exercice corrigé" : "Exercice",
     educationalLevel: exercise.levels,
     about: [...exercise.topics, ...exercise.notions].map((name) => {
       const topic = topics.find((item) => item.name === name);
@@ -269,10 +272,15 @@ export default async function ExercisePage({ params }: Props) {
             )}
           </dl>
           <HideWhileVisible target="ta-solution">
-            <p className="mt-5 xl:mt-8">
+            <p className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3 xl:mt-8 xl:block">
               <a href="#ta-solution" className={`${pending ? secondaryButtonClass : primaryButtonClass} xl:w-full`}>
                 {pending ? "Copie en relecture" : "Envoyer ma copie"}
               </a>
+              {exercise.correction && (
+                <a href="#corrige" className="lien inline-flex min-h-9 items-center xl:mt-3">
+                  Aller au corrigé
+                </a>
+              )}
             </p>
           </HideWhileVisible>
         </div>
@@ -358,6 +366,17 @@ export default async function ExercisePage({ params }: Props) {
           </>
         )}
       </section>
+
+      {exercise.correction && (
+        <section id="corrige" aria-labelledby="corrige-titre" className={`${section} scroll-mt-20`}>
+          <h2 id="corrige-titre" className={sectionTitle}>
+            Corrigé
+          </h2>
+          <Correction exerciseId={exercise.id} member={Boolean(me)} opened={exercise.correction_opened}>
+            <MathMarkdown>{exercise.correction}</MathMarkdown>
+          </Correction>
+        </section>
+      )}
 
       {/* Après la copie, pas avant : voter et partager viennent une fois l'exercice lu. */}
       <div className={`${reading} mt-14 flex flex-wrap items-center gap-3 border-t border-hairline pt-6`}>
@@ -500,7 +519,7 @@ function MySolutionCard({ solution, exerciseId }: { solution: MySolution; exerci
       <ReviewsReceived solution={solution} />
       {solution.after_model && (
         <p className="mt-3 text-sm text-mute">
-          Envoyée après avoir ouvert la copie modèle : elle peut être validée, sans rapporter de points.
+          Envoyée après avoir ouvert le corrigé ou la copie modèle : elle peut être validée, sans rapporter de points.
         </p>
       )}
       {solution.status !== "hidden" && solution.ai_usage !== "generee" && <ModelConsent solution={solution} />}

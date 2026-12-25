@@ -23,7 +23,7 @@ import { articlePath, courseNotePath, demonstrationPath, newestFirst } from "@/l
 import { figureChapter } from "@/lib/figures";
 import { plural } from "@/lib/labels";
 import { pageDescription, pageTitle } from "@/lib/seo";
-import { chapterPath, levelPath, notionsOf, ofChapter, topicIntro } from "@/lib/seo-pages";
+import { chapterPath, levelPath, notionsOf, ofChapter, stock, topicIntro } from "@/lib/seo-pages";
 import { insecables } from "@/lib/typography";
 
 type Props = { params: Promise<{ slug: string }>; searchParams?: Promise<{ voir?: string }> };
@@ -65,7 +65,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     fetchLevels().catch(() => []),
   ]);
   const heading = title(topic, levelsOf(exercises, levels));
-  const description = pageDescription(`${plural(exercises.length, "exercice")} avec indications. ${topicIntro(topic.slug)}`.trim());
+  const description = pageDescription(`${stock(exercises)} ${topicIntro(topic.slug)}`.trim());
   return {
     title: pageTitle(heading, `Exercices ${ofChapter(topic.name)}`),
     description,

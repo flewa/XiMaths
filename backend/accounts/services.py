@@ -248,7 +248,7 @@ def delete_account(user):
     """Efface les données personnelles. Les contributions, sous licence CC BY-SA,
     restent publiées sans pseudo ; le ledger, en ajout seul, reste attaché au
     compte anonymisé pour que les classements passés ne changent pas."""
-    from content.models import Exercise, ExerciseRead, Message, MessageFlag, ModelCopyView, Solution
+    from content.models import CorrectionView, Exercise, ExerciseRead, Message, MessageFlag, ModelCopyView, Solution
     from gamification.models import Goal, UserBadge, WeeklyStreak
     from moderation.models import Appeal, ComprehensionQuestion
     from notifications.models import Notification, PushSubscription
@@ -262,6 +262,7 @@ def delete_account(user):
     Message.objects.filter(author=user).update(author=None)
     MessageFlag.objects.filter(user=user).delete()
     ModelCopyView.objects.filter(user=user).delete()
+    CorrectionView.objects.filter(user=user).delete()
     # Une lecture reste comptée dans les statistiques de l'exercice, sans plus dire de qui.
     Exercise.objects.filter(reads__user=user).update(visitor_reads=F("visitor_reads") + 1)
     ExerciseRead.objects.filter(user=user).delete()
