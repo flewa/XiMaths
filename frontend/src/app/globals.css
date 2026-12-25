@@ -1390,45 +1390,6 @@ select:not([multiple]) {
     stroke-dasharray: 1 1.1;
     animation: trace 620ms var(--ease-trace) both;
   }
-
-  /* D'une page à l'autre : le dessin d'une vignette devient celui de la page qu'elle ouvre. */
-  ::view-transition-group(.dessin) {
-    animation-duration: 520ms;
-    animation-timing-function: var(--ease-trace);
-  }
-
-  ::view-transition-old(.dessin),
-  ::view-transition-new(.dessin) {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    animation-duration: 520ms;
-  }
-}
-
-/* On peut cliquer sans attendre la fin d'un passage de page, et lire : du dessin qui passe sur le
- * texte, on ne garde que la lumière. */
-::view-transition {
-  pointer-events: none;
-  mix-blend-mode: screen;
-}
-
-:root[data-theme="light"]::view-transition {
-  mix-blend-mode: multiply;
-}
-
-@media (prefers-color-scheme: light) {
-  :root[data-theme="system"]::view-transition {
-    mix-blend-mode: multiply;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation: none !important;
-  }
 }
 
 @media print {

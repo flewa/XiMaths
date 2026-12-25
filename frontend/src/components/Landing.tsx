@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ViewTransition } from "react";
 
 import type { CourseNoteSummary, DailyChallenge, ExerciseDetail, ExerciseSummary, Level, Topic } from "@/lib/api";
 import { demonstrationPath, notePath } from "@/lib/course-notes";
@@ -192,20 +191,18 @@ function Chapters({ topics }: { topics: Topic[] }) {
       <ul className="mt-10 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-12">
         {shown.map(({ slug, span, position, topic, figure }) => (
           <li key={slug} className={`group relative ${span}`}>
-            <ViewTransition name={`chapitre-${slug}`} share="dessin" default="none">
-              <div data-vue="" className="figure-maths figure-tracee h-60 rounded-xl bg-planche sm:h-72 lg:h-[23rem]">
-                <Image
-                  src={figure.craie}
-                  width={figure.width}
-                  height={figure.height}
-                  alt=""
-                  sizes="(min-width: 1024px) 50vw, (min-width: 640px) 50vw, 100vw"
-                  className="size-full object-cover"
-                  style={{ objectPosition: position }}
-                />
-                <Trace name={slug} figure={figure} position={position} />
-              </div>
-            </ViewTransition>
+            <div data-vue="" className="figure-maths figure-tracee h-60 rounded-xl bg-planche sm:h-72 lg:h-[23rem]">
+              <Image
+                src={figure.craie}
+                width={figure.width}
+                height={figure.height}
+                alt=""
+                sizes="(min-width: 1024px) 50vw, (min-width: 640px) 50vw, 100vw"
+                className="size-full object-cover"
+                style={{ objectPosition: position }}
+              />
+              <Trace name={slug} figure={figure} position={position} />
+            </div>
             <h3 className="mt-4 !text-2xl">
               <Link href={chapterPath(slug)} className="after:absolute after:inset-0 group-hover:text-accent-text">
                 {topic.name}

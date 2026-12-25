@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ViewTransition } from "react";
 
 import type {
   CourseNoteSummary,
@@ -286,15 +285,13 @@ export function ExerciseMosaic({ exercises, topics }: { exercises: ExerciseSumma
         return (
           <li key={exercise.id}>
             <Link href={`/exercices/${exercise.id}`} className="tuile group">
-              <ViewTransition name={`exercice-${exercise.id}`} share="dessin" default="none">
-                <span className="tuile-dessin">
-                  <FigureCrop
-                    name={figure}
-                    crop={crop}
-                    sizes={wide ? "(min-width: 640px) 60rem, 150vw" : "(min-width: 640px) 34rem, 130vw"}
-                  />
-                </span>
-              </ViewTransition>
+              <span className="tuile-dessin">
+                <FigureCrop
+                  name={figure}
+                  crop={crop}
+                  sizes={wide ? "(min-width: 640px) 60rem, 150vw" : "(min-width: 640px) 34rem, 130vw"}
+                />
+              </span>
               <span className="tuile-texte">
                 <span
                   className={`titre-formule font-titre block text-pretty text-ink-deep group-hover:text-accent-text ${
@@ -331,16 +328,14 @@ export function ChapterLights({ username, skills }: { username: string; skills: 
         {skills.map((skill) => (
           <li key={skill.slug}>
             <Link href={chapterPath(skill.slug)} className="group block">
-              <ViewTransition name={`chapitre-${skill.slug}`} share="dessin" default="none">
-                <span
-                  data-chapitre={skill.slug}
-                  className="chapitre-dessin h-44 lg:h-56"
-                  style={{ "--part": `${litPart(skill)}%` } as React.CSSProperties}
-                >
-                  <FigureCrop name={skill.slug} whole sizes="40rem" className="eteint" />
-                  {skill.solved > 0 && <FigureCrop name={skill.slug} whole sizes="40rem" className="allume" />}
-                </span>
-              </ViewTransition>
+              <span
+                data-chapitre={skill.slug}
+                className="chapitre-dessin h-44 lg:h-56"
+                style={{ "--part": `${litPart(skill)}%` } as React.CSSProperties}
+              >
+                <FigureCrop name={skill.slug} whole sizes="40rem" className="eteint" />
+                {skill.solved > 0 && <FigureCrop name={skill.slug} whole sizes="40rem" className="allume" />}
+              </span>
               <span className="font-titre mt-3 block text-lg leading-tight text-ink-deep group-hover:text-accent-text">
                 {skill.topic}
               </span>

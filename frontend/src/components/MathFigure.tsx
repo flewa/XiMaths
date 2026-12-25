@@ -1,5 +1,4 @@
 import Image from "next/image";
-import { ViewTransition } from "react";
 
 import { type Figure, figureCrop, figureFocus, figureLarge, figureOf } from "@/lib/figures";
 import { TRACES } from "@/lib/traces";
@@ -46,22 +45,19 @@ export function Trace({ name, figure, position }: { name: string; figure: Figure
 
 /** La figure d'un chapitre à côté du titre d'une page (voir .figure-page). Elle accompagne le
  * titre sans rien apprendre de plus : les lecteurs d'écran l'ignorent. Son corail se trace à
- * l'arrivée. `large` : pour l'accueil, plus grande. `whole` : entière, à droite d'un formulaire.
- * `from` : le nom de la vignette d'où l'on vient (<ViewTransition>), qui grandit jusqu'ici. */
+ * l'arrivée. `large` : pour l'accueil, plus grande. `whole` : entière, à droite d'un formulaire. */
 export function PageFigure({
   name,
   large = false,
   whole = false,
-  from,
 }: {
   name: string | null;
   large?: boolean;
   whole?: boolean;
-  from?: string;
 }) {
   const figure = name ? figureOf(name) : null;
   if (!name || !figure) return null;
-  const drawing = (
+  return (
     <div aria-hidden="true" className={`figure-maths figure-page print-hidden bg-canvas ${large ? "figure-page-grande" : ""} ${whole ? "figure-page-entiere" : ""}`}>
       <Image
         src={figure.craie}
@@ -74,12 +70,6 @@ export function PageFigure({
       />
       <Trace name={name} figure={figure} position={figureLarge(name)} />
     </div>
-  );
-  if (!from) return drawing;
-  return (
-    <ViewTransition name={from} share="dessin" default="none">
-      {drawing}
-    </ViewTransition>
   );
 }
 

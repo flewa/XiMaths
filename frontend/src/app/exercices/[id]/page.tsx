@@ -213,7 +213,7 @@ export default async function ExercisePage({ params }: Props) {
 
   return (
     <article className="page-wide">
-      <PageFigure name={figureChapter(topics, [...exercise.topics, ...exercise.notions])} from={`exercice-${exercise.id}`} />
+      <PageFigure name={figureChapter(topics, [...exercise.topics, ...exercise.notions])} />
       <div className={reading}>
         <Trail items={[{ href: "/exercices", label: "Tous les exercices" }]} />
         <h1>
