@@ -7,7 +7,7 @@ from catalog.models import Topic
 from content.tests import ContentTestCase, make_user
 from gamification.models import UserBadge
 
-from .profile import AVATAR_COLORS, EDITORIAL_USERNAME, avatar_of, default_color
+from .profile import AVATAR_COLORS, BANNERS, EDITORIAL_USERNAME, avatar_of, default_color
 
 
 class AvatarTests(TestCase):
@@ -33,6 +33,7 @@ class ProfileApiTests(TestCase):
             bio="  En MPSI,   fan de topologie. ",
             avatar_color="jade",
             avatar_symbol="∫",
+            banner="integrales",
             featured_badges=["premier-pas"],
             favorite_topics=["topologie", "series-entieres"],
         )
@@ -40,6 +41,8 @@ class ProfileApiTests(TestCase):
         me = response.json()
         self.assertEqual(me["bio"], "En MPSI, fan de topologie.")
         self.assertEqual(me["avatar"], {"color": "jade", "symbol": "∫", "custom_symbol": True})
+        self.assertEqual(me["banner"], "integrales")
+        self.assertEqual(self.client.get("/api/members/lea").json()["banner"], "integrales")
         self.assertEqual(me["featured_badges"], ["premier-pas"])
         self.assertEqual(sorted(me["favorite_topics"]), ["series-entieres", "topologie"])
 
@@ -49,6 +52,7 @@ class ProfileApiTests(TestCase):
             ({"bio": "x" * 201}, "200"),
             ({"avatar_color": "fluo"}, "Couleur"),
             ({"avatar_symbol": "☃"}, "Symbole"),
+            ({"banner": "../secret"}, "Bannière"),
             ({"featured_badges": ["pionnier"]}, "obtenus"),
             ({"favorite_topics": ["alchimie"]}, "inconnu"),
             ({"favorite_topics": ["analyse", "algebre", "topologie", "probabilites"]}, "3 chapitres"),
@@ -62,6 +66,9 @@ class ProfileApiTests(TestCase):
         options = self.client.get("/api/auth/profile-options").json()
         self.assertIn("corail", options["colors"])
         self.assertIn("∑", options["symbols"])
+        self.assertEqual(options["banners"], BANNERS)
+        # Une longueur de plus que la colonne ne s'enregistrerait pas.
+        self.assertTrue(all(len(name) <= 20 for name in options["banners"]))
 
 
 class MemberPageTests(ContentTestCase):

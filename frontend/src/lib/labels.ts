@@ -75,6 +75,13 @@ export function dueLabel(iso: string, now = new Date()) {
 /** Une décimale, à la française : « 2,4 ». */
 export const oneDecimal = new Intl.NumberFormat("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
+const monthYearFormat = new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric", timeZone: "UTC" });
+
+/** « octobre 2026 », d'une date du serveur. */
+export function monthYear(date: string) {
+  return monthYearFormat.format(new Date(date));
+}
+
 const monthFormat = new Intl.DateTimeFormat("fr-FR", { month: "long", timeZone: "UTC" });
 
 /** « 1 tendance », « 3 tendances » : en français, 0 et 1 restent au singulier. */

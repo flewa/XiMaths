@@ -655,6 +655,41 @@ header.site > .cadre,
   padding: 0.8rem 1rem 0.9rem;
 }
 
+/* La présentation d'un membre, en bulle de pensée à côté de son avatar. */
+.pensee {
+  position: relative;
+  min-width: 0;
+  padding: 0.6rem 0.95rem;
+  border-radius: 1rem;
+  background: var(--surface-card);
+  color: var(--ink);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.pensee::before,
+.pensee::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  background: inherit;
+}
+
+.pensee::before {
+  top: -0.5rem;
+  left: 0.65rem;
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.pensee::after {
+  top: -1.15rem;
+  left: 0;
+  width: 0.5rem;
+  height: 0.5rem;
+}
+
 /* Une tuile large se lit de gauche à droite : le dessin, puis le titre. */
 @media (min-width: 40rem) {
   .mosaique > li:nth-child(n + 6) .tuile {

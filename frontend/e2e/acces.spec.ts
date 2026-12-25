@@ -26,8 +26,9 @@ const VISITEUR = [
   "/articles",
   "/professeurs",
   "/exercice-de-la-semaine",
+  "/membres/camille",
 ];
-const MEMBRE = ["/", "/reglages", "/relectures", "/progression", "/notifications", "/exercices/nouveau", "/membres/camille"];
+const MEMBRE = ["/", "/reglages", "/relectures", "/progression", "/notifications", "/exercices/nouveau", "/membres/camille", "/membres/camille?onglet=badges"];
 
 async function verifier(page: Page, adresse: string) {
   const reponse = await page.goto(adresse);

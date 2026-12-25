@@ -62,6 +62,8 @@ class User(AbstractUser):
     bio = models.CharField("présentation", max_length=200, blank=True)
     avatar_color = models.CharField(max_length=16, blank=True)
     avatar_symbol = models.CharField(max_length=4, blank=True)
+    # `db_default` : une version précédente du site, remise en service, crée encore des comptes.
+    banner = models.CharField("bannière", max_length=20, blank=True, default="", db_default="")
     featured_badges = models.JSONField(default=list, blank=True)
     favorite_topics = models.ManyToManyField("catalog.Topic", blank=True, related_name="+")
 

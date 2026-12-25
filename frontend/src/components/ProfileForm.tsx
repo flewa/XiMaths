@@ -5,11 +5,13 @@ import { useState } from "react";
 
 import type { BadgeInfo, Me, ProfileOptions, Topic } from "@/lib/api";
 import { apiPut } from "@/lib/client-api";
+import { FIGURE_NAMES, bannerOf } from "@/lib/figures";
 import { AVATAR_COLOR_NAMES, AVATAR_TINTS } from "@/lib/profile-art";
 
 import { Avatar, chalk } from "./Avatar";
 import { BadgeMedal } from "./BadgeMedal";
 import { Field, FormMessage, SubmitButton, choiceClass, inputClass } from "./Form";
+import { FigureCrop } from "./MathFigure";
 
 const BIO_MAX = 200;
 const FEATURED_MAX = 3;
@@ -21,7 +23,7 @@ const notionSelect =
 const choice =
   "cursor-pointer rounded-lg ring-offset-2 ring-offset-canvas has-[:checked]:ring-2 has-[:checked]:ring-ink has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent";
 
-/** Le profil public : avatar, présentation, vitrine de badges, chapitres favoris. */
+/** Le profil public : avatar, bannière, présentation, vitrine de badges, chapitres favoris. */
 export function ProfileForm({
   me,
   options,
@@ -36,6 +38,7 @@ export function ProfileForm({
   const router = useRouter();
   const [color, setColor] = useState(me.avatar.color);
   const [symbol, setSymbol] = useState(me.avatar.custom_symbol ? me.avatar.symbol : "");
+  const [banner, setBanner] = useState(me.banner);
   const [bio, setBio] = useState(me.bio);
   const [featured, setFeatured] = useState<string[]>(me.featured_badges);
   const [favorites, setFavorites] = useState<string[]>(me.favorite_topics);
@@ -61,6 +64,7 @@ export function ProfileForm({
       bio,
       avatar_color: color,
       avatar_symbol: symbol,
+      banner,
       featured_badges: featured,
       favorite_topics: favorites,
     });
@@ -121,6 +125,32 @@ export function ProfileForm({
                 {value || initial}
               </span>
               {!value && <span className="sr-only">Ton initiale</span>}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend className={legend}>Bannière</legend>
+        <div className="grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-4">
+          {["", ...options.banners.filter((name) => name in FIGURE_NAMES)].map((value) => (
+            <label key={value || "auto"} className="group cursor-pointer text-sm">
+              <input
+                type="radio"
+                name="banner"
+                value={value}
+                checked={banner === value}
+                onChange={() => setBanner(value)}
+                className="sr-only"
+              />
+              <span
+                className="relative isolate block h-16 overflow-hidden rounded-lg bg-planche ring-offset-2 ring-offset-canvas group-has-checked:ring-2 group-has-checked:ring-ink group-has-focus-visible:ring-2 group-has-focus-visible:ring-accent"
+              >
+                <FigureCrop name={value || bannerOf("", topics, favorites, me.username)} whole sizes="15rem" />
+              </span>
+              <span className="mt-1.5 block leading-tight text-mute group-has-checked:text-ink-deep">
+                {value ? FIGURE_NAMES[value] : "Selon tes chapitres favoris"}
+              </span>
             </label>
           ))}
         </div>
