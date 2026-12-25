@@ -51,6 +51,12 @@ class PanelActionTests(ContentTestCase):
         solution.refresh_from_db()
         self.assertEqual((solution.status, solution.review_round), (Solution.Status.UNDER_REVIEW, 2))
 
+    def test_a_copy_sent_back_by_the_team_gets_one_email_with_the_reason(self):
+        solution = self.publish()
+        self.post(f"solutions/{solution.pk}/decide", {"decision": "needs_work", "reason": "Une étape fausse."})
+        [emailed] = Notification.objects.filter(user=self.student).exclude(emailed_at=None, email_pending=False)
+        self.assertIn("Une étape fausse.", emailed.body)
+
     def test_removing_a_copy_is_an_appealable_decision_without_reward(self):
         solution = self.publish()
         self.post(f"solutions/{solution.pk}/decide", {"decision": "remove_plagiarism", "reason": "Recopiée d'un livre."})

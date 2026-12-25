@@ -1,9 +1,10 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 
 import { apiPost } from "@/lib/client-api";
+import { keptCopy } from "@/lib/kept-copy";
 
 import { Icon } from "./Icon";
 
@@ -76,10 +77,48 @@ export function VerifyBanner({ email }: { email: string }) {
 
 /** Sur place, là où l'action est bloquée : l'adresse à confirmer et de quoi renvoyer le lien.
  * Le bandeau du haut dit la même chose, mais il est sorti de l'écran quand on arrive ici. */
-export function VerifyEmailNotice({ email, action, compact = false }: { email: string; action: string; compact?: boolean }) {
+export function VerifyEmailNotice({
+  email,
+  action,
+  compact = false,
+  next,
+  exerciseId,
+}: {
+  email: string;
+  action: string;
+  compact?: boolean;
+  /** Où le lien de l'email ramène ; par défaut, la page où l'on est. */
+  next?: string;
+  /** L'exercice dont une copie, photographiée avant d'avoir un compte, attend dans ce navigateur. */
+  exerciseId?: number;
+}) {
+  const router = useRouter();
+  const path = usePathname();
   const [message, setMessage] = useState<string | null>(null);
+  const [kept, setKept] = useState(0);
+
+  useEffect(() => {
+    if (exerciseId === undefined) return;
+    let live = true;
+    void keptCopy(exerciseId).then((files) => {
+      if (live) setKept(files.length);
+    });
+    return () => {
+      live = false;
+    };
+  }, [exerciseId]);
+
+  // Le lien s'ouvre souvent dans un autre onglet : au retour sur celui-ci, la page est à jour.
+  useEffect(() => {
+    const refresh = () => {
+      if (document.visibilityState === "visible") router.refresh();
+    };
+    document.addEventListener("visibilitychange", refresh);
+    return () => document.removeEventListener("visibilitychange", refresh);
+  }, [router]);
+
   const resend = async () => {
-    const result = await apiPost("/auth/resend-verification");
+    const result = await apiPost("/auth/resend-verification", { next: next ?? path });
     setMessage(result.ok ? `Email renvoyé à ${email}. Pense à regarder dans les indésirables.` : result.error);
   };
   // Une ligne, quand le cadre complet est déjà plus haut sur la même page.
@@ -105,6 +144,13 @@ export function VerifyEmailNotice({ email, action, compact = false }: { email: s
           Confirme ton adresse <strong>{email}</strong> pour {action} : clique sur le lien reçu par email.
         </span>
       </p>
+      {kept > 0 && (
+        <p className="mt-2 pl-7">
+          {kept > 1
+            ? "Tes photos sont gardées dans ce navigateur. Ouvre le lien sur cet appareil : tu n'auras plus qu'à les envoyer."
+            : "Ta photo est gardée dans ce navigateur. Ouvre le lien sur cet appareil : tu n'auras plus qu'à l'envoyer."}
+        </p>
+      )}
       <p className="mt-2 pl-7 text-sm">
         {message ? (
           <span role="status">{message}</span>

@@ -93,7 +93,7 @@ Tout passe par des variables d'environnement, décrites dans `.env.example` (dé
 
 ## Notifications
 
-Dans l'application (`/notifications`) pour tout ce qui concerne le membre. Par email seulement pour ce qui le touche directement : retrait d'un contenu, sanction, appel tranché, question de compréhension ; et, pour l'équipe, les copies qui attendent une correction depuis plus de 3 jours. Jamais d'email entre 22 h et 8 h : ils partent à 8 h. Résumé hebdomadaire le lundi, sur opt-in. Chaque email porte un lien de désinscription en un clic.
+Dans l'application (`/notifications`) pour tout ce qui concerne le membre. Par email seulement pour ce qui le touche directement : premier avis et résultat d'une copie, retrait d'un contenu, sanction, appel tranché, question de compréhension ; et, pour l'équipe, les copies qui attendent une correction depuis plus de 3 jours. Jamais d'email entre 22 h et 8 h : ils partent à 8 h. Résumé hebdomadaire le lundi, sur opt-in. Chaque email porte un lien de désinscription en un clic.
 
 **PWA et Web Push.** XiMaths s'installe sur l'écran d'accueil (manifeste, icônes ; sur iPhone et iPad, l'installation ouvre aussi le push). Les notifications push s'activent appareil par appareil dans `/reglages`, sur opt-in :
 
@@ -140,7 +140,7 @@ uv run python manage.py scan_duplicates --reindex --all   # après un changement
 
 - **Accueil d'un membre** : sa semaine en sept cases, le défi du jour de son groupe de niveaux présenté comme un énoncé de manuel, puis ce qui l'attend (relectures à rendre, prochain exercice tiré de la carte de compétences, notifications non lues). Un visiteur voit la promesse, un bouton d'inscription et les trois étapes du site.
 - **Mobile et tablette** (sous 1 024 px) : barre d'onglets en bas d'écran, à portée du pouce, avec un nom sous chaque icône (Accueil, Parcourir, Défi au centre, Classements, Progression), masquée pendant une session chronométrée ; en-tête réduit au logo, aux notifications et au menu.
-- **Accessibilité** : contrastes d'au moins 4,5:1 (marqueurs d'état, textes sur la surface sombre, indications des champs), anneau de focus de 2 px sur toutes les surfaces, lien « Aller au contenu », cibles tactiles d'au moins 24 px, onglets qui ramènent l'onglet actif dans la vue.
+- **Accessibilité** : contrastes d'au moins 4,5:1 (marqueurs d'état, textes sur la surface sombre, indications des champs), anneau de focus de 2 px sur toutes les surfaces, lien « Aller au contenu », cibles tactiles d'au moins 24 px, onglets qui ramènent l'onglet actif dans la vue, aucune animation si l'appareil le demande (sauf choix contraire dans les réglages ou en pied de page, `src/lib/mouvement.ts`).
 
 ## Titres d'exercices
 
@@ -294,6 +294,8 @@ Mise à jour après un changement du code (sauvegarde, `git pull`, reconstructio
 ```bash
 cd /opt/ximaths && ./deploy/update.sh
 ```
+
+Avant de commencer, le script vérifie qu'il reste 3 Go de mémoire (réserve sur le disque comprise) et 3 Go de disque ; sinon il s'arrête sans rien changer et donne la commande à lancer. Avec 4 Go de mémoire, il faut donc une réserve (« swap »). Coupé en plein milieu, il se relance sans risque.
 
 Le site reste en ligne pendant la construction ; les quelques secondes où l'API et le front redémarrent, Caddy fait patienter les visites. Le script vérifie ensuite que le site répond. Si la nouvelle version ne va pas, revenir à la précédente prend quelques secondes (la base n'est pas touchée) :
 

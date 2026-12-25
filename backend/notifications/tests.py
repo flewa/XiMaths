@@ -1,4 +1,6 @@
 from datetime import datetime, timedelta
+from smtplib import SMTPRecipientsRefused
+from unittest import mock
 from urllib.parse import parse_qs, urlparse
 
 from django.core import mail
@@ -29,6 +31,37 @@ class NotifyTests(ContentTestCase):
         self.assertEqual(send_pending_emails(now=paris(2026, 10, 29, 7)), 0)
         self.assertEqual(send_pending_emails(now=paris(2026, 10, 29, 8, 5)), 1)
         self.assertEqual(len(mail.outbox), 1)
+
+    def test_a_broken_relay_delays_the_email_without_failing_the_action(self):
+        afternoon = paris(2026, 10, 28, 14)
+        refused = mock.patch("notifications.services.EmailMessage.send", side_effect=ConnectionRefusedError())
+        with refused, self.assertLogs("notifications.services", "ERROR"):
+            notification = notify(self.student, Kind.SOLUTION_VALIDATED, "Validée", now=afternoon)
+            self.assertEqual(send_pending_emails(now=afternoon), 0)
+        self.assertTrue(notification.email_pending)
+        self.assertEqual(send_pending_emails(now=afternoon + timedelta(hours=1)), 1)
+        self.assertEqual([message.subject for message in mail.outbox], ["Validée"])
+
+    def test_a_refused_address_is_given_up_after_two_days_and_holds_back_nobody(self):
+        night, morning = paris(2026, 10, 28, 23), paris(2026, 10, 29, 9)
+        first = notify(self.student, Kind.SOLUTION_VALIDATED, "Refusée", now=night)
+        notify(self.author, Kind.SOLUTION_VALIDATED, "Acceptée", now=night)
+
+        def send(message):
+            if message.subject == "Refusée":
+                raise SMTPRecipientsRefused({})
+            mail.outbox.append(message)
+
+        with (
+            mock.patch("notifications.services.EmailMessage.send", autospec=True, side_effect=send),
+            self.assertLogs("notifications.services", "ERROR"),
+        ):
+            self.assertEqual(send_pending_emails(now=morning), 1)
+            Notification.objects.filter(pk=first.pk).update(created_at=morning - timedelta(days=3))
+            send_pending_emails(now=morning)
+        first.refresh_from_db()
+        self.assertFalse(first.email_pending)
+        self.assertEqual([message.subject for message in mail.outbox], ["Acceptée"])
 
     def test_routine_events_stay_in_the_app_and_opt_out_is_respected(self):
         notify(self.student, Kind.BADGE, "Badge", now=paris(2026, 10, 28, 14))

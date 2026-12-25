@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { secondaryButtonClass } from "@/components/Form";
+import { ChoixMouvement } from "@/components/Mouvement";
 import { ProfileForm } from "@/components/ProfileForm";
 import { ProseSection } from "@/components/Prose";
 import { PushSettings } from "@/components/PushSettings";
@@ -15,7 +16,8 @@ import {
   ThemeChoice,
 } from "@/components/Settings";
 import { fetchBadges, fetchLevels, fetchMe, fetchProfileOptions, fetchPushKey, fetchTopics } from "@/lib/api";
-import { DEFAULT_THEME, THEME_COOKIE, type Theme } from "@/lib/site";
+import { TOUJOURS } from "@/lib/mouvement";
+import { DEFAULT_THEME, MOUVEMENT_COOKIE, THEME_COOKIE, type Theme } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Réglages", robots: { index: false } };
 
@@ -35,7 +37,8 @@ function sections(withPush: boolean) {
 export default async function SettingsPage() {
   const [me, levels, pushKey, profileOptions, badges, topics] = await Promise.all([fetchMe(), fetchLevels(), fetchPushKey(), fetchProfileOptions(), fetchBadges(), fetchTopics()]);
   if (!me) redirect("/connexion?suivant=/reglages");
-  const theme = ((await cookies()).get(THEME_COOKIE)?.value ?? DEFAULT_THEME) as Theme;
+  const jar = await cookies();
+  const theme = (jar.get(THEME_COOKIE)?.value ?? DEFAULT_THEME) as Theme;
 
   return (
     <>
@@ -90,6 +93,7 @@ export default async function SettingsPage() {
 
       <ProseSection id="apparence" title="Apparence">
         <ThemeChoice current={theme} />
+        <ChoixMouvement toujours={jar.get(MOUVEMENT_COOKIE)?.value === TOUJOURS} />
       </ProseSection>
 
       <ProseSection id="email-academique" title="Email académique">

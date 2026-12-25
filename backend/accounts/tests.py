@@ -45,6 +45,18 @@ class AuthApiTests(TestCase):
         self.assertEqual(len(mail.outbox), 1)
         self.assertIn("/verifier-email?token=", mail.outbox[0].body)
 
+    def test_the_verification_link_leads_back_to_where_the_member_was(self):
+        exercise = "/exercices/12#ta-solution"
+        self.signup(next=exercise)
+        self.assertIn("&suivant=%2Fexercices%2F12%23ta-solution\n", mail.outbox[-1].body)
+        post(self.client, "/api/auth/resend-verification", {"next": "/defi"})
+        self.assertIn("&suivant=%2Fdefi\n", mail.outbox[-1].body)
+        # Jamais hors du site.
+        for elsewhere in ("https://exemple.com", "//exemple.com", "/\\exemple.com", "javascript:alert(1)"):
+            post(self.client, "/api/auth/resend-verification", {"next": elsewhere})
+            self.assertNotIn("suivant=", mail.outbox[-1].body)
+            cache.clear()
+
     def test_signup_succeeds_even_if_the_email_cannot_be_sent(self):
         refused = SMTPAuthenticationError(535, b"Authentication failed")
         with (

@@ -8,6 +8,7 @@ import {
   VoteButton,
 } from "@/components/ContributionForms";
 import { VerifyEmailNotice } from "@/components/AccountControls";
+import { ApresPremiereCopie } from "@/components/ApresPremiereCopie";
 import { Avatar } from "@/components/Avatar";
 import { BadgeMedal } from "@/components/BadgeMedal";
 import { Figures } from "@/components/Figures";
@@ -34,6 +35,7 @@ import {
   fetchMessages,
   fetchModelCandidates,
   fetchModelCopy,
+  fetchProgress,
   fetchMySolutions,
   fetchRelated,
   fetchTopics,
@@ -194,6 +196,9 @@ export default async function ExercisePage({ params }: Props) {
   if (exercise.merged_into) permanentRedirect(`/exercices/${exercise.merged_into}`);
 
   const pending = mySolutions.some((s) => s.status === "under_review");
+  // Sa toute première copie : on lui dit la suite. Secondaire, la page vit sans.
+  const progress = pending ? await fetchProgress().catch(() => null) : null;
+  const firstCopy = progress?.summary.copies_sent === 1;
   // Les notions de l'exercice d'abord, plus précises que ses chapitres.
   const topicSlugs = [...exercise.notions, ...exercise.topics]
     .map((name) => topics.find((topic) => topic.name === name)?.slug)
@@ -333,18 +338,24 @@ export default async function ExercisePage({ params }: Props) {
         <h2 id="ta-solution-titre" className={sectionTitle}>
           Ta solution
         </h2>
-        <ExerciseStatsLine stats={exercise.stats} />
+        {mySolutions.length === 0 && <ExerciseStatsLine stats={exercise.stats} />}
         {!me ? (
           <FirstCopy exerciseId={exercise.id} />
         ) : !me.email_verified ? (
           <div className="mt-3">
-            <VerifyEmailNotice email={me.email} action="envoyer ta copie" />
+            <VerifyEmailNotice
+              email={me.email}
+              action="envoyer ta copie"
+              next={`/exercices/${exercise.id}#ta-solution`}
+              exerciseId={exercise.id}
+            />
           </div>
         ) : (
           <>
             {mySolutions.map((solution) => (
               <MySolutionCard key={solution.id} solution={solution} exerciseId={exercise.id} />
             ))}
+            {me && firstCopy && <ApresPremiereCopie me={me} related={related[0]} />}
             {!pending && (
               <>
                 <SolutionForm exerciseId={exercise.id} />
@@ -359,6 +370,13 @@ export default async function ExercisePage({ params }: Props) {
           </>
         )}
       </section>
+
+      {/* Ces nombres parlent de l'exercice : à côté de sa propre copie, on croirait qu'elle a été lue. */}
+      {mySolutions.length > 0 && exercise.stats.senders > 0 && (
+        <div className={`${reading} mt-14`}>
+          <ExerciseStatsLine stats={exercise.stats} />
+        </div>
+      )}
 
       {/* Après la copie, pas avant : voter et partager viennent une fois l'exercice lu. */}
       <div className={`${reading} mt-14 flex flex-wrap items-center gap-3 border-t border-hairline pt-6`}>
@@ -476,7 +494,7 @@ function ExerciseStatsLine({ stats }: { stats: ExerciseStats }) {
   }
   const share = (count: number) => `${Math.round((100 * count) / stats.readers)} %`;
   const items = [
-    { value: stats.readers, label: stats.readers > 1 ? "personnes l'ont lu" : "personne l'a lu", share: null },
+    { value: stats.readers, label: stats.readers > 1 ? "personnes ont lu l'exercice" : "personne a lu l'exercice", share: null },
     { value: stats.senders, label: stats.senders > 1 ? "ont envoyé une copie" : "a envoyé une copie", share: share(stats.senders) },
     { value: stats.solvers, label: stats.solvers > 1 ? "l'ont réussi" : "l'a réussi", share: share(stats.solvers) },
   ];
@@ -541,9 +559,11 @@ function ReviewsReceived({ solution }: { solution: MySolution }) {
       </p>
       {solution.status === "under_review" && (
         <p className="mt-1 text-mute">
-          {done === 0 && "Tes relecteurs ont 72 heures, et une notification t'annonce chaque correction. "}
-          Si la relecture n&apos;est pas terminée sous 3 jours, l&apos;équipe du site est prévenue et prend le
-          relais.
+          {solution.late === "team"
+            ? "Ta copie attend depuis plus de 3 jours. L'équipe du site est prévenue, et son avis suffira à décider."
+            : solution.late === "nobody"
+              ? "Ta copie attend depuis plus de 3 jours. Un autre membre de l'équipe peut la relire et décider, mais il n'y en a pas encore."
+              : `${done === 0 ? "Tes relecteurs ont 72 heures, et une notification t'annonce chaque correction. " : ""}Si la relecture n'est pas terminée sous 3 jours, l'équipe du site est prévenue et prend le relais.`}
         </p>
       )}
       {done > 0 && (

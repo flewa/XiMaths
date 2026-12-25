@@ -2,7 +2,7 @@
 
 import hashlib
 import re
-from urllib.parse import urlparse
+from urllib.parse import quote, urlparse
 
 from django.conf import settings
 from django.contrib.auth.password_validation import validate_password
@@ -14,7 +14,11 @@ from django.db import transaction
 from django.db.models import F
 from django.utils import timezone
 from django.utils.encoding import force_bytes, force_str
-from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
+from django.utils.http import (
+    url_has_allowed_host_and_scheme,
+    urlsafe_base64_decode,
+    urlsafe_base64_encode,
+)
 
 from config.errors import RuleError
 
@@ -36,12 +40,30 @@ def email_verification_token(user):
     )
 
 
-def send_verification_email(user):
+def safe_next(path):
+    """La page où revenir, si c'est bien une page du site ; l'accueil sinon."""
+    if path and path.startswith("/") and url_has_allowed_host_and_scheme(path, allowed_hosts=None):
+        return path
+    return "/"
+
+
+def return_query(path):
+    """« suivant=… », à ajouter à une adresse du site."""
+    return f"suivant={quote(path, safe='')}"
+
+
+def send_verification_email(user, next_path="/"):
+    """`next_path` : la page où le membre en était. Le lien l'y ramène, là où sa copie l'attend."""
+    next_path = safe_next(next_path)
     link = f"{settings.FRONTEND_URL}/verifier-email?token={email_verification_token(user)}"
+    purpose = "pouvoir contribuer"
+    if next_path != "/":
+        link += f"&{return_query(next_path)}"
+        purpose = "reprendre où tu en étais"
     send_mail(
         "Confirme ton adresse email XiMaths",
         f"Bonjour {user.username},\n\n"
-        f"Pour confirmer ton adresse et pouvoir contribuer, ouvre ce lien :\n{link}\n\n"
+        f"Pour confirmer ton adresse et {purpose}, ouvre ce lien :\n{link}\n\n"
         "Il est valable 3 jours.\n\n"
         "Si tu n'as pas créé de compte sur XiMaths, n'ouvre pas ce lien et ignore cet email.",
         None,

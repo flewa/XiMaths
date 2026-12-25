@@ -785,20 +785,30 @@ header.site > .cadre,
 /* L'ouverture de l'accueil : la figure derrière le titre, à droite sur grand écran, au-dessus de
  * lui sur téléphone. La clôture en reprend une, plus discrète. */
 .figure-accueil {
+  --cote: min(52vw, 58rem, 106svh);
+  --marge: 1rem;
   position: absolute;
   inset: 0;
   background: var(--canvas);
 }
 
-/* La surface a son propre contour : elle tient à droite du titre, sans fondu. L'image, ses droites
- * la version qui tourne (SurfaceTournante) et le cache de l'arrivée partagent la même boîte. */
+@media (min-width: 75rem) {
+  .figure-accueil {
+    --marge: 3.75rem;
+  }
+}
+
+/* La surface a son propre contour : elle tient à droite du titre, sans fondu. L'image, ses droites,
+ * la version qui tourne (SurfaceTournante) et le cache de l'arrivée partagent la même boîte. Tournée
+ * dans tous les sens, la surface reste dans un disque, à 9,8 % des bords de cette boîte (RAYON et
+ * LARGEUR dans lib/clebsch.ts) : c'est lui qui s'arrête à --marge du bord, sans jamais être coupé. */
 .figure-accueil > *,
 .figure-accueil::after {
   position: absolute;
   top: 50%;
   left: auto;
-  right: max(-6vw, calc(50vw - 48rem));
-  width: min(55vw, 58rem, 106svh);
+  right: max(calc(var(--marge) - 0.098 * var(--cote)), calc(50vw - 48rem));
+  width: var(--cote);
   max-width: none;
   height: auto;
   translate: 0 -50%;

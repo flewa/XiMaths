@@ -1,8 +1,10 @@
+import { TOUJOURS } from "./mouvement";
+
 /** Les mouvements joués une seule fois, quand l'élément arrive sous les yeux du lecteur. L'état est
  * porté par `data-etat`, lu dans globals.css : « attente », puis « joue ». Sans script, ou si l'on
  * a demandé moins d'animations, rien n'est jamais mis en attente : tout est déjà à sa place. */
 export function sansMouvement() {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  return document.documentElement.dataset.mouvement !== TOUJOURS && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
 /** Départ et arrivée en douceur, pour ce qu'un script fait avancer image par image. */

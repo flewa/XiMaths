@@ -101,7 +101,8 @@ def decide_solution(solution, decision, *, me, reason, now=None):
         _validate(solution, now=now)
     elif decision == "needs_work":
         if solution.status == Status.UNDER_REVIEW:
-            _close_as_needs_work(solution, agreeing={Review.Verdict.INCORRECT}, now=now)
+            # Un seul email : celui d'en dessous, qui donne le motif.
+            _close_as_needs_work(solution, agreeing={Review.Verdict.INCORRECT}, email=False, now=now)
         else:
             reverse_points_from(solution, now=now)
             solution.status = Status.NEEDS_WORK

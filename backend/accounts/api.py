@@ -16,7 +16,6 @@ from django.core.validators import validate_email
 from django.db.models import F
 from django.http import HttpResponse, HttpResponseRedirect
 from django.middleware.csrf import get_token
-from django.utils.http import url_has_allowed_host_and_scheme
 from ninja import Router, Schema
 from ninja.errors import HttpError
 from ninja.security import django_auth
@@ -40,6 +39,8 @@ from .services import (
     delete_account,
     export_user_data,
     reset_password,
+    return_query,
+    safe_next,
     send_password_reset,
     send_verification_email,
     set_password,
@@ -151,6 +152,11 @@ class SignupIn(Schema):
     email: str = Field(max_length=254)
     password: str = Field(min_length=8, max_length=128)
     declared_level: str | None = None
+    next: str = Field("/", max_length=300, description="Page où revenir une fois l'adresse confirmée.")
+
+
+class NextIn(Schema):
+    next: str = Field("/", max_length=300)
 
 
 class LoginIn(Schema):
@@ -253,7 +259,7 @@ def signup(request, payload: SignupIn):
 
     login(request, user, backend="django.contrib.auth.backends.ModelBackend")
     try:
-        send_verification_email(user)
+        send_verification_email(user, payload.next)
     except OSError as error:  # erreurs SMTP (SMTPException en hérite) et de connexion au relais
         # Le compte existe déjà : un relais en panne ne doit pas faire échouer l'inscription.
         # Le membre redemande l'email depuis son compte.
@@ -339,11 +345,11 @@ def verify_email_view(request, payload: TokenIn):
     auth=django_auth,
     throttle=[AuthRouteThrottle("verification", "3/h")],
 )
-def resend_verification(request):
+def resend_verification(request, payload: NextIn = None):
     if request.auth.email_verified_at is not None:
         raise HttpError(409, "Ton adresse email est déjà vérifiée.")
     try:
-        send_verification_email(request.auth)
+        send_verification_email(request.auth, payload.next if payload else "/")
     except OSError as error:
         logger.error("Email de vérification non envoyé : %r", error)
         raise HttpError(503, "L'email n'a pas pu partir. Réessaie dans quelques minutes.")
@@ -487,9 +493,7 @@ def _front(path):
 def google_start(request, next: str = "/"):
     if not google.enabled():
         raise HttpError(404, "Connexion avec Google non configurée.")
-    if not url_has_allowed_host_and_scheme(next, allowed_hosts=None) or not next.startswith("/"):
-        next = "/"
-    return HttpResponseRedirect(google.authorization_url(request.session, next))
+    return HttpResponseRedirect(google.authorization_url(request.session, safe_next(next)))
 
 
 @router.get("/google/callback")
@@ -503,5 +507,9 @@ def google_callback(request, code: str = "", state: str = ""):
     except Exception:
         # État périmé, réseau ou jeton invalide : même issue, sans détail technique.
         return _front("/connexion?erreur=google")
+    first_visit = user.last_login is None
     login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+    if first_visit and user.declared_level_id is None:
+        # Google ne dit pas le niveau d'études : on le demande une fois, puis retour à la page.
+        return _front(f"/bienvenue?{return_query(next_path)}")
     return _front(next_path)

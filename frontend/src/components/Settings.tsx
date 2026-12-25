@@ -56,7 +56,10 @@ export function PreferencesForm({ me, levels }: { me: Me; levels: Level[] }) {
         <legend className="font-semibold text-ink-deep">Emails</legend>
         <Checkbox checked={emails} onChange={setEmails}>
           Ce qui me concerne directement
-          <span className="block text-sm text-mute">Retrait d&apos;un contenu, décision de modération, question à mon sujet.</span>
+          <span className="block text-sm text-mute">
+            Premier avis et résultat d&apos;une copie, retrait d&apos;un contenu, décision de modération, question à mon
+            sujet.
+          </span>
         </Checkbox>
         <Checkbox checked={digest} onChange={setDigest}>
           Résumé hebdomadaire

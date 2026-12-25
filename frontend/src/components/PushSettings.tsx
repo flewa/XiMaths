@@ -29,8 +29,8 @@ async function detect(): Promise<State> {
   return status.ok && status.data.active ? "on" : "off";
 }
 
-/** Notifications push sur ce navigateur. `publicKey` : la clé VAPID du serveur. */
-export function PushSettings({ publicKey }: { publicKey: string }) {
+/** L'abonnement push de ce navigateur. `publicKey` : la clé VAPID du serveur. */
+function usePush(publicKey: string) {
   const [state, setState] = useState<State>("loading");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -89,6 +89,34 @@ export function PushSettings({ publicKey }: { publicKey: string }) {
     }
   }
 
+  return { state, error, pending, enable, disable };
+}
+
+/** Après une première copie : de quoi savoir quand elle est relue. Rien à ajouter quand le
+ * navigateur ne sait pas prévenir, ou quand on le lui a interdit. */
+export function PushInvite({ publicKey }: { publicKey: string }) {
+  const { state, error, pending, enable } = usePush(publicKey);
+  if (state === "on") return <p className="text-body">Ton appareil te préviendra aussi.</p>;
+  if (state !== "off") return null;
+  return (
+    <>
+      <button
+        type="button"
+        onClick={enable}
+        disabled={pending}
+        className={secondaryButtonClass}
+        data-umami-event="premiere-copie-notifications"
+      >
+        {pending ? "Un instant…" : "Me prévenir aussi sur cet appareil"}
+      </button>
+      <FormMessage error={error} />
+    </>
+  );
+}
+
+/** Notifications push sur ce navigateur, dans les réglages. */
+export function PushSettings({ publicKey }: { publicKey: string }) {
+  const { state, error, pending, enable, disable } = usePush(publicKey);
   return (
     <div className="space-y-4">
       <p className="text-body">
