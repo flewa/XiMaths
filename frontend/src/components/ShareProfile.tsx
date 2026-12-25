@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { secondaryButtonClass } from "./Form";
+import { Icon } from "./Icon";
 
 /** Partager son profil (groupe de classe, messagerie) : le menu de partage du téléphone,
  * sinon l'adresse copiée. */
@@ -27,6 +28,7 @@ export function ShareProfile({ username }: { username: string }) {
   return (
     <>
       <button type="button" onClick={share} className={secondaryButtonClass}>
+        {copied && <Icon name="check" size={16} className="coche" />}
         {copied ? "Lien copié" : "Partager mon profil"}
       </button>
       <span className="sr-only" aria-live="polite">

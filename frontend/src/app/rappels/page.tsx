@@ -91,7 +91,7 @@ export default async function CourseNotesPage() {
           sont déjà sur le site.
         </p>
         <details className="mt-4">
-          <summary className="py-1.5 font-semibold text-accent-text">Conventions communes aux fiches</summary>
+          <summary className="py-1.5 font-semibold text-ink-deep">Conventions communes aux fiches</summary>
           <div className="mt-2 text-body">
             <MathMarkdown>{frenchSpacing(CONVENTIONS)}</MathMarkdown>
           </div>

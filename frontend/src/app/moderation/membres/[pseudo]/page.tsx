@@ -9,6 +9,7 @@ import { MemberAdmin } from "@/components/AdminActions";
 import { LiftSanction, SanctionForm } from "@/components/Moderation";
 import { LogList } from "@/components/ModerationLog";
 import { Tag } from "@/components/Tag";
+import { Trail } from "@/components/Texts";
 import { fetchMe, fetchMemberFile } from "@/lib/api";
 import { dateFormat } from "@/lib/labels";
 
@@ -37,7 +38,7 @@ export default async function MemberFilePage({ params }: Props) {
   if (!file) notFound();
 
   const tiles = [
-    { value: file.points, label: "points" },
+    { value: file.points, label: file.points > 1 ? "points" : "point" },
     { value: file.exercises, label: file.exercises > 1 ? "exercices" : "exercice" },
     { value: file.solutions, label: file.solutions > 1 ? "copies" : "copie" },
     { value: file.reviews, label: file.reviews > 1 ? "relectures" : "relecture" },
@@ -46,14 +47,9 @@ export default async function MemberFilePage({ params }: Props) {
 
   return (
     <div className="max-w-[760px]">
-      <Link
-        href={me.is_staff ? "/administration?vue=membres" : "/moderation"}
-        className="inline-flex min-h-6 items-center text-sm text-mute hover:text-ink"
-      >
-        ← {me.is_staff ? "Membres" : "Modération"}
-      </Link>
-      <h1 className="mt-3 break-words">{file.username}</h1>
-      <p className="mt-2 flex flex-wrap items-center gap-2 text-sm">
+      <Trail items={[me.is_staff ? { href: "/administration?vue=membres", label: "Membres" } : { href: "/moderation", label: "Modération" }]} />
+      <h1 className="break-words">{file.username}</h1>
+      <p className="mt-5 flex flex-wrap items-center gap-2 text-sm">
         <Tag strong={file.status !== "active"}>{file.status_label}</Tag>
         <Tag>{file.is_staff ? "Administrateur" : file.trust_label}</Tag>
         {!file.email_verified && <Tag>Adresse non vérifiée</Tag>}
@@ -63,15 +59,10 @@ export default async function MemberFilePage({ params }: Props) {
         </Link>
       </p>
 
-      <dl className="mt-6 grid grid-cols-3 gap-2 sm:grid-cols-5">
-        {tiles.map((tile) => (
-          <div key={tile.label} className="flex flex-col-reverse rounded-xl bg-surface-soft px-3 py-2">
-            <dt className="text-xs text-mute">{tile.label}</dt>
-            <dd className="font-titre text-xl leading-tight text-ink-deep tabular-nums">{tile.value}</dd>
-          </div>
-        ))}
-      </dl>
-      <p className="mt-3 text-sm text-mute">
+      <p className="mt-8 max-w-[62ch] text-body">
+        {tiles.map((tile, index) => (index === 0 ? "" : index === tiles.length - 1 ? " et " : ", ") + `${tile.value} ${tile.label}`)}.
+      </p>
+      <p className="mt-1 text-sm text-mute">
         Signalements déposés : {file.reports_made}
         {file.reports_made > 0 && ` (${file.reports_confirmed} confirmés, ${file.reports_rejected} non retenus)`}.
       </p>
@@ -105,7 +96,7 @@ export default async function MemberFilePage({ params }: Props) {
           </ul>
         )}
         {file.can_sanction ? (
-          <details className="mt-4 rounded-2xl border border-hairline px-4 py-3">
+          <details className="mt-4 border-y border-hairline py-2.5">
             <summary className="font-medium py-1.5">Prononcer une sanction</summary>
             <p className="mt-2 text-sm text-mute">
               Le membre reçoit le motif et peut faire appel sous 14 jours ; un autre membre de l&apos;équipe tranche
@@ -163,9 +154,9 @@ export default async function MemberFilePage({ params }: Props) {
                   Sous{" "}
                   <Link href={`/exercices/${message.exercise_id}#discussion`} className="text-ink hover:underline">
                     <MathText>{message.exercise_title}</MathText>
-                  </Link>{" "}
-                  · {day(message.created_at)}
-                  {message.removed && " · retiré"}
+                  </Link>
+                  , le {day(message.created_at)}
+                  {message.removed && ", retiré"}
                 </p>
                 <div className={`[overflow-wrap:anywhere] ${message.removed ? "text-mute" : "text-body"}`}>
                   <MathMarkdown>{message.body}</MathMarkdown>

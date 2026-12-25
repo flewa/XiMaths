@@ -1,7 +1,6 @@
 import { pdfPath } from "@/lib/fiches-pdf";
 
 import { smallSecondaryButtonClass } from "./Form";
-import { Icon } from "./Icon";
 
 /** « Télécharger en PDF » sous le titre d'une fiche publiée qui a son PDF. */
 export function PdfLink({ slug, published }: { slug: string; published: boolean }) {
@@ -10,7 +9,6 @@ export function PdfLink({ slug, published }: { slug: string; published: boolean 
   return (
     <p className="print-hidden">
       <a href={href} className={smallSecondaryButtonClass} data-umami-event="fiche-pdf" data-umami-event-fiche={slug}>
-        <Icon name="download" size={18} />
         Télécharger en PDF
       </a>
     </p>

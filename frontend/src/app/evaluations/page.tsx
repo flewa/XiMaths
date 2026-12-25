@@ -36,24 +36,25 @@ export default async function EvaluationsPage() {
         <p className="mt-8 text-mute">Aucune réponse à évaluer pour l&apos;instant.</p>
       ) : (
         questions.map((item) => (
-          <article key={item.id} className="mt-8 border border-hairline p-4">
+          <article key={item.id} className="mt-10 border-t border-hairline-strong pt-6">
             <p className="text-sm font-medium">
               <MathText>{item.exercise_title}</MathText>
             </p>
             <MathMarkdown>{item.statement}</MathMarkdown>
-            <div className="mt-4 border-l-2 border-hairline-strong bg-surface-soft px-4 py-1">
+            <div className="mt-4 border-y border-hairline py-1">
               <CopyPhotoList photos={item.solution_photos} />
               {item.solution_body && <MathMarkdown>{item.solution_body}</MathMarkdown>}
             </div>
             <p className="mt-4 font-medium">Question : {item.question}</p>
             {item.expected_points.length > 0 && (
-              <ul className="mt-1 text-sm text-mute">
+              <ul className="mt-1 list-disc pl-5 text-sm text-mute">
                 {item.expected_points.map((point) => (
-                  <li key={point}>[·] {point}</li>
+                  <li key={point}>{point}</li>
                 ))}
               </ul>
             )}
-            <p className="mt-3 whitespace-pre-line border-l-2 border-hairline-strong pl-3">{item.answer}</p>
+            <p className="mt-4 text-sm text-mute">Sa réponse</p>
+            <p className="mt-1 max-w-[62ch] whitespace-pre-line text-lg text-ink-deep">{item.answer}</p>
             {item.llm_assessment_label && (
               <p className="mt-3 text-sm text-mute">
                 Préévaluation automatique : {item.llm_assessment_label.toLowerCase()}. {item.llm_rationale}

@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+
+import { guette } from "@/lib/en-vue";
 
 // f(x) = x(1 - x)(K - x), ramenée à [a, b] : f(a) = f(b), un maximum et un minimum à l'intérieur.
 const K = 0.64;
@@ -20,6 +22,10 @@ const MAX = 0.97;
 // À moins de deux centièmes d'un zéro de la dérivée, le point s'y pose.
 const SNAP = 0.02;
 
+// La première fois qu'on la voit, la tangente parcourt la courbe d'elle-même jusqu'au maximum.
+const START = 0.93;
+const TRIP_MS = 2600;
+
 const number = new Intl.NumberFormat("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 /** Le théorème de Rolle à manipuler : on déplace le point sur la courbe, la tangente le suit, et
@@ -33,6 +39,32 @@ export function RolleFigure({
   zeroLabel: React.ReactNode;
 }) {
   const [raw, setRaw] = useState(ZEROS[0]);
+  const root = useRef<HTMLDivElement>(null);
+  const frame = useRef(0);
+
+  useEffect(() => {
+    const element = root.current!;
+    const stop = guette([element], {
+      joue: () => {
+        let from = 0;
+        const step = (now: number) => {
+          from ||= now;
+          const part = Math.min(1, (now - from) / TRIP_MS);
+          // Départ et arrivée en douceur.
+          const eased = part * part * part * (part * (6 * part - 15) + 10);
+          setRaw(START + (ZEROS[0] - START) * eased);
+          if (part < 1) frame.current = requestAnimationFrame(step);
+        };
+        frame.current = requestAnimationFrame(step);
+      },
+    });
+    // Elle attend au départ, hors de l'écran.
+    if (element.dataset.etat === "attente") frame.current = requestAnimationFrame(() => setRaw(START));
+    return () => {
+      stop();
+      cancelAnimationFrame(frame.current);
+    };
+  }, []);
   const zero = ZEROS.find((c) => Math.abs(c - raw) < SNAP);
   const x = zero ?? raw;
   const m = zero === undefined ? slope(x) : 0;
@@ -43,7 +75,7 @@ export function RolleFigure({
   const color = zero === undefined ? "var(--mute)" : "var(--accent)";
   const text = { fontFamily: "KaTeX_Math, KaTeX_Main, serif", fontStyle: "italic", fontSize: 28 } as const;
   return (
-    <div>
+    <div ref={root}>
       <svg
         viewBox={`0 0 ${W} ${H}`}
         role="img"
@@ -86,7 +118,10 @@ export function RolleFigure({
           max={MAX}
           step={0.005}
           value={raw}
-          onChange={(event) => setRaw(Number(event.target.value))}
+          onChange={(event) => {
+            cancelAnimationFrame(frame.current);
+            setRaw(Number(event.target.value));
+          }}
           aria-valuetext={zero === undefined ? `Pente ${number.format(slope(raw))}` : "Tangente horizontale"}
           className="h-8 min-w-48 flex-1 cursor-grab accent-accent active:cursor-grabbing"
         />

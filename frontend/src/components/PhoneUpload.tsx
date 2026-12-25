@@ -96,7 +96,7 @@ export function PhoneUpload({ token }: { token: string }) {
         </p>
       ) : full ? (
         <p className="flex gap-2 text-body">
-          <Icon name="check" className="mt-0.5 text-accent" />
+          <Icon name="check" className="mt-0.5 text-success" />
           <span>
             C&apos;est complet : tes {upload.max_photos} photos sont sur ton ordinateur.{" "}
             {upload.timed ? "Rends ta copie là-bas." : "Termine l'envoi de ta solution là-bas."}
@@ -114,7 +114,6 @@ export function PhoneUpload({ token }: { token: string }) {
               disabled={busy !== null}
               className={`${primaryButtonClass} min-h-12`}
             >
-              <Icon name="camera" />
               Prendre une photo
             </button>
             <button
@@ -159,7 +158,7 @@ export function PhoneUpload({ token }: { token: string }) {
                   onClick={() => remove(photo.id)}
                   className="inline-flex min-h-9 items-center gap-1 text-sm text-mute hover:text-ink"
                 >
-                  <Icon name="close" size={14} />
+                  <Icon name="close" size={16} />
                   Retirer
                 </button>
               </li>

@@ -25,14 +25,16 @@ import { largePrimaryButtonClass } from "./Form";
 import { FigureCrop, PageFigure } from "./MathFigure";
 import { MathMarkdown } from "./MathMarkdown";
 import { MathText } from "./MathText";
+import { Progres } from "./Progres";
 import { SearchBox } from "./SearchBox";
 
 const DAY_LETTERS = ["L", "M", "M", "J", "V", "S", "D"];
 const DAY_NAMES = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"];
 
-const bandTitle = "font-titre !text-[1.55rem] leading-snug text-ink-deep";
+const bandTitle = "font-titre !text-xl leading-snug text-ink-deep";
 
-/** La semaine, un rond par jour : plein si le membre a travaillé, cerclé pour aujourd'hui. */
+/** La semaine, une lettre par jour : sur un rond plein si le membre a travaillé, soulignée pour
+ * aujourd'hui. */
 export function WeekDays({ days }: { days: Progress["days"] }) {
   const today = days.findLastIndex((day) => !day.future);
   const active = days.flatMap((day, index) => (day.active ? [DAY_NAMES[index]] : []));
@@ -40,18 +42,16 @@ export function WeekDays({ days }: { days: Progress["days"] }) {
     <span
       role="img"
       aria-label={active.length ? `Jours actifs : ${active.join(", ")}` : "Aucun jour actif cette semaine"}
-      className="mt-4 flex max-w-[17rem] justify-between"
+      data-vue=""
+      className="-ml-2 mt-3 flex max-w-[15.5rem] justify-between"
     >
       {days.map((day, index) => (
         <span
           key={day.date}
-          className={`grid size-8 place-items-center rounded-full border text-sm font-semibold ${
-            day.active
-              ? "border-ink-deep bg-ink-deep text-canvas"
-              : index === today
-                ? "border-ink-deep text-ink-deep"
-                : "border-hairline text-mute"
-          }`}
+          style={{ "--rang": active.indexOf(DAY_NAMES[index]) } as React.CSSProperties}
+          className={`grid size-8 place-items-center rounded-full text-sm font-semibold ${
+            day.active ? "jour-actif bg-ink-deep text-canvas" : index === today ? "text-ink-deep" : "text-mute"
+          } ${index === today ? "underline decoration-2 underline-offset-4" : ""}`}
         >
           {DAY_LETTERS[index]}
         </span>
@@ -60,16 +60,14 @@ export function WeekDays({ days }: { days: Progress["days"] }) {
   );
 }
 
-/** L'ouverture : le membre, la recherche, et une seule chose à chercher, en très grand sur le
- * dessin de son chapitre. */
+/** L'ouverture : la date, la recherche, et une seule chose à chercher, en grand à côté du dessin
+ * de son chapitre. */
 export function Opening({
-  me,
   levelName,
   today,
   figure,
   children,
 }: {
-  me: Me;
   levelName: string | null;
   today: string;
   figure: string | null;
@@ -80,21 +78,15 @@ export function Opening({
       <PageFigure name={figure ?? "accueil"} large />
       <header className="flex flex-wrap items-center justify-between gap-x-10 gap-y-5">
         <div>
-          <h1 className="!text-[1.6rem]">Bonjour, {me.username}</h1>
-          <p className="mt-1 text-body">
-            {today}
-            {levelName && `, ${levelName}`}
-          </p>
+          <h1 className="!text-xl">{today}</h1>
+          {levelName && <p className="mt-1 text-body">{levelName}</p>}
         </div>
         <SearchBox id="recherche-accueil" className="w-full sm:w-[21rem]" />
       </header>
-      <div className="mt-24 max-w-[52rem] sm:mt-[clamp(2.75rem,13vh,8rem)]">{children}</div>
+      <div className="mt-[13rem] max-w-[52rem] md:mt-[clamp(2.75rem,13vh,8rem)]">{children}</div>
     </>
   );
 }
-
-/** Un titre en grand ne laisse pas ses deux-points passer seuls à la ligne. */
-const keepColon = (title: string) => title.replace(/ ([:;?!])/g, "\u00a0$1");
 
 /** Le titre de l'ouverture, en très grand ; un titre long, ou une fenêtre basse, le fait plus
  * petit : le bouton doit se voir sans défiler. */
@@ -105,12 +97,12 @@ function LeadTitle({ children }: { children: string }) {
       : "!text-[clamp(2.6rem,min(1.7rem+4vw,10.5vh),5rem)]";
   return (
     <h2 id="a-chercher" className={`titre-formule text-balance !leading-[1.06] !tracking-[-0.025em] ${size}`}>
-      <MathText>{keepColon(children)}</MathText>
+      <MathText>{children}</MathText>
     </h2>
   );
 }
 
-const leadText = "mt-5 max-w-[50ch] text-lg text-body bas:mt-4 bas:text-[1.05rem]";
+const leadText = "mt-5 max-w-[50ch] text-lg text-body bas:mt-4 bas:text-base";
 const leadActions = "mt-6 sm:mt-8 bas:mt-6 flex flex-wrap items-center gap-x-6 gap-y-3";
 
 /** Pour qui n'a encore rien envoyé : un exercice facile de son niveau, énoncé compris. */
@@ -292,22 +284,26 @@ export function ExerciseMosaic({ exercises, topics }: { exercises: ExerciseSumma
         const wide = index === 0 || index > 4;
         return (
           <li key={exercise.id}>
-            <Link href={`/exercices/${exercise.id}`} className="tuile group p-4">
-              <FigureCrop
-                name={figure}
-                crop={crop}
-                sizes={wide ? "(min-width: 640px) 60rem, 150vw" : "(min-width: 640px) 34rem, 130vw"}
-              />
-              <span
-                className={`titre-formule font-titre text-pretty text-ink-deep group-hover:text-accent-text ${
-                  index === 0 ? "text-[clamp(1.45rem,1.2rem+0.8vw,1.95rem)] leading-[1.14]" : "text-[1.05rem] leading-[1.24] sm:text-[1.15rem]"
-                }`}
-              >
-                <MathText>{keepColon(exercise.title)}</MathText>
+            <Link href={`/exercices/${exercise.id}`} className="tuile group">
+              <span className="tuile-dessin">
+                <FigureCrop
+                  name={figure}
+                  crop={crop}
+                  sizes={wide ? "(min-width: 640px) 60rem, 150vw" : "(min-width: 640px) 34rem, 130vw"}
+                />
               </span>
-              <span className="mt-2.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-sm text-body">
-                {exercise.topics[0] ?? exercise.primary_level}
-                <Difficulty value={exercise.difficulty} />
+              <span className="tuile-texte">
+                <span
+                  className={`titre-formule font-titre block text-pretty text-ink-deep group-hover:text-accent-text ${
+                    index === 0 ? "text-xl leading-[1.18] sm:text-2xl sm:leading-[1.14]" : "text-base leading-[1.24] sm:text-lg sm:leading-[1.24]"
+                  }`}
+                >
+                  <MathText>{exercise.title}</MathText>
+                </span>
+                <span className="mt-2.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-sm text-body">
+                  {exercise.topics[0] ?? exercise.primary_level}
+                  <Difficulty value={exercise.difficulty} />
+                </span>
               </span>
             </Link>
           </li>
@@ -318,9 +314,10 @@ export function ExerciseMosaic({ exercises, topics }: { exercises: ExerciseSumma
 }
 
 /** Les sept chapitres du membre : chaque dessin s'allume par le bas quand il progresse. */
-export function ChapterLights({ skills }: { skills: Skill[] }) {
+export function ChapterLights({ username, skills }: { username: string; skills: Skill[] }) {
   return (
     <section aria-labelledby="chapitres">
+      <Progres username={username} chapitres={Object.fromEntries(skills.map((skill) => [skill.slug, litPart(skill)]))} />
       <h2 id="chapitres">Tes chapitres</h2>
       <p className="mt-2 max-w-[58ch] text-body">
         {skills.some((skill) => skill.solved > 0)
@@ -332,13 +329,14 @@ export function ChapterLights({ skills }: { skills: Skill[] }) {
           <li key={skill.slug}>
             <Link href={chapterPath(skill.slug)} className="group block">
               <span
+                data-chapitre={skill.slug}
                 className="chapitre-dessin h-44 lg:h-56"
                 style={{ "--part": `${litPart(skill)}%` } as React.CSSProperties}
               >
                 <FigureCrop name={skill.slug} whole sizes="40rem" className="eteint" />
                 {skill.solved > 0 && <FigureCrop name={skill.slug} whole sizes="40rem" className="allume" />}
               </span>
-              <span className="font-titre mt-3 block text-[1.15rem] leading-tight text-ink-deep group-hover:text-accent-text">
+              <span className="font-titre mt-3 block text-lg leading-tight text-ink-deep group-hover:text-accent-text">
                 {skill.topic}
               </span>
               <span className="mt-0.5 block text-sm text-mute">

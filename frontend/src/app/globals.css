@@ -2,25 +2,27 @@
 
 /*
  * Design XiMaths : la nuit, et ce que les maths y dessinent.
- * - Un fond presque noir, des titres couleur de craie, un seul accent corail pour ce sur quoi
- *   on agit : liens, boutons, difficulté, ce qui attend une réponse.
+ * - Un fond presque noir, et tout le reste à la craie : textes, boutons, dessins.
+ * - Le corail désigne, il ne décore pas : dans un dessin, l'élément dont parle la légende ; dans
+ *   une page, ce qui attend l'élève (une copie à relire, un délai, une notification).
  * - Titres dans la police des formules, avec ses accents (New Computer Modern) ; texte en
  *   Hanken Grotesk. Voir src/fonts.
  * - Les images sont des objets mathématiques calculés, un par chapitre (scripts/figures.py,
- *   lib/figures.ts) : pas d'illustration décorative, chacune a sa légende.
- * - Une seule surface claire à la fois : ce qui demande une action. Le reste est posé sur le
- *   fond, séparé par des filets fins.
+ *   lib/figures.ts), gravés comme les planches d'un traité : ni halo, ni dégradé, ni fondu
+ *   sous un texte. Chacun a sa légende.
+ * - Rien n'est mis en boîte : tout est posé sur le fond, séparé par des filets fins. Une seule
+ *   chose s'encadre, comme sur une copie : le résultat (définition, théorème, conclusion).
  * Sombre par défaut ; le clair et le choix du système se règlent dans les réglages.
  */
 :root {
-  --canvas: #0f1115;
-  --sidebar: #14161c;
+  --canvas: #111110;
+  --sidebar: #171716;
   /* La largeur de la barre latérale. */
   --barre: 15.75rem;
-  --surface-soft: #171920;
-  --surface-card: #1f222b;
-  --surface-dark: #171920;
-  --surface-dark-elevated: #2a2e39;
+  --surface-soft: #1a1a18;
+  --surface-card: #252422;
+  --surface-dark: #1a1a18;
+  --surface-dark-elevated: #33322f;
   --ink: #e9e4da;
   --ink-deep: #fff8ec;
   --charcoal: #dcd7cd;
@@ -29,8 +31,8 @@
   --mute: #a29d93;
   --stone: #7c7870;
   --ash: #5a574f;
-  --hairline: #262931;
-  --hairline-strong: #3d414c;
+  --hairline: #2c2b28;
+  --hairline-strong: #4a4844;
   --hover: rgba(255, 248, 236, 0.055);
   --selected: rgba(255, 248, 236, 0.1);
   --on-dark: #e9e4da;
@@ -41,6 +43,14 @@
   --accent-ink: #21100b;
   --accent-text: #ff9c84;
   --accent-soft: rgba(255, 141, 114, 0.13);
+  /* Le bouton plein : de la craie. */
+  --action: #ece7db;
+  --action-hover: #fffaf0;
+  --action-ink: #161614;
+  /* Le fond des dessins, un peu plus sombre que la page. */
+  --planche: #0a0a0a;
+  /* Ce qu'on fonce les craies de couleur : rien sur le noir, la moitié sur le blanc. */
+  --encre-craie: 0%;
   --success: #8fd6a5;
   --warning: #f1c46f;
   --danger: #cb3d30;
@@ -55,25 +65,30 @@
   --surface-card: #ebe9e6;
   --surface-dark: #f5f4f2;
   --surface-dark-elevated: #e0ddd9;
-  --ink: #24262d;
-  --ink-deep: #0f1115;
-  --charcoal: #31343d;
-  --body: #40434d;
-  --mute: #63656e;
-  --stone: #8b8d95;
-  --ash: #b3b4ba;
+  --ink: #262522;
+  --ink-deep: #121110;
+  --charcoal: #34322e;
+  --body: #44423d;
+  --mute: #65635c;
+  --stone: #8d8a82;
+  --ash: #b5b2aa;
   --hairline: #e4e2de;
   --hairline-strong: #c4c1bc;
-  --hover: rgba(15, 17, 21, 0.045);
-  --selected: rgba(15, 17, 21, 0.08);
-  --on-dark: #24262d;
-  --on-dark-mute: #63656e;
+  --hover: rgba(18, 17, 16, 0.045);
+  --selected: rgba(18, 17, 16, 0.08);
+  --on-dark: #262522;
+  --on-dark-mute: #65635c;
   /* Le corail foncé jusqu'à 5,3:1 sur le blanc. */
   --accent: #bf3a22;
   --accent-hover: #a02d18;
   --accent-ink: #ffffff;
   --accent-text: #b23319;
   --accent-soft: rgba(191, 58, 34, 0.09);
+  --action: #1d1c1a;
+  --action-hover: #3d3b37;
+  --action-ink: #ffffff;
+  --planche: #faf9f7;
+  --encre-craie: 52%;
   --success: #1f7441;
   --warning: #855200;
   --danger: #b3221a;
@@ -89,25 +104,30 @@
     --surface-card: #ebe9e6;
     --surface-dark: #f5f4f2;
     --surface-dark-elevated: #e0ddd9;
-    --ink: #24262d;
-    --ink-deep: #0f1115;
-    --charcoal: #31343d;
-    --body: #40434d;
-    --mute: #63656e;
-    --stone: #8b8d95;
-    --ash: #b3b4ba;
+    --ink: #262522;
+    --ink-deep: #121110;
+    --charcoal: #34322e;
+    --body: #44423d;
+    --mute: #65635c;
+    --stone: #8d8a82;
+    --ash: #b5b2aa;
     --hairline: #e4e2de;
     --hairline-strong: #c4c1bc;
-    --hover: rgba(15, 17, 21, 0.045);
-    --selected: rgba(15, 17, 21, 0.08);
-    --on-dark: #24262d;
-    --on-dark-mute: #63656e;
+    --hover: rgba(18, 17, 16, 0.045);
+    --selected: rgba(18, 17, 16, 0.08);
+    --on-dark: #262522;
+    --on-dark-mute: #65635c;
     /* Le corail foncé jusqu'à 5,3:1 sur le blanc. */
     --accent: #bf3a22;
     --accent-hover: #a02d18;
     --accent-ink: #ffffff;
     --accent-text: #b23319;
     --accent-soft: rgba(191, 58, 34, 0.09);
+    --action: #1d1c1a;
+    --action-hover: #3d3b37;
+    --action-ink: #ffffff;
+    --planche: #faf9f7;
+    --encre-craie: 52%;
     --success: #1f7441;
     --warning: #855200;
     --danger: #b3221a;
@@ -116,28 +136,38 @@
   }
 }
 
-/* Échelle de texte : le corps fait 17 px, le plus petit texte 14 px. */
 /* Une fenêtre d'ordinateur peu haute : le menu se resserre pour tenir sans défiler. */
 @custom-variant bas (@media (min-width: 1024px) and (max-height: 700px));
 
+/* Échelle de texte, la seule du site. Sur un ordinateur portable : 12 (compteurs, onglets du
+ * téléphone), 14, 15, 16 (le corps), 19, 21 (titres de liste et h3), 28, 32 (h2), 40 (chiffres),
+ * puis le titre de la page. Un cran de plus sur téléphone et sur grand écran. */
 @theme {
-  --text-xs: 0.84rem;
+  --text-2xs: 0.75rem;
+  --text-2xs--line-height: 1.35;
+  --text-xs: 0.875rem;
   --text-xs--line-height: 1.45;
-  --text-sm: 0.94rem;
+  --text-sm: 0.9375rem;
   --text-sm--line-height: 1.5;
   --text-lg: 1.1875rem;
   --text-lg--line-height: 1.55;
-  --text-xl: 1.4375rem;
+  --text-xl: 1.3125rem;
   --text-xl--line-height: 1.35;
-  --text-2xl: 1.8125rem;
+  --text-2xl: 1.75rem;
   --text-2xl--line-height: 1.2;
+  --text-3xl: 2.5rem;
+  --text-3xl--line-height: 1.05;
+  /* Deux courbes : --ease-out pour ce qui répond à un geste, --ease-trace pour ce qui se dessine. */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-trace: cubic-bezier(0.45, 0.05, 0.25, 1);
+  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   /* « xl » : assez large pour la barre latérale, le texte et la colonne de droite. */
   --breakpoint-xl: 85rem;
-  --radius-sm: 6px;
-  --radius-md: 9px;
-  --radius-lg: 11px;
-  --radius-xl: 14px;
-  --radius-2xl: 18px;
+  --radius-sm: 3px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --radius-xl: 8px;
+  --radius-2xl: 8px;
 }
 
 @theme inline {
@@ -165,6 +195,10 @@
   --color-accent-ink: var(--accent-ink);
   --color-accent-text: var(--accent-text);
   --color-accent-soft: var(--accent-soft);
+  --color-action: var(--action);
+  --color-action-hover: var(--action-hover);
+  --color-action-ink: var(--action-ink);
+  --color-planche: var(--planche);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-danger: var(--danger);
@@ -211,7 +245,6 @@
     font-family: var(--font-titre-face), KaTeX_Main, Georgia, serif;
     font-weight: 400;
     font-synthesis: none;
-    letter-spacing: -0.014em;
     word-spacing: -0.05em;
     color: var(--ink-deep);
   }
@@ -223,13 +256,15 @@
     text-wrap: balance;
   }
 
+  /* Les lettres ne se resserrent qu'en grand : en petit, elles se lisent moins bien. */
   h2 {
     font-size: 2rem;
     line-height: 1.18;
+    letter-spacing: -0.014em;
   }
 
   h3 {
-    font-size: 1.4375rem;
+    font-size: 1.3125rem;
     line-height: 1.3;
   }
 
@@ -252,8 +287,8 @@
     border-right: 1.5px solid currentColor;
     border-bottom: 1.5px solid currentColor;
     transform: rotate(-45deg);
-    transition: transform 0.15s;
-    color: var(--accent-text);
+    transition: transform 0.15s var(--ease-out);
+    color: var(--mute);
   }
 
   details[open]:not(.plain) > summary::before {
@@ -269,7 +304,7 @@
   /* Cases et boutons radio natifs, à la couleur du site. */
   input[type="radio"],
   input[type="checkbox"] {
-    accent-color: var(--accent);
+    accent-color: var(--action);
     width: 1.0625rem;
     height: 1.0625rem;
     margin-top: 0.25rem;
@@ -329,7 +364,11 @@
     --bord: 3rem;
   }
 
+  /* La colonne tient au plus dans la hauteur de l'écran : la page en fait au moins autant (moins
+   * l'espace déjà laissé avant le pied de page), sinon la colonne le couvrirait quand la page est
+   * courte : peu de résultats, pas de défi ouvert. */
   main:has(.a-cote) {
+    min-height: calc(100vh - 5rem);
     padding-right: calc(17rem + clamp(2.5rem, 4vw, 4.5rem));
   }
 
@@ -401,8 +440,19 @@ header.site > .cadre,
 /* ---------------------------------------------------------------- les figures
  * Calculées sur fond noir (scripts/figures.py). « screen » ne garde que leur lumière sur le fond
  * sombre ; sur le thème clair, on les inverse : le corail devient de l'encre sur du papier. */
+.figure-maths {
+  /* Les deux craies des images (CRAIE et CORAIL dans figures.py), pour ce qui se dessine dessus. */
+  --craie: rgb(236 231 219);
+  --corail: rgb(255 128 98);
+}
+
 .figure-maths img {
   mix-blend-mode: screen;
+}
+
+:root[data-theme="light"] .figure-maths {
+  --craie: rgb(29 24 12);
+  --corail: rgb(204 77 47);
 }
 
 :root[data-theme="light"] .figure-maths img {
@@ -411,25 +461,63 @@ header.site > .cadre,
 }
 
 @media (prefers-color-scheme: light) {
+  :root[data-theme="system"] .figure-maths {
+    --craie: rgb(29 24 12);
+    --corail: rgb(204 77 47);
+  }
+
   :root[data-theme="system"] .figure-maths img {
     filter: invert(1) hue-rotate(180deg) grayscale(var(--gris, 0));
     mix-blend-mode: multiply;
   }
 }
 
-/* La figure d'un chapitre, derrière le titre de la page : à droite, jusqu'au bord de l'écran,
- * effacée vers le texte et vers le bas. */
+/* Le corail d'un dessin, en tracés (MathFigure.tsx) : la même boîte que l'image, recadrée comme
+ * elle (object-fit: cover, object-position). --r : son rapport largeur sur hauteur. */
+.figure-page,
+.figure-tracee {
+  container-type: size;
+}
+
+.figure-tracee {
+  position: relative;
+  overflow: hidden;
+}
+
+.trace {
+  --l: max(100cqw, 100cqh * var(--r));
+  position: absolute;
+  left: calc((100cqw - var(--l)) * var(--x));
+  top: calc((100cqh - var(--l) / var(--r)) * var(--y));
+  width: var(--l);
+  max-width: none;
+  height: auto;
+  overflow: visible;
+}
+
+.trace path {
+  fill: none;
+  stroke: var(--corail);
+  stroke-linejoin: round;
+}
+
+.trace circle {
+  fill: var(--corail);
+}
+
+/* La figure d'un chapitre, à droite du titre de la page, jusqu'au bord de l'écran. Elle ne
+ * s'efface que sur ses bords, là où un trait serait coupé net. */
 .figure-page {
   position: absolute;
   z-index: -1;
   top: 0;
   /* Jusqu'au bord de l'écran : la page est centrée dans ce que laisse la barre latérale. */
   right: calc(50% - (100vw - var(--barre)) / 2);
-  width: min(48vw, 50rem);
-  height: 26rem;
+  width: min(40vw, 44rem);
+  height: 20rem;
   overflow: hidden;
   pointer-events: none;
-  mask-image: linear-gradient(to right, transparent 4%, #000 62%), linear-gradient(to top, transparent 8%, #000 66%);
+  mask-image: linear-gradient(to right, transparent, #000 40%), linear-gradient(to top, transparent, #000 34%);
   mask-composite: intersect;
 }
 
@@ -450,29 +538,51 @@ header.site > .cadre,
 @media (max-width: 767px) {
   .figure-page {
     width: 100vw;
-    height: 21rem;
-    opacity: 0.55;
+    height: 17rem;
+    /* Ici le titre passe dessus : le dessin reste au second plan. */
+    opacity: 0.32;
   }
 }
 
-/* L'accueil d'un membre : la figure de l'exercice du jour prend presque toute la largeur. */
+/* L'accueil d'un membre : la figure de l'exercice du jour, plus grande, à côté du titre. */
 .figure-page-grande {
-  width: min(78vw, 84rem);
-  height: clamp(36rem, 100vh, 48rem);
-  mask-image: linear-gradient(to right, transparent 6%, rgb(0 0 0 / 0.35) 34%, #000 66%), linear-gradient(to top, transparent, #000 34%);
+  width: min(40vw, 50rem);
+  height: clamp(28rem, 76vh, 42rem);
+  mask-image: linear-gradient(to right, transparent, #000 42%), linear-gradient(to top, transparent, #000 24%);
 }
 
-@media (max-width: 1023px) {
-  .figure-page-grande {
-    width: 100vw;
+/* Connexion et inscription : le dessin entier, à côté du formulaire. */
+@media (min-width: 1024px) {
+  .figure-page-entiere {
+    width: min(calc((100vw - var(--barre)) / 2), 52rem);
+    height: min(88svh, 52rem);
+    mask-image: none;
+  }
+
+  .figure-page-entiere img {
+    object-fit: contain;
+  }
+
+  .figure-page-entiere .trace {
+    --l: min(100cqw, 100cqh * var(--r));
   }
 }
 
+/* Fenêtre étroite : le titre atteint le dessin, qui passe au second plan. */
+@media (min-width: 768px) and (max-width: 1279px) {
+  .figure-page-grande {
+    opacity: 0.42;
+  }
+}
+
+/* Sur téléphone : une bande entre la recherche et le titre (voir Opening). */
 @media (max-width: 767px) {
   .figure-page-grande {
-    height: 36rem;
+    top: 11.25rem;
+    width: 100vw;
+    height: 10rem;
     opacity: 1;
-    mask-image: linear-gradient(to top, transparent 28%, #000 58%);
+    mask-image: none;
   }
 }
 
@@ -483,46 +593,50 @@ header.site > .cadre,
 }
 
 @media (min-width: 640px) {
-  h2.titre-formule .katex {
+  h2.titre-formule .katex,
+  .mosaique > li:first-child .titre-formule .katex {
     white-space: nowrap;
   }
 }
 
-/* Une tuile d'exercice : le dessin du chapitre en haut, effacé vers le titre, en bas. */
+/* Une tuile d'exercice : une planche. Le dessin du chapitre, net jusqu'à son bord, et le titre
+ * dessous, jamais par-dessus. */
 .tuile {
-  position: relative;
-  isolation: isolate;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
   height: 100%;
-  border-radius: 18px;
+  border-radius: 8px;
   background: var(--surface-soft);
 }
 
-.tuile .figure-maths {
-  z-index: -1;
-  background: var(--surface-soft);
-  mask-image: linear-gradient(to top, transparent 24%, rgb(0 0 0 / 0.32) 52%, #000 84%);
+.tuile-dessin {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  flex: 1;
+  min-height: 5.25rem;
+  background: var(--planche);
 }
 
-/* Sur téléphone, un titre monte plus haut dans sa tuile : le dessin s'efface plus tôt. */
-@media (max-width: 639px) {
-  .tuile .figure-maths {
-    mask-image: linear-gradient(to top, transparent 28%, rgb(0 0 0 / 0.26) 62%, rgb(0 0 0 / 0.9) 96%);
+.tuile-texte {
+  display: block;
+  padding: 0.8rem 1rem 0.9rem;
+}
+
+/* Une tuile large se lit de gauche à droite : le dessin, puis le titre. */
+@media (min-width: 40rem) {
+  .mosaique > li:nth-child(n + 6) .tuile {
+    flex-direction: row;
   }
-}
 
-.tuile .figure-maths img,
-.chapitre-dessin .figure-maths img {
-  transition: scale 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
+  .mosaique > li:nth-child(n + 6) .tuile-dessin {
+    flex: 0 0 42%;
+  }
 
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .tuile:hover .figure-maths img,
-  a:hover .chapitre-dessin .figure-maths img {
-    scale: 1.06;
+  .mosaique > li:nth-child(n + 6) .tuile-texte {
+    flex: 1;
+    align-self: end;
   }
 }
 
@@ -532,7 +646,7 @@ header.site > .cadre,
   gap: 0.85rem;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-template-rows: minmax(14rem, auto);
-  grid-auto-rows: minmax(10.5rem, auto);
+  grid-auto-rows: minmax(11.5rem, auto);
 }
 
 .mosaique > li:first-child {
@@ -601,14 +715,8 @@ header.site > .cadre,
 .fiche-apercu {
   width: 100%;
   height: auto;
-  border-radius: 6px;
-  transition: translate 0.35s ease-out;
-}
-
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  a:hover > .fiche-apercu {
-    translate: 0 -6px;
-  }
+  border: 1px solid var(--hairline);
+  border-radius: 3px;
 }
 
 /* Le dessin d'un chapitre, éteint, puis allumé par le bas à mesure que le membre progresse. */
@@ -617,22 +725,30 @@ header.site > .cadre,
   isolation: isolate;
   display: block;
   overflow: hidden;
-  border-radius: 14px;
-  background: var(--surface-soft);
-}
-
-.chapitre-dessin .figure-maths {
-  background: var(--surface-soft);
+  border-radius: 8px;
+  background: var(--planche);
 }
 
 .chapitre-dessin .eteint img {
   --gris: 1;
-  opacity: 0.6;
+  opacity: 0.42;
   filter: grayscale(1);
 }
 
+/* Le masque isole le dessin de ce qu'il y a dessous : le mélange se fait ici, plus sur l'image. */
 .chapitre-dessin .allume {
+  mix-blend-mode: screen;
   mask-image: linear-gradient(to top, #000 calc(var(--part) - 10%), transparent calc(var(--part) + 10%));
+}
+
+:root[data-theme="light"] .chapitre-dessin .allume {
+  mix-blend-mode: multiply;
+}
+
+@media (prefers-color-scheme: light) {
+  :root[data-theme="system"] .chapitre-dessin .allume {
+    mix-blend-mode: multiply;
+  }
 }
 
 /* L'ouverture de l'accueil : la figure derrière le titre, à droite sur grand écran, au-dessus de
@@ -640,69 +756,113 @@ header.site > .cadre,
 .figure-accueil {
   position: absolute;
   inset: 0;
-  mask-image: linear-gradient(to top, transparent, #000 22%), linear-gradient(to right, rgb(0 0 0 / 0.12) 12%, #000 56%);
-  mask-composite: intersect;
   background: var(--canvas);
 }
 
-.figure-accueil img {
+/* La surface a son propre contour : elle tient à droite du titre, sans fondu. L'image, ses droites
+ * et la version qui tourne (SurfaceTournante) partagent la même boîte. */
+.figure-accueil > * {
   position: absolute;
-  top: 0.5rem;
-  right: -13vw;
-  width: max(82vw, 62rem);
+  top: 50%;
+  left: auto;
+  right: max(-6vw, calc(50vw - 48rem));
+  width: min(55vw, 58rem, 106svh);
   max-width: none;
   height: auto;
+  translate: 0 -50%;
 }
 
-.figure-fin {
-  position: absolute;
-  inset: 0 0 0 auto;
-  width: min(100vw, 64rem);
-  background: var(--canvas);
-  mask-image: linear-gradient(to right, transparent, #000 60%), linear-gradient(to bottom, transparent, #000 25%, #000 75%, transparent);
-  mask-composite: intersect;
+.figure-accueil canvas {
+  aspect-ratio: 2200 / 1900;
+  visibility: hidden;
 }
 
-.figure-fin img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.figure-accueil[data-tourne] canvas {
+  visibility: visible;
+}
+
+.figure-accueil[data-tourne] > :not(canvas) {
+  visibility: hidden;
+}
+
+/* Au doigt, on la tourne de côté ; de haut en bas, la page défile. */
+section:has(> .figure-accueil) {
+  touch-action: pan-y pinch-zoom;
 }
 
 @media (max-width: 767px) {
-  .figure-accueil {
-    mask-image: linear-gradient(to top, transparent 38%, #000 66%);
+  .figure-accueil > * {
+    top: 3.75rem;
+    right: -6vw;
+    width: min(100vw, 43svh);
+    translate: none;
   }
+}
 
-  .figure-accueil img {
-    top: 1rem;
-    right: -32vw;
-    width: 150vw;
-  }
-
-  .figure-fin {
-    opacity: 0.45;
-  }
+/* Listes déroulantes : le même chevron que les autres menus, au lieu de celui du navigateur. */
+select:not([multiple]) {
+  appearance: none;
+  padding-right: 2.4rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%238d8a82' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6.25 4 4 4-4'/%3E%3C/svg%3E");
+  background-position: right 0.7rem center;
+  background-repeat: no-repeat;
+  background-size: 1rem;
 }
 
 /* Un lien dans le texte. */
 .lien {
-  color: var(--accent-text);
+  color: var(--ink-deep);
   text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  text-decoration-color: var(--accent-text);
   text-decoration-thickness: 1px;
   text-underline-offset: 4px;
 }
 
 .lien:hover {
-  text-decoration-color: currentColor;
+  color: var(--accent-text);
 }
 
-/* Ce qui demande une action : la seule surface éclairée de la page. */
+/* Ce qui demande une action : un passage à part, entre deux filets. */
 @utility panneau {
-  border-radius: 18px;
-  background: var(--surface-soft);
-  padding: clamp(1.5rem, 0.9rem + 2vw, 2.25rem);
+  border-block: 1px solid var(--hairline-strong);
+  padding-block: clamp(1.5rem, 0.9rem + 1.6vw, 2rem);
+}
+
+/* Le trait des onglets (FilterChip.tsx) et le point du sommaire (OutlineList.tsx). */
+.onglet-trait {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  height: 3px;
+  background: var(--ink-deep);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+[data-glisse] .onglet {
+  border-color: transparent;
+}
+
+.lecture {
+  position: absolute;
+  top: 0.72rem;
+  left: -0.65rem;
+  width: 0.3rem;
+  height: 0.3rem;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* Le ξ de la marque qui s'écrit (SidebarNav.tsx). */
+.xi-trace {
+  position: absolute;
+  inset: 0;
+  width: 1em;
+  height: 1em;
+  overflow: visible;
+  visibility: hidden;
+  fill: currentColor;
 }
 
 .math-markdown p {
@@ -733,15 +893,15 @@ header.site > .cadre,
 
 /* Un lien dans un texte rendu (fiche, énoncé) se voit comme un lien. */
 .math-markdown a {
-  color: var(--accent-text);
+  color: var(--ink-deep);
   text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  text-decoration-color: var(--accent-text);
   text-decoration-thickness: 1px;
   text-underline-offset: 4px;
 }
 
 .math-markdown a:hover {
-  text-decoration-color: currentColor;
+  color: var(--accent-text);
 }
 
 .math-markdown li::marker {
@@ -789,15 +949,23 @@ header.site > .cadre,
   margin: 2.25rem 0 0.5rem;
 }
 
-.course-note blockquote {
+/* On encadre le résultat, d'un trait fin, comme sur une copie. */
+.course-note blockquote,
+.copie blockquote {
   margin: 1.75rem 0;
   padding: 0.6rem 1.5rem;
-  border-radius: 14px;
-  background: var(--surface-soft);
+  border: 1px solid var(--stone);
+}
+
+@media (max-width: 640px) {
+  .course-note blockquote,
+  .copie blockquote {
+    padding-inline: 1.1rem;
+  }
 }
 
 .course-note strong {
-  font-weight: 700;
+  font-weight: 600;
   color: var(--ink-deep);
 }
 
@@ -807,8 +975,14 @@ header.site > .cadre,
 }
 
 /* Une formule et la ponctuation qui la suit (« $x$ : ») ne se séparent pas. */
-.math-markdown .math-glue {
+.math-glue {
   white-space: nowrap;
+}
+
+/* La même ponctuation, rangée dans une formule longue : elle garde la police du texte. */
+.math-ponctuation {
+  font-family: var(--font-texte), sans-serif;
+  font-size: calc(1em / 1.21);
 }
 
 /* Une formule courte dans une ligne de liste ne se coupe pas au milieu. */
@@ -889,8 +1063,8 @@ header.site > .cadre,
 .affiche-defi {
   font-size: 2.75cqw;
   color: #2f2f2f;
-  border-left: 0.8cqw solid #c4261d;
-  padding-left: 2.4cqw;
+  border-top: 0.25cqw solid #191919;
+  padding-top: 2cqw;
 }
 .affiche-qr-ligne {
   margin-top: auto;
@@ -953,6 +1127,269 @@ header.site > .cadre,
   font-size: 1.6cqw;
   font-weight: 400;
   color: #4b4b4b;
+}
+
+/* ---------------------------------------------------------------- mouvement
+ * Tout ce qui bouge ici est soit la réponse à un geste, soit un objet qui se dessine : une courbe
+ * se trace, un résultat s'encadre, un chapitre s'allume. Chaque mouvement se joue une fois.
+ * Sans script, à l'impression, ou si l'on a demandé moins d'animations, tout est déjà en place.
+ *   data-etat="attente" : pas encore à l'écran ; "joue" : on vient d'y arriver (lib/en-vue.ts). */
+@property --leve {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+
+@property --part {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 0%;
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  :root {
+    --rapide: 160ms;
+    --base: 240ms;
+    --lent: 420ms;
+  }
+
+  html {
+    interpolate-size: allow-keywords;
+  }
+
+  @keyframes trace {
+    from {
+      stroke-dashoffset: 1.002;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes pose {
+    from {
+      opacity: 0;
+      transform: scale(0.8);
+    }
+  }
+
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      transform: translateY(0.5rem);
+    }
+  }
+
+  @keyframes ouvre {
+    from {
+      opacity: 0;
+      transform: translateY(var(--de, -0.4rem)) scale(0.985);
+    }
+  }
+
+  @keyframes remplit {
+    from {
+      transform: scaleX(0);
+    }
+  }
+
+  @keyframes grave {
+    from {
+      --leve: 6%;
+    }
+  }
+
+  @keyframes allume {
+    from {
+      --part: var(--avant);
+    }
+  }
+
+  /* Le cadre d'un résultat, tiré comme à la règle : en haut, à droite, en bas, à gauche. */
+  @keyframes encadre {
+    0% {
+      background-size: 0 1px, 1px 0, 0 1px, 1px 0;
+    }
+    38% {
+      background-size: 100% 1px, 1px 0, 0 1px, 1px 0;
+    }
+    50% {
+      background-size: 100% 1px, 1px 100%, 0 1px, 1px 0;
+    }
+    88% {
+      background-size: 100% 1px, 1px 100%, 100% 1px, 1px 0;
+    }
+    100% {
+      background-size: 100% 1px, 1px 100%, 100% 1px, 1px 100%;
+    }
+  }
+
+  /* Les dessins : la craie est là, le corail se trace. */
+  .trace path {
+    stroke-dasharray: 1 1.1;
+    animation: trace var(--duree, 1700ms) var(--ease-trace) var(--debut, 250ms) both;
+  }
+
+  .trace circle {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: pose var(--lent) var(--ease-out) calc(var(--debut) + 250ms) both;
+  }
+
+  /* L'accueil : la surface se grave de bas en haut, puis ses 27 droites partent une à une. */
+  .figure-accueil img {
+    mask-image: linear-gradient(to top, #000 var(--leve), transparent calc(var(--leve) + 14%));
+    animation: grave 1050ms cubic-bezier(0.35, 0.2, 0.3, 1) both;
+  }
+
+  .figure-accueil .trace path {
+    animation-timing-function: linear;
+  }
+
+  [data-etat="attente"] :is(.trace path, .trace circle, .barre-pleine, .jour-actif) {
+    animation-name: none;
+  }
+
+  [data-etat="attente"] .trace path {
+    stroke-dashoffset: 1.002;
+  }
+
+  [data-etat="attente"] :is(.trace circle, .jour-actif) {
+    opacity: 0;
+  }
+
+  [data-etat="attente"] .barre-pleine {
+    transform: scaleX(0);
+  }
+
+  .barre-pleine {
+    transform-origin: left;
+    animation: remplit 700ms var(--ease-trace) 150ms both;
+  }
+
+  .jour-actif {
+    animation: pose var(--lent) var(--ease-out) calc(150ms + var(--rang) * 70ms) both;
+  }
+
+  /* Un résultat s'encadre quand on y arrive. */
+  :is(.course-note, .copie) blockquote[data-etat],
+  .avis[data-etat] .copie blockquote {
+    border-color: transparent;
+    background:
+      linear-gradient(var(--stone) 0 0) 0 0 / 0 1px,
+      linear-gradient(var(--stone) 0 0) 100% 0 / 1px 0,
+      linear-gradient(var(--stone) 0 0) 100% 100% / 0 1px,
+      linear-gradient(var(--stone) 0 0) 0 100% / 1px 0;
+    background-origin: border-box;
+    background-repeat: no-repeat;
+  }
+
+  :is(.course-note, .copie) blockquote[data-etat="joue"],
+  .avis[data-etat="joue"] .copie blockquote {
+    animation: encadre 900ms var(--ease-trace) 80ms both;
+  }
+
+  /* La copie d'exemple : les trois avis tombent, la conclusion s'encadre, la copie est validée. */
+  .avis[data-etat="attente"] :is(li, .valide) {
+    opacity: 0;
+  }
+
+  .avis[data-etat="joue"] li {
+    animation: arrive var(--lent) var(--ease-out) calc(200ms + var(--rang) * 420ms) both;
+  }
+
+  .avis[data-etat="joue"] .verdict {
+    display: inline-block;
+    transform-origin: left;
+    animation: pose var(--lent) var(--ease-out) calc(420ms + var(--rang) * 420ms) both;
+  }
+
+  .avis[data-etat="joue"] .copie blockquote {
+    animation-delay: 1600ms;
+  }
+
+  .avis[data-etat="joue"] .valide {
+    animation: arrive var(--lent) var(--ease-out) 2350ms both;
+  }
+
+  /* Un chapitre qui a avancé s'allume depuis ce qu'on en avait vu ; un badge gagné se grave. */
+  [data-chapitre][data-etat="attente"] {
+    --part: var(--avant) !important;
+  }
+
+  [data-chapitre][data-etat="joue"] {
+    animation: allume 1300ms var(--ease-trace) 150ms both;
+  }
+
+  [data-badge][data-etat] svg g {
+    stroke-dasharray: 1 1.1;
+  }
+
+  [data-badge][data-etat="attente"] svg {
+    visibility: hidden;
+  }
+
+  [data-badge][data-etat="joue"] svg g {
+    animation: trace 1300ms var(--ease-trace) both;
+  }
+
+  [data-badge][data-etat="joue"] svg text {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: pose var(--lent) var(--ease-out) 1000ms both;
+  }
+
+  /* Les menus s'ouvrent depuis leur bouton, les repliables se déplient. */
+  details.plain[open] > .absolute {
+    transform-origin: top left;
+    animation: ouvre var(--rapide) var(--ease-out);
+  }
+
+  details.plain[open] > .absolute.right-0 {
+    transform-origin: top right;
+  }
+
+  details.plain[open] > .absolute.bottom-full {
+    --de: 0.4rem;
+    transform-origin: bottom left;
+  }
+
+  details:not(.plain)::details-content {
+    height: 0;
+    overflow: clip;
+    transition:
+      height var(--base) var(--ease-out),
+      content-visibility var(--base) allow-discrete;
+  }
+
+  details[open]:not(.plain)::details-content {
+    height: auto;
+  }
+
+  .coche path {
+    stroke-dasharray: 1 1.1;
+    animation: trace var(--base) var(--ease-trace) 60ms both;
+  }
+
+  [data-glisse] .onglet-trait,
+  .lecture {
+    transition:
+      transform var(--base) var(--ease-out),
+      opacity var(--base) var(--ease-out);
+  }
+
+  .marque:hover .xi {
+    opacity: 0.25;
+  }
+
+  .marque:hover .xi-trace {
+    visibility: visible;
+  }
+
+  .marque:hover .xi-trace path {
+    stroke-dasharray: 1 1.1;
+    animation: trace 620ms var(--ease-trace) both;
+  }
 }
 
 @media print {

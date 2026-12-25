@@ -42,7 +42,7 @@ export function CourseNoteReview({
   return (
     <section
       aria-label={`Relecture de ${words.the}`}
-      className="print-hidden mt-6 space-y-3 rounded-xl border border-hairline bg-surface-soft p-4 text-sm"
+      className="print-hidden mt-6 space-y-3 border-y border-hairline-strong py-4 text-sm"
     >
       <p className="text-body">
         {published ? (

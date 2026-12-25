@@ -29,10 +29,10 @@ const OUTCOMES: Partial<Record<ComprehensionQuestion["status"], { text: string; 
 };
 
 const RULES = [
-  "72 heures pour ouvrir la question, puis 5 minutes pour répondre, sans document.",
-  "Un relecteur expérimenté évalue ta réponse : une décision humaine, toujours.",
-  "Réussie : les points de ta solution sont accordés, et 30 jours sans nouvelle question.",
-  "Sans réponse ou insuffisante : ta solution reste publiée, sans ses points de classement. Aucune sanction.",
+  "Tu as 72 heures pour ouvrir la question, puis 5 minutes pour répondre, sans document.",
+  "Un relecteur expérimenté lit ta réponse et décide.",
+  "Si elle est réussie, tu gagnes les points de ta solution, et aucune nouvelle question pendant 30 jours.",
+  "Sans réponse, ou si elle est insuffisante, ta solution reste publiée, sans ses points de classement. Ce n'est pas une sanction.",
 ];
 
 function ExerciseLink({ question }: { question: ComprehensionQuestion }) {
@@ -50,7 +50,7 @@ function WaitingQuestion({ question }: { question: ComprehensionQuestion }) {
       <p className="font-semibold text-accent-text">
         {question.status === "ouverte" ? "Question ouverte : réponds avant la fin du chrono" : "Une question sur ta solution"}
       </p>
-      <p className="font-titre mt-1 text-[1.6rem] leading-tight">
+      <p className="font-titre mt-1 text-2xl leading-tight">
         <ExerciseLink question={question} />
       </p>
       {question.status === "envoyee" ? (
@@ -58,7 +58,7 @@ function WaitingQuestion({ question }: { question: ComprehensionQuestion }) {
           {question.open_until && (
             <p className="max-w-[56ch] text-body">
               À ouvrir avant le <strong className="font-semibold text-ink-deep">{dateTime.format(new Date(question.open_until))}</strong>.
-              Une fois ouverte, tu as 5 minutes, sans document : choisis un moment au calme.
+              Une fois ouverte, tu as 5 minutes, sans document. Choisis un moment au calme.
             </p>
           )}
           <OpenQuestion questionId={question.id} />
@@ -79,7 +79,7 @@ function PastQuestion({ question }: { question: ComprehensionQuestion }) {
         <span
           className={`inline-flex items-center gap-1 text-sm font-semibold ${outcome?.className ?? ""}`}
         >
-          {question.status === "reussie" && <Icon name="check" size={14} />}
+          {question.status === "reussie" && <Icon name="check" size={16} />}
           {question.status_label}
         </span>
       </div>
@@ -109,7 +109,7 @@ export default async function QuestionsPage() {
       <h1>Questions de compréhension</h1>
       <PageIntro id="questions">
         Parfois, sur une solution classée ou qui rapporte beaucoup, on te pose une question courte sur ta propre
-        solution. Ce n&apos;est jamais une accusation : on vérifie que tu l&apos;as comprise, et la réussite
+        solution. On ne t&apos;accuse de rien, on vérifie que tu l&apos;as comprise, et la réussite
         accorde ses points.
       </PageIntro>
 
@@ -145,8 +145,8 @@ export default async function QuestionsPage() {
       )}
 
       <section aria-labelledby="regles" className="mt-14">
-        <h2 id="regles">Comment ça marche</h2>
-        <ul className="mt-3 max-w-[62ch] space-y-2 text-body">
+        <h2 id="regles">Comment une question se passe</h2>
+        <ul className="mt-3 max-w-[62ch] list-disc space-y-2 pl-5 text-body marker:text-stone">
           {RULES.map((rule) => (
             <li key={rule}>{rule}</li>
           ))}

@@ -11,8 +11,10 @@ import { SideColumn } from "@/components/SideColumn";
 import { Trail } from "@/components/Texts";
 import { fetchCourseNotes, fetchDemonstrations, fetchExercises, fetchLevels, fetchTopics, type Level } from "@/lib/api";
 import { courseNotePath, demonstrationPath, forLevel } from "@/lib/course-notes";
+import { figureChapter } from "@/lib/figures";
 import { plural } from "@/lib/labels";
 import { LEVEL_INTROS, chapterPath, levelPath } from "@/lib/seo-pages";
+import { insecables } from "@/lib/typography";
 
 type Props = { params: Promise<{ code: string }>; searchParams?: Promise<{ voir?: string }> };
 
@@ -74,11 +76,15 @@ export default async function LevelPage({ params, searchParams }: Props) {
   const notions = topics
     .filter((topic) => topic.parent !== null && notionCount.has(topic.name))
     .sort((a, b) => notionCount.get(b.name)! - notionCount.get(a.name)! || a.name.localeCompare(b.name, "fr"));
+  // Le dessin de la page : celui du chapitre qui a le plus d'exercices à ce niveau.
+  const chapterCount = (name: string) => exercises.filter((exercise) => exercise.topics.includes(name)).length;
+  const main = [...chapters].sort((a, b) => chapterCount(b.name) - chapterCount(a.name)).map((topic) => topic.slug);
+  const figure = figureChapter(topics, main);
   const browse = `/exercices?niveau=${level.code}`;
 
   return (
     <div className="page-wide">
-      <PageFigure name="accueil" />
+      <PageFigure name={figure} />
       <JsonLd data={breadcrumb([["Accueil", "/"], ["Exercices", "/exercices"], [level.name, levelPath(level.code)]])} />
       <Trail items={[{ href: "/exercices", label: "Exercices" }]} />
       <h1>{heading(level)}</h1>
@@ -86,7 +92,7 @@ export default async function LevelPage({ params, searchParams }: Props) {
 
       {chapters.length > 0 && (
         <SideColumn label="Par chapitre" className="max-xl:mt-5">
-          <ChipRow label="Par chapitre" count={Math.min(chapters.length, 6)} className="xl:text-sm xl:[&_a]:min-h-8">
+          <ChipRow label="Par chapitre" count={Math.min(chapters.length, 6)} className="xl:text-sm">
             {chapters.map((topic) => (
               <Link key={topic.slug} href={chapterPath(topic.slug)} className={chipLinkClass}>
                 {topic.name}
@@ -98,7 +104,7 @@ export default async function LevelPage({ params, searchParams }: Props) {
       <ChipRow label="Par notion" count={notions.length}>
         {notions.map((topic) => (
           <Link key={topic.slug} href={chapterPath(topic.slug)} className={chipLinkClass}>
-            {topic.name} <span className="ml-1 text-mute">{notionCount.get(topic.name)}</span>
+            {topic.name}&nbsp;&nbsp;<span className="text-mute tabular-nums">{notionCount.get(topic.name)}</span>
           </Link>
         ))}
       </ChipRow>
@@ -137,14 +143,14 @@ export default async function LevelPage({ params, searchParams }: Props) {
           <ChipRow label="Résumés de cours" count={lessons.length}>
             {lessons.map((note) => (
               <Link key={note.slug} href={courseNotePath(note.slug)} className={chipLinkClass}>
-                {note.title}
+                {insecables(note.title)}
               </Link>
             ))}
           </ChipRow>
           <ChipRow label="Démonstrations" count={theorems.length}>
             {theorems.map((proof) => (
               <Link key={proof.slug} href={demonstrationPath(proof.slug)} className={chipLinkClass}>
-                {proof.title}
+                {insecables(proof.title)}
               </Link>
             ))}
           </ChipRow>

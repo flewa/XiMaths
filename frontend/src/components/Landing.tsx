@@ -1,18 +1,21 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import type { CourseNoteSummary, DailyChallenge, ExerciseSummary, Level, Topic } from "@/lib/api";
+import type { CourseNoteSummary, DailyChallenge, ExerciseDetail, ExerciseSummary, Level, Topic } from "@/lib/api";
 import { demonstrationPath, notePath } from "@/lib/course-notes";
 import { pdfPath } from "@/lib/fiches-pdf";
-import { figureOf } from "@/lib/figures";
+import { figureChapter, figureOf } from "@/lib/figures";
 import { LEVEL_TRACKS, plural } from "@/lib/labels";
 import { chapterPath, levelPath } from "@/lib/seo-pages";
+import { insecables } from "@/lib/typography";
 
 import { ExerciseList } from "./ExerciseList";
 import { largePrimaryButtonClass, primaryButtonClass, secondaryButtonClass } from "./Form";
+import { Trace } from "./MathFigure";
 import { MathMarkdown } from "./MathMarkdown";
 import { MathText } from "./MathText";
 import { RolleFigure } from "./RolleFigure";
+import { SurfaceTournante } from "./SurfaceTournante";
 
 export type LandingData = {
   levels: Level[];
@@ -23,6 +26,8 @@ export type LandingData = {
   challenges: DailyChallenge[];
   notes: CourseNoteSummary[];
   proofs: CourseNoteSummary[];
+  /** Un exercice court et facile, avec son énoncé : la page se termine dessus. */
+  first: ExerciseDetail | null;
 };
 
 /**
@@ -41,7 +46,7 @@ export function Landing(data: LandingData) {
       <Sheets notes={data.notes} proofs={data.proofs} />
       <Publish />
       <Afterwards />
-      <Closing />
+      <Closing first={data.first} topics={data.topics} />
     </div>
   );
 }
@@ -51,15 +56,17 @@ function Opening() {
   return (
     <section className="relative -mt-16 overflow-hidden bg-canvas min-[75rem]:-mt-24">
       <div aria-hidden="true" className="figure-maths figure-accueil">
-        <Image src={figure.src} width={figure.width} height={figure.height} alt="" sizes="(min-width: 768px) 82vw, 150vw" preload />
+        <Image src={figure.craie} width={figure.width} height={figure.height} alt="" sizes="(min-width: 768px) 62vw, 112vw" preload />
+        <Trace name="accueil" figure={figure} />
+        <SurfaceTournante />
       </div>
       <div className="cadre relative flex min-h-[min(56rem,100svh)] flex-col pb-8 pt-16 min-[75rem]:pt-24">
         <div className="my-auto pt-[38svh] md:pt-0">
           <h1 className="max-w-[10.2em] !text-[clamp(2.7rem,min(1.1rem+5vw,12vh),5.6rem)] !leading-[1.02]">
-            Ta copie de maths, corrigée par d&apos;autres étudiants.
+            Ta copie de maths, corrigée par d&apos;autres étudiants
           </h1>
-          <p className="mt-6 max-w-[26em] text-pretty text-lg text-ink sm:mt-8 sm:text-[1.3rem] sm:leading-normal">
-            Des exercices de la L1 au M2 et en prépa. Écris ta solution à la main, envoie une photo&nbsp;: trois
+          <p className="mt-6 max-w-[26em] text-pretty text-lg text-ink sm:mt-8 sm:text-xl sm:leading-normal">
+            Des exercices de la L1 au M2 et en prépa. Écris ta solution à la main, envoie une photo, et trois
             relecteurs te disent ce qui est juste.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3 sm:mt-10">
@@ -72,7 +79,7 @@ function Opening() {
           </div>
         </div>
         <p className="mt-12 text-sm text-mute md:ml-auto md:text-right">
-          <MathText>{figure.caption}</MathText>
+          <MathText>{figure.caption}</MathText> Fais-la tourner.
         </p>
       </div>
     </section>
@@ -84,7 +91,7 @@ function Now({ data }: { data: LandingData }) {
   const { exercises, challenges, levels } = data;
   return (
     <section aria-labelledby="exercices" className="cadre pt-16 sm:pt-20">
-      <div className="grid gap-x-20 gap-y-14 lg:grid-cols-[minmax(0,1fr)_27rem]">
+      <div className={`grid gap-x-20 gap-y-14 ${challenges.length > 0 ? "lg:grid-cols-[minmax(0,1fr)_27rem]" : ""}`}>
         <div>
           <h2 id="exercices" className="grand-titre">
             Les exercices du moment
@@ -157,13 +164,13 @@ function Daily({ challenges }: { challenges: DailyChallenge[] }) {
 
 // La place de chaque chapitre dans la grille : une grande figure, une petite, puis l'inverse.
 const CHAPTERS = [
-  { slug: "analyse", span: "lg:col-span-7", crop: "" },
-  { slug: "arithmetique", span: "lg:col-span-5", crop: "" },
-  { slug: "topologie", span: "lg:col-span-5", crop: "" },
-  { slug: "algebre", span: "lg:col-span-7", crop: "object-left-bottom" },
-  { slug: "algebre-lineaire", span: "lg:col-span-4", crop: "" },
-  { slug: "probabilites", span: "lg:col-span-4", crop: "object-left" },
-  { slug: "geometrie", span: "lg:col-span-4", crop: "" },
+  { slug: "analyse", span: "lg:col-span-7", position: "50% 50%" },
+  { slug: "arithmetique", span: "lg:col-span-5", position: "50% 50%" },
+  { slug: "topologie", span: "lg:col-span-5", position: "50% 50%" },
+  { slug: "algebre", span: "lg:col-span-7", position: "0% 100%" },
+  { slug: "algebre-lineaire", span: "lg:col-span-4", position: "50% 50%" },
+  { slug: "probabilites", span: "lg:col-span-4", position: "0% 50%" },
+  { slug: "geometrie", span: "lg:col-span-4", position: "50% 50%" },
 ];
 
 function Chapters({ topics }: { topics: Topic[] }) {
@@ -179,22 +186,24 @@ function Chapters({ topics }: { topics: Topic[] }) {
         Choisis ton chapitre
       </h2>
       <p className="mt-4 max-w-[52ch] text-lg text-body">
-        Chaque image est un objet du chapitre, calculé point par point.
+        Chaque dessin est un objet du chapitre, calculé. En corail, ce qu&apos;il faut y regarder.
       </p>
       <ul className="mt-10 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-12">
-        {shown.map(({ slug, span, crop, topic, figure }) => (
+        {shown.map(({ slug, span, position, topic, figure }) => (
           <li key={slug} className={`group relative ${span}`}>
-            <div className="figure-maths h-60 overflow-hidden rounded-2xl bg-canvas sm:h-72 lg:h-[23rem]">
+            <div data-vue="" className="figure-maths figure-tracee h-60 rounded-xl bg-planche sm:h-72 lg:h-[23rem]">
               <Image
-                src={figure.src}
+                src={figure.craie}
                 width={figure.width}
                 height={figure.height}
                 alt=""
                 sizes="(min-width: 1024px) 50vw, (min-width: 640px) 50vw, 100vw"
-                className={`size-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transform-none ${crop}`}
+                className="size-full object-cover"
+                style={{ objectPosition: position }}
               />
+              <Trace name={slug} figure={figure} position={position} />
             </div>
-            <h3 className="mt-4 !text-[1.75rem]">
+            <h3 className="mt-4 !text-2xl">
               <Link href={chapterPath(slug)} className="after:absolute after:inset-0 group-hover:text-accent-text">
                 {topic.name}
               </Link>
@@ -219,7 +228,7 @@ C'est une somme de $n$ termes, tous au moins égaux à $1/(2n)$, donc
 
 $$H_{2n} - H_n \\geq n \\times \\frac{1}{2n} = \\frac12.$$
 
-Donc $(H_n)$ diverge. Comme elle est croissante, elle tend vers $+\\infty$.`;
+> Donc $(H_n)$ diverge. Comme elle est croissante, elle tend vers $+\\infty$.`;
 
 const REVIEWS = [
   {
@@ -251,24 +260,24 @@ function Reviews() {
         Ils sont tirés au sort et anonymes. Chacun donne son verdict et l&apos;explique. Voici un exemple, avec une copie
         retapée pour la lecture.
       </p>
-      <div className="mt-12 grid items-start gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
-        <div className="panneau text-lg text-ink-deep">
+      <div data-vue="" className="avis mt-12 grid items-start gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+        <div className="copie border-t border-hairline-strong pt-3 text-lg text-ink-deep">
           <MathMarkdown>{COPY}</MathMarkdown>
         </div>
-        <div>
+        <div className="border-t border-hairline-strong pt-6">
           <ol className="space-y-9">
             {REVIEWS.map((review, index) => (
-              <li key={index}>
+              <li key={index} style={{ "--rang": index } as React.CSSProperties}>
                 <p className="text-mute">
-                  Relecteur {index + 1}&nbsp;: <span className={`font-semibold ${review.color}`}>{review.verdict}</span>
+                  Relecteur {index + 1}&nbsp;: <span className={`verdict font-semibold ${review.color}`}>{review.verdict}</span>
                 </p>
-                <p className="mt-1.5 max-w-[42ch] text-[1.3rem] leading-normal text-ink-deep">
+                <p className="mt-1.5 max-w-[42ch] text-xl leading-normal text-ink-deep">
                   <MathText>{review.comment}</MathText>
                 </p>
               </li>
             ))}
           </ol>
-          <p className="mt-9 max-w-[46ch] border-t border-hairline pt-6 text-body">
+          <p className="valide mt-9 max-w-[46ch] border-t border-hairline pt-6 text-body">
             <strong className="font-semibold text-success">Copie validée.</strong> Les trois la jugent juste, même avec
             une lacune&nbsp;: elle rapporte ses points.
           </p>
@@ -320,8 +329,8 @@ function Proof({ proofs }: { proofs: CourseNoteSummary[] }) {
           <ul className="mt-3 grid gap-x-14 sm:grid-cols-2">
             {others.map((proof) => (
               <li key={proof.slug} className="border-b border-hairline">
-                <Link href={demonstrationPath(proof.slug)} className="font-titre block py-4 text-[1.35rem] leading-snug hover:!text-accent-text">
-                  {proof.title}
+                <Link href={demonstrationPath(proof.slug)} className="font-titre block py-4 text-xl leading-snug hover:!text-accent-text">
+                  {insecables(proof.title)}
                 </Link>
               </li>
             ))}
@@ -355,7 +364,7 @@ function Sheets({ notes, proofs }: { notes: CourseNoteSummary[]; proofs: CourseN
   const caption = (note: CourseNoteSummary) => (
     <figcaption className="mt-3 flex flex-wrap gap-x-4">
       <Link href={notePath(note)} className="lien">
-        {note.title}
+        {insecables(note.title)}
       </Link>
       <a href={pdfPath(note.slug)!} className="lien" data-umami-event="fiche-pdf" data-umami-event-fiche={note.slug}>
         PDF
@@ -363,8 +372,8 @@ function Sheets({ notes, proofs }: { notes: CourseNoteSummary[]; proofs: CourseN
     </figcaption>
   );
   return (
-    <section aria-labelledby="fiches" className="mt-28 bg-surface-soft sm:mt-40">
-      <div className="cadre py-20 sm:py-28">
+    <section aria-labelledby="fiches" className="cadre pt-28 sm:pt-40">
+      <div>
         <div className="grid items-start gap-x-14 gap-y-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
           <figure className="max-lg:order-2">
             <Image
@@ -430,17 +439,17 @@ function Publish() {
         Propose ton exercice en LaTeX
       </h2>
       <p className="mt-4 max-w-[56ch] text-lg text-body">
-        Colle ton énoncé&nbsp;: les formules s&apos;affichent pendant que tu écris. Tu gagnes 5 points la première fois
+        Colle ton énoncé, les formules s&apos;affichent pendant que tu écris. Tu gagnes 5 points la première fois
         qu&apos;un autre membre le résout, puis 3 à chaque nouvelle résolution.
       </p>
-      <div className="mt-10 grid overflow-hidden rounded-2xl border border-hairline-strong md:grid-cols-2">
-        <div className="bg-surface-soft p-6 sm:p-9">
+      <div className="mt-10 grid gap-x-16 gap-y-8 md:grid-cols-2">
+        <div className="border-t border-hairline-strong pt-5">
           <p className="text-mute">Tu écris</p>
           <pre className="mt-4 whitespace-pre-wrap font-mono text-sm leading-loose text-ink">{SOURCE}</pre>
         </div>
-        <div className="p-6 sm:p-9">
+        <div className="border-t border-hairline-strong pt-5">
           <p className="text-mute">Les autres lisent</p>
-          <div className="mt-3 text-[1.3rem] text-ink-deep">
+          <div className="mt-3 text-xl text-ink-deep">
             <MathMarkdown>{SOURCE}</MathMarkdown>
           </div>
         </div>
@@ -497,28 +506,43 @@ function Afterwards() {
   );
 }
 
-function Closing() {
-  const figure = figureOf("geometrie")!;
+/** La fin de la page : un vrai exercice à chercher, et le dessin de son chapitre. */
+function Closing({ first, topics }: { first: ExerciseDetail | null; topics: Topic[] }) {
+  const figure = figureOf((first && figureChapter(topics, [...first.topics, ...first.notions])) ?? "geometrie")!;
   return (
-    <section aria-labelledby="commencer" className="relative mt-20 overflow-hidden bg-canvas sm:mt-28">
-      <div aria-hidden="true" className="figure-maths figure-fin">
-        <Image src={figure.src} width={figure.width} height={figure.height} alt="" sizes="(min-width: 768px) 60vw, 100vw" />
-      </div>
-      <div className="cadre relative py-28 sm:py-48">
-        <h2 id="commencer" className="!text-[clamp(2.5rem,1.2rem+4.4vw,5rem)] !leading-[1.04] text-balance">
-          Envoie ta première copie
-        </h2>
-        <p className="mt-5 max-w-[40ch] text-lg text-ink">
-          Choisis un exercice, écris ta solution et prends-la en photo. C&apos;est gratuit et sans publicité.
-        </p>
-        <p className="mt-9 flex flex-wrap items-center gap-x-8 gap-y-3">
-          <Link href="/inscription" className={largePrimaryButtonClass}>
-            Créer un compte
-          </Link>
-          <Link href="/connexion" className="inline-flex min-h-12 items-center text-lg font-semibold text-ink-deep hover:text-accent-text">
-            J&apos;ai déjà un compte
-          </Link>
-        </p>
+    <section aria-labelledby="commencer" className="cadre pt-28 sm:pt-40">
+      <div className="grid items-start gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+        <div>
+          <h2 id="commencer" className="grand-titre">
+            Envoie ta première copie
+          </h2>
+          <p className="mt-4 max-w-[46ch] text-lg text-body">
+            Choisis un exercice, écris ta solution et prends-la en photo. C&apos;est gratuit et sans publicité.
+          </p>
+          {first && (
+            <div className="mt-8 border-t border-hairline-strong pt-5">
+              <h3 className="!text-2xl">
+                <Link href={`/exercices/${first.id}`} className="hover:text-accent-text">
+                  <MathText>{first.title}</MathText>
+                </Link>
+              </h3>
+              <div className="mt-1 text-lg text-ink-deep">
+                <MathMarkdown>{first.statement}</MathMarkdown>
+              </div>
+            </div>
+          )}
+          <p className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3">
+            <Link href="/inscription" className={largePrimaryButtonClass}>
+              Créer un compte
+            </Link>
+            <Link href="/connexion" className="inline-flex min-h-12 items-center text-lg font-semibold text-ink-deep hover:text-accent-text">
+              J&apos;ai déjà un compte
+            </Link>
+          </p>
+        </div>
+        <div aria-hidden="true" className="figure-maths">
+          <Image src={figure.src} width={figure.width} height={figure.height} alt="" sizes="(min-width: 1024px) 48vw, 92vw" className="h-auto w-full" />
+        </div>
       </div>
     </section>
   );

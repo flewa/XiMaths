@@ -44,7 +44,7 @@ const FILES = [
 ] as const;
 type File = (typeof FILES)[number]["value"];
 
-const card = "rounded-2xl border border-hairline p-4 sm:p-5";
+const card = "border-t border-hairline-strong pt-5";
 
 function day(iso: string | null) {
   return iso ? dateFormat.format(new Date(iso)) : "";
@@ -80,13 +80,13 @@ type Elsewhere = { href: string; label: string; count: number };
 function Empty({ children, elsewhere = [] }: { children: React.ReactNode; elsewhere?: Elsewhere[] }) {
   const waiting = elsewhere.filter((item) => item.count > 0);
   return (
-    <div className="mt-6 rounded-2xl bg-surface-soft px-5 py-4 text-body">
+    <div className="mt-6 text-body">
       <p>{children}</p>
       {waiting.length > 0 ? (
         <ul className="mt-3 space-y-1.5">
           {waiting.map((item) => (
             <li key={item.href}>
-              <Link href={item.href} className="inline-flex min-h-8 items-center gap-1 text-accent-text hover:underline">
+              <Link href={item.href} className="inline-flex min-h-8 items-center gap-1 text-ink-deep hover:underline">
                 {item.label} : {item.count}
               </Link>
             </li>
@@ -111,7 +111,7 @@ function ReportCard({ group, now }: { group: ReportGroup; now: Date }) {
       <p className="flex flex-wrap items-center gap-2 text-sm">
         <Tag strong>{group.reason_label}</Tag>
         <span className="text-mute">
-          {group.target === "exercise" ? "sur un exercice" : "sur une copie"} · signalé le {day(group.created_at)}
+          {group.target === "exercise" ? "sur un exercice" : "sur une copie"}, signalé le {day(group.created_at)}
         </span>
       </p>
       <p className="mt-2 font-medium">
@@ -121,7 +121,7 @@ function ReportCard({ group, now }: { group: ReportGroup; now: Date }) {
       </p>
       <details className="mt-2">
         <summary className="text-sm text-mute py-1.5">{group.target === "exercise" ? "Voir l'énoncé" : "Voir l'énoncé et la copie"}</summary>
-        <div className="mt-2 rounded-xl bg-surface-soft px-4 py-1">
+        <div className="mt-2 border-y border-hairline py-1">
           <MathMarkdown>{group.statement}</MathMarkdown>
         </div>
         {group.photos.length > 0 && <CopyPhotoList photos={group.photos} compact />}
@@ -159,13 +159,13 @@ function MessageCard({ message, now }: { message: FlaggedMessage; now: Date }) {
         Sous{" "}
         <Link href={`/exercices/${message.exercise_id}#discussion`} className="text-ink hover:underline">
           <MathText>{message.exercise_title}</MathText>
-        </Link>{" "}
-        · écrit le {day(message.created_at)}
+        </Link>
+        , écrit le {day(message.created_at)}
       </p>
       {message.in_reply_to && (
-        <p className="mt-2 border-l-2 border-hairline pl-3 text-sm text-mute">En réponse à : {message.in_reply_to}</p>
+        <p className="mt-2 text-sm text-mute">En réponse à : {message.in_reply_to}</p>
       )}
-      <div className="mt-2 rounded-xl bg-surface-soft px-4 py-1 [overflow-wrap:anywhere]">
+      <div className="mt-2 border-y border-hairline py-1 [overflow-wrap:anywhere]">
         <MathMarkdown>{message.body}</MathMarkdown>
       </div>
       <div className="mt-3 space-y-1.5">
@@ -201,7 +201,7 @@ function AppealCard({ appeal, now }: { appeal: AppealItem; now: Date }) {
       <p className="flex flex-wrap items-center gap-2 text-sm">
         {appeal.overdue ? <Tag strong>En retard</Tag> : <Tag>À répondre</Tag>}
         <span className="text-mute">
-          appel du {day(appeal.created_at)} · réponse due le {day(appeal.due_at)}
+          appel du {day(appeal.created_at)}, réponse due le {day(appeal.due_at)}
         </span>
       </p>
       <p className="mt-2 font-medium text-ink">
@@ -223,7 +223,7 @@ function AppealCard({ appeal, now }: { appeal: AppealItem; now: Date }) {
           <span className="whitespace-pre-line">{appeal.decision_reason || "sans motif écrit"}</span>
         </p>
       </div>
-      <blockquote className="mt-3 whitespace-pre-line rounded-xl bg-surface-soft px-4 py-3 text-body">
+      <blockquote className="mt-3 whitespace-pre-line border-y border-hairline py-3 text-body">
         {appeal.statement}
       </blockquote>
       {appeal.can_decide && <ClaimControl claimKey={`appeal:${appeal.id}`} claim={appeal.claim} since={claimSince(appeal.claim, now)} />}

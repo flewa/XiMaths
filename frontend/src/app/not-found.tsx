@@ -9,10 +9,9 @@ export const metadata: Metadata = { title: "Page introuvable", robots: { index: 
 export default function NotFound() {
   return (
     <div className="max-w-[60ch]">
-      <p className="text-sm text-mute">Erreur 404</p>
-      <h1 className="mt-1">Cette page n&apos;existe pas.</h1>
-      <p className="mt-3 text-body">
-        L&apos;adresse est peut-être mal écrite, ou la page a été retirée. Les exercices, eux, sont toujours là.
+      <h1>Cette page n&apos;existe pas</h1>
+      <p className="mt-5 text-lg text-body">
+        L&apos;adresse est peut-être mal écrite, ou la page a été retirée.
       </p>
       <p className="mt-6 flex flex-wrap gap-3">
         <Link href="/exercices" className={primaryButtonClass}>

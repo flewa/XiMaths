@@ -59,7 +59,7 @@ export default async function ReviewsPage() {
       </PageIntro>
       {team && (
         <p className="mt-4 max-w-[62ch] text-body">
-          Tu fais partie de l&apos;équipe : ta relecture vaut décision. Dès que tu la rends, la copie est validée ou à
+          Tu fais partie de l&apos;équipe, ta relecture vaut décision. Dès que tu la rends, la copie est validée ou à
           reprendre, sans attendre les autres relecteurs.
         </p>
       )}
@@ -104,7 +104,7 @@ export default async function ReviewsPage() {
               return (
                 <details key={task.id} open={task.id === urgent?.id}>
                   <summary className="flex flex-wrap items-baseline gap-x-4 gap-y-1 py-4">
-                    <span className="font-titre text-[1.32rem] leading-snug text-ink-deep">
+                    <span className="font-titre text-xl leading-snug text-ink-deep">
                       <MathText>{task.exercise_title}</MathText>
                     </span>
                     <span className="text-sm text-mute">{task.primary_level}</span>
@@ -170,7 +170,7 @@ export default async function ReviewsPage() {
                 return (
                   <li key={item.solution_id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 py-3.5">
                     <div>
-                      <p className="font-titre text-[1.32rem] leading-snug text-ink-deep">
+                      <p className="font-titre text-xl leading-snug text-ink-deep">
                         <MathText>{item.exercise_title}</MathText>
                       </p>
                       <p className="mt-0.5 text-sm text-mute">

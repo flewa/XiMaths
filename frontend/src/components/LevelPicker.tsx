@@ -17,10 +17,10 @@ export function LevelPicker({
   hrefFor: (code: string | undefined) => string;
 }) {
   const option = (active: boolean) =>
-    `block px-4 py-1.5 ${active ? "font-semibold text-accent-text" : "text-ink hover:bg-hover hover:text-accent-text"}`;
+    `block px-4 py-1.5 ${active ? "font-semibold text-ink-deep" : "text-ink hover:bg-hover hover:text-accent-text"}`;
   return (
     <PopMenu key={current ?? "tous"} className="plain relative">
-      <summary className="flex min-h-10 items-center gap-1.5 font-semibold text-accent-text hover:underline">
+      <summary className="flex min-h-10 items-center gap-1.5 font-semibold text-ink-deep hover:underline">
         {current ? (levels.find((level) => level.code === current)?.name ?? current) : "Tous niveaux"}
         <Icon name="chevron" size={18} />
       </summary>

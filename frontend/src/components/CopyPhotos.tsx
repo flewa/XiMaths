@@ -43,7 +43,7 @@ export function ExpectedAnswer({ value }: { value: string }) {
   return (
     <p className="my-3 text-sm text-body">
       Réponse attendue : <code className="rounded bg-surface-card px-1.5 py-0.5 text-ink">{value}</code>
-      <span className="text-mute"> · le raisonnement compte autant que le résultat</span>
+      <span className="block text-mute">Le raisonnement compte autant que le résultat.</span>
     </p>
   );
 }

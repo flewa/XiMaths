@@ -6,7 +6,6 @@ import { BadgeMedal } from "@/components/BadgeMedal";
 import { ApiUnavailable, logApiError } from "@/components/ExerciseMeta";
 import { Figures } from "@/components/Figures";
 import { largePrimaryButtonClass, smallSecondaryButtonClass } from "@/components/Form";
-import { Icon } from "@/components/Icon";
 import { MathText } from "@/components/MathText";
 import { WeekDays } from "@/components/MemberHome";
 import { ProgressBar } from "@/components/ProgressBar";
@@ -134,7 +133,7 @@ function Step({
       <h2 id="la-suite" className="font-sans !text-base !font-semibold !tracking-normal text-body">
         {title}
       </h2>
-      <p className="font-titre mt-2 text-[1.9rem] leading-tight">
+      <p className="font-titre mt-2 text-2xl leading-tight">
         <MathText>{exercise}</MathText>
       </p>
       <p className="mt-3 max-w-[56ch] text-body">{children}</p>
@@ -184,7 +183,7 @@ function Copies({ progress }: { progress: Progress }) {
                 href={`/exercices/${copy.exercise_id}#ta-solution`}
                 className="group grid gap-x-6 py-3.5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline"
               >
-                <span className="font-titre text-[1.32rem] leading-snug group-hover:text-accent-text">
+                <span className="font-titre text-xl leading-snug group-hover:text-accent-text">
                   <MathText>{copy.exercise_title}</MathText>
                 </span>
                 <span className={`font-semibold sm:text-right ${status?.className ?? ""}`}>{status?.label ?? copy.status}</span>
@@ -220,7 +219,7 @@ function Pips({ mastery }: { mastery: number }) {
       {[0, 1, 2, 3, 4].map((index) => (
         <span key={index} className="h-1.5 w-7 overflow-hidden rounded-full bg-hairline-strong">
           <span
-            className="block h-full rounded-full bg-accent"
+            className="block h-full rounded-full bg-ink-deep"
             style={{ width: `${Math.max(0, Math.min(1, mastery - index)) * 100}%` }}
           />
         </span>
@@ -254,7 +253,7 @@ function Chapters({ skills }: { skills: Skill[] }) {
             </div>
             <div>
               {skill.next ? (
-                <Link href={`/exercices/${skill.next.id}`} className="font-titre text-[1.2rem] leading-snug hover:text-accent-text">
+                <Link href={`/exercices/${skill.next.id}`} className="font-titre text-lg leading-snug hover:text-accent-text">
                   <MathText>{skill.next.title}</MathText>
                 </Link>
               ) : (
@@ -305,7 +304,7 @@ function Goals({ progress, topics }: { progress: Progress; topics: Parameters<ty
                 </p>
                 <p className="text-sm text-mute">
                   {goal.per_week ? "jusqu'au" : "d'ici le"} {day(goal.deadline)}
-                  {goal.topic && ` · ${goal.topic}`}
+                  {goal.topic && `, en ${goal.topic.toLowerCase()}`}
                 </p>
               </li>
             );
@@ -314,7 +313,7 @@ function Goals({ progress, topics }: { progress: Progress; topics: Parameters<ty
       )}
       <details className="plain mt-4">
         <summary className={smallSecondaryButtonClass}>
-          <Icon name="plus" size={15} /> Nouvel objectif
+          Nouvel objectif
         </summary>
         <div className="mt-5 max-w-[44rem]">
           <GoalForm topics={topics} />
@@ -328,7 +327,7 @@ function Goals({ progress, topics }: { progress: Progress; topics: Parameters<ty
 
 // Couleur de chaque semaine passée selon son état ; l'état est aussi dit en toutes lettres.
 const WEEK_FILL: Record<WeekStatus, string> = {
-  atteint: "bg-accent",
+  atteint: "bg-ink-deep",
   joker: "bg-stone",
   vacances: "bg-hairline-strong",
   manque: "bg-mute/50",
@@ -398,7 +397,7 @@ function Regularity({ progress }: { progress: Progress }) {
   const missing = Math.max(0, progress.goal_days - progress.active_days);
   return (
     <section aria-labelledby="regularite">
-      <h2 id="regularite" className="!text-[1.4rem]">
+      <h2 id="regularite" className="!text-xl">
         Ta régularité
       </h2>
       <p className="mt-1 text-body">Semaine {weekRange(progress.days[0].date, progress.days[6].date)}</p>
@@ -420,7 +419,7 @@ function Regularity({ progress }: { progress: Progress }) {
       {progress.history.length > 0 && <WeeksChart history={progress.history} />}
 
       <details className="mt-3">
-        <summary className="py-1.5 text-sm text-accent-text hover:underline">Régler mon rythme</summary>
+        <summary className="py-1.5 text-sm text-ink-deep hover:underline">Régler mon rythme</summary>
         <div className="mt-3 space-y-5">
           <WeeklyGoalForm days={progress.goal_days} />
           <div>
@@ -501,7 +500,7 @@ export default async function ProgressPage() {
       </div>
 
       <details className="mt-16 text-body">
-        <summary className="py-1.5 text-accent-text hover:underline">Comment sont calculés ces chiffres ?</summary>
+        <summary className="py-1.5 text-ink-deep hover:underline">Comment sont calculés ces chiffres ?</summary>
         <div className="mt-3 max-w-[70ch] space-y-2">
           <p>
             <span className="font-semibold text-ink-deep">Jour actif.</span> Une tentative de solution, une relecture ou 15 minutes de

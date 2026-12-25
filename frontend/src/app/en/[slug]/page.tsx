@@ -10,6 +10,7 @@ import { SideColumn } from "@/components/SideColumn";
 import { Trail } from "@/components/Texts";
 import { englishNote, englishNotes, englishPath, frenchPathOf, languages } from "@/lib/english-notes";
 import { SITE_URL } from "@/lib/site";
+import { insecables } from "@/lib/typography";
 
 // Les textes anglais sont des fichiers du site : toutes les pages existent dès la construction.
 export const dynamicParams = false;
@@ -72,8 +73,8 @@ export default async function EnglishNotePage({ params }: Props) {
         ]}
       />
       <Trail label="Breadcrumb" items={[{ href: "/en", label: "XiMaths in English" }, { label: section }]} />
-      <h1>{note.title}</h1>
-      <p className="mt-4 text-lg text-body">{note.levels}</p>
+      <h1>{insecables(note.title)}</h1>
+      <p className="mt-5 text-lg text-body">{note.levels}</p>
       <SideColumn label="Contents" className="print-hidden mt-6">
         <p className="xl:text-sm">
           <Link href={frenchPathOf(note)} lang="fr" hrefLang="fr" className="lien">

@@ -54,7 +54,7 @@ function MainChallenge({ challenge, me }: { challenge: DailyChallenge; me: Me | 
   return (
     <section aria-labelledby="mon-defi" className="panneau mt-10">
       <p className="font-semibold text-body">{groupName(challenge)}</p>
-      <h2 id="mon-defi" className="mt-2 !text-[1.9rem]">
+      <h2 id="mon-defi" className="mt-2 !text-2xl">
         <MathText>{challenge.exercise_title}</MathText>
       </h2>
       <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-body">
@@ -93,7 +93,7 @@ function OtherChallenge({ challenge, me }: { challenge: DailyChallenge; me: Me |
     <li className="grid gap-x-8 gap-y-3 py-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
       <div>
         <p className="text-sm text-mute">{groupName(challenge)}</p>
-        <h3 className="mt-0.5 !text-[1.32rem]">
+        <h3 className="mt-0.5 !text-xl">
           <MathText>{challenge.exercise_title}</MathText>
         </h3>
         <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-body">
@@ -142,11 +142,11 @@ export default async function ChallengePage() {
 
       <SideColumn label="Règles du défi" className="max-xl:mt-10">
         <details className="xl:hidden">
-          <summary className="py-1.5 text-accent-text hover:underline">Les règles du défi</summary>
+          <summary className="py-1.5 text-ink-deep hover:underline">Les règles du défi</summary>
           <Rules />
         </details>
         <div className="max-xl:hidden">
-          <h2 className="!text-[1.4rem]">Les règles</h2>
+          <h2 className="!text-xl">Les règles</h2>
           <Rules />
         </div>
       </SideColumn>

@@ -8,6 +8,7 @@ import { ApiUnavailable, logApiError } from "@/components/ExerciseMeta";
 import { ExerciseList } from "@/components/ExerciseList";
 import { Figures } from "@/components/Figures";
 import { primaryButtonClass, secondaryButtonClass } from "@/components/Form";
+import { Progres } from "@/components/Progres";
 import { ShareProfile } from "@/components/ShareProfile";
 import { type Member, fetchBadges, fetchMe, fetchMember, isTeam, nullOnError } from "@/lib/api";
 import { dateFormat } from "@/lib/labels";
@@ -109,7 +110,7 @@ export default async function MemberPage({ params }: Props) {
         <section aria-labelledby="debut" className="panneau mt-12">
           <h2 id="debut">Ton profil se remplira avec tes copies</h2>
           <p className="mt-2 max-w-[56ch] text-body">
-            Envoie une première copie : tes points, tes badges et les exercices que tu publies s&apos;afficheront ici.
+            Envoie une première copie. Tes points, tes badges et les exercices que tu publies s&apos;afficheront ici.
           </p>
           <p className="mt-6">
             <Link href="/progression" className={primaryButtonClass}>
@@ -122,12 +123,18 @@ export default async function MemberPage({ params }: Props) {
       {badges.length > 0 && (
         <section aria-labelledby="badges" className="mt-16">
           <h2 id="badges">Badges</h2>
+          {member.is_me && (
+            <Progres
+              username={member.username}
+              badges={badges.map(({ slug, awarded_at }) => ({ slug, awardedAt: awarded_at }))}
+            />
+          )}
           <ul className="mt-6 grid gap-x-8 gap-y-7 sm:grid-cols-2 lg:grid-cols-3">
             {badges.map((badge) => (
-              <li key={badge.slug} className="flex items-center gap-4">
+              <li key={badge.slug} data-badge={badge.slug} className="flex items-center gap-4">
                 <BadgeMedal slug={badge.slug} size={featured.has(badge.slug) ? 72 : 56} />
                 <span className="min-w-0">
-                  <span className="font-titre block text-[1.25rem] leading-tight text-ink-deep">{badge.name}</span>
+                  <span className="font-titre block text-lg leading-tight text-ink-deep">{badge.name}</span>
                   <span className="mt-0.5 block text-sm text-mute">{badge.criterion}</span>
                 </span>
               </li>

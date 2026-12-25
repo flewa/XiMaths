@@ -6,6 +6,7 @@ import "katex/dist/katex.min.css";
 import { VerifyBanner } from "@/components/AccountControls";
 import { AudienceTracker } from "@/components/Audience";
 import { BottomNav } from "@/components/BottomNav";
+import { EnVue } from "@/components/EnVue";
 import { SiteFooter } from "@/components/SiteFooter";
 import { Sidebar, type NavAccount } from "@/components/SidebarNav";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -44,7 +45,7 @@ async function chosenTheme() {
   return ((await cookies()).get(THEME_COOKIE)?.value ?? DEFAULT_THEME) as Theme;
 }
 
-const BAR_COLORS = { light: "#ffffff", dark: "#0f1115" };
+const BAR_COLORS = { light: "#ffffff", dark: "#111110" };
 
 export async function generateViewport(): Promise<Viewport> {
   const theme = await chosenTheme();
@@ -124,6 +125,7 @@ export default async function RootLayout({
             </div>
           </div>
         </div>
+        <EnVue />
         <BottomNav signedIn={me !== null} />
         {audience && <AudienceTracker websiteId={audience} domain={new URL(SITE_URL).hostname} />}
       </body>

@@ -100,8 +100,8 @@ export function FilterMenus({ filters, className = "" }: { filters: Filter[]; cl
           <summary
             className={`flex min-h-11 items-center gap-1 rounded-lg border px-3 font-semibold max-sm:text-sm sm:gap-1.5 sm:px-3.5 ${
               filter.current
-                ? "border-accent text-accent-text"
-                : "border-hairline-strong text-ink-deep hover:border-accent hover:text-accent-text"
+                ? "border-ink bg-selected text-ink-deep"
+                : "border-hairline-strong text-ink-deep hover:border-ink hover:bg-hover"
             }`}
           >
             {filter.current ?? filter.label}
@@ -114,7 +114,7 @@ export function FilterMenus({ filters, className = "" }: { filters: Filter[]; cl
                 href={filter.clearHref}
                 rel={NOFOLLOW}
                 scroll={false}
-                className="mb-1.5 flex items-center gap-2 rounded-md px-2.5 py-1.5 font-semibold text-accent-text hover:bg-hover"
+                className="mb-1.5 flex items-center gap-2 rounded-md px-2.5 py-1.5 font-semibold text-ink-deep hover:bg-hover"
               >
                 <Icon name="close" size={16} />
                 Retirer ce filtre
@@ -139,7 +139,7 @@ export function ActiveFilter({ href, children }: { href: string; children: React
     >
       <span className="sr-only">Retirer le filtre </span>
       {children}
-      <Icon name="close" size={14} />
+      <Icon name="close" size={16} />
     </Link>
   );
 }

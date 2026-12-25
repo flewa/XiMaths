@@ -7,23 +7,24 @@ import { chapterPath, levelPath } from "@/lib/seo-pages";
 import { SOCIAL_PROFILES } from "@/lib/site";
 
 const link = "inline-flex min-h-8 items-center hover:text-accent-text";
+const heading = "font-semibold text-ink-deep";
 
 /** Le pied de page est l'index du site, comme à la fin d'un livre : tous les niveaux, tous les
  * chapitres, puis les pages du site. Il est le même partout ; les moteurs y trouvent un lien
  * vers chaque niveau et chaque chapitre depuis n'importe quelle page. */
 export function SiteFooter({ levels, topics, articles }: { levels: Level[]; topics: Topic[]; articles: boolean }) {
   return (
-    <footer className="mt-24 pb-12 text-base text-body sm:mt-32">
-      <nav aria-label="Pied de page" className="grid gap-x-10 gap-y-10 border-t border-hairline pt-12 sm:grid-cols-2 lg:grid-cols-[1.25fr_1fr_1fr]">
-        <div>
-          <p className="font-titre text-2xl">Niveaux</p>
-          <dl className="mt-3 space-y-3">
+    <footer className="mt-20 pb-12 text-sm text-body sm:mt-28">
+      <nav aria-label="Pied de page" className="grid grid-cols-2 gap-x-8 gap-y-9 border-t border-hairline-strong pt-8 lg:grid-cols-[1.6fr_1fr_1fr]">
+        <div className="max-lg:col-span-2">
+          <p className={heading}>Niveaux</p>
+          <dl className="mt-2 space-y-1.5">
             {LEVEL_TRACKS.map(({ track, label }) => {
               const ofTrack = levels.filter((level) => level.track === track);
               if (ofTrack.length === 0) return null;
               return (
-                <div key={track}>
-                  <dt className="text-sm text-mute">{label}</dt>
+                <div key={track} className="sm:grid sm:grid-cols-[10.5rem_minmax(0,1fr)] sm:items-baseline">
+                  <dt className="text-mute">{label}</dt>
                   <dd className="flex flex-wrap gap-x-4">
                     {ofTrack.map((level) => (
                       <Link key={level.code} href={levelPath(level.code)} title={`Exercices de maths en ${level.name}`} className={link}>
@@ -37,12 +38,12 @@ export function SiteFooter({ levels, topics, articles }: { levels: Level[]; topi
           </dl>
         </div>
         <div>
-          <p className="font-titre text-2xl">
+          <p className={heading}>
             <Link href="/chapitres" className="hover:text-accent-text">
               Chapitres
             </Link>
           </p>
-          <ul className="mt-3">
+          <ul className="mt-2">
             {topics.map((topic) => (
               <li key={topic.slug}>
                 <Link href={chapterPath(topic.slug)} className={link}>
@@ -53,8 +54,8 @@ export function SiteFooter({ levels, topics, articles }: { levels: Level[]; topi
           </ul>
         </div>
         <div>
-          <p className="font-titre text-2xl">Réviser</p>
-          <ul className="mt-3">
+          <p className={heading}>Réviser</p>
+          <ul className="mt-2">
             {[
               ["/rappels", "Rappels de cours"],
               ["/fiches-revision", "Fiches à imprimer"],
@@ -78,7 +79,7 @@ export function SiteFooter({ levels, topics, articles }: { levels: Level[]; topi
           </ul>
         </div>
       </nav>
-      <p className="mt-10 flex flex-wrap gap-x-5 text-sm">
+      <p className="mt-9 flex flex-wrap gap-x-5 text-mute">
         <Link href="/cgu" className={link}>
           Conditions
         </Link>

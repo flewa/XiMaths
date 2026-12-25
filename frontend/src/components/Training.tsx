@@ -217,10 +217,10 @@ export function TrainingRoom({ initial }: { initial: TrainingSession }) {
           <span className="text-on-dark-mute">chrono </span>
           {overtime ? (
             <span className="text-warning">
-              temps écoulé · dernières photos, encore {Math.max(0, GRACE_S + Math.round(remaining))} s
+              temps écoulé, encore {Math.max(0, GRACE_S + Math.round(remaining))} s pour tes dernières photos
             </span>
           ) : hidden ? (
-            <span className="text-on-dark-mute">masqué · rappels à 10, 5 et 1 min</span>
+            <span className="text-on-dark-mute">masqué, avec un rappel à 10, 5 et 1 min</span>
           ) : (
             <span className={`tabular-nums ${warning ? "text-warning" : ""}`}>{clock(remaining)}</span>
           )}
@@ -231,7 +231,7 @@ export function TrainingRoom({ initial }: { initial: TrainingSession }) {
             {hidden ? "Afficher" : "Masquer"}
           </button>
           {ranked ? (
-            <span className="text-on-dark-mute">défi · une seule tentative</span>
+            <span className="text-on-dark-mute">une seule tentative</span>
           ) : running ? (
             <button
               type="button"
@@ -255,7 +255,7 @@ export function TrainingRoom({ initial }: { initial: TrainingSession }) {
       <h1 className="mt-8">
         <MathText>{session.exercise_title}</MathText>
       </h1>
-      <p className="mt-2 text-sm text-mute">
+      <p className="mt-4 text-sm text-mute">
         {ranked
           ? "Ton cours est autorisé, l'IA est interdite. Le chrono continue même si tu fermes l'onglet."
           : "Entraînement non classé, documents autorisés."}{" "}
@@ -271,7 +271,7 @@ export function TrainingRoom({ initial }: { initial: TrainingSession }) {
             aria-selected={panel === item.value}
             onClick={() => setPanel(item.value)}
             className={`-mb-px border-b-2 px-4 py-1 font-medium leading-8 ${
-              panel === item.value ? "border-accent text-accent-text" : "border-transparent text-mute"
+              panel === item.value ? "border-ink-deep text-ink-deep" : "border-transparent text-mute"
             }`}
           >
             {item.label}
@@ -370,7 +370,7 @@ function TrainingResult({ session }: { session: TrainingSession }) {
         <h1>
           <MathText>{session.exercise_title}</MathText>
         </h1>
-        <p className="mt-4 text-lg text-body">
+        <p className="mt-5 text-lg text-body">
           {ranked
             ? "Défi abandonné. Ta tentative est consommée, sans autre pénalité."
             : "Session abandonnée. Rien n'a été envoyé."}
@@ -397,12 +397,12 @@ function TrainingResult({ session }: { session: TrainingSession }) {
       <dl className="mt-10 flex flex-wrap gap-x-12 gap-y-5">
         <div className="flex flex-col-reverse">
           <dt className="text-body">temps utilisé, sur {clock(session.limit_s)}</dt>
-          <dd className="font-titre text-[2.6rem] leading-none text-ink-deep tabular-nums">{clock(session.elapsed_s)}</dd>
+          <dd className="font-titre text-3xl leading-none text-ink-deep tabular-nums">{clock(session.elapsed_s)}</dd>
         </div>
         {median !== null && (
           <div className="flex flex-col-reverse">
             <dt className="text-body">temps médian des autres</dt>
-            <dd className="font-titre text-[2.6rem] leading-none text-ink-deep tabular-nums">{clock(median)}</dd>
+            <dd className="font-titre text-3xl leading-none text-ink-deep tabular-nums">{clock(median)}</dd>
           </div>
         )}
       </dl>

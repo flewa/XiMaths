@@ -5,7 +5,6 @@ import { useState } from "react";
 
 import type { ReportTarget } from "@/lib/api";
 import { apiPost } from "@/lib/client-api";
-import { Icon } from "./Icon";
 
 import { Field, FormMessage, SubmitButton, inputClass } from "./Form";
 
@@ -66,7 +65,6 @@ export function ReportButton({
         onClick={() => setOpen(true)}
         className="inline-flex min-h-8 items-center gap-1.5 text-sm text-mute hover:text-ink"
       >
-        <Icon name="flag" size={15} />
         {target === "exercise" ? "Signaler" : "Signaler cette copie"}
       </button>
     );
@@ -112,7 +110,8 @@ export function ReportButton({
               className="shrink-0"
             />
             <span>
-              {option.label} <span className="text-mute">· {option.help}</span>
+              {option.label}
+              <span className="block text-sm text-mute">{option.help}</span>
             </span>
           </label>
         ))}

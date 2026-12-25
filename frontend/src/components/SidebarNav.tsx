@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 
 import type { Avatar as AvatarData, Level, Topic } from "@/lib/api";
 import { LEVEL_TRACKS } from "@/lib/labels";
@@ -198,7 +198,7 @@ function MenuGroup({ id, label, current, children }: { id: string; label: string
       <summary className={`${row} ${idle}`}>
         {/* Le chevron suit son propre groupe : avec « group-open », un groupe imbriqué fermé
             prenait l'état ouvert de son parent. */}
-        <Icon name="chevron" size={19} className="p-0.5 -rotate-90 text-mute transition-transform [details[open]>summary>&]:rotate-0" />
+        <Icon name="chevron" size={18} className="p-0.5 -rotate-90 text-mute transition-transform [details[open]>summary>&]:rotate-0" />
         {label}
       </summary>
       {children}
@@ -267,7 +267,7 @@ function AccountFooter({ account }: { account: NavAccount }) {
         <span className="truncate">{account.username}</span>
         <Icon name="gear" size={18} className="ml-auto text-mute" />
       </summary>
-      <div className="absolute inset-x-0 bottom-full z-10 mb-2 rounded-xl border border-hairline-strong bg-surface-card p-1.5 shadow-[0_18px_50px_rgb(0_0_0/0.35)]">
+      <div className="absolute inset-x-0 bottom-full z-10 mb-2 rounded-xl border border-hairline-strong bg-surface-card p-1.5">
         <Link href="/progression" className="block rounded-md px-3 py-2 hover:bg-hover">
           <span className="block tabular-nums text-ink-deep">{account.points} points</span>
           <span className="block text-sm text-mute">Niveau {account.level}, ma progression</span>
@@ -305,11 +305,25 @@ function AccountFooter({ account }: { account: NavAccount }) {
   );
 }
 
+// Le geste de la main qui écrit ξ : une boucle en haut, une au milieu, la queue.
+const XI =
+  "M30 2C29 7 28.5 12 30 16.5L45 16.5L31 16.5C20 19 14 28 14.5 35C15 40 18 43 22 44L39 44L22 44C12 50 5 58 5.5 65C6 71 11 73.5 16 75L32 81C37 84 36 92 28 93.5C24 94 19 92 14 90";
+
 export function Brand({ className = "" }: { className?: string }) {
+  const id = useId();
   return (
-    <Link href="/" className={`font-titre inline-flex items-baseline gap-2 text-[1.75rem] leading-none ${className}`}>
-      <span aria-hidden="true" className="font-math text-[1.12em] italic leading-none text-accent">
-        ξ
+    <Link href="/" className={`marque font-titre inline-flex items-baseline gap-2 text-2xl leading-none ${className}`}>
+      <span aria-hidden="true" className="font-math relative text-[1.12em] italic leading-none text-accent">
+        <span className="xi">ξ</span>
+        {/* Au survol, la lettre s'écrit : ce geste découvre une seconde lettre, posée sur la première. */}
+        <svg viewBox="0 0 100 100" className="xi-trace">
+          <mask id={id} maskUnits="userSpaceOnUse" x="-10" y="-10" width="120" height="120">
+            <path d={XI} pathLength={1} fill="none" stroke="#fff" strokeWidth={13} />
+          </mask>
+          <text x="0" y="75" fontSize="100" mask={`url(#${id})`}>
+            ξ
+          </text>
+        </svg>
       </span>
       XiMaths
     </Link>
@@ -335,19 +349,18 @@ export function SidebarContent({
 }) {
   const pathname = usePathname();
   return (
-    <div className="flex min-h-full flex-col px-3 pt-6 text-[0.97rem] bas:pt-4">
+    <div className="flex min-h-full flex-col px-3 pt-6 text-sm bas:pt-4">
       <Brand className="self-start px-2.5" />
-      {/* Un seul bouton corail à l'écran, le geste principal de la page : ici seulement pour un
+      {/* Un seul bouton plein à l'écran, le geste principal de la page : ici seulement pour un
         visiteur, là où la page n'a pas déjà le sien. */}
       <Link
         href={account ? "/exercices/nouveau" : "/inscription"}
         className={`mb-5 mt-6 flex min-h-11 items-center justify-center bas:mb-3 bas:mt-4 bas:min-h-10 gap-2 rounded-lg font-semibold ${
           account || HAS_OWN_ACTION.test(pathname)
             ? "border border-hairline-strong text-ink-deep hover:bg-hover"
-            : "bg-accent text-accent-ink hover:bg-accent-hover"
+            : "bg-action text-action-ink hover:bg-action-hover"
         }`}
       >
-        {account && <Icon name="plus" size={16} />}
         {account ? "Publier un exercice" : "Créer un compte"}
       </Link>
 
@@ -362,7 +375,7 @@ export function SidebarContent({
                   aria-current={active ? "page" : undefined}
                   className={`${row} ${active ? selected : idle}`}
                 >
-                  <Icon name={item.icon} size={19} className={active ? "text-accent" : "text-mute"} />
+                  <Icon name={item.icon} size={18} className={active ? "text-ink-deep" : "text-mute"} />
                   {item.label}
                   {item.count ? (
                     <span
@@ -413,7 +426,7 @@ export function SidebarContent({
             href="/connexion"
             className={`${row} ${idle}`}
           >
-            <Icon name="user" size={19} className="text-mute" />
+            <Icon name="user" size={18} className="text-mute" />
             Se connecter
           </Link>
         )}

@@ -112,11 +112,21 @@ function breakableParts(node: Element): number {
   return node.children.reduce((sum, child) => sum + (child.type === "element" ? breakableParts(child) : 0), 0);
 }
 
-/** Combien de caractères du texte qui suit restent avec la formule. Une formule longue garde le
- * droit de se couper : on ne lui attache pas la ponctuation simple. */
-function gluedLength(formula: Element, text: string): number {
+/** Le dernier de ces morceaux. */
+function lastPart(node: Element): Element | null {
+  const className = node.properties?.className;
+  if (Array.isArray(className) && className.includes("katex-base")) return node;
+  for (const child of node.children.toReversed()) {
+    const found = child.type === "element" ? lastPart(child) : null;
+    if (found) return found;
+  }
+  return null;
+}
+
+/** Combien de caractères du texte qui suit restent avec la formule. */
+function gluedLength(text: string): number {
   if (GLUED_PUNCTUATION.test(text)) return 2;
-  return CLOSING_PUNCTUATION.test(text) && breakableParts(formula) === 1 ? 1 : 0;
+  return CLOSING_PUNCTUATION.test(text) ? 1 : 0;
 }
 
 function isFormula(node: RootContent | ElementContent | undefined): node is Element {
@@ -124,8 +134,10 @@ function isFormula(node: RootContent | ElementContent | undefined): node is Elem
   return Array.isArray(className) && className.includes("katex");
 }
 
-/** Garde « formule + espace insécable + ponctuation » sur une même ligne : le navigateur
- * couperait sinon entre la formule et l'espace, et la ligne suivante commencerait par « : ». */
+/** Garde une formule et la ponctuation qui la suit sur une même ligne : le navigateur couperait
+ * sinon entre les deux, et la ligne suivante commencerait par « : » ou par un point. Une formule
+ * courte et sa ponctuation deviennent insécables ; une formule longue garde le droit de se couper,
+ * et sa ponctuation rejoint son dernier morceau. */
 export function keepPunctuationWithMath() {
   function glue(node: Root | Element) {
     const children: (RootContent | ElementContent)[] = node.children;
@@ -133,16 +145,19 @@ export function keepPunctuationWithMath() {
       const child = children[index];
       if (child.type === "element") glue(child);
       const next = children[index + 1];
-      const glued = isFormula(child) && next?.type === "text" ? gluedLength(child, next.value) : 0;
+      const glued = isFormula(child) && next?.type === "text" ? gluedLength(next.value) : 0;
       if (glued > 0 && isFormula(child) && next?.type === "text") {
-        const wrapper: Element = {
+        const mark = { type: "text" as const, value: next.value.slice(0, glued) };
+        const span = (className: string, inside: ElementContent[]): Element => ({
           type: "element",
           tagName: "span",
-          properties: { className: ["math-glue"] },
-          children: [child, { type: "text", value: next.value.slice(0, glued) }],
-        };
+          properties: { className: [className] },
+          children: inside,
+        });
+        const last = breakableParts(child) > 1 ? lastPart(child) : null;
+        last?.children.push(span("math-ponctuation", [mark]));
         const rest = next.value.slice(glued);
-        children.splice(index, 2, wrapper, ...(rest ? [{ type: "text" as const, value: rest }] : []));
+        children.splice(index, 2, last ? child : span("math-glue", [child, mark]), ...(rest ? [{ type: "text" as const, value: rest }] : []));
       }
     }
   }

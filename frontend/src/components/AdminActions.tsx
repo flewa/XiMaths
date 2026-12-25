@@ -7,7 +7,7 @@ import type { Level, MemberRole, PanelExerciseDetail, SolutionStatus, Topic } fr
 import { apiPost, apiPut } from "@/lib/client-api";
 import { LEVEL_TRACKS } from "@/lib/labels";
 
-import { Field, FormMessage, inputClass, primaryButtonClass, secondaryButtonClass } from "./Form";
+import { ChoiceChip, Field, FormMessage, inputClass, primaryButtonClass, secondaryButtonClass } from "./Form";
 import { LevelOptions } from "./LevelOptions";
 
 const DIFFICULTIES = [1, 2, 3, 4, 5];
@@ -65,7 +65,7 @@ export function SolutionDecision({ id, status }: { id: number; status: SolutionS
           event.preventDefault();
           run(() => apiPost(`/panel/solutions/${id}/decide`, { decision, reason }), "Décision enregistrée.");
         }}
-        className="mt-3 space-y-3 rounded-xl border border-hairline p-3"
+        className="mt-3 space-y-3 border-t border-hairline pt-3"
       >
         <fieldset className="space-y-1.5">
           <legend className="sr-only">Décision</legend>
@@ -73,7 +73,8 @@ export function SolutionDecision({ id, status }: { id: number; status: SolutionS
             <label key={option.value} className="flex min-h-10 cursor-pointer items-start gap-2.5 rounded-lg px-1 py-1.5 text-sm hover:bg-hover">
               <input type="radio" name={`decision-${id}`} value={option.value} checked={decision === option.value} onChange={() => setDecision(option.value)} className="mt-px size-5 shrink-0" />
               <span>
-                <span className="font-medium text-ink">{option.label}</span> <span className="text-mute">· {option.help}</span>
+                <span className="font-medium text-ink">{option.label}</span>
+                <span className="block text-mute">{option.help}</span>
               </span>
             </label>
           ))}
@@ -162,7 +163,7 @@ export function BulkActions({ formId, kind }: { formId: string; kind: keyof type
   }
 
   return (
-    <form id={formId} ref={form} onSubmit={submit} className="mt-4 rounded-2xl border border-hairline px-4 py-3">
+    <form id={formId} ref={form} onSubmit={submit} className="mt-5">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
         <span className="font-medium text-ink">
           {count === 0 ? "Aucune ligne cochée" : `${count} ligne${count > 1 ? "s" : ""} cochée${count > 1 ? "s" : ""}`}
@@ -214,16 +215,6 @@ export function BulkActions({ formId, kind }: { formId: string; kind: keyof type
 
 // ---------------------------------------------------------------- exercices
 
-/** Case à cocher en pastille : toute la pastille se clique, au moins 32 px de haut. */
-function ToggleChip({ label, checked, onChange }: { label: string; checked: boolean; onChange: () => void }) {
-  return (
-    <label className="inline-flex min-h-8 cursor-pointer items-center rounded-full border border-hairline-strong px-3 text-sm text-mute hover:text-ink has-checked:border-accent has-checked:bg-accent-soft has-checked:text-accent-text has-focus-visible:outline-2 has-focus-visible:outline-accent has-focus-visible:outline">
-      <input type="checkbox" checked={checked} onChange={onChange} className="sr-only" />
-      {label}
-    </label>
-  );
-}
-
 /** Corriger un exercice : tout ce qu'un auteur peut écrire, plus son statut. */
 export function ExerciseEditor({ initial, levels, topics }: { initial: PanelExerciseDetail; levels: Level[]; topics: Topic[] }) {
   const [form, setForm] = useState({ ...initial, hints: initial.hints.length ? initial.hints : [""] });
@@ -266,7 +257,7 @@ export function ExerciseEditor({ initial, levels, topics }: { initial: PanelExer
         <fieldset className="space-y-2">
           <legend className="font-medium text-ink">Indications</legend>
           {form.hints.map((hint, index) => (
-            <div key={index} className="flex gap-2">
+            <div key={index} className="flex items-start gap-2">
               <label htmlFor={`indication-${index}`} className="sr-only">
                 Indication {index + 1}
               </label>
@@ -316,7 +307,7 @@ export function ExerciseEditor({ initial, levels, topics }: { initial: PanelExer
                 {levels
                   .filter((level) => level.track === track)
                   .map((level) => (
-                    <ToggleChip
+                    <ChoiceChip
                       key={level.code}
                       label={level.code}
                       checked={form.levels.includes(level.code)}
@@ -332,7 +323,7 @@ export function ExerciseEditor({ initial, levels, topics }: { initial: PanelExer
           <p className="mt-1 text-sm text-mute">Les notions d&apos;un chapitre s&apos;affichent quand il est coché.</p>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {chapters.map((chapter) => (
-              <ToggleChip
+              <ChoiceChip
                 key={chapter.slug}
                 label={chapter.name}
                 checked={form.topics.includes(chapter.slug)}
@@ -353,7 +344,7 @@ export function ExerciseEditor({ initial, levels, topics }: { initial: PanelExer
                   {topics
                     .filter((topic) => topic.parent === chapter.slug)
                     .map((topic) => (
-                      <ToggleChip
+                      <ChoiceChip
                         key={topic.slug}
                         label={topic.name}
                         checked={form.topics.includes(topic.slug)}
@@ -420,7 +411,7 @@ const ROLES: { value: MemberRole; label: string; help: string }[] = [
 
 function Block({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <details className="rounded-2xl border border-hairline px-4 py-3">
+    <details className="border-b border-hairline py-2.5">
       <summary className="font-medium text-ink py-1.5">{title}</summary>
       <div className="mt-3 space-y-3">{children}</div>
     </details>
@@ -492,8 +483,8 @@ export function MemberAdmin({
               />
               <span>
                 <span className="font-medium text-ink">{option.label}</span>
-                {option.value === role && <span className="text-accent-text"> · actuel</span>}
-                <span className="text-mute"> · {option.help}</span>
+                {option.value === role && <span className="text-mute">, actuel</span>}
+                <span className="block text-mute">{option.help}</span>
               </span>
             </label>
           ))}

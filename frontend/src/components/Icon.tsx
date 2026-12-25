@@ -50,7 +50,7 @@ const PATHS = {
       <path d="M10 6.5v4.25M10 13.5v.01" />
     </>
   ),
-  check: <path d="m5 10.5 3.25 3.25L15 7" />,
+  check: <path pathLength={1} d="m5 10.5 3.25 3.25L15 7" />,
   search: (
     <>
       <circle cx="9" cy="9" r="5.5" />
@@ -84,7 +84,8 @@ export function Icon({ name, size = 18, className = "" }: { name: IconName; size
       viewBox="0 0 20 20"
       fill="none"
       stroke="currentColor"
-      strokeWidth={1.5}
+      // Le trait garde la même épaisseur à toutes les tailles.
+      strokeWidth={(1.5 * 20) / size}
       strokeLinecap="round"
       strokeLinejoin="round"
       className={`shrink-0 ${className}`}

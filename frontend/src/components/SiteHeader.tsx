@@ -42,11 +42,9 @@ export function SiteHeader(props: React.ComponentProps<typeof SidebarContent>) {
 
   return (
     <>
-      {/* Le tiroir est un frère de la barre, pas un enfant : le flou de la barre ferait de
-          celle-ci le cadre de tout élément fixe placé dedans. */}
       <header
-        className={`site print-hidden z-20 bg-canvas/85 backdrop-blur-md max-lg:sticky max-lg:top-0 ${
-          landing ? "relative lg:bg-transparent lg:backdrop-blur-none" : "lg:hidden"
+        className={`site print-hidden z-20 bg-canvas max-lg:sticky max-lg:top-0 ${
+          landing ? "relative lg:bg-transparent" : "lg:hidden"
         }`}
       >
         <div className="cadre flex h-16 items-center gap-4 min-[75rem]:h-24 min-[75rem]:gap-11">
@@ -83,7 +81,7 @@ export function SiteHeader(props: React.ComponentProps<typeof SidebarContent>) {
                 {account.unreadNotifications > 0 && (
                   <span
                     aria-hidden="true"
-                    className="absolute right-0 top-0.5 grid min-w-[1.15rem] place-items-center rounded-full bg-accent px-1 text-[0.72rem] font-bold leading-[1.15rem] text-accent-ink"
+                    className="absolute right-0 top-0.5 grid min-w-5 place-items-center rounded-full bg-accent px-1 text-2xs font-semibold leading-5 text-accent-ink"
                   >
                     {account.unreadNotifications > 99 ? "99+" : account.unreadNotifications}
                   </span>
@@ -129,7 +127,7 @@ export function SiteHeader(props: React.ComponentProps<typeof SidebarContent>) {
               onClick={close}
               className="absolute right-2 top-4 grid size-11 place-items-center rounded-md text-body hover:bg-hover hover:text-ink-deep"
             >
-              <Icon name="close" size={20} />
+              <Icon name="close" size={22} />
             </button>
             <SidebarContent {...props} />
           </div>

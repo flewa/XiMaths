@@ -177,7 +177,7 @@ BADGES = [
     ),
     Badge(
         "valide",
-        "Validé !",
+        "Validé",
         "Obtenir ta première solution validée par les pairs.",
         _validated,
         _up_to(1, lambda user: _validated_solutions(user).count()),
@@ -234,7 +234,7 @@ BADGES = [
     *(
         Badge(
             f"regulier-{tier}",
-            f"Régulier · {tier}",
+            f"Régulier {tier}",
             f"Atteindre ton objectif hebdomadaire {weeks} semaines.",
             _regular(weeks),
             _up_to(weeks, _weeks_achieved),

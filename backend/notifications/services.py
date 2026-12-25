@@ -84,7 +84,7 @@ def _mail(user, subject, text):
     link = unsubscribe_url(user)
     message = EmailMessage(
         subject,
-        f"{text}\n\n—\nNe plus recevoir d'emails de XiMaths : {link}",
+        f"{text}\n\nNe plus recevoir d'emails de XiMaths : {link}",
         None,
         [user.email],
         headers={"List-Unsubscribe": f"<{link}>", "List-Unsubscribe-Post": "List-Unsubscribe=One-Click"},
@@ -134,7 +134,7 @@ def send_digests(*, now=None):
                 DigestLog.objects.create(user=user, week=week)
         except IntegrityError:
             continue  # déjà envoyé cette semaine
-        lines = "\n".join(f"[+] {n.title}" + (f" — {settings.FRONTEND_URL}{n.url}" if n.url else "") for n in recent)
+        lines = "\n".join(f"- {n.title}" + (f"\n  {settings.FRONTEND_URL}{n.url}" if n.url else "") for n in recent)
         _mail(user, "Ta semaine sur XiMaths", f"Bonjour {user.username},\n\nCette semaine :\n{lines}")
         sent += 1
     return sent

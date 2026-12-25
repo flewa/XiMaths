@@ -20,7 +20,7 @@ export function Difficulty({
     >
       <svg aria-hidden="true" width="56" height="8" viewBox="0 0 56 8" className="shrink-0">
         {[0, 1, 2, 3, 4].map((index) => (
-          <circle key={index} cx={4 + index * 12} cy="4" r="3.6" fill={index < value ? "var(--accent)" : "var(--hairline-strong)"} />
+          <circle key={index} cx={4 + index * 12} cy="4" r="3.6" fill={index < value ? "var(--ink)" : "var(--hairline-strong)"} />
         ))}
       </svg>
       {withLabel && <span>difficulté {value}/5</span>}
@@ -59,7 +59,7 @@ export function ApiUnavailable() {
   return (
     <div role="alert">
       <h1>L&apos;API ne répond pas</h1>
-      <p className="mt-2 text-mute">Lance le backend Django sur le port 8000, puis recharge la page.</p>
+      <p className="mt-5 text-body">Lance le backend Django sur le port 8000, puis recharge la page.</p>
     </div>
   );
 }
