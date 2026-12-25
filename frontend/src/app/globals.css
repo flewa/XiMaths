@@ -1508,28 +1508,23 @@ select:not([multiple]) {
     margin: 0;
   }
   /* Seule l'affiche s'imprime : la navigation, les consignes et le pied de page restent à l'écran. */
-  body:has(.affiche) * {
-    visibility: hidden;
+  body:has(.affiche) :not(.affiche, .affiche *, :has(.affiche)) {
+    display: none !important;
   }
-  body:has(.affiche) .affiche,
-  body:has(.affiche) .affiche * {
-    visibility: visible;
+  /* Les blocs qui la contiennent n'ajoutent ni marge ni hauteur : elle tient sur une feuille. */
+  :has(.affiche) {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+    max-width: none !important;
+    background: #ffffff !important;
   }
-  html:has(.affiche),
-  body:has(.affiche) {
-    background: #ffffff;
-    padding: 0;
-    /* Le reste de la page, invisible, n'ajoute pas une seconde feuille. */
-    height: 296mm;
-    overflow: hidden;
-  }
-  body:has(.affiche) .affiche {
-    position: fixed;
-    inset: 0;
+  .affiche {
     margin: 0;
     width: 210mm;
     max-width: none;
-    height: 297mm;
+    height: 296.5mm;
     aspect-ratio: auto;
     border-radius: 0;
     box-shadow: none;

@@ -98,3 +98,13 @@ test("les pages tiennent avec un texte deux fois plus grand", async () => {
   }
   await contexte.close();
 });
+
+test("un exercice et l'affiche s'impriment chacun sur une seule feuille", async ({ page }) => {
+  await page.goto("/exercices");
+  const exercice = await page.locator('main a[href^="/exercices/"]').first().getAttribute("href");
+  for (const adresse of ["/affiche", exercice!]) {
+    await page.goto(adresse);
+    const pdf = (await page.pdf({ preferCSSPageSize: true })).toString("latin1");
+    expect(pdf.match(/\/Type\s*\/Page\b/g), adresse).toHaveLength(1);
+  }
+});
