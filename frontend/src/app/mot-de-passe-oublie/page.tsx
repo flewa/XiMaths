@@ -8,7 +8,7 @@ export default function ForgotPasswordPage() {
   return (
     <div className="max-w-[27rem]">
       <h1>Mot de passe oublié</h1>
-      <p className="mt-5 text-lg text-body">Indique ton adresse : tu recevras un lien pour en choisir un nouveau.</p>
+      <p className="mt-5 text-lg text-body">Indique ton adresse, tu recevras un lien pour en choisir un nouveau.</p>
       <div className="mt-6">
         <ForgotPasswordForm />
       </div>

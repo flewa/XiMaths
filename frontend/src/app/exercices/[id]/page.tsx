@@ -10,6 +10,7 @@ import {
 import { VerifyEmailNotice } from "@/components/AccountControls";
 import { Avatar } from "@/components/Avatar";
 import { BadgeMedal } from "@/components/BadgeMedal";
+import { Figures } from "@/components/Figures";
 import { CopyPhotoList } from "@/components/CopyPhotos";
 import { Discussion } from "@/components/Discussion";
 import { ExerciseShare, ReadBeacon } from "@/components/ExerciseShare";
@@ -17,7 +18,6 @@ import { ApiUnavailable, Difficulty, License, logApiError } from "@/components/E
 import { ExerciseList } from "@/components/ExerciseList";
 import { primaryButtonClass, secondaryButtonClass } from "@/components/Form";
 import { HideWhileVisible } from "@/components/HideWhileVisible";
-import { Icon } from "@/components/Icon";
 import { JsonLd, breadcrumb } from "@/components/JsonLd";
 import { SideColumn } from "@/components/SideColumn";
 import { PageFigure } from "@/components/MathFigure";
@@ -228,7 +228,7 @@ export default async function ExercisePage({ params }: Props) {
           pendant toute la lecture. Sur téléphone, en une ligne sous le titre, pour que l'énoncé
           commence dans le premier écran. */}
       <SideColumn label="À propos de l'exercice" className="mt-5">
-        <div className="xl:panneau xl:!p-7">
+        <div className="xl:border-t xl:border-hairline-strong xl:pt-6">
           <dl className="flex flex-wrap items-center gap-x-4 gap-y-1 xl:block xl:space-y-5">
             <div>
               <dt className={fact}>Niveaux</dt>
@@ -282,7 +282,6 @@ export default async function ExercisePage({ params }: Props) {
           <HideWhileVisible target="ta-solution">
             <p className="mt-5 xl:mt-8">
               <a href="#ta-solution" className={`${pending ? secondaryButtonClass : primaryButtonClass} xl:w-full`}>
-                {!pending && <Icon name="camera" size={18} />}
                 {pending ? "Copie en relecture" : "Envoyer ma copie"}
               </a>
             </p>
@@ -448,9 +447,9 @@ export default async function ExercisePage({ params }: Props) {
 function SignupInvite({ exerciseId }: { exerciseId: number }) {
   const back = encodeURIComponent(`/exercices/${exerciseId}#ta-solution`);
   return (
-    <div className="panneau mt-6">
+    <div className="mt-6 border-t border-hairline-strong pt-6">
       <p className="max-w-[52ch] text-lg text-ink">
-        Cherche sur papier, prends ta copie en photo : trois étudiants la relisent et te disent ce qui est
+        Cherche sur papier et prends ta copie en photo. Trois étudiants la relisent et te disent ce qui est
         juste, et où ça bloque.
       </p>
       <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -516,24 +515,7 @@ function ExerciseStatsLine({ stats }: { stats: ExerciseStats }) {
     { value: stats.senders, label: stats.senders > 1 ? "ont envoyé une copie" : "a envoyé une copie", share: share(stats.senders) },
     { value: stats.solvers, label: stats.solvers > 1 ? "l'ont réussi" : "l'a réussi", share: share(stats.solvers) },
   ];
-  return (
-    <dl className="grid max-w-xl grid-cols-3 gap-6">
-      {items.map((item) => (
-        <div key={item.label} className="flex flex-col-reverse justify-end">
-          <dt className="text-sm leading-snug text-body">{item.label}</dt>
-          <dd className="font-titre text-3xl leading-tight tabular-nums">
-            {item.value}
-            {item.share && item.value > 0 && (
-              <span className="ml-1.5 font-sans text-sm text-body">
-                {item.share}
-                <span className="sr-only"> des lecteurs</span>
-              </span>
-            )}
-          </dd>
-        </div>
-      ))}
-    </dl>
-  );
+  return <Figures items={items} />;
 }
 
 function MySolutionCard({ solution, exerciseId }: { solution: MySolution; exerciseId: number }) {

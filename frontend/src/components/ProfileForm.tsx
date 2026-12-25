@@ -7,7 +7,7 @@ import type { BadgeInfo, Me, ProfileOptions, Topic } from "@/lib/api";
 import { apiPut } from "@/lib/client-api";
 import { AVATAR_COLOR_NAMES, AVATAR_TINTS } from "@/lib/profile-art";
 
-import { Avatar } from "./Avatar";
+import { Avatar, chalk } from "./Avatar";
 import { BadgeMedal } from "./BadgeMedal";
 import { Field, FormMessage, SubmitButton, choiceClass, inputClass } from "./Form";
 
@@ -91,7 +91,13 @@ export function ProfileForm({
                 onChange={() => setColor(name)}
                 className="sr-only"
               />
-              <span className="block size-9 rounded-lg" style={{ background: AVATAR_TINTS[name] }} />
+              <span
+                aria-hidden="true"
+                className="grid size-9 place-items-center rounded-sm font-math text-lg leading-none"
+                style={chalk(AVATAR_TINTS[name])}
+              >
+                {symbol || initial}
+              </span>
               <span className="sr-only">{AVATAR_COLOR_NAMES[name] ?? name}</span>
             </label>
           ))}
@@ -111,7 +117,7 @@ export function ProfileForm({
                 onChange={() => setSymbol(value)}
                 className="sr-only"
               />
-              <span className="grid size-9 place-items-center rounded-lg bg-surface-card font-titre text-lg text-ink">
+              <span className="grid size-9 place-items-center rounded-sm bg-surface-card font-titre text-lg text-ink">
                 {value || initial}
               </span>
               {!value && <span className="sr-only">Ton initiale</span>}
@@ -137,7 +143,7 @@ export function ProfileForm({
 
       <fieldset>
         <legend className={legend}>
-          Vitrine <span className="font-normal text-mute">· {featured.length} sur {FEATURED_MAX}</span>
+          Vitrine <span className="font-normal text-mute">({featured.length} sur {FEATURED_MAX})</span>
         </legend>
         {owned.length === 0 ? (
           <p className="text-sm text-mute">Tes badges apparaîtront ici dès que tu en auras obtenu un.</p>
@@ -168,7 +174,7 @@ export function ProfileForm({
 
       <fieldset>
         <legend className={legend}>
-          Chapitres favoris <span className="font-normal text-mute">· {favorites.length} sur {TOPICS_MAX}</span>
+          Chapitres favoris <span className="font-normal text-mute">({favorites.length} sur {TOPICS_MAX})</span>
         </legend>
         <div className="flex flex-wrap gap-1.5 text-sm">
           {chapters.map((chapter) => {

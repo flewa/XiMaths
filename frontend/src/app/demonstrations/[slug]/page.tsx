@@ -90,7 +90,7 @@ export default async function DemonstrationPage({ params }: Props) {
   return (
     <article className="print-sheet">
       <PageFigure name={figureChapter(topics, proof.topic ? [proof.topic] : [])} />
-      <p className="print-only text-sm text-mute">XiMaths · Démonstrations</p>
+      <p className="print-only text-sm text-mute">XiMaths, démonstrations</p>
       {proof.published && (
         <JsonLd
           data={[
@@ -111,7 +111,7 @@ export default async function DemonstrationPage({ params }: Props) {
       <Trail items={[{ href: "/demonstrations", label: "Démonstrations" }, ...(proof.topic_name ? [{ label: proof.topic_name }] : [])]} />
       <h1>{insecables(proof.title)}</h1>
       <p className="mt-5 text-lg text-body">
-        {status ? status.label : "Démonstration"} · niveau {proof.programs}
+        {status ? `${status.label}, niveau` : "Niveau"} {proof.programs}
       </p>
       {me?.is_staff && <CourseNoteReview slug={proof.slug} published={proof.published} noun="démonstration" />}
 

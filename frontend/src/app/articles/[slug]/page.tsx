@@ -101,7 +101,7 @@ export default async function ArticlePage({ params }: Props) {
   return (
     <article className="print-sheet">
       <PageFigure name={figureChapter(topics, article.topic ? [article.topic] : [])} />
-      <p className="print-only text-sm text-mute">XiMaths · Articles</p>
+      <p className="print-only text-sm text-mute">XiMaths, articles</p>
       {article.published && (
         <JsonLd
           data={[
@@ -122,7 +122,7 @@ export default async function ArticlePage({ params }: Props) {
       <Trail items={[{ href: "/articles", label: "Articles" }, ...(article.topic_name ? [{ label: article.topic_name }] : [])]} />
       <h1>{insecables(article.title)}</h1>
       <p className="mt-5 text-lg text-body">
-        {status ? `${status.label} · ` : ""}niveau {article.programs}
+        {status ? `${status.label}, niveau` : "Niveau"} {article.programs}
       </p>
       {me?.is_staff && <CourseNoteReview slug={article.slug} published={article.published} noun="article" />}
 

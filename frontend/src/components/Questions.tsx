@@ -30,7 +30,7 @@ export function OpenQuestion({ questionId }: { questionId: number }) {
         }}
         className={primaryButtonClass}
       >
-        {pending ? "Un instant…" : "Ouvrir la question · 5 minutes"}
+        {pending ? "Un instant…" : "Ouvrir la question (5 minutes)"}
       </button>
       <FormMessage error={error} />
     </div>
@@ -72,7 +72,7 @@ export function AnswerQuestion({ question }: { question: ComprehensionQuestion }
           {clock(remaining)}
         </span>
       </p>
-      <p className="border-l-2 border-hairline-strong pl-3 font-medium">{question.question}</p>
+      <p className="max-w-[56ch] text-lg text-ink-deep">{question.question}</p>
       <Field label="Ta réponse" htmlFor={`question-${question.id}`} hint="Quelques phrases suffisent : on cherche ton raisonnement, pas une rédaction parfaite.">
         <textarea
           id={`question-${question.id}`}
@@ -91,7 +91,7 @@ export function AnswerQuestion({ question }: { question: ComprehensionQuestion }
         {question.statement && <MathMarkdown>{question.statement}</MathMarkdown>}
         <CopyPhotoList photos={question.solution_photos} />
         {question.solution_body && (
-          <div className="border-l-2 border-hairline-strong bg-surface-soft px-4">
+          <div className="mt-3 border-t border-hairline">
             <MathMarkdown>{question.solution_body}</MathMarkdown>
           </div>
         )}

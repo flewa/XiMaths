@@ -120,7 +120,7 @@ export default async function CourseNotePage({ params }: Props) {
   return (
     <article className="print-sheet">
       <PageFigure name={figureChapter(topics, note.topic ? [note.topic] : [])} />
-      <p className="print-only text-sm text-mute">XiMaths · {cycle.label}</p>
+      <p className="print-only text-sm text-mute">XiMaths, {cycle.label.toLowerCase()}</p>
       {note.published && (
         <JsonLd
           data={[

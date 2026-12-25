@@ -1,7 +1,6 @@
-// Couleurs des avatars et dessin des badges : un symbole mathématique par badge.
+// Couleurs des avatars, et symbole mathématique de chaque badge.
 
-/** Teintes des avatars, par nom (accounts/profile.py côté serveur). Claires, avec une encre
- * sombre : lisibles sur fond sombre comme sur fond clair. */
+/** Craies des avatars, par nom (accounts/profile.py côté serveur) : la couleur de la lettre. */
 export const AVATAR_TINTS: Record<string, string> = {
   corail: "#f28b82",
   ambre: "#f2c94c",
@@ -24,36 +23,32 @@ export const AVATAR_COLOR_NAMES: Record<string, string> = {
   sable: "Sable",
 };
 
-export type BadgeShape = "circle" | "hexagon" | "shield";
-
 export type BadgeArt = {
   glyph: string;
-  tint: string;
-  shape: BadgeShape;
+  /** Combien de pétales a la couronne du sceau (voir BadgeMedal). */
+  petals: number;
   meaning: string;
-  /** Palier d'une série de badges (bronze, argent, or) : autant de points sous le symbole. */
+  /** Palier d'une série de badges (bronze, argent, or) : autant de points sous le symbole, en petit. */
   tier?: number;
 };
 
-const METALS = { bronze: "#c58a5a", argent: "#c9ccd1", or: "#e8c15a" };
-
-/** Un symbole par badge, choisi pour ce qu'il dit : ∃ pour le premier à résoudre (« il
- * existe »), ∀ pour qui touche à tout (« pour tout »), ∎ pour la solution validée (CQFD)… */
+/** Un symbole par badge, choisi pour ce qu'il dit : ∃ pour le premier à résoudre (« il
+ * existe »), ∀ pour qui touche à tout (« pour tout »), ∎ pour la solution validée (CQFD)…
+ * La couronne de « Régulier » a un pétale par semaine tenue : 4, 12, puis 30. */
 export const BADGE_ART: Record<string, BadgeArt> = {
-  "premier-pas": { glyph: "ε", tint: AVATAR_TINTS.ciel, shape: "circle", meaning: "un tout petit pas" },
-  valide: { glyph: "∎", tint: AVATAR_TINTS.jade, shape: "hexagon", meaning: "CQFD" },
-  pionnier: { glyph: "∃", tint: AVATAR_TINTS.corail, shape: "hexagon", meaning: "il existe, et c'était toi" },
-  auteur: { glyph: "∑", tint: AVATAR_TINTS.ambre, shape: "shield", meaning: "la somme de tes solveurs" },
-  "relecteur-fiable": { glyph: "≡", tint: AVATAR_TINTS.lavande, shape: "shield", meaning: "en accord avec le consensus" },
-  "touche-a-tout": { glyph: "∀", tint: AVATAR_TINTS.menthe, shape: "hexagon", meaning: "pour tout chapitre" },
-  elegance: { glyph: "φ", tint: AVATAR_TINTS.rose, shape: "hexagon", meaning: "le nombre d'or" },
-  "chasseur-de-doublons": { glyph: "≅", tint: AVATAR_TINTS.sable, shape: "shield", meaning: "isomorphes" },
-  "sous-pression": { glyph: "Δt", tint: AVATAR_TINTS.corail, shape: "circle", meaning: "contre la montre" },
-  "etudiant-verifie": { glyph: "∈", tint: AVATAR_TINTS.ciel, shape: "shield", meaning: "appartient à un établissement" },
-  "regulier-bronze": { glyph: "∫", tint: METALS.bronze, shape: "circle", meaning: "l'effort qui s'accumule", tier: 1 },
-  "regulier-argent": { glyph: "∫", tint: METALS.argent, shape: "circle", meaning: "l'effort qui s'accumule", tier: 2 },
-  "regulier-or": { glyph: "∫", tint: METALS.or, shape: "circle", meaning: "l'effort qui s'accumule", tier: 3 },
+  "premier-pas": { glyph: "ε", petals: 5, meaning: "un tout petit pas" },
+  valide: { glyph: "∎", petals: 8, meaning: "CQFD" },
+  pionnier: { glyph: "∃", petals: 7, meaning: "il existe, et c'était toi" },
+  auteur: { glyph: "∑", petals: 9, meaning: "la somme de tes solveurs" },
+  "relecteur-fiable": { glyph: "≡", petals: 6, meaning: "en accord avec le consensus" },
+  "touche-a-tout": { glyph: "∀", petals: 16, meaning: "pour tout chapitre" },
+  elegance: { glyph: "φ", petals: 13, meaning: "le nombre d'or" },
+  "chasseur-de-doublons": { glyph: "≅", petals: 10, meaning: "isomorphes" },
+  "sous-pression": { glyph: "Δt", petals: 24, meaning: "contre la montre" },
+  "etudiant-verifie": { glyph: "∈", petals: 11, meaning: "appartient à un établissement" },
+  "regulier-bronze": { glyph: "∫", petals: 4, meaning: "l'effort qui s'accumule", tier: 1 },
+  "regulier-argent": { glyph: "∫", petals: 12, meaning: "l'effort qui s'accumule", tier: 2 },
+  "regulier-or": { glyph: "∫", petals: 30, meaning: "l'effort qui s'accumule", tier: 3 },
 };
 
-export const FALLBACK_ART: BadgeArt = { glyph: "★", tint: AVATAR_TINTS.sable, shape: "circle", meaning: "" };
-
+export const FALLBACK_ART: BadgeArt = { glyph: "ξ", petals: 9, meaning: "" };

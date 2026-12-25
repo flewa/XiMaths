@@ -34,6 +34,7 @@ import {
   fetchMe,
   fetchProgress,
   fetchTopics,
+  fetchExercise,
 } from "@/lib/api";
 import { figureChapter } from "@/lib/figures";
 import {
@@ -45,6 +46,7 @@ import {
   nextSkill,
   suggestedNotes,
   todayChallenge,
+  firstExercise,
 } from "@/lib/home";
 import { SITE_DESCRIPTION, SITE_URL, SOCIAL_PROFILES } from "@/lib/site";
 import { starterExercise } from "@/lib/starter";
@@ -80,6 +82,9 @@ const SITE_DATA = [
     sameAs: SOCIAL_PROFILES.map((profile) => profile.url),
   },
 ];
+
+// Les exercices montrés à un visiteur.
+const SHOWN_EXERCISES = 5;
 
 // De quoi remplir la mosaïque (voir .mosaique) : l'accueil oriente, le catalogue fait le reste.
 const MOSAIC_SIZE = 7;
@@ -165,10 +170,14 @@ async function visitorHome(levels: Level[]): Promise<LandingData> {
     fetchCourseNotes().catch(() => []),
     fetchDemonstrations().catch(() => []),
   ]);
+  // Le plus facile de ceux que la page ne montre pas déjà, pour finir sur un énoncé à chercher.
+  const easy = firstExercise(popular.slice(SHOWN_EXERCISES), null, 0);
+  const first = easy && (await fetchExercise(String(easy.id)).catch(() => null));
   return {
     levels,
     topics,
-    exercises: popular.slice(0, 5),
+    first,
+    exercises: popular.slice(0, SHOWN_EXERCISES),
     exerciseCount: popular.length,
     challenges,
     notes: notes.filter((note) => note.published),

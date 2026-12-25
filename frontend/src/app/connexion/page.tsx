@@ -22,8 +22,8 @@ export default async function LoginPage({
   const [providers, reason] = await Promise.all([fetchProviders().catch(() => ({ google: false })), signInReason(next)]);
   return (
     <>
-      <PageFigure name="accueil" />
-      <div className="max-w-[27rem]">
+      <PageFigure name="accueil" whole />
+      <div className="max-w-[27rem] lg:min-h-[76svh]">
         <h1>Connexion</h1>
         {reason && (
           <p className="mt-5 text-lg text-body">

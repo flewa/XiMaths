@@ -81,7 +81,7 @@ export default async function RankingsPage({ searchParams }: { searchParams: Pro
       <p className="mt-5 max-w-[58ch] text-lg text-body">
         {pantheon
           ? "Tous les points depuis l'inscription."
-          : "Les points de la semaine, comptés au niveau de l'exercice résolu : un exercice de M2 fait marquer en M2."}
+          : "Les points de la semaine, comptés au niveau de l'exercice résolu. Un exercice de M2 fait marquer en M2."}
       </p>
 
       <Tabs label="Période" className="mt-8">

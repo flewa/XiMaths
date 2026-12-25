@@ -217,10 +217,10 @@ export function TrainingRoom({ initial }: { initial: TrainingSession }) {
           <span className="text-on-dark-mute">chrono </span>
           {overtime ? (
             <span className="text-warning">
-              temps écoulé · dernières photos, encore {Math.max(0, GRACE_S + Math.round(remaining))} s
+              temps écoulé, encore {Math.max(0, GRACE_S + Math.round(remaining))} s pour tes dernières photos
             </span>
           ) : hidden ? (
-            <span className="text-on-dark-mute">masqué · rappels à 10, 5 et 1 min</span>
+            <span className="text-on-dark-mute">masqué, avec un rappel à 10, 5 et 1 min</span>
           ) : (
             <span className={`tabular-nums ${warning ? "text-warning" : ""}`}>{clock(remaining)}</span>
           )}
@@ -231,7 +231,7 @@ export function TrainingRoom({ initial }: { initial: TrainingSession }) {
             {hidden ? "Afficher" : "Masquer"}
           </button>
           {ranked ? (
-            <span className="text-on-dark-mute">défi · une seule tentative</span>
+            <span className="text-on-dark-mute">une seule tentative</span>
           ) : running ? (
             <button
               type="button"

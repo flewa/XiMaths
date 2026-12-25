@@ -26,7 +26,8 @@ export default async function BadgesPage() {
     <>
       <h1>Badges</h1>
       <p className="mt-5 max-w-[58ch] text-lg text-body">
-        Chaque badge porte un symbole mathématique. Aucun n&apos;est secret, et un badge obtenu reste acquis.
+        Chaque badge porte un symbole mathématique, avec ce qu&apos;il veut dire ici. Aucun n&apos;est secret, et un badge
+        obtenu reste acquis.
       </p>
 
       {earned.length > 0 && (
@@ -62,17 +63,19 @@ export default async function BadgesPage() {
               const meaning = BADGE_ART[badge.slug]?.meaning;
               return (
                 <li key={badge.slug} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-5 py-4 md:grid-cols-[auto_minmax(0,1fr)_13rem]">
-                  {/* Un visiteur voit les médailles telles qu'elles sont ; un membre, ce qui lui manque. */}
-                  <BadgeMedal slug={badge.slug} size={56} locked={Boolean(me)} />
+                  {/* Un visiteur voit les sceaux tels qu'ils sont ; un membre, ce qui lui manque. */}
+                  <BadgeMedal slug={badge.slug} size={64} locked={Boolean(me)} />
                   <div className="min-w-0">
                     <h3 className="!text-lg">
                       {badge.name} {!badge.available && <Tag>bientôt</Tag>}
                     </h3>
                     <p className="text-body">{badge.criterion}</p>
                   </div>
-                  <p className="col-start-2 text-sm text-mute md:col-start-3">
-                    {meaning && `Le symbole : ${meaning}.`}
-                    {badge.holders > 0 && ` ${plural(badge.holders, "membre l'a", "membres l'ont")}.`}
+                  <p className="col-start-2 text-sm text-body md:col-start-3">
+                    {meaning && meaning[0].toUpperCase() + meaning.slice(1)}
+                    {badge.holders > 0 && (
+                      <span className="block text-mute">{plural(badge.holders, "membre l'a", "membres l'ont")}</span>
+                    )}
                   </p>
                 </li>
               );

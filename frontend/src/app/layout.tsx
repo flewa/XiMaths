@@ -44,7 +44,7 @@ async function chosenTheme() {
   return ((await cookies()).get(THEME_COOKIE)?.value ?? DEFAULT_THEME) as Theme;
 }
 
-const BAR_COLORS = { light: "#ffffff", dark: "#101113" };
+const BAR_COLORS = { light: "#ffffff", dark: "#111110" };
 
 export async function generateViewport(): Promise<Viewport> {
   const theme = await chosenTheme();

@@ -54,7 +54,7 @@ export function ModelCopyPanel({ exerciseId, initial }: { exerciseId: number; in
         L&apos;équipe a choisi une copie validée, avec l&apos;accord de son auteur. Tu peux la lire, sans son nom.
       </p>
       {state.costs_points && (
-        <p className="rounded-xl bg-surface-soft px-4 py-3 text-sm text-body">
+        <p className="max-w-[62ch] text-sm text-ink">
           Ta copie n&apos;est pas encore validée. Celle que tu as déjà envoyée garde ses points ; mais une fois la copie
           modèle ouverte, une nouvelle copie de ta part sur cet exercice n&apos;en rapportera plus.
         </p>
@@ -115,11 +115,11 @@ export function ModelCandidates({ initial }: { initial: ModelCandidate[] }) {
   }
 
   return (
-    <details className="mt-5 rounded-2xl border border-hairline px-4 py-3">
+    <details className="mt-5 border-y border-hairline py-2.5">
       <summary className="font-medium py-1.5">
         Équipe : choisir la copie modèle{" "}
         <span className="font-normal text-mute">
-          · {candidates.length} {candidates.length > 1 ? "copies proposées" : "copie proposée"}
+          ({candidates.length} {candidates.length > 1 ? "copies proposées" : "copie proposée"})
         </span>
       </summary>
       <p className="mt-2 text-sm text-mute">
@@ -131,9 +131,9 @@ export function ModelCandidates({ initial }: { initial: ModelCandidate[] }) {
           <li key={candidate.id} className="py-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <span className="text-sm text-body">
-                {candidate.is_model ? "Copie modèle actuelle" : "Copie validée"}
+                {candidate.is_model ? "Copie modèle actuelle" : "Copie proposée"}
                 {candidate.validated_at && (
-                  <span className="text-mute"> · validée le {dateFormat.format(new Date(candidate.validated_at))}</span>
+                  <span className="text-mute">, validée le {dateFormat.format(new Date(candidate.validated_at))}</span>
                 )}
               </span>
               <button

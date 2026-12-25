@@ -11,12 +11,9 @@ export function ProseSection({ title, id, children }: { title: string; id?: stri
 /** Liste à puces. */
 export function Bullets({ items }: { items: React.ReactNode[] }) {
   return (
-    <ul className="space-y-1">
+    <ul className="list-disc space-y-1 pl-5 marker:text-stone">
       {items.map((item, index) => (
-        <li key={index} className="flex gap-2">
-          <span aria-hidden="true" className="mt-[0.75em] h-[1.5px] w-3 shrink-0 bg-ink" />
-          <span>{item}</span>
-        </li>
+        <li key={index}>{item}</li>
       ))}
     </ul>
   );

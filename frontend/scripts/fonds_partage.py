@@ -10,7 +10,7 @@ import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
-CANVAS = np.array([16, 17, 19]) / 255  # --canvas
+CANVAS = np.array([17, 17, 16]) / 255  # --canvas
 WIDTH, HEIGHT = 1200, 630
 # Largeur donnée à la figure, et part de l'image qui sort à droite.
 SCALE, OVERFLOW = 900, 130

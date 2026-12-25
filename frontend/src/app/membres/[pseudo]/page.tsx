@@ -109,7 +109,7 @@ export default async function MemberPage({ params }: Props) {
         <section aria-labelledby="debut" className="panneau mt-12">
           <h2 id="debut">Ton profil se remplira avec tes copies</h2>
           <p className="mt-2 max-w-[56ch] text-body">
-            Envoie une première copie : tes points, tes badges et les exercices que tu publies s&apos;afficheront ici.
+            Envoie une première copie. Tes points, tes badges et les exercices que tu publies s&apos;afficheront ici.
           </p>
           <p className="mt-6">
             <Link href="/progression" className={primaryButtonClass}>

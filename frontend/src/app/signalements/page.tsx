@@ -39,8 +39,8 @@ function ReportRow({ report }: { report: MyReport }) {
           <MathText>{report.title}</MathText>
         </Link>
         <span className="block text-sm text-mute">
-          {report.reason_label} · signalé le {day(report.created_at)}
-          {report.decided_at && ` · tranché le ${day(report.decided_at)}`}
+          {report.reason_label}, signalé le {day(report.created_at)}
+          {report.decided_at && `, tranché le ${day(report.decided_at)}`}
         </span>
       </span>
       <span className="flex items-center gap-4 text-sm">
@@ -81,7 +81,7 @@ export default async function MyReportsPage() {
         <Figures
           className="mt-10"
           items={[
-            { value: open.length, label: "à traiter" },
+            { value: open.length, label: open.length > 1 ? "signalements à traiter" : "signalement à traiter" },
             { value: confirmed, label: confirmed > 1 ? "confirmés" : "confirmé" },
             { value: points, label: points > 1 ? "points gagnés" : "point gagné" },
           ].filter((item) => item.value > 0)}

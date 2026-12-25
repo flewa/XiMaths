@@ -114,7 +114,6 @@ export function PhoneUpload({ token }: { token: string }) {
               disabled={busy !== null}
               className={`${primaryButtonClass} min-h-12`}
             >
-              <Icon name="camera" />
               Prendre une photo
             </button>
             <button

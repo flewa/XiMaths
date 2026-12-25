@@ -65,7 +65,7 @@ export function SolutionDecision({ id, status }: { id: number; status: SolutionS
           event.preventDefault();
           run(() => apiPost(`/panel/solutions/${id}/decide`, { decision, reason }), "Décision enregistrée.");
         }}
-        className="mt-3 space-y-3 rounded-xl border border-hairline p-3"
+        className="mt-3 space-y-3 border-t border-hairline pt-3"
       >
         <fieldset className="space-y-1.5">
           <legend className="sr-only">Décision</legend>
@@ -73,7 +73,8 @@ export function SolutionDecision({ id, status }: { id: number; status: SolutionS
             <label key={option.value} className="flex min-h-10 cursor-pointer items-start gap-2.5 rounded-lg px-1 py-1.5 text-sm hover:bg-hover">
               <input type="radio" name={`decision-${id}`} value={option.value} checked={decision === option.value} onChange={() => setDecision(option.value)} className="mt-px size-5 shrink-0" />
               <span>
-                <span className="font-medium text-ink">{option.label}</span> <span className="text-mute">· {option.help}</span>
+                <span className="font-medium text-ink">{option.label}</span>
+                <span className="block text-mute">{option.help}</span>
               </span>
             </label>
           ))}
@@ -162,7 +163,7 @@ export function BulkActions({ formId, kind }: { formId: string; kind: keyof type
   }
 
   return (
-    <form id={formId} ref={form} onSubmit={submit} className="mt-4 rounded-2xl border border-hairline px-4 py-3">
+    <form id={formId} ref={form} onSubmit={submit} className="mt-5">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
         <span className="font-medium text-ink">
           {count === 0 ? "Aucune ligne cochée" : `${count} ligne${count > 1 ? "s" : ""} cochée${count > 1 ? "s" : ""}`}
@@ -410,7 +411,7 @@ const ROLES: { value: MemberRole; label: string; help: string }[] = [
 
 function Block({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <details className="rounded-2xl border border-hairline px-4 py-3">
+    <details className="border-b border-hairline py-2.5">
       <summary className="font-medium text-ink py-1.5">{title}</summary>
       <div className="mt-3 space-y-3">{children}</div>
     </details>
@@ -483,7 +484,7 @@ export function MemberAdmin({
               <span>
                 <span className="font-medium text-ink">{option.label}</span>
                 {option.value === role && <span className="text-mute">, actuel</span>}
-                <span className="text-mute"> · {option.help}</span>
+                <span className="block text-mute">{option.help}</span>
               </span>
             </label>
           ))}

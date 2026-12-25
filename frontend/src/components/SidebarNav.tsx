@@ -267,7 +267,7 @@ function AccountFooter({ account }: { account: NavAccount }) {
         <span className="truncate">{account.username}</span>
         <Icon name="gear" size={18} className="ml-auto text-mute" />
       </summary>
-      <div className="absolute inset-x-0 bottom-full z-10 mb-2 rounded-xl border border-hairline-strong bg-surface-card p-1.5 shadow-[0_18px_50px_rgb(0_0_0/0.35)]">
+      <div className="absolute inset-x-0 bottom-full z-10 mb-2 rounded-xl border border-hairline-strong bg-surface-card p-1.5">
         <Link href="/progression" className="block rounded-md px-3 py-2 hover:bg-hover">
           <span className="block tabular-nums text-ink-deep">{account.points} points</span>
           <span className="block text-sm text-mute">Niveau {account.level}, ma progression</span>
@@ -347,7 +347,6 @@ export function SidebarContent({
             : "bg-action text-action-ink hover:bg-action-hover"
         }`}
       >
-        {account && <Icon name="plus" size={16} />}
         {account ? "Publier un exercice" : "Créer un compte"}
       </Link>
 

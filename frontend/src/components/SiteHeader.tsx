@@ -42,11 +42,9 @@ export function SiteHeader(props: React.ComponentProps<typeof SidebarContent>) {
 
   return (
     <>
-      {/* Le tiroir est un frère de la barre, pas un enfant : le flou de la barre ferait de
-          celle-ci le cadre de tout élément fixe placé dedans. */}
       <header
-        className={`site print-hidden z-20 bg-canvas/85 backdrop-blur-md max-lg:sticky max-lg:top-0 ${
-          landing ? "relative lg:bg-transparent lg:backdrop-blur-none" : "lg:hidden"
+        className={`site print-hidden z-20 bg-canvas max-lg:sticky max-lg:top-0 ${
+          landing ? "relative lg:bg-transparent" : "lg:hidden"
         }`}
       >
         <div className="cadre flex h-16 items-center gap-4 min-[75rem]:h-24 min-[75rem]:gap-11">

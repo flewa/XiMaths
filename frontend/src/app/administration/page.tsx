@@ -107,7 +107,7 @@ function memberHref(username: string) {
 function DayBars({ days, pick, unit }: { days: PanelDay[]; pick: (day: PanelDay) => number; unit: string }) {
   const max = Math.max(1, ...days.map(pick));
   return (
-    <div className="mt-3 flex h-14 items-end gap-0.5">
+    <div className="mt-2 flex h-12 items-end gap-1">
       {days.map((item, index) => {
         const value = pick(item);
         const date = shortDay.format(new Date(item.date));
@@ -122,14 +122,14 @@ function DayBars({ days, pick, unit }: { days: PanelDay[]; pick: (day: PanelDay)
           >
             <span
               className={`block w-full max-w-6 group-hover:bg-ink-deep group-focus-visible:bg-ink-deep ${
-                value === 0 ? "h-0.5 bg-hairline-strong" : "rounded-t-[4px] bg-body"
+                value === 0 ? "h-0.5 bg-hairline-strong" : "bg-body"
               }`}
               style={value === 0 ? undefined : { height: `${Math.max(8, (value / max) * 100)}%` }}
             />
             <span
-              className={`pointer-events-none absolute bottom-full z-10 mb-1 hidden whitespace-nowrap rounded-md border border-hairline bg-surface-card px-2 py-1 text-xs text-body shadow-lg group-hover:block group-focus-visible:block ${side}`}
+              className={`pointer-events-none absolute bottom-full z-10 mb-1 hidden whitespace-nowrap rounded-md border border-hairline bg-surface-card px-2 py-1 text-xs text-body group-hover:block group-focus-visible:block ${side}`}
             >
-              <strong className="font-semibold text-ink-deep">{value}</strong> · {date}
+              <strong className="font-semibold text-ink-deep">{value}</strong> le {date}
             </span>
           </div>
         );
@@ -140,7 +140,7 @@ function DayBars({ days, pick, unit }: { days: PanelDay[]; pick: (day: PanelDay)
 
 function Figure({ value, label, note }: { value: number; label: string; note?: string }) {
   return (
-    <div className="flex flex-col-reverse justify-end rounded-2xl bg-surface-soft px-4 py-3">
+    <div className="flex flex-col-reverse justify-end">
       <dt className="text-sm text-mute">
         {label}
         {note && <span className="block text-xs">{note}</span>}
@@ -183,19 +183,16 @@ function Overview({ data, counts }: { data: PanelOverview; counts: { reports: nu
       <section aria-labelledby="a-traiter" className="mt-8">
         <h2 id="a-traiter">À traiter</h2>
         {todo.length === 0 ? (
-          <p className="mt-3 rounded-2xl bg-surface-soft px-5 py-4 text-body">
+          <p className="mt-3 text-body">
             Rien n&apos;attend : aucune copie en attente de l&apos;équipe, aucune décision de modération en attente.
           </p>
         ) : (
-          <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+          <ul className="mt-3 divide-y divide-hairline border-y border-hairline-strong">
             {todo.map((item) => (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  className="flex h-full flex-col gap-2 rounded-2xl border border-hairline-strong bg-surface-soft px-5 py-4 hover:bg-hover"
-                >
-                  <span className="text-ink">{item.text}</span>
-                  <span className="text-sm font-medium text-ink-deep">{item.action}</span>
+              <li key={item.href} className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1 py-3">
+                <span className="max-w-[62ch] text-ink">{item.text}</span>
+                <Link href={item.href} className="lien font-semibold">
+                  {item.action}
                 </Link>
               </li>
             ))}
@@ -215,7 +212,7 @@ function Overview({ data, counts }: { data: PanelOverview; counts: { reports: nu
 
       <section aria-labelledby="copies-chiffres" className="mt-10">
         <h2 id="copies-chiffres">Copies</h2>
-        <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <dl className="mt-4 grid grid-cols-2 gap-x-8 gap-y-5 sm:grid-cols-4">
           <Figure value={data.under_review} label="en relecture" note={data.late > 0 ? `dont ${data.late} pour l'équipe` : undefined} />
           <Figure value={data.validated} label="validées" />
           <Figure value={data.needs_work} label="à reprendre" />
@@ -230,7 +227,7 @@ function Overview({ data, counts }: { data: PanelOverview; counts: { reports: nu
 
       <section aria-labelledby="site-chiffres" className="mt-10">
         <h2 id="site-chiffres">Le site</h2>
-        <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <dl className="mt-4 grid grid-cols-2 gap-x-8 gap-y-5 sm:grid-cols-4">
           <Figure value={data.members} label="membres" note={`+${data.members_week} en 7 jours`} />
           <Figure value={data.members_active_week} label="actifs en 7 jours" />
           <Figure value={data.reviewers} label={data.reviewers > 1 ? "relecteurs" : "relecteur"} note="adresse confirmée et niveau déclaré" />
@@ -240,23 +237,24 @@ function Overview({ data, counts }: { data: PanelOverview; counts: { reports: nu
 
       <section aria-labelledby="activite" className="mt-10">
         <h2 id="activite">Activité des 14 derniers jours</h2>
-        <div className="mt-3 grid gap-3 sm:grid-cols-3">
+        {/* Un seul graphique : trois lignes sur les mêmes jours, la date écrite une fois, en bas. */}
+        <div className="mt-4 divide-y divide-hairline border-y border-hairline">
           {series.map((serie) => (
-            <div key={serie.title} className="rounded-2xl bg-surface-soft px-4 py-3">
-              <p className="flex items-baseline justify-between gap-2">
-                <span className="text-sm text-mute">{serie.title}</span>
+            <div key={serie.title} className="grid items-end gap-x-8 pt-2 sm:grid-cols-[11rem_minmax(0,1fr)]">
+              <p className="flex items-baseline justify-between gap-3 sm:pb-1">
+                <span className="text-sm text-body">{serie.title}</span>
                 <span className="font-titre text-xl text-ink-deep tabular-nums">
                   {data.days.reduce((total, item) => total + serie.pick(item), 0)}
                 </span>
               </p>
               <DayBars days={data.days} pick={serie.pick} unit={serie.unit} />
-              <p className="mt-1 flex justify-between text-xs text-mute">
-                <span>{shortDay.format(new Date(data.days[0].date))}</span>
-                <span>{shortDay.format(new Date(data.days[data.days.length - 1].date))}</span>
-              </p>
             </div>
           ))}
         </div>
+        <p className="mt-1.5 flex justify-between text-xs text-mute sm:pl-[13rem]">
+          <span>{shortDay.format(new Date(data.days[0].date))}</span>
+          <span>{shortDay.format(new Date(data.days[data.days.length - 1].date))}</span>
+        </p>
         <details className="mt-3 text-sm">
           <summary className="text-mute hover:text-ink py-1.5">Voir les chiffres jour par jour</summary>
           <div className="mt-2 overflow-x-auto">
@@ -338,7 +336,7 @@ function Toolbar({
 
 function Pager({ view, page, pages, ...params }: { view: View; statut: string; q: string; tri?: string; sens?: Direction; page: number; pages: number }) {
   if (pages <= 1) return null;
-  const link = "rounded-lg bg-surface-card px-3 py-1.5 text-ink hover:bg-surface-dark-elevated";
+  const link = "rounded-lg border border-hairline-strong px-3 py-1.5 text-ink-deep hover:bg-hover";
   return (
     <nav aria-label="Pages" className="mt-6 flex items-center gap-3 text-sm">
       {page > 1 && (
@@ -367,15 +365,12 @@ function ReviewLine({ review }: { review: PanelReview }) {
     <span className="text-mute">en attente depuis le {day(review.assigned_at)}</span>
   );
   return (
-    <li className="rounded-xl bg-surface-soft px-3 py-2 text-sm">
+    <li className="py-2 text-sm">
       <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <Link href={memberHref(review.reviewer)} className="font-medium text-ink hover:underline">
           {review.reviewer}
         </Link>
-        <span className="text-mute">{review.team ? "équipe, décisive" : review.assigned ? "tiré au sort" : "volontaire"}</span>
-        <span aria-hidden="true" className="text-mute">
-          ·
-        </span>
+        <span className="text-mute">({review.team ? "équipe, décisive" : review.assigned ? "tiré au sort" : "volontaire"})</span>
         {state}
       </p>
       {review.feedback && <p className="mt-1 whitespace-pre-line text-body">{review.feedback}</p>}
@@ -417,7 +412,7 @@ function SolutionRow({ solution, me }: { solution: PanelSolution; me: string }) 
             <Tag strong={inReview && !solution.late}>{solution.status_label}</Tag>
           </span>
         </div>
-        <p className="mt-1 flex flex-wrap gap-x-2 gap-y-0.5 text-sm text-mute">
+        <p className="mt-1 flex flex-wrap gap-x-4 gap-y-0.5 text-sm text-mute">
           <span>
             par{" "}
             {solution.author ? (
@@ -428,24 +423,24 @@ function SolutionRow({ solution, me }: { solution: PanelSolution; me: string }) 
               "un compte supprimé"
             )}
           </span>
-          <span>· {solution.origin_label.toLowerCase()}</span>
-          <span>· envoyée le {day(solution.published_at)}</span>
-          {inReview && solution.waiting_hours !== null && <span>· en relecture {waiting(solution.waiting_hours)}</span>}
-          {solution.validated_at && <span>· validée le {day(solution.validated_at)}</span>}
-          {solution.review_round > 1 && <span>· tour {solution.review_round}</span>}
-          {solution.ai_usage !== "aucune" && <span>· IA : {solution.ai_usage_label.toLowerCase()}</span>}
-          {solution.is_model && <span>· copie modèle</span>}
-          {solution.after_model && <span>· sans points (envoyée après la copie modèle)</span>}
+          <span>{solution.origin_label.toLowerCase()}</span>
+          <span>envoyée le {day(solution.published_at)}</span>
+          {inReview && solution.waiting_hours !== null && <span>en relecture {waiting(solution.waiting_hours)}</span>}
+          {solution.validated_at && <span>validée le {day(solution.validated_at)}</span>}
+          {solution.review_round > 1 && <span>tour {solution.review_round}</span>}
+          {solution.ai_usage !== "aucune" && <span>IA : {solution.ai_usage_label.toLowerCase()}</span>}
+          {solution.is_model && <span>copie modèle</span>}
+          {solution.after_model && <span>sans points (envoyée après la copie modèle)</span>}
         </p>
         <details className="mt-2">
           <summary className="inline-flex min-h-8 items-center text-sm text-mute hover:text-ink">
-            Relectures : {solution.reviews_done} sur {solution.reviews_expected} · voir la copie
+            Relectures : {solution.reviews_done} sur {solution.reviews_expected}, voir la copie
           </summary>
           <CopyPhotoList photos={solution.photos} compact />
           {solution.reviews.length === 0 ? (
             <p className="mt-2 text-sm text-mute">Aucun relecteur n&apos;a encore été trouvé pour cette copie.</p>
           ) : (
-            <ul className="mt-2 space-y-1.5">
+            <ul className="mt-2 divide-y divide-hairline border-y border-hairline">
               {solution.reviews.map((review) => (
                 <ReviewLine key={`${review.reviewer}-${review.assigned_at}`} review={review} />
               ))}
@@ -526,7 +521,7 @@ function MembersTable({ members, sorting }: { members: PanelMember[]; sorting: S
                 </Link>
                 <span className="block text-xs text-mute">
                   {member.is_staff ? "Administrateur" : member.trust_label}
-                  {!member.email_verified && " · adresse non vérifiée"}
+                  {!member.email_verified && ", adresse non vérifiée"}
                 </span>
               </td>
               <td className={`${td} whitespace-nowrap`}>{day(member.joined_at)}</td>
@@ -584,7 +579,7 @@ function ExercisesTable({ exercises, sorting }: { exercises: PanelExercise[]; so
                   </span>
                 )}
                 <span className="block text-xs text-mute">
-                  {exercise.author ? `par ${exercise.author}` : "auteur supprimé"} · difficulté {exercise.difficulty}/5 ·{" "}
+                  {exercise.author ? `par ${exercise.author}` : "auteur supprimé"}, difficulté {exercise.difficulty} sur 5.{" "}
                   <Link
                     href={`/administration/exercices/${exercise.id}`}
                     className="inline-flex min-h-6 items-center text-ink underline underline-offset-4"
@@ -611,7 +606,7 @@ function ExercisesTable({ exercises, sorting }: { exercises: PanelExercise[]; so
 }
 
 function Empty({ children }: { children: React.ReactNode }) {
-  return <p className="mt-6 rounded-2xl bg-surface-soft px-5 py-4 text-body">{children}</p>;
+  return <p className="mt-6 text-body">{children}</p>;
 }
 
 // ---------------------------------------------------------------- page

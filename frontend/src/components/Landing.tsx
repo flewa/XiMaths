@@ -1,10 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import type { CourseNoteSummary, DailyChallenge, ExerciseSummary, Level, Topic } from "@/lib/api";
+import type { CourseNoteSummary, DailyChallenge, ExerciseDetail, ExerciseSummary, Level, Topic } from "@/lib/api";
 import { demonstrationPath, notePath } from "@/lib/course-notes";
 import { pdfPath } from "@/lib/fiches-pdf";
-import { figureOf } from "@/lib/figures";
+import { figureChapter, figureOf } from "@/lib/figures";
 import { LEVEL_TRACKS, plural } from "@/lib/labels";
 import { chapterPath, levelPath } from "@/lib/seo-pages";
 import { insecables } from "@/lib/typography";
@@ -24,6 +24,8 @@ export type LandingData = {
   challenges: DailyChallenge[];
   notes: CourseNoteSummary[];
   proofs: CourseNoteSummary[];
+  /** Un exercice court et facile, avec son énoncé : la page se termine dessus. */
+  first: ExerciseDetail | null;
 };
 
 /**
@@ -42,7 +44,7 @@ export function Landing(data: LandingData) {
       <Sheets notes={data.notes} proofs={data.proofs} />
       <Publish />
       <Afterwards />
-      <Closing />
+      <Closing first={data.first} topics={data.topics} />
     </div>
   );
 }
@@ -60,7 +62,7 @@ function Opening() {
             Ta copie de maths, corrigée par d&apos;autres étudiants
           </h1>
           <p className="mt-6 max-w-[26em] text-pretty text-lg text-ink sm:mt-8 sm:text-xl sm:leading-normal">
-            Des exercices de la L1 au M2 et en prépa. Écris ta solution à la main, envoie une photo&nbsp;: trois
+            Des exercices de la L1 au M2 et en prépa. Écris ta solution à la main, envoie une photo, et trois
             relecteurs te disent ce qui est juste.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3 sm:mt-10">
@@ -220,7 +222,7 @@ C'est une somme de $n$ termes, tous au moins égaux à $1/(2n)$, donc
 
 $$H_{2n} - H_n \\geq n \\times \\frac{1}{2n} = \\frac12.$$
 
-Donc $(H_n)$ diverge. Comme elle est croissante, elle tend vers $+\\infty$.`;
+> Donc $(H_n)$ diverge. Comme elle est croissante, elle tend vers $+\\infty$.`;
 
 const REVIEWS = [
   {
@@ -253,10 +255,10 @@ function Reviews() {
         retapée pour la lecture.
       </p>
       <div className="mt-12 grid items-start gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
-        <div className="panneau text-lg text-ink-deep">
+        <div className="copie border-t border-hairline-strong pt-3 text-lg text-ink-deep">
           <MathMarkdown>{COPY}</MathMarkdown>
         </div>
-        <div>
+        <div className="border-t border-hairline-strong pt-6">
           <ol className="space-y-9">
             {REVIEWS.map((review, index) => (
               <li key={index}>
@@ -364,8 +366,8 @@ function Sheets({ notes, proofs }: { notes: CourseNoteSummary[]; proofs: CourseN
     </figcaption>
   );
   return (
-    <section aria-labelledby="fiches" className="mt-28 bg-surface-soft sm:mt-40">
-      <div className="cadre py-20 sm:py-28">
+    <section aria-labelledby="fiches" className="cadre pt-28 sm:pt-40">
+      <div>
         <div className="grid items-start gap-x-14 gap-y-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
           <figure className="max-lg:order-2">
             <Image
@@ -431,15 +433,15 @@ function Publish() {
         Propose ton exercice en LaTeX
       </h2>
       <p className="mt-4 max-w-[56ch] text-lg text-body">
-        Colle ton énoncé&nbsp;: les formules s&apos;affichent pendant que tu écris. Tu gagnes 5 points la première fois
+        Colle ton énoncé, les formules s&apos;affichent pendant que tu écris. Tu gagnes 5 points la première fois
         qu&apos;un autre membre le résout, puis 3 à chaque nouvelle résolution.
       </p>
-      <div className="mt-10 grid overflow-hidden rounded-2xl border border-hairline-strong md:grid-cols-2">
-        <div className="bg-surface-soft p-6 sm:p-9">
+      <div className="mt-10 grid gap-x-16 gap-y-8 md:grid-cols-2">
+        <div className="border-t border-hairline-strong pt-5">
           <p className="text-mute">Tu écris</p>
           <pre className="mt-4 whitespace-pre-wrap font-mono text-sm leading-loose text-ink">{SOURCE}</pre>
         </div>
-        <div className="p-6 sm:p-9">
+        <div className="border-t border-hairline-strong pt-5">
           <p className="text-mute">Les autres lisent</p>
           <div className="mt-3 text-xl text-ink-deep">
             <MathMarkdown>{SOURCE}</MathMarkdown>
@@ -498,28 +500,43 @@ function Afterwards() {
   );
 }
 
-function Closing() {
-  const figure = figureOf("geometrie")!;
+/** La fin de la page : un vrai exercice à chercher, et le dessin de son chapitre. */
+function Closing({ first, topics }: { first: ExerciseDetail | null; topics: Topic[] }) {
+  const figure = figureOf((first && figureChapter(topics, [...first.topics, ...first.notions])) ?? "geometrie")!;
   return (
-    <section aria-labelledby="commencer" className="relative mt-20 overflow-hidden bg-canvas sm:mt-28">
-      <div aria-hidden="true" className="figure-maths figure-fin">
-        <Image src={figure.src} width={figure.width} height={figure.height} alt="" sizes="(min-width: 768px) 60vw, 100vw" />
-      </div>
-      <div className="cadre relative py-28 sm:py-48">
-        <h2 id="commencer" className="!text-[clamp(2.5rem,1.2rem+4.4vw,5rem)] !leading-[1.04] text-balance">
-          Envoie ta première copie
-        </h2>
-        <p className="mt-5 max-w-[40ch] text-lg text-ink">
-          Choisis un exercice, écris ta solution et prends-la en photo. C&apos;est gratuit et sans publicité.
-        </p>
-        <p className="mt-9 flex flex-wrap items-center gap-x-8 gap-y-3">
-          <Link href="/inscription" className={largePrimaryButtonClass}>
-            Créer un compte
-          </Link>
-          <Link href="/connexion" className="inline-flex min-h-12 items-center text-lg font-semibold text-ink-deep hover:text-accent-text">
-            J&apos;ai déjà un compte
-          </Link>
-        </p>
+    <section aria-labelledby="commencer" className="cadre pt-28 sm:pt-40">
+      <div className="grid items-start gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+        <div>
+          <h2 id="commencer" className="grand-titre">
+            Envoie ta première copie
+          </h2>
+          <p className="mt-4 max-w-[46ch] text-lg text-body">
+            Choisis un exercice, écris ta solution et prends-la en photo. C&apos;est gratuit et sans publicité.
+          </p>
+          {first && (
+            <div className="mt-8 border-t border-hairline-strong pt-5">
+              <h3 className="!text-2xl">
+                <Link href={`/exercices/${first.id}`} className="hover:text-accent-text">
+                  <MathText>{first.title}</MathText>
+                </Link>
+              </h3>
+              <div className="mt-1 text-lg text-ink-deep">
+                <MathMarkdown>{first.statement}</MathMarkdown>
+              </div>
+            </div>
+          )}
+          <p className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3">
+            <Link href="/inscription" className={largePrimaryButtonClass}>
+              Créer un compte
+            </Link>
+            <Link href="/connexion" className="inline-flex min-h-12 items-center text-lg font-semibold text-ink-deep hover:text-accent-text">
+              J&apos;ai déjà un compte
+            </Link>
+          </p>
+        </div>
+        <div aria-hidden="true" className="figure-maths">
+          <Image src={figure.src} width={figure.width} height={figure.height} alt="" sizes="(min-width: 1024px) 48vw, 92vw" className="h-auto w-full" />
+        </div>
       </div>
     </section>
   );

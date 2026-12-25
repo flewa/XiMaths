@@ -11,6 +11,7 @@ import { SideColumn } from "@/components/SideColumn";
 import { Trail } from "@/components/Texts";
 import { fetchCourseNotes, fetchDemonstrations, fetchExercises, fetchLevels, fetchTopics, type Level } from "@/lib/api";
 import { courseNotePath, demonstrationPath, forLevel } from "@/lib/course-notes";
+import { figureChapter } from "@/lib/figures";
 import { plural } from "@/lib/labels";
 import { LEVEL_INTROS, chapterPath, levelPath } from "@/lib/seo-pages";
 import { insecables } from "@/lib/typography";
@@ -75,11 +76,15 @@ export default async function LevelPage({ params, searchParams }: Props) {
   const notions = topics
     .filter((topic) => topic.parent !== null && notionCount.has(topic.name))
     .sort((a, b) => notionCount.get(b.name)! - notionCount.get(a.name)! || a.name.localeCompare(b.name, "fr"));
+  // Le dessin de la page : celui du chapitre qui a le plus d'exercices à ce niveau.
+  const chapterCount = (name: string) => exercises.filter((exercise) => exercise.topics.includes(name)).length;
+  const main = [...chapters].sort((a, b) => chapterCount(b.name) - chapterCount(a.name)).map((topic) => topic.slug);
+  const figure = figureChapter(topics, main);
   const browse = `/exercices?niveau=${level.code}`;
 
   return (
     <div className="page-wide">
-      <PageFigure name="accueil" />
+      <PageFigure name={figure} />
       <JsonLd data={breadcrumb([["Accueil", "/"], ["Exercices", "/exercices"], [level.name, levelPath(level.code)]])} />
       <Trail items={[{ href: "/exercices", label: "Exercices" }]} />
       <h1>{heading(level)}</h1>

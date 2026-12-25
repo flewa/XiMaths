@@ -39,7 +39,7 @@ export function ExerciseShare({
   what?: string;
   event?: string;
 }) {
-  const text = `${title} — ${what} sur XiMaths`;
+  const text = `${title}, ${what} sur XiMaths`;
   const [native, setNative] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -82,7 +82,6 @@ export function ExerciseShare({
           data-umami-event-via="appareil"
           className={pill}
         >
-          <Icon name="share" size={18} />
           Partager
         </button>
         {copyButton}
@@ -95,7 +94,6 @@ export function ExerciseShare({
   return (
     <details className="plain group">
       <summary className={`${pill} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
-        <Icon name="share" size={18} />
         Partager
         <Icon name="chevron" size={16} className="transition-transform group-open:rotate-180" />
       </summary>

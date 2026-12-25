@@ -16,7 +16,7 @@ export function LogList({ entries }: { entries: LogEntry[] }) {
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <Tag>{entry.action_label}</Tag>
             <span className="text-mute">
-              {dateTime.format(new Date(entry.created_at))} · par {entry.actor ?? "compte supprimé"}
+              {dateTime.format(new Date(entry.created_at))}, par {entry.actor ?? "compte supprimé"}
             </span>
             {entry.member && (
               <Link href={`/moderation/membres/${encodeURIComponent(entry.member)}`} className="text-ink hover:underline">

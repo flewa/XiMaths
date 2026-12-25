@@ -26,8 +26,8 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
   if (me) redirect(next);
   return (
     <>
-      <PageFigure name="accueil" />
-      <div className="max-w-[27rem]">
+      <PageFigure name="accueil" whole />
+      <div className="max-w-[27rem] lg:min-h-[76svh]">
         <h1>Créer un compte</h1>
         <p className="mt-5 text-lg text-body">
           <MathText>

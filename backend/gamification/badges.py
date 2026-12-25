@@ -234,7 +234,7 @@ BADGES = [
     *(
         Badge(
             f"regulier-{tier}",
-            f"Régulier · {tier}",
+            f"Régulier {tier}",
             f"Atteindre ton objectif hebdomadaire {weeks} semaines.",
             _regular(weeks),
             _up_to(weeks, _weeks_achieved),

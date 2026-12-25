@@ -5,6 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import { ExerciseEditor } from "@/components/AdminActions";
 import { ApiUnavailable, logApiError } from "@/components/ExerciseMeta";
 import { MathText } from "@/components/MathText";
+import { Trail } from "@/components/Texts";
 import { fetchLevels, fetchMe, fetchPanelExercise, fetchTopics } from "@/lib/api";
 import { dateFormat } from "@/lib/labels";
 
@@ -29,19 +30,17 @@ export default async function EditExercisePage({ params }: Props) {
 
   return (
     <div className="max-w-[760px]">
-      <Link href="/administration?vue=exercices" className="text-sm text-mute hover:text-ink">
-        ← Exercices
-      </Link>
-      <h1 className="mt-3">
+      <Trail items={[{ href: "/administration?vue=exercices", label: "Gestion des exercices" }]} />
+      <h1>
         <MathText>{exercise.title}</MathText>
       </h1>
       <p className="mt-5 text-sm text-mute">
-        {exercise.author ? `Par ${exercise.author}` : "Auteur supprimé"} · {exercise.status_label}
-        {exercise.published_at && ` · publié le ${dateFormat.format(new Date(exercise.published_at))}`}
-        {exercise.edited_by_team_at && ` · modifié par l'équipe le ${dateFormat.format(new Date(exercise.edited_by_team_at))}`}
+        {exercise.author ? `Par ${exercise.author}` : "Auteur supprimé"}, {exercise.status_label.toLowerCase()}
+        {exercise.published_at && `, publié le ${dateFormat.format(new Date(exercise.published_at))}`}
+        {exercise.edited_by_team_at && `, modifié par l'équipe le ${dateFormat.format(new Date(exercise.edited_by_team_at))}`}
         {exercise.status === "published" && (
           <>
-            {" · "}
+            {". "}
             <Link href={`/exercices/${exercise.id}`} className="underline underline-offset-4 hover:text-ink">
               Voir la page
             </Link>

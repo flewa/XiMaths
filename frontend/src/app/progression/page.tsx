@@ -6,7 +6,6 @@ import { BadgeMedal } from "@/components/BadgeMedal";
 import { ApiUnavailable, logApiError } from "@/components/ExerciseMeta";
 import { Figures } from "@/components/Figures";
 import { largePrimaryButtonClass, smallSecondaryButtonClass } from "@/components/Form";
-import { Icon } from "@/components/Icon";
 import { MathText } from "@/components/MathText";
 import { WeekDays } from "@/components/MemberHome";
 import { ProgressBar } from "@/components/ProgressBar";
@@ -305,7 +304,7 @@ function Goals({ progress, topics }: { progress: Progress; topics: Parameters<ty
                 </p>
                 <p className="text-sm text-mute">
                   {goal.per_week ? "jusqu'au" : "d'ici le"} {day(goal.deadline)}
-                  {goal.topic && ` · ${goal.topic}`}
+                  {goal.topic && `, en ${goal.topic.toLowerCase()}`}
                 </p>
               </li>
             );
@@ -314,7 +313,7 @@ function Goals({ progress, topics }: { progress: Progress; topics: Parameters<ty
       )}
       <details className="plain mt-4">
         <summary className={smallSecondaryButtonClass}>
-          <Icon name="plus" size={16} /> Nouvel objectif
+          Nouvel objectif
         </summary>
         <div className="mt-5 max-w-[44rem]">
           <GoalForm topics={topics} />

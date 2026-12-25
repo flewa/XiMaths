@@ -34,7 +34,7 @@ function SimilarHeader({ exercise }: { exercise: SimilarExercise }) {
         <MathText>{exercise.title}</MathText>
       </Link>
       <span className="text-sm text-mute">
-        {exercise.primary_level} · {solutionsLabel(exercise.validated_solutions)}
+        {exercise.primary_level}, {solutionsLabel(exercise.validated_solutions)}
       </span>
     </p>
   );

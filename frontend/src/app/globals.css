@@ -10,19 +10,19 @@
  * - Les images sont des objets mathématiques calculés, un par chapitre (scripts/figures.py,
  *   lib/figures.ts), gravés comme les planches d'un traité : ni halo, ni dégradé, ni fondu
  *   sous un texte. Chacun a sa légende.
- * - Une seule surface claire à la fois : ce qui demande une action. Le reste est posé sur le
- *   fond, séparé par des filets fins.
+ * - Rien n'est mis en boîte : tout est posé sur le fond, séparé par des filets fins. Une seule
+ *   chose s'encadre, comme sur une copie : le résultat (définition, théorème, conclusion).
  * Sombre par défaut ; le clair et le choix du système se règlent dans les réglages.
  */
 :root {
-  --canvas: #101113;
-  --sidebar: #161719;
+  --canvas: #111110;
+  --sidebar: #171716;
   /* La largeur de la barre latérale. */
   --barre: 15.75rem;
-  --surface-soft: #191a1d;
-  --surface-card: #232428;
-  --surface-dark: #191a1d;
-  --surface-dark-elevated: #303136;
+  --surface-soft: #1a1a18;
+  --surface-card: #252422;
+  --surface-dark: #1a1a18;
+  --surface-dark-elevated: #33322f;
   --ink: #e9e4da;
   --ink-deep: #fff8ec;
   --charcoal: #dcd7cd;
@@ -31,8 +31,8 @@
   --mute: #a29d93;
   --stone: #7c7870;
   --ash: #5a574f;
-  --hairline: #2a2b2e;
-  --hairline-strong: #46474b;
+  --hairline: #2c2b28;
+  --hairline-strong: #4a4844;
   --hover: rgba(255, 248, 236, 0.055);
   --selected: rgba(255, 248, 236, 0.1);
   --on-dark: #e9e4da;
@@ -46,9 +46,11 @@
   /* Le bouton plein : de la craie. */
   --action: #ece7db;
   --action-hover: #fffaf0;
-  --action-ink: #15161a;
+  --action-ink: #161614;
   /* Le fond des dessins, un peu plus sombre que la page. */
-  --planche: #0a0a0b;
+  --planche: #0a0a0a;
+  /* Ce qu'on fonce les craies de couleur : rien sur le noir, la moitié sur le blanc. */
+  --encre-craie: 0%;
   --success: #8fd6a5;
   --warning: #f1c46f;
   --danger: #cb3d30;
@@ -63,29 +65,30 @@
   --surface-card: #ebe9e6;
   --surface-dark: #f5f4f2;
   --surface-dark-elevated: #e0ddd9;
-  --ink: #24262d;
-  --ink-deep: #0f1115;
-  --charcoal: #31343d;
-  --body: #40434d;
-  --mute: #63656e;
-  --stone: #8b8d95;
-  --ash: #b3b4ba;
+  --ink: #262522;
+  --ink-deep: #121110;
+  --charcoal: #34322e;
+  --body: #44423d;
+  --mute: #65635c;
+  --stone: #8d8a82;
+  --ash: #b5b2aa;
   --hairline: #e4e2de;
   --hairline-strong: #c4c1bc;
-  --hover: rgba(15, 17, 21, 0.045);
-  --selected: rgba(15, 17, 21, 0.08);
-  --on-dark: #24262d;
-  --on-dark-mute: #63656e;
+  --hover: rgba(18, 17, 16, 0.045);
+  --selected: rgba(18, 17, 16, 0.08);
+  --on-dark: #262522;
+  --on-dark-mute: #65635c;
   /* Le corail foncé jusqu'à 5,3:1 sur le blanc. */
   --accent: #bf3a22;
   --accent-hover: #a02d18;
   --accent-ink: #ffffff;
   --accent-text: #b23319;
   --accent-soft: rgba(191, 58, 34, 0.09);
-  --action: #1b1d22;
-  --action-hover: #3a3d46;
+  --action: #1d1c1a;
+  --action-hover: #3d3b37;
   --action-ink: #ffffff;
   --planche: #faf9f7;
+  --encre-craie: 52%;
   --success: #1f7441;
   --warning: #855200;
   --danger: #b3221a;
@@ -101,29 +104,30 @@
     --surface-card: #ebe9e6;
     --surface-dark: #f5f4f2;
     --surface-dark-elevated: #e0ddd9;
-    --ink: #24262d;
-    --ink-deep: #0f1115;
-    --charcoal: #31343d;
-    --body: #40434d;
-    --mute: #63656e;
-    --stone: #8b8d95;
-    --ash: #b3b4ba;
+    --ink: #262522;
+    --ink-deep: #121110;
+    --charcoal: #34322e;
+    --body: #44423d;
+    --mute: #65635c;
+    --stone: #8d8a82;
+    --ash: #b5b2aa;
     --hairline: #e4e2de;
     --hairline-strong: #c4c1bc;
-    --hover: rgba(15, 17, 21, 0.045);
-    --selected: rgba(15, 17, 21, 0.08);
-    --on-dark: #24262d;
-    --on-dark-mute: #63656e;
+    --hover: rgba(18, 17, 16, 0.045);
+    --selected: rgba(18, 17, 16, 0.08);
+    --on-dark: #262522;
+    --on-dark-mute: #65635c;
     /* Le corail foncé jusqu'à 5,3:1 sur le blanc. */
     --accent: #bf3a22;
     --accent-hover: #a02d18;
     --accent-ink: #ffffff;
     --accent-text: #b23319;
     --accent-soft: rgba(191, 58, 34, 0.09);
-    --action: #1b1d22;
-    --action-hover: #3a3d46;
+    --action: #1d1c1a;
+    --action-hover: #3d3b37;
     --action-ink: #ffffff;
     --planche: #faf9f7;
+    --encre-craie: 52%;
     --success: #1f7441;
     --warning: #855200;
     --danger: #b3221a;
@@ -497,6 +501,19 @@ header.site > .cadre,
   mask-image: linear-gradient(to right, transparent, #000 42%), linear-gradient(to top, transparent, #000 24%);
 }
 
+/* Connexion et inscription : le dessin entier, à côté du formulaire. */
+@media (min-width: 1024px) {
+  .figure-page-entiere {
+    width: min(calc((100vw - var(--barre)) / 2), 52rem);
+    height: min(88svh, 52rem);
+    mask-image: none;
+  }
+
+  .figure-page-entiere img {
+    object-fit: contain;
+  }
+}
+
 /* Fenêtre étroite : le titre atteint le dessin, qui passe au second plan. */
 @media (min-width: 768px) and (max-width: 1279px) {
   .figure-page-grande {
@@ -644,14 +661,8 @@ header.site > .cadre,
 .fiche-apercu {
   width: 100%;
   height: auto;
-  border-radius: 6px;
-  transition: translate 0.35s var(--ease-out);
-}
-
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  a:hover > .fiche-apercu {
-    translate: 0 -6px;
-  }
+  border: 1px solid var(--hairline);
+  border-radius: 3px;
 }
 
 /* Le dessin d'un chapitre, éteint, puis allumé par le bas à mesure que le membre progresse. */
@@ -693,21 +704,6 @@ header.site > .cadre,
   translate: 0 -50%;
 }
 
-.figure-fin {
-  position: absolute;
-  inset: 0 0 0 auto;
-  width: min(100vw, 64rem);
-  background: var(--canvas);
-  mask-image: linear-gradient(to right, transparent, #000 60%), linear-gradient(to bottom, transparent, #000 25%, #000 75%, transparent);
-  mask-composite: intersect;
-}
-
-.figure-fin img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
 @media (max-width: 767px) {
   .figure-accueil img {
     top: 3.75rem;
@@ -715,10 +711,16 @@ header.site > .cadre,
     width: min(100vw, 43svh);
     translate: none;
   }
+}
 
-  .figure-fin {
-    opacity: 0.45;
-  }
+/* Listes déroulantes : le même chevron que les autres menus, au lieu de celui du navigateur. */
+select:not([multiple]) {
+  appearance: none;
+  padding-right: 2.4rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%238d8a82' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6.25 4 4 4-4'/%3E%3C/svg%3E");
+  background-position: right 0.7rem center;
+  background-repeat: no-repeat;
+  background-size: 1rem;
 }
 
 /* Un lien dans le texte. */
@@ -734,11 +736,10 @@ header.site > .cadre,
   color: var(--accent-text);
 }
 
-/* Ce qui demande une action : la seule surface éclairée de la page. */
+/* Ce qui demande une action : un passage à part, entre deux filets. */
 @utility panneau {
-  border-radius: 10px;
-  background: var(--surface-soft);
-  padding: clamp(1.5rem, 0.9rem + 2vw, 2.25rem);
+  border-block: 1px solid var(--hairline-strong);
+  padding-block: clamp(1.5rem, 0.9rem + 1.6vw, 2rem);
 }
 
 .math-markdown p {
@@ -825,11 +826,19 @@ header.site > .cadre,
   margin: 2.25rem 0 0.5rem;
 }
 
-.course-note blockquote {
+/* On encadre le résultat, d'un trait fin, comme sur une copie. */
+.course-note blockquote,
+.copie blockquote {
   margin: 1.75rem 0;
   padding: 0.6rem 1.5rem;
-  border-radius: 14px;
-  background: var(--surface-soft);
+  border: 1px solid var(--stone);
+}
+
+@media (max-width: 640px) {
+  .course-note blockquote,
+  .copie blockquote {
+    padding-inline: 1.1rem;
+  }
 }
 
 .course-note strong {
@@ -931,8 +940,8 @@ header.site > .cadre,
 .affiche-defi {
   font-size: 2.75cqw;
   color: #2f2f2f;
-  border-left: 0.8cqw solid #c4261d;
-  padding-left: 2.4cqw;
+  border-top: 0.25cqw solid #191919;
+  padding-top: 2cqw;
 }
 .affiche-qr-ligne {
   margin-top: auto;

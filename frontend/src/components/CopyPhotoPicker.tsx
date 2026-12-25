@@ -170,7 +170,6 @@ export function CopyPhotoPicker({
         <div className="flex flex-wrap gap-2">
           {!touch && !timed && (
             <button type="button" onClick={showPhone} disabled={full} className={secondaryButtonClass}>
-              <Icon name="phone" size={16} />
               Depuis mon téléphone
             </button>
           )}
@@ -180,7 +179,6 @@ export function CopyPhotoPicker({
             disabled={full || busy !== null}
             className={secondaryButtonClass}
           >
-            <Icon name="camera" size={16} />
             {touch ? "Prendre ou choisir des photos" : "Ajouter des fichiers"}
           </button>
           <input ref={input} type="file" accept="image/*" multiple hidden onChange={onFiles} />
@@ -216,7 +214,7 @@ export function CopyPhotoPicker({
               téléphone.
             </p>
             <p aria-live="polite" className="text-mute">
-              {photoCount(count)} sur {upload.max_photos} ·{" "}
+              {photoCount(count)} sur {upload.max_photos},{" "}
               {upload.open
                 ? `${timed ? "photos acceptées" : "code valable"} jusqu'à ${hourFormat.format(new Date(upload.expires_at))}`
                 : "code expiré"}

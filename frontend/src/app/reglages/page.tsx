@@ -4,7 +4,6 @@ import { redirect } from "next/navigation";
 
 import { ApiUnavailable, logApiError } from "@/components/ExerciseMeta";
 import { secondaryButtonClass } from "@/components/Form";
-import { Icon } from "@/components/Icon";
 import { ProfileForm } from "@/components/ProfileForm";
 import { ProseSection } from "@/components/Prose";
 import { PushSettings } from "@/components/PushSettings";
@@ -116,7 +115,7 @@ export default async function SettingsPage() {
         </p>
         <p>
           <a href="/api/auth/export" download className={secondaryButtonClass}>
-            <Icon name="download" size={18} /> Télécharger mes données
+            Télécharger mes données
           </a>
         </p>
       </ProseSection>

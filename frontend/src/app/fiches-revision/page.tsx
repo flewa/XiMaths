@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
 
 import { ApiUnavailable, logApiError } from "@/components/ExerciseMeta";
-import { smallSecondaryButtonClass } from "@/components/Form";
-import { Icon } from "@/components/Icon";
 import { JsonLd, breadcrumb } from "@/components/JsonLd";
 import { SideColumn, SideList } from "@/components/SideColumn";
 import { TextList } from "@/components/Texts";
 import { type CourseNoteSummary, fetchCourseNotes, fetchDemonstrations } from "@/lib/api";
 import { isFormulaSheet, notePath } from "@/lib/course-notes";
-import { pdfPath } from "@/lib/fiches-pdf";
+import { pdfPath, sheetPreview } from "@/lib/fiches-pdf";
+import { insecables } from "@/lib/typography";
 
 export const metadata: Metadata = {
   title: "Fiches de révision de maths en PDF : prépa et licence",
@@ -73,8 +74,8 @@ export default async function RevisionSheetsPage() {
       />
       <h1>Fiches de révision en PDF</h1>
       <p className="mt-5 max-w-[58ch] text-lg text-body">
-        Formulaires, résumés de cours et démonstrations, à télécharger et à imprimer. Gratuit et sans inscription :
-        partage-les avec ta classe.
+        Formulaires, résumés de cours et démonstrations, à télécharger et à imprimer. C&apos;est gratuit et sans
+        inscription, partage-les avec ta classe.
       </p>
       <SideColumn label="Sections" className="max-xl:mt-6">
         <SideList
@@ -97,28 +98,56 @@ export default async function RevisionSheetsPage() {
         <section key={group.id} id={group.id} aria-labelledby={`${group.id}-titre`} className="mt-14 scroll-mt-20">
           <h2 id={`${group.id}-titre`}>{group.title}</h2>
           <p className="mt-2 max-w-[62ch] text-body">{group.intro}</p>
-          <TextList
-            rows={group.notes.map((note) => ({
-              key: note.slug,
-              href: notePath(note),
-              title: note.title,
-              detail: note.programs,
-              action: (
-                <a
-                  href={pdfPath(note.slug)!}
-                  className={smallSecondaryButtonClass}
-                  data-umami-event="fiche-pdf"
-                  data-umami-event-fiche={note.slug}
-                >
-                  <Icon name="download" size={18} />
-                  PDF
-                  <span className="sr-only"> : {note.title}</span>
-                </a>
-              ),
-            }))}
-          />
+          {group.notes.every((note) => sheetPreview(note.slug)) ? (
+            <Sheets notes={group.notes} />
+          ) : (
+            <TextList
+              rows={group.notes.map((note) => ({
+                key: note.slug,
+                href: notePath(note),
+                title: note.title,
+                detail: note.programs,
+                action: <Pdf note={note} />,
+              }))}
+            />
+          )}
         </section>
       ))}
     </div>
+  );
+}
+
+function Pdf({ note }: { note: CourseNoteSummary }) {
+  return (
+    <a
+      href={pdfPath(note.slug)!}
+      className="lien inline-flex min-h-8 items-center"
+      data-umami-event="fiche-pdf"
+      data-umami-event-fiche={note.slug}
+    >
+      PDF<span className="sr-only"> : {note.title}</span>
+    </a>
+  );
+}
+
+/** Les fiches telles qu'elles s'impriment : le haut de la première page, puis le titre. */
+function Sheets({ notes }: { notes: CourseNoteSummary[] }) {
+  return (
+    <ul className="mt-7 grid grid-cols-2 gap-x-5 gap-y-9 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-5">
+      {notes.map((note) => (
+        <li key={note.slug} className="flex flex-col">
+          <Link href={notePath(note)} className="group block grow">
+            <Image {...sheetPreview(note.slug)!} alt="" sizes="(min-width: 1024px) 9rem, (min-width: 640px) 30vw, 45vw" className="fiche-apercu" />
+            <span className="font-titre mt-3 block text-pretty leading-snug group-hover:!text-accent-text">
+              {insecables(note.title)}
+            </span>
+          </Link>
+          <span className="mt-1 block text-sm text-mute">
+            <span className="block">{note.programs}</span>
+            <Pdf note={note} />
+          </span>
+        </li>
+      ))}
+    </ul>
   );
 }

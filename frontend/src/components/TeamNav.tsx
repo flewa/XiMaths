@@ -77,13 +77,15 @@ export function TeamHeader({ staff, counts, active }: { staff: boolean; counts: 
           ))}
         </ul>
       </details>
-      <nav aria-label="Espace de l'équipe" className="mt-7 flex flex-wrap gap-1.5 border-b border-hairline pb-3 max-sm:hidden">
+      <nav aria-label="Espace de l'équipe" className="mt-7 flex flex-wrap gap-x-6 border-b border-hairline-strong max-sm:hidden">
         {tabs.map((tab) => (
           <Link
             key={tab.value}
             href={tab.href}
             aria-current={tab.value === active ? "page" : undefined}
-            className={`${chip} min-h-10 text-sm ${tab.value === active ? chipActive : chipIdle}`}
+            className={`-mb-px inline-flex min-h-10 items-center border-b-3 text-base ${
+              tab.value === active ? "border-ink-deep font-semibold text-ink-deep" : "border-transparent font-medium text-body hover:text-accent-text"
+            }`}
           >
             {tab.label}
             {tab.count > 0 && (

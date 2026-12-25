@@ -26,7 +26,7 @@ export const SANCTIONS: { value: SanctionKind; label: string }[] = [
 ];
 
 const presetClass =
-  "rounded-lg bg-surface-card px-3 py-1.5 text-left text-sm text-body hover:bg-surface-dark-elevated hover:text-ink";
+  "rounded-lg border border-hairline-strong px-3 py-1.5 text-left text-sm text-body hover:bg-hover hover:text-ink-deep";
 
 function useAction() {
   const router = useRouter();
@@ -97,7 +97,7 @@ export function ClaimControl({ claimKey, claim, since }: { claimKey: string; cla
   return (
     <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
       {!claim ? (
-        <button type="button" disabled={pending} onClick={() => take(false)} className={`${small} bg-surface-card text-ink hover:bg-surface-dark-elevated`}>
+        <button type="button" disabled={pending} onClick={() => take(false)} className={`${small} border border-hairline-strong text-ink-deep hover:bg-hover`}>
           Je m&apos;en occupe
         </button>
       ) : claim.mine ? (
@@ -364,7 +364,7 @@ export function ModerateMessage({
   const { pending, error, run } = useAction();
   const [reason, setReason] = useState("");
   return (
-    <div className="mt-2 space-y-2 rounded-xl border border-hairline p-3">
+    <div className="mt-2 space-y-2 border-t border-hairline pt-3">
       <ReasonField
         id={`moderer-${id}`}
         label="Motif du retrait, envoyé à l'auteur, qui peut faire appel"

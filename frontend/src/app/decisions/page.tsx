@@ -91,7 +91,7 @@ export default async function MyDecisionsPage() {
                 </p>
               )}
               {decision.appeal_note && (
-                <p className="mt-3 whitespace-pre-line rounded-xl bg-surface-soft px-4 py-3 text-body">
+                <p className="mt-3 whitespace-pre-line text-body">
                   <span className="text-mute">Réponse à ton appel : </span>
                   {decision.appeal_note}
                 </p>

@@ -59,7 +59,7 @@ export default async function ReviewsPage() {
       </PageIntro>
       {team && (
         <p className="mt-4 max-w-[62ch] text-body">
-          Tu fais partie de l&apos;équipe : ta relecture vaut décision. Dès que tu la rends, la copie est validée ou à
+          Tu fais partie de l&apos;équipe, ta relecture vaut décision. Dès que tu la rends, la copie est validée ou à
           reprendre, sans attendre les autres relecteurs.
         </p>
       )}

@@ -168,7 +168,7 @@ export function ExerciseForm({
           <MathEditor id="statement" label="Énoncé" value={statement} onChange={setStatement} />
         </Field>
         {preview.trim() && (
-          <div aria-label="Aperçu de l'énoncé" className="rounded-lg bg-surface-soft px-5 py-1">
+          <div aria-label="Aperçu de l'énoncé" className="border-y border-hairline py-1">
             <MathMarkdown>{preview}</MathMarkdown>
           </div>
         )}
@@ -189,7 +189,7 @@ export function ExerciseForm({
             <select id="difficulty" name="difficulty" defaultValue={2} className={inputClass}>
               {DIFFICULTIES.map((difficulty) => (
                 <option key={difficulty.value} value={difficulty.value}>
-                  {difficulty.value} · {difficulty.label}
+                  {difficulty.value}, {difficulty.label.toLowerCase()}
                 </option>
               ))}
             </select>

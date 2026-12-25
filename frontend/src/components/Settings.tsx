@@ -47,24 +47,26 @@ export function PreferencesForm({ me, levels }: { me: Me; levels: Level[] }) {
       <fieldset className="space-y-2">
         <legend className="font-semibold text-ink-deep">Classements</legend>
         <Checkbox checked={visible} onChange={setVisible}>
-          Apparaître dans les classements <span className="text-mute">· et montrer mes points sur mon profil</span>
+          Apparaître dans les classements et montrer mes points sur mon profil
         </Checkbox>
       </fieldset>
       <fieldset className="space-y-2">
         <legend className="font-semibold text-ink-deep">Emails</legend>
         <Checkbox checked={emails} onChange={setEmails}>
-          Ce qui me concerne directement{" "}
-          <span className="text-mute">· retrait d&apos;un contenu, décision de modération, question à mon sujet</span>
+          Ce qui me concerne directement
+          <span className="block text-sm text-mute">Retrait d&apos;un contenu, décision de modération, question à mon sujet.</span>
         </Checkbox>
         <Checkbox checked={digest} onChange={setDigest}>
-          Résumé hebdomadaire <span className="text-mute">· un email le lundi, s&apos;il s&apos;est passé quelque chose</span>
+          Résumé hebdomadaire
+          <span className="block text-sm text-mute">Un email le lundi, s&apos;il s&apos;est passé quelque chose.</span>
         </Checkbox>
         <p className="text-sm text-mute">Jamais d&apos;email entre 22 h et 8 h : ils partent à 8 h.</p>
       </fieldset>
       <fieldset className="space-y-2">
         <legend className="font-semibold text-ink-deep">Notifications</legend>
         <Checkbox checked={challenge} onChange={setChallenge}>
-          Défi du jour <span className="text-mute">· une notification à son ouverture, dans mon niveau déclaré</span>
+          Défi du jour
+          <span className="block text-sm text-mute">Une notification à son ouverture, dans mon niveau déclaré.</span>
         </Checkbox>
       </fieldset>
       <FormMessage error={result.error} success={result.success} />
@@ -141,8 +143,7 @@ export function AcademicEmailForm({ me }: { me: Me }) {
     <div className="space-y-4">
       {me.academic_verified_at ? (
         <p>
-          Vérifiée le {dateFormat.format(new Date(me.academic_verified_at))}{" "}
-          <span className="text-mute">· une adresse @{me.academic_domain}</span>
+          Vérifiée le {dateFormat.format(new Date(me.academic_verified_at))}, avec une adresse @{me.academic_domain}.
         </p>
       ) : (
         <p className="text-body">
@@ -245,7 +246,7 @@ export function DeleteAccountForm({ hasPassword }: { hasPassword: boolean }) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4 border-l-2 border-danger pl-4">
+    <form onSubmit={onSubmit} className="space-y-4">
       <p className="text-body">
         Tes données personnelles sont effacées. Tes exercices et solutions restent publiés, sans ton pseudo,
         comme le prévoit leur licence. C&apos;est définitif.
