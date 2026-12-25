@@ -3,6 +3,11 @@
 Ce que les passages ont appris, du plus récent au plus ancien. Deux ou trois lignes datées par
 passage ; on retire ce qui n'est plus vrai.
 
+- 2026-12-25 — Article `sommes-de-riemann`, pris dans la banque : aucune requête orpheline neuve, mais
+  beaucoup de suggestions Google (« démonstration », « exercice corrigé »). La démonstration est
+  exigible en MPSI pour f lipschitzienne. Pour gagner du temps, lancer en même temps les tests
+  backend (un processus par groupe d'applications : `manage.py test --parallel` plante
+  avec une erreur de pickle), ceux du frontend et `verifier.py`.
 - 2026-12-23 — Article `theoreme-de-darboux` : un sujet de la banque que le relevé confirme. Chercher
   chaque sujet de la banque dans toutes les requêtes du relevé, pas seulement les orphelines : le
   rapport n'affiche pas les petites (ici « théorème de darboux », « intermediate value theorem for

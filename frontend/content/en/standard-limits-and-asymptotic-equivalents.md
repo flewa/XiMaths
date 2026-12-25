@@ -82,3 +82,5 @@ They can all be read off the standard Taylor expansions, at the first nonzero te
 - You cannot **compose on the left**: $x + 1 \underset{+\infty}{\sim} x$, but $e^{x + 1} = e \cdot e^x$ is not equivalent to $e^x$. For the exponential, $e^f \sim e^g$ if and only if $f - g \to 0$.
 - "$f \sim 0$" only makes sense if $f$ is zero near $a$: write $f = o(1)$ or $f \to 0$ instead.
 - An equivalent depends on the point: $\sin x \underset{0}{\sim} x$, but $\sin x$ is not equivalent to anything simple at $+\infty$.
+
+See also: [Riemann sums: proof of convergence and limits](/en/riemann-sums-convergence-proof).
