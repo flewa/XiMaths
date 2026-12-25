@@ -9,6 +9,8 @@ notion: marches-aleatoires
 
 On travaille sur un espace probabilisé $(\Omega, \mathcal{A}, P)$, muni d'une **filtration** $(\mathcal{F}_n)_{n \in \N}$ : une suite croissante de sous-tribus de $\mathcal{A}$. Une suite $(M_n)$ est **adaptée** si $M_n$ est $\mathcal{F}_n$-mesurable pour tout $n$. On note $n \wedge T = \min(n, T)$.
 
+Le cours : [Variables aléatoires discrètes](/rappels/variables-aleatoires-discretes) et [Lois à densité et théorèmes limites](/rappels/probabilites-densite-convergences).
+
 ## Espérance conditionnelle
 
 Soit $X$ intégrable et $\mathcal{G}$ une sous-tribu de $\mathcal{A}$. Il existe une variable $\mathcal{G}$-mesurable et intégrable, unique presque sûrement, notée $E(X \mid \mathcal{G})$, telle que $E\big(E(X \mid \mathcal{G}) \mathbf{1}_A\big) = E(X \mathbf{1}_A)$ pour tout $A \in \mathcal{G}$.

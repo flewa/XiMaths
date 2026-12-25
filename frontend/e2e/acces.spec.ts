@@ -23,6 +23,9 @@ const VISITEUR = [
   "/connexion",
   "/en",
   "/confidentialite",
+  "/articles",
+  "/professeurs",
+  "/exercice-de-la-semaine",
 ];
 const MEMBRE = ["/", "/reglages", "/relectures", "/progression", "/notifications", "/exercices/nouveau", "/membres/camille"];
 

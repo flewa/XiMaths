@@ -13,6 +13,8 @@ $E$ et $F$ sont des espaces vectoriels normés sur $\K = \R$ ou $\C$. On note $\
 - **Exemples.** $L^p$ et $\ell^p$ pour $1 \leq p \leq +\infty$, et $\mathcal{C}([0, 1])$ avec la norme uniforme.
 - **Théorème de Riesz.** La boule unité fermée de $E$ est compacte si et seulement si $\dim E < +\infty$.
 
+Le cours : [Espaces vectoriels normés](/rappels/espaces-vectoriels-normes), [Espaces métriques](/rappels/espaces-metriques) et [Intégrale de Lebesgue](/rappels/integrale-lebesgue). Le premier théorème ci-dessous se déduit du [théorème de Baire](/articles/theoreme-de-baire).
+
 ## Les théorèmes de Banach
 
 > **Théorème (Banach-Steinhaus).** Soit $E$ un espace de Banach et $(T_i)_{i \in I}$ une famille de $\mathcal{L}(E, F)$. Si $\displaystyle \sup_{i \in I} \|T_i(x)\| < +\infty$ pour tout $x \in E$, alors $\displaystyle \sup_{i \in I} \|T_i\| < +\infty$.

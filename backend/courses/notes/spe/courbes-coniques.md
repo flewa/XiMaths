@@ -9,6 +9,8 @@ notion: courbes-coniques
 
 Le plan est muni d'un repère orthonormé direct. Un **arc paramétré** est une application $M : t \mapsto (x(t), y(t))$ définie sur un intervalle $I$, supposée de classe $\mathcal{C}^k$ avec $k$ assez grand. Le point $M(t)$ est **régulier** si $M'(t) \neq 0$, et **stationnaire** sinon.
 
+Le cours : [Analyse asymptotique](/rappels/developpements-limites) pour l'étude locale, [Intégration sur un segment](/rappels/calcul-integral) pour les longueurs, et [Réduction](/rappels/reduction) pour l'équation d'une conique.
+
 ## Étude locale
 
 En un point régulier, la tangente est dirigée par $M'(t)$. Plus généralement, soit $p \geq 1$ le plus petit entier tel que $M^{(p)}(t_0) \neq 0$ : la tangente en $M(t_0)$ est dirigée par $M^{(p)}(t_0)$. Soit $q > p$ le plus petit entier tel que $\left( M^{(p)}(t_0), M^{(q)}(t_0) \right)$ soit libre. La formule de Taylor-Young donne la position de la courbe :

@@ -9,6 +9,8 @@ notion: geometrie-plan-espace
 
 Dans toute la fiche, le plan et l'espace sont munis d'un **repère orthonormé** (direct quand il est question de déterminant ou de produit vectoriel). On note $\|\vec{u}\|$ la norme de $\vec{u}$ et $AB = \|\overrightarrow{AB}\|$.
 
+Le cours : [Déterminants](/rappels/determinants), [Espaces préhilbertiens réels](/rappels/espaces-prehilbertiens) et [Nombres complexes et trigonométrie](/rappels/nombres-complexes).
+
 ## Produit scalaire, déterminant, produit vectoriel
 
 **Dans le plan.** Pour $\vec{u} = (x, y)$ et $\vec{v} = (x', y')$ non nuls, d'angle orienté $\theta$ :
