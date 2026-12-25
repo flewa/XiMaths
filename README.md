@@ -295,6 +295,8 @@ Mise à jour après un changement du code (sauvegarde, `git pull`, reconstructio
 cd /opt/ximaths && ./deploy/update.sh
 ```
 
+Avant de commencer, le script vérifie qu'il reste 3 Go de mémoire (réserve sur le disque comprise) et 3 Go de disque ; sinon il s'arrête sans rien changer et donne la commande à lancer. Avec 4 Go de mémoire, il faut donc une réserve (« swap »). Coupé en plein milieu, il se relance sans risque.
+
 Le site reste en ligne pendant la construction ; les quelques secondes où l'API et le front redémarrent, Caddy fait patienter les visites. Le script vérifie ensuite que le site répond. Si la nouvelle version ne va pas, revenir à la précédente prend quelques secondes (la base n'est pas touchée) :
 
 ```bash

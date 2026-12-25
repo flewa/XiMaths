@@ -24,4 +24,5 @@ for service in backend scheduler frontend; do
   docker tag "ximaths-$service:precedente" "$projet-$service:latest"
 done
 "${compose[@]}" up -d --no-build --no-deps --force-recreate backend scheduler frontend
+[ ! -s /var/lib/ximaths-version-precedente ] || cp /var/lib/ximaths-version-precedente /var/lib/ximaths-version
 echo "Version précédente remise en ligne ($(cut -c1-7 /var/lib/ximaths-version-precedente 2>/dev/null || echo inconnue))."
