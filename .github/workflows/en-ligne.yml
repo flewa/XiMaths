@@ -1,0 +1,32 @@
+name: Site en ligne
+
+# Deux fois par heure, on demande au site s'il répond. S'il ne répond pas trois fois de suite,
+# l'exécution échoue et GitHub prévient par email le propriétaire du dépôt.
+on:
+  schedule:
+    - cron: "13,43 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: L'accueil, un exercice et l'API répondent
+        run: |
+          verifier() {
+            for essai in 1 2 3; do
+              code=$(curl -sS -m 20 -o /dev/null -w '%{http_code}' -A 'XiMaths surveillance' "$1" || true)
+              [ "$code" = 200 ] && { echo "$1 : 200"; return 0; }
+              echo "$1 : ${code:-rien} (essai $essai)"
+              sleep 45
+            done
+            return 1
+          }
+          verifier https://ximaths.fr/api/health
+          verifier https://ximaths.fr/
+          verifier https://ximaths.fr/exercices
+      - name: Le certificat vaut encore deux semaines
+        run: echo | openssl s_client -servername ximaths.fr -connect ximaths.fr:443 2>/dev/null | openssl x509 -noout -checkend 1209600

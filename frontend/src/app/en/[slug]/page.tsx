@@ -9,7 +9,9 @@ import { primaryButtonClass } from "@/components/Form";
 import { SideColumn } from "@/components/SideColumn";
 import { Trail } from "@/components/Texts";
 import { englishNote, englishNotes, englishPath, frenchPathOf, languages } from "@/lib/english-notes";
-import { SITE_URL } from "@/lib/site";
+import { EDITORS, SITE_URL } from "@/lib/site";
+import { pageDescription, pageTitle } from "@/lib/seo";
+import { Signature } from "@/components/Signature";
 import { insecables } from "@/lib/typography";
 
 // Les textes anglais sont des fichiers du site : toutes les pages existent dès la construction.
@@ -27,13 +29,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const note = englishNote(slug);
   if (!note) return {};
+  const description = pageDescription(note.description);
   return {
-    title: note.title,
-    description: note.description,
+    title: pageTitle(note.title),
+    description,
     alternates: { canonical: englishPath(note.slug), languages: languages(note) },
     openGraph: {
       title: note.title,
-      description: note.description,
+      description,
       url: englishPath(note.slug),
       type: "article",
       locale: "en_US",
@@ -68,6 +71,8 @@ export default async function EnglishNotePage({ params }: Props) {
             educationalLevel: note.levels,
             isAccessibleForFree: true,
             translationOfWork: { "@type": "LearningResource", url: `${SITE_URL}${frenchPathOf(note)}`, inLanguage: "fr" },
+            ...(note.updated ? { dateModified: note.updated } : {}),
+            author: EDITORS,
             publisher: { "@type": "Organization", name: "XiMaths", url: SITE_URL },
           },
         ]}
@@ -75,6 +80,7 @@ export default async function EnglishNotePage({ params }: Props) {
       <Trail label="Breadcrumb" items={[{ href: "/en", label: "XiMaths in English" }, { label: section }]} />
       <h1>{insecables(note.title)}</h1>
       <p className="mt-5 text-lg text-body">{note.levels}</p>
+      <Signature updatedAt={note.updated} english />
       <SideColumn label="Contents" className="print-hidden mt-6">
         <p className="xl:text-sm">
           <Link href={frenchPathOf(note)} lang="fr" hrefLang="fr" className="lien">

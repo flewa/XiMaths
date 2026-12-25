@@ -168,6 +168,15 @@ export function SurfaceTournante() {
       zone!.style.userSelect = "";
       wake();
     }
+    /** Au clavier : un cran à la fois (TourneSurface.tsx). */
+    function onTurn(event: Event) {
+      const { a, h } = (event as CustomEvent<{ a: number; h: number }>).detail;
+      elan = 0;
+      pose.a += a;
+      pose.h = Math.max(-120, Math.min(35, pose.h + h));
+      void start(true);
+      wake();
+    }
     function onLost(event: Event) {
       event.preventDefault();
       draw = null;
@@ -179,6 +188,7 @@ export function SurfaceTournante() {
     zone.addEventListener("pointerdown", onDown);
     zone.addEventListener("pointerup", onUp);
     zone.addEventListener("pointercancel", onUp);
+    zone.addEventListener("tourne", onTurn);
     canvas.addEventListener("webglcontextlost", onLost);
     window.addEventListener("resize", onResize);
     return () => {
@@ -190,6 +200,7 @@ export function SurfaceTournante() {
       zone.removeEventListener("pointerdown", onDown);
       zone.removeEventListener("pointerup", onUp);
       zone.removeEventListener("pointercancel", onUp);
+      zone.removeEventListener("tourne", onTurn);
       canvas.removeEventListener("webglcontextlost", onLost);
       window.removeEventListener("resize", onResize);
     };

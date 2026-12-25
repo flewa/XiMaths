@@ -4,6 +4,7 @@ kind: article
 french: theoreme-de-la-limite-monotone
 levels: First year of university (L1, MPSI)
 description: Proof of the monotone convergence theorem for real sequences from the supremum, then adjacent sequences and monotone functions, with e and the AGM.
+updated: 2026-12-21
 ---
 
 ## Statement

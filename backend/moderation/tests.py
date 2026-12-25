@@ -10,7 +10,7 @@ from config.errors import RuleError
 from content.feed import compute_scores
 from content.models import Exercise, Review, Solution, Vote
 from content.services import cast_vote, eligible_reviewers, publish_exercise
-from content.tests import ContentTestCase, make_user
+from content.tests import ContentTestCase, enter_admin, make_user
 from duplicates.models import DuplicatePair
 from duplicates.services import decide, index_exercise
 from gamification.models import UserBadge
@@ -214,7 +214,7 @@ class ReportApiTests(ModerationTestCase):
 
     def test_the_admin_confirms_with_a_motive(self):
         report = create_report(self.witness, reason=Reason.INAPPROPRIATE, exercise=self.exercise)
-        self.client.force_login(make_user("admin", is_staff=True, is_superuser=True))
+        enter_admin(self.client, make_user("admin", is_staff=True, is_superuser=True))
         url = f"/admin/moderation/report/{report.pk}/change/"
 
         missing = self.client.post(url, {"decision": "confirme", "motif": ""})

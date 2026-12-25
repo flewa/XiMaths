@@ -4,6 +4,7 @@ kind: proof
 french: theoreme-du-point-fixe
 levels: Second year of university (L2, MP)
 description: Proof of the contraction mapping theorem: existence and uniqueness of the fixed point, convergence of the iterates with a geometric error bound.
+updated: 2026-12-16
 ---
 
 ## Statement

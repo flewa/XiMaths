@@ -6,9 +6,11 @@ import { useEffect, useRef, useState } from "react";
 
 import type { Level } from "@/lib/api";
 import { apiPost } from "@/lib/client-api";
+import { useFailure } from "@/lib/use-failure";
 
 import { Field, FormMessage, SubmitButton, inputClass } from "./Form";
 import { LevelOptions } from "./LevelOptions";
+import { PasswordInput } from "./PasswordInput";
 
 export function LoginForm({ next }: { next: string }) {
   const router = useRouter();
@@ -35,13 +37,11 @@ export function LoginForm({ next }: { next: string }) {
         <input id="login" name="login" required autoComplete="username" className={inputClass} />
       </Field>
       <Field label="Mot de passe" htmlFor="password">
-        <input
+        <PasswordInput
           id="password"
           name="password"
-          type="password"
           required
           autoComplete="current-password"
-          className={inputClass}
         />
       </Field>
       <FormMessage error={error} />
@@ -94,7 +94,7 @@ export function GoogleButton({ next }: { next: string }) {
 
 export function ForgotPasswordForm() {
   const [sent, setSent] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const failure = useFailure(["email"]);
   const [pending, setPending] = useState(false);
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -103,7 +103,7 @@ export function ForgotPasswordForm() {
     const result = await apiPost("/auth/password-reset", { email: new FormData(event.currentTarget).get("email") });
     setPending(false);
     if (result.ok) setSent(true);
-    else setError(result.error);
+    else failure.fail(result);
   }
 
   if (sent) {
@@ -113,10 +113,10 @@ export function ForgotPasswordForm() {
   }
   return (
     <form onSubmit={onSubmit} className="space-y-5">
-      <Field label="Adresse email" htmlFor="email">
+      <Field label="Adresse email" htmlFor="email" error={failure.of("email")}>
         <input id="email" name="email" type="email" required autoComplete="email" className={inputClass} />
       </Field>
-      <FormMessage error={error} />
+      <FormMessage error={failure.general} />
       <SubmitButton pending={pending}>Recevoir un lien</SubmitButton>
     </form>
   );
@@ -124,7 +124,7 @@ export function ForgotPasswordForm() {
 
 export function ResetPasswordForm({ uid, token }: { uid: string; token: string }) {
   const [done, setDone] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const failure = useFailure(["password"]);
   const [pending, setPending] = useState(false);
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -137,7 +137,7 @@ export function ResetPasswordForm({ uid, token }: { uid: string; token: string }
     });
     setPending(false);
     if (result.ok) setDone(true);
-    else setError(result.error);
+    else failure.fail(result);
   }
 
   if (done) {
@@ -152,18 +152,16 @@ export function ResetPasswordForm({ uid, token }: { uid: string; token: string }
   }
   return (
     <form onSubmit={onSubmit} className="space-y-5">
-      <Field label="Nouveau mot de passe" htmlFor="password" hint="8 caractères au moins ; une phrase est plus sûre qu'un mot.">
-        <input
+      <Field label="Nouveau mot de passe" htmlFor="password" error={failure.of("password")} hint="8 caractères au moins ; une phrase est plus sûre qu'un mot.">
+        <PasswordInput
           id="password"
           name="password"
-          type="password"
           required
           minLength={8}
           autoComplete="new-password"
-          className={inputClass}
         />
       </Field>
-      <FormMessage error={error} />
+      <FormMessage error={failure.general} />
       <SubmitButton pending={pending}>Changer le mot de passe</SubmitButton>
     </form>
   );
@@ -171,7 +169,7 @@ export function ResetPasswordForm({ uid, token }: { uid: string; token: string }
 
 export function SignupForm({ levels, next = "/" }: { levels: Level[]; next?: string }) {
   const router = useRouter();
-  const [error, setError] = useState<string | null>(null);
+  const failure = useFailure(["username", "email", "password"]);
   const [pending, setPending] = useState(false);
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -185,14 +183,14 @@ export function SignupForm({ levels, next = "/" }: { levels: Level[]; next?: str
       declared_level: form.get("declared_level") || null,
     });
     setPending(false);
-    if (!result.ok) return setError(result.error);
+    if (!result.ok) return failure.fail(result);
     router.push(next);
     router.refresh();
   }
 
   return (
     <form onSubmit={onSubmit} className="space-y-5">
-      <Field label="Pseudo" htmlFor="username" hint="Public. Lettres, chiffres, points et tirets.">
+      <Field label="Pseudo" htmlFor="username" error={failure.of("username")} hint="Public. Lettres, chiffres, points et tirets.">
         <input
           id="username"
           name="username"
@@ -204,18 +202,16 @@ export function SignupForm({ levels, next = "/" }: { levels: Level[]; next?: str
           className={inputClass}
         />
       </Field>
-      <Field label="Email" htmlFor="email" hint="Jamais affiché. Un lien de confirmation t'y sera envoyé.">
+      <Field label="Email" htmlFor="email" error={failure.of("email")} hint="Jamais affiché. Un lien de confirmation t'y sera envoyé.">
         <input id="email" name="email" type="email" required autoComplete="email" className={inputClass} />
       </Field>
-      <Field label="Mot de passe" htmlFor="password" hint="8 caractères au moins.">
-        <input
+      <Field label="Mot de passe" htmlFor="password" error={failure.of("password")} hint="8 caractères au moins.">
+        <PasswordInput
           id="password"
           name="password"
-          type="password"
           required
           minLength={8}
           autoComplete="new-password"
-          className={inputClass}
         />
       </Field>
       <Field label="Ton niveau" htmlFor="declared_level" hint="Sert à te proposer des exercices et des relectures.">
@@ -224,7 +220,7 @@ export function SignupForm({ levels, next = "/" }: { levels: Level[]; next?: str
           <LevelOptions levels={levels} />
         </select>
       </Field>
-      <FormMessage error={error} />
+      <FormMessage error={failure.general} />
       <SubmitButton pending={pending}>Créer mon compte</SubmitButton>
       <p className="text-body">
         Tu as déjà un compte ?{" "}

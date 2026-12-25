@@ -8,7 +8,11 @@ import { fetchBadges, fetchMe } from "@/lib/api";
 import { dateFormat, plural } from "@/lib/labels";
 import { BADGE_ART } from "@/lib/profile-art";
 
-export const metadata: Metadata = { title: "Badges" };
+export const metadata: Metadata = {
+  title: "Badges",
+  description: "Les badges de XiMaths : ce que chacun récompense, des premières copies aux relectures, et comment les gagner.",
+  alternates: { canonical: "/badges" },
+};
 
 export default async function BadgesPage() {
   const [badges, me] = await Promise.all([fetchBadges(), fetchMe()]);

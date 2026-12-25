@@ -4,6 +4,7 @@ kind: sheet
 french: probabilites-densite-convergences
 levels: Second and third year of university (L2, L3)
 description: Probability summary: densities (uniform, exponential, normal), expectation, convolution, modes of convergence, law of large numbers and CLT.
+updated: 2026-12-18
 ---
 
 ## Setting and notation

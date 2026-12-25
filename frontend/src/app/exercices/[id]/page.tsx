@@ -51,9 +51,9 @@ import {
 import { aboutTopics, courseNotePath, demonstrationPath } from "@/lib/course-notes";
 import { SOLUTION_STATUS_LABELS, dateFormat } from "@/lib/labels";
 import { figureChapter } from "@/lib/figures";
-import { excerpt } from "@/lib/seo";
+import { excerpt, pageTitle } from "@/lib/seo";
 import { chapterPath, levelPath, ofChapter } from "@/lib/seo-pages";
-import { SHARE_IMAGE, SITE_URL } from "@/lib/site";
+import { SHARE_IMAGE, SITE_URL, authorData } from "@/lib/site";
 import { insecables } from "@/lib/typography";
 import { MathText } from "@/components/MathText";
 
@@ -89,6 +89,7 @@ function Report({ me, author, ...target }: { me: Me | null; author: string | nul
 
 // Longueur qu'un moteur affiche pour une description.
 const DESCRIPTION_MAX = 158;
+const DESCRIBED_LEVELS = 3;
 
 /** « exercice de séries entières » : la notion d'abord, plus précise que le chapitre. */
 function kindOf(exercise: ExerciseSummary) {
@@ -99,10 +100,11 @@ function kindOf(exercise: ExerciseSummary) {
 /** « Exercice de séries entières, niveau L2, MP, PSI. Déterminer le rayon… 2 indications. » */
 function describe(exercise: ExerciseDetail) {
   const kind = kindOf(exercise);
-  const head = `${kind.charAt(0).toUpperCase()}${kind.slice(1)}, niveau ${exercise.levels.join(", ")}. `;
+  const levels = [exercise.primary_level, ...exercise.levels.filter((code) => code !== exercise.primary_level)];
+  const head = `${kind.charAt(0).toUpperCase()}${kind.slice(1)}, niveau ${levels.slice(0, DESCRIBED_LEVELS).join(", ")}. `;
   const hints = exercise.hints.length;
   const tail = hints > 0 ? ` ${hints} indication${hints > 1 ? "s" : ""} pour avancer.` : "";
-  return `${head}${excerpt(exercise.statement, Math.max(60, DESCRIPTION_MAX - head.length - tail.length))}${tail}`;
+  return `${head}${excerpt(exercise.statement, DESCRIPTION_MAX - head.length - tail.length)}${tail}`;
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -113,7 +115,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // Un doublon fusionné reste lisible, mais l'adresse de référence est celle du canonique.
   const canonical = `/exercices/${exercise.merged_into ?? exercise.id}`;
   // « Intégrales de Wallis : exercice de calcul intégral (MPSI) » : ce que l'élève tape.
-  const title = `${exercise.title_text} : ${kindOf(exercise)} (${exercise.primary_level})`;
+  const name = exercise.title_text;
+  const title = pageTitle(
+    `${name} : ${kindOf(exercise)} (${exercise.primary_level})`,
+    `${name} : ${kindOf(exercise)}`,
+    `${name} : exercice (${exercise.primary_level})`,
+    `${name} (${exercise.primary_level})`,
+    name,
+  );
   return {
     title,
     description,
@@ -142,7 +151,7 @@ function exerciseData(exercise: ExerciseDetail, topics: Topic[]) {
     isAccessibleForFree: true,
     license: "https://creativecommons.org/licenses/by-sa/4.0/",
     datePublished: exercise.published_at,
-    ...(exercise.author ? { author: { "@type": "Person", name: exercise.author } } : {}),
+    ...(exercise.author ? { author: authorData(exercise.author) } : {}),
     publisher: { "@type": "Organization", name: "XiMaths", url: SITE_URL },
   };
 }

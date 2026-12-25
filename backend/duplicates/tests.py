@@ -8,7 +8,7 @@ from catalog.models import Level
 from config.errors import RuleError
 from content.models import Exercise
 from content.services import publish_exercise
-from content.tests import ContentTestCase, make_user
+from content.tests import ContentTestCase, enter_admin, make_user
 
 from .embeddings import DIMENSIONS
 from .minhash import signature, similarity
@@ -241,7 +241,7 @@ class DetectionTests(ContentTestCase):
         self.published(SERIES)
         scan([self.published(SERIES_REWRITTEN)])
         pair = DuplicatePair.objects.get()
-        self.client.force_login(make_user("modo", is_staff=True, is_superuser=True))
+        enter_admin(self.client, make_user("modo", is_staff=True, is_superuser=True))
 
         self.assertContains(self.client.get("/admin/duplicates/duplicatepair/"), "Quasi-copie")
         change_page = self.client.get(f"/admin/duplicates/duplicatepair/{pair.pk}/change/")

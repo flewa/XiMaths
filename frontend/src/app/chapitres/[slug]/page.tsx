@@ -22,6 +22,7 @@ import {
 import { articlePath, courseNotePath, demonstrationPath, newestFirst } from "@/lib/course-notes";
 import { figureChapter } from "@/lib/figures";
 import { plural } from "@/lib/labels";
+import { pageDescription, pageTitle } from "@/lib/seo";
 import { chapterPath, levelPath, notionsOf, ofChapter, topicIntro } from "@/lib/seo-pages";
 import { insecables } from "@/lib/typography";
 
@@ -64,9 +65,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     fetchLevels().catch(() => []),
   ]);
   const heading = title(topic, levelsOf(exercises, levels));
-  const description = `${topicIntro(topic.slug)} ${plural(exercises.length, "exercice")} avec indications.`.trim();
+  const description = pageDescription(`${plural(exercises.length, "exercice")} avec indications. ${topicIntro(topic.slug)}`.trim());
   return {
-    title: heading,
+    title: pageTitle(heading, `Exercices ${ofChapter(topic.name)}`),
     description,
     alternates: { canonical: chapterPath(topic.slug) },
     openGraph: { title: heading, description, url: chapterPath(topic.slug) },

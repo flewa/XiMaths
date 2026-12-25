@@ -11,6 +11,8 @@ import { SideColumn } from "@/components/SideColumn";
 import { Outline } from "@/components/Outline";
 import { PracticeInvite, practiceLabel } from "@/components/PracticeInvite";
 import { PrintSource } from "@/components/PrintSource";
+import { Livres } from "@/components/Livres";
+import { Signature } from "@/components/Signature";
 import { Neighbours, SeeAlso, Trail } from "@/components/Texts";
 import {
   fetchArticles,
@@ -34,6 +36,7 @@ import {
 } from "@/lib/course-notes";
 import { englishVersionOf } from "@/lib/english-notes";
 import { figureChapter } from "@/lib/figures";
+import { pageDescription, pageTitle } from "@/lib/seo";
 import { chapterPath } from "@/lib/seo-pages";
 import { SHARE_IMAGE, SITE_URL } from "@/lib/site";
 import { insecables } from "@/lib/typography";
@@ -49,8 +52,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const article = await fetchCourseNote(slug).catch(nullOnError);
   if (!article || article.kind !== "article") return { title: "Articles" };
   // Titre et résumé choisis pour Google quand le texte en a (en-tête titre_seo, description).
-  const title = article.seo_title || `${article.title} (${article.programs})`;
-  const description = article.description || describeArticle(article);
+  const title = pageTitle(
+    ...(article.seo_title ? [article.seo_title] : [`${article.title} (${article.programs})`]),
+    article.title,
+  );
+  const description = pageDescription(article.description || describeArticle(article));
   const english = englishVersionOf(article.slug);
   return {
     title,
@@ -59,7 +65,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       canonical: articlePath(article.slug),
       ...(english ? { languages: { fr: articlePath(article.slug), en: english } } : {}),
     },
-    openGraph: { title, description, url: articlePath(article.slug) },
+    openGraph: { title: typeof title === "string" ? title : title.absolute, description, url: articlePath(article.slug) },
     // Un brouillon n'est servi qu'à l'équipe ; il ne doit jamais être indexé.
     ...(article.published ? {} : { robots: { index: false, follow: false } }),
   };
@@ -115,6 +121,7 @@ export default async function ArticlePage({ params }: Props) {
       <p className="mt-5 text-lg text-body">
         {status ? `${status.label}, niveau` : "Niveau"} {article.programs}
       </p>
+      <Signature updatedAt={article.updated_at} />
       {me?.is_staff && <CourseNoteReview slug={article.slug} published={article.published} noun="article" />}
 
       <SideColumn label="Sommaire et téléchargement" className="print-hidden mt-8">
@@ -151,6 +158,7 @@ export default async function ArticlePage({ params }: Props) {
       {article.topic && article.topic_name && invite && (
         <PracticeInvite topic={article.topic} topicName={article.topic_name} exercises={exercises} slug={article.slug} />
       )}
+      <Livres topic={article.topic} chapter={topics.find((topic) => topic.slug === article.topic)?.parent ?? null} />
       <SeeAlso
         items={[
           ...notes.map((note) => ({ href: courseNotePath(note.slug), kind: "Cours", title: note.title })),

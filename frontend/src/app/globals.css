@@ -137,7 +137,7 @@
 }
 
 /* Une fenêtre d'ordinateur peu haute : le menu se resserre pour tenir sans défiler. */
-@custom-variant bas (@media (min-width: 1024px) and (max-height: 700px));
+@custom-variant bas (@media (min-width: 64rem) and (max-height: 43.75rem));
 
 /* Échelle de texte, la seule du site. Sur un ordinateur portable : 12 (compteurs, onglets du
  * téléphone), 14, 15, 16 (le corps), 19, 21 (titres de liste et h3), 28, 32 (h2), 40 (chiffres),
@@ -160,7 +160,7 @@
   /* Deux courbes : --ease-out pour ce qui répond à un geste, --ease-trace pour ce qui se dessine. */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-trace: cubic-bezier(0.45, 0.05, 0.25, 1);
-  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  --default-transition-timing-function: var(--ease-out);
   /* « xl » : assez large pour la barre latérale, le texte et la colonne de droite. */
   --breakpoint-xl: 85rem;
   --radius-sm: 3px;
@@ -218,7 +218,7 @@
 
   /* Sur un ordinateur portable, tout le site un cran plus petit : la fenêtre n'y a souvent que
    * 600 à 800 px de haut. */
-  @media (min-width: 1024px) and (max-width: 1599px), (min-width: 1024px) and (max-height: 859px) {
+  @media (min-width: 64rem) and (max-width: 99.9375rem), (min-width: 64rem) and (max-height: 53.6875rem) {
     html {
       font-size: 100%;
     }
@@ -305,9 +305,14 @@
   input[type="radio"],
   input[type="checkbox"] {
     accent-color: var(--action);
-    width: 1.0625rem;
-    height: 1.0625rem;
-    margin-top: 0.25rem;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-top: 0.15rem;
+  }
+
+  /* La question avant un geste définitif (Confirmation.tsx). */
+  dialog::backdrop {
+    background: rgb(0 0 0 / 0.6);
   }
 
   :focus-visible {
@@ -318,6 +323,12 @@
   ::selection {
     background: var(--accent);
     color: var(--accent-ink);
+  }
+
+  /* Le vrai dessin de l'italique, chargé là où il sert. */
+  em,
+  i {
+    font-family: var(--font-italique), var(--font-texte), sans-serif;
   }
 
   /* Tailwind 4 rend aux boutons le curseur par défaut : on remet la main. */
@@ -353,7 +364,7 @@
   padding-inline: var(--bord);
 }
 
-@media (min-width: 640px) {
+@media (min-width: 40rem) {
   .feuille {
     --bord: 2.5rem;
   }
@@ -414,7 +425,7 @@ header.site > .cadre,
   padding-inline: var(--bord);
 }
 
-@media (min-width: 640px) {
+@media (min-width: 40rem) {
   .feuille:has(.landing) > footer,
   header.site > .cadre,
   .landing .cadre {
@@ -543,14 +554,14 @@ header.site > .cadre,
 }
 
 /* Sans barre latérale, la figure passe sous l'en-tête. */
-@media (max-width: 1023px) {
+@media (max-width: 63.9375rem) {
   .figure-page {
     top: -4rem;
     right: calc(50% - 50vw);
   }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 47.9375rem) {
   .figure-page {
     width: 100vw;
     height: 17rem;
@@ -567,7 +578,7 @@ header.site > .cadre,
 }
 
 /* Connexion et inscription : le dessin entier, à côté du formulaire. */
-@media (min-width: 1024px) {
+@media (min-width: 64rem) {
   .figure-page-entiere {
     width: min(calc((100vw - var(--barre)) / 2), 52rem);
     height: min(88svh, 52rem);
@@ -584,14 +595,14 @@ header.site > .cadre,
 }
 
 /* Fenêtre étroite : le titre atteint le dessin, qui passe au second plan. */
-@media (min-width: 768px) and (max-width: 1279px) {
+@media (min-width: 48rem) and (max-width: 79.9375rem) {
   .figure-page-grande {
     opacity: 0.42;
   }
 }
 
 /* Sur téléphone : une bande entre la recherche et le titre (voir Opening). */
-@media (max-width: 767px) {
+@media (max-width: 47.9375rem) {
   .figure-page-grande {
     top: 11.25rem;
     width: 100vw;
@@ -607,7 +618,12 @@ header.site > .cadre,
   line-height: 1;
 }
 
-@media (min-width: 640px) {
+.formule-courte .katex {
+  white-space: nowrap;
+}
+
+@media (min-width: 40rem) {
+  .formule-moyenne .katex,
   h2.titre-formule .katex,
   .mosaique > li:first-child .titre-formule .katex {
     white-space: nowrap;
@@ -698,7 +714,7 @@ header.site > .cadre,
   }
 }
 
-@media (min-width: 64rem) and (max-height: 700px) {
+@media (min-width: 64rem) and (max-height: 43.75rem) {
   .mosaique {
     grid-auto-rows: minmax(9rem, auto);
   }
@@ -711,7 +727,7 @@ header.site > .cadre,
   margin-top: 1.75rem;
 }
 
-@media (max-width: 1023px) {
+@media (max-width: 63.9375rem) {
   .chapitres-membre {
     grid-template-columns: repeat(7, 9rem);
     margin-inline: calc(50% - 50vw);
@@ -806,7 +822,7 @@ section:has(> .figure-accueil) {
   touch-action: pan-y pinch-zoom;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 47.9375rem) {
   .figure-accueil > *,
   .figure-accueil::after {
     top: 3.75rem;
@@ -959,8 +975,10 @@ select:not([multiple]) {
   margin: 0.15em 0;
 }
 
-/* Rappels de cours : sections, et résultats encadrés pour les définitions et les théorèmes. */
+/* Rappels de cours : sections, et résultats encadrés pour les définitions et les théorèmes. Une
+ * ligne d'environ 80 lettres : au-delà, l'œil peine à retrouver la suivante. */
 .course-note {
+  max-width: 43rem;
   font-size: 1.0625rem;
   line-height: 1.65;
 }
@@ -995,7 +1013,7 @@ select:not([multiple]) {
   border: 1px solid var(--stone);
 }
 
-@media (max-width: 640px) {
+@media (max-width: 40rem) {
   .course-note blockquote,
   .copie blockquote {
     padding-inline: 1.1rem;
@@ -1243,7 +1261,12 @@ select:not([multiple]) {
   }
 
   .attente {
-    animation: avance 8s cubic-bezier(0.05, 0.7, 0.2, 1) both;
+    animation: avance 8s var(--ease-out) both;
+  }
+
+  .confirmation[open] {
+    --de: 0.5rem;
+    animation: ouvre var(--base) var(--ease-out);
   }
 
   @keyframes grave {
@@ -1286,7 +1309,7 @@ select:not([multiple]) {
     aspect-ratio: 2200 / 1900;
     background: linear-gradient(to top, transparent, var(--canvas) 14%);
     pointer-events: none;
-    animation: grave 1050ms cubic-bezier(0.35, 0.2, 0.3, 1) both;
+    animation: grave 900ms var(--ease-trace) both;
   }
 
   .figure-accueil > :is(.trace, .corail, .surface) {
@@ -1366,21 +1389,21 @@ select:not([multiple]) {
   }
 
   .avis[data-etat="joue"] li {
-    animation: arrive var(--lent) var(--ease-out) calc(200ms + var(--rang) * 420ms) both;
+    animation: arrive var(--lent) var(--ease-out) calc(120ms + var(--rang) * 240ms) both;
   }
 
   .avis[data-etat="joue"] .verdict {
     display: inline-block;
     transform-origin: left;
-    animation: pose var(--lent) var(--ease-out) calc(420ms + var(--rang) * 420ms) both;
+    animation: pose var(--lent) var(--ease-out) calc(260ms + var(--rang) * 240ms) both;
   }
 
   .avis[data-etat="joue"] .copie blockquote {
-    --debut: 1600ms;
+    --debut: 800ms;
   }
 
   .avis[data-etat="joue"] .valide {
-    animation: arrive var(--lent) var(--ease-out) 2350ms both;
+    animation: arrive var(--lent) var(--ease-out) 1300ms both;
   }
 
   /* Un chapitre qui a avancé s'allume depuis ce qu'on en avait vu ; un badge gagné se grave. */
@@ -1530,10 +1553,10 @@ select:not([multiple]) {
     --sidebar: #ffffff;
     --surface-soft: #f5f5f3;
     --surface-card: #ececea;
-    --ink: #1f1f1f;
-    --ink-deep: #111111;
-    --body: #2f2f2f;
-    --mute: #5f5e5a;
+    --ink: #000000;
+    --ink-deep: #000000;
+    --body: #000000;
+    --mute: #3d3c39;
     --stone: #8f8e8a;
     --hairline: rgba(0, 0, 0, 0.14);
     --hairline-strong: rgba(0, 0, 0, 0.22);
@@ -1569,7 +1592,7 @@ select:not([multiple]) {
     max-width: none !important;
   }
   .print-sheet blockquote {
-    border: 0.8pt solid #1f1f1f;
+    border: 0.8pt solid #000000;
   }
   body:has(.print-sheet) main > div {
     max-width: none !important;

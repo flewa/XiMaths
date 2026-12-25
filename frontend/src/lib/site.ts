@@ -36,3 +36,11 @@ export type Language = "fr" | "en";
 export function languageOf(pathname: string): Language {
   return pathname === "/en" || pathname.startsWith("/en/") ? "en" : "fr";
 }
+
+/** Les textes et les premiers exercices sont signés du site : une organisation, pas quelqu'un. */
+export const EDITORS = { "@type": "Organization", name: "Rédaction XiMaths", url: SITE_URL };
+
+/** Un auteur, pour les données lues par les moteurs de recherche. */
+export function authorData(username: string) {
+  return username.toLowerCase() === "ximaths" ? EDITORS : { "@type": "Person", name: username };
+}

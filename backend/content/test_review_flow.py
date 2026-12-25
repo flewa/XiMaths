@@ -4,7 +4,6 @@ from django.core.exceptions import PermissionDenied
 from django.utils import timezone
 
 from config.errors import RuleError
-from gamification.services import balance
 from notifications.models import Notification
 
 from .models import Review, Solution

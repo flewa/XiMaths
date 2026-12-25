@@ -4,6 +4,7 @@ kind: sheet
 french: fonctions-usuelles
 levels: First year of university (L1, MPSI)
 description: Summary on elementary functions: logarithm, exponential and powers, growth rates, arcsin, arccos, arctan and their derivatives, hyperbolic functions.
+updated: 2026-12-15
 ---
 
 ## Setting and notation

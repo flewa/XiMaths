@@ -4,6 +4,7 @@ kind: sheet
 french: determinants
 levels: First year of university (L1, MPSI, PCSI)
 description: First-year summary on permutations and determinants: cycles, signature, properties, cofactor expansion, adjugate matrix and Vandermonde determinant.
+updated: 2026-12-15
 ---
 
 ## Setting and notation

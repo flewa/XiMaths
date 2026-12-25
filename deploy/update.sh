@@ -17,7 +17,37 @@ avant=$(git rev-parse HEAD)
 git pull --ff-only
 # Sans buildx, Compose construit avec son propre moteur (voir install.sh).
 docker buildx version >/dev/null 2>&1 || export COMPOSE_BAKE=false
-docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
+compose=(docker compose -f docker-compose.prod.yml --env-file .env.prod)
+repond() {
+  "${compose[@]}" exec -T backend python -c 'import urllib.request as u; u.urlopen(u.Request("http://127.0.0.1:8000/api/health", headers={"Host": "backend"}), timeout=3)' >/dev/null 2>&1 \
+    && "${compose[@]}" exec -T frontend wget -q -T 5 -O /dev/null http://127.0.0.1:3000/cgu
+}
+# Les images en service, gardées sous le nom « precedente » : ./deploy/retour.sh y revient en
+# quelques secondes si la nouvelle version ne va pas. Seulement si elles marchent, et si le code
+# change : relancer ce script après un échec ne doit pas effacer la dernière bonne version.
+if [ "$avant" != "$(git rev-parse HEAD)" ] && repond; then
+  for service in backend scheduler frontend; do
+    conteneur=$("${compose[@]}" ps -aq "$service" | head -n 1)
+    [ -n "$conteneur" ] || continue
+    docker tag "$(docker inspect -f '{{.Image}}' "$conteneur")" "ximaths-$service:precedente"
+  done
+  printf '%s\n' "$avant" > /var/lib/ximaths-version-precedente
+fi
+# On construit tout avant de toucher au site : il reste en ligne pendant ce temps. Caddy fait
+# ensuite patienter les visites, les quelques secondes où l'API puis le front redémarrent.
+"${compose[@]}" build
+"${compose[@]}" up -d
+echo "Vérification du site…"
+for essai in $(seq 1 30); do
+  if repond; then
+    break
+  fi
+  if [ "$essai" -eq 30 ]; then
+    echo "[!] Le site ne répond pas avec la nouvelle version. Pour revenir à la précédente : sudo ./deploy/retour.sh" >&2
+    exit 1
+  fi
+  sleep 2
+done
 # Caddy ne relit pas son Caddyfile tout seul, et « up » ne le redémarre pas : le conteneur
 # verrait encore l'ancien fichier (www, en-têtes…).
 if ! git diff --quiet "$avant" HEAD -- Caddyfile; then

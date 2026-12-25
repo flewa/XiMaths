@@ -4,6 +4,7 @@ kind: proof
 french: densite-de-q-dans-r
 levels: First year of university (L1, MPSI)
 description: Proof that between two real numbers there is always a rational and an irrational number, with the Archimedean property and the floor function.
+updated: 2026-12-15
 ---
 
 ## Statement

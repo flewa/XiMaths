@@ -4,6 +4,7 @@ kind: sheet
 french: calcul-differentiel
 levels: Second year of university (L2, MP)
 description: Multivariable calculus summary: partial derivatives, differential, chain rule and Jacobian, gradient, Schwarz's theorem, Hessian and extrema.
+updated: 2026-12-15
 ---
 
 ## Setting and notation

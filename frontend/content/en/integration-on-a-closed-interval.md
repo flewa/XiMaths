@@ -4,6 +4,7 @@ kind: sheet
 french: calcul-integral
 levels: First year of university (L1, MPSI, PCSI)
 description: First-year summary on integration: properties of the integral, Riemann sums, fundamental theorem of calculus, integration by parts and substitution.
+updated: 2026-12-25
 ---
 
 ## Setting and notation

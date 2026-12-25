@@ -9,8 +9,9 @@ import { apiPost } from "@/lib/client-api";
 import { SOLUTION_STATUS_LABELS } from "@/lib/labels";
 
 import { AiUsageChoice } from "./ContributionForms";
+import { Confirmation, type Question } from "./Confirmation";
 import { CopyPhotoPicker } from "./CopyPhotoPicker";
-import { FormMessage, SubmitButton, primaryButtonClass, secondaryButtonClass } from "./Form";
+import { FormMessage, PendingLabel, SubmitButton, primaryButtonClass, secondaryButtonClass } from "./Form";
 import { MathMarkdown } from "./MathMarkdown";
 import { MathText } from "./MathText";
 
@@ -124,6 +125,7 @@ export function TrainingRoom({ initial }: { initial: TrainingSession }) {
   const [hidden, setHidden] = useState(false);
   const [panel, setPanel] = useState<Panel>("enonce");
   const [announce, setAnnounce] = useState("");
+  const [question, setQuestion] = useState<Question | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   // Sorties d'onglet, envoyées au prochain signe de vie.
@@ -326,26 +328,32 @@ export function TrainingRoom({ initial }: { initial: TrainingSession }) {
           type="button"
           disabled={pending}
           onClick={() => {
-            if (
-              photoCount === 0 &&
-              !window.confirm("Aucune photo de ta copie n'est arrivée : rien ne partira en relecture. Rendre quand même ?")
-            ) {
-              return;
-            }
-            void submit();
+            if (photoCount > 0) return void submit();
+            setQuestion({
+              title: "Rendre sans photo ?",
+              consequence: "Aucune photo de ta copie n'est arrivée : rien ne partira en relecture.",
+              action: "Rendre sans photo",
+              onConfirm: () => void submit(),
+            });
           }}
           className={primaryButtonClass}
         >
-          {pending ? "Un instant…" : `Rendre ma copie${photoCount > 0 ? ` (${photoCount} page${photoCount > 1 ? "s" : ""})` : ""}`}
+          <PendingLabel pending={pending}>
+            Rendre ma copie{photoCount > 0 && ` (${photoCount} page${photoCount > 1 ? "s" : ""})`}
+          </PendingLabel>
         </button>
         <button
           type="button"
-          onClick={() => {
-            const question = ranked
-              ? "Abandonner le défi ? Ta tentative sera consommée, sans autre pénalité."
-              : "Abandonner cette session ? Tes photos ne seront pas envoyées.";
-            if (window.confirm(question)) void call("/abandon");
-          }}
+          onClick={() =>
+            setQuestion({
+              title: ranked ? "Abandonner le défi ?" : "Abandonner cette session ?",
+              consequence: ranked
+                ? "Ta tentative sera consommée, sans autre pénalité."
+                : "Tes photos ne seront pas envoyées.",
+              action: "Abandonner",
+              onConfirm: () => void call("/abandon"),
+            })
+          }
           className={secondaryButtonClass}
         >
           Abandonner
@@ -354,6 +362,7 @@ export function TrainingRoom({ initial }: { initial: TrainingSession }) {
       <div className="mt-4">
         <FormMessage error={error} />
       </div>
+      <Confirmation question={question} onClose={() => setQuestion(null)} />
     </div>
   );
 }

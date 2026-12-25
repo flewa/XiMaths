@@ -4,6 +4,7 @@ kind: proof
 french: lemme-d-abel-rayon-de-convergence
 levels: Second year of university (L2, MP)
 description: Proof of Abel's lemma and the radius of convergence of a power series: absolute convergence inside the disc, divergence outside, normal convergence.
+updated: 2026-12-15
 ---
 
 ## Statement

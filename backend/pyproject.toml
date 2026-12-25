@@ -22,7 +22,20 @@ dependencies = [
 package = false
 
 [dependency-groups]
+dev = [
+    "ruff>=0.9,<1",
+]
 prod = [
     "gunicorn>=26.2.0",
     "sentry-sdk>=2.73.0",
 ]
+
+[tool.ruff]
+line-length = 120
+extend-exclude = ["migrations"]
+
+[tool.ruff.lint]
+# Erreurs vraies (noms absents, imports inutiles, pièges connus) ; la mise en forme reste libre.
+select = ["E4", "E7", "E9", "F", "B", "UP"]
+# Une exception du métier remplace exprès celle de Python : son origine n'apprend rien.
+ignore = ["B904", "B905"]

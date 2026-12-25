@@ -4,6 +4,7 @@ kind: proof
 french: irrationalite-de-e-et-de-pi
 levels: Second year of university (L2, MP)
 description: Proof that e is irrational using its series, and Niven's 1947 proof that π is irrational, each producing an integer strictly between 0 and 1.
+updated: 2026-12-15
 ---
 
 ## Statement

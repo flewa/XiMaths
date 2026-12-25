@@ -4,6 +4,7 @@ kind: proof
 french: theoreme-de-weierstrass
 levels: Second year of university (L2, MP)
 description: Bernstein's proof of the Weierstrass theorem: every continuous function on a closed interval is a uniform limit of explicit polynomials.
+updated: 2026-12-15
 ---
 
 ## Statement

@@ -4,6 +4,7 @@ kind: sheet
 french: suites-series-fonctions
 levels: Second year of university (L2, MP)
 description: Summary on sequences and series of functions: pointwise, uniform and normal convergence, interchange of limits, term-by-term integration.
+updated: 2026-12-15
 ---
 
 ## Setting and notation

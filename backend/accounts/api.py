@@ -24,7 +24,7 @@ from ninja.utils import check_csrf
 from pydantic import Field
 
 from catalog.models import Level, Topic
-from config.errors import RuleError
+from config.errors import FieldError, RuleError
 from config.throttles import AnonRouteThrottle, AuthRouteThrottle
 from content.models import Review, Solution
 from moderation.models import ComprehensionQuestion
@@ -212,7 +212,7 @@ class DeleteIn(Schema):
 def require_csrf(request):
     """Les routes sans session (inscription, connexion) vérifient le CSRF elles-mêmes."""
     if check_csrf(request):
-        raise HttpError(403, "Jeton CSRF manquant ou invalide : recharge la page.")
+        raise HttpError(403, "La page est restée ouverte trop longtemps. Recharge-la, puis réessaie.")
 
 
 @router.get("/csrf")
@@ -232,11 +232,11 @@ def signup(request, payload: SignupIn):
     try:
         validate_email(email)
     except ValidationError:
-        raise HttpError(422, "Cette adresse email n'est pas valide.")
+        raise FieldError(422, "Cette adresse email n'est pas valide.", "email")
     if User.objects.filter(username__iexact=payload.username).exists():
-        raise HttpError(409, "Ce pseudo est déjà pris.")
+        raise FieldError(409, "Ce pseudo est déjà pris.", "username")
     if User.objects.filter(email__iexact=email).exists():
-        raise HttpError(409, "Un compte existe déjà avec cette adresse email.")
+        raise FieldError(409, "Un compte existe déjà avec cette adresse email.", "email")
     level = None
     if payload.declared_level:
         level = Level.objects.filter(code=payload.declared_level).first()
@@ -247,7 +247,7 @@ def signup(request, payload: SignupIn):
     try:
         validate_password(payload.password, user)
     except ValidationError as error:
-        raise HttpError(422, " ".join(error.messages))
+        raise FieldError(422, " ".join(error.messages), "password")
     user.set_password(payload.password)
     user.save()
 
@@ -362,7 +362,7 @@ def academic_email(request, payload: EmailIn):
     try:
         academic.send_academic_link(request.auth, payload.email)
     except RuleError as error:
-        raise HttpError(422, str(error))
+        raise FieldError(422, str(error), "email")
     return 204, None
 
 
@@ -440,11 +440,11 @@ def change_password(request, payload: PasswordIn):
     """Change le mot de passe ; un compte créé avec Google en choisit un sans l'ancien."""
     user = request.auth
     if user.has_usable_password() and not user.check_password(payload.current_password):
-        raise HttpError(403, "Mot de passe actuel incorrect.")
+        raise FieldError(403, "Mot de passe actuel incorrect.", "current_password")
     try:
         set_password(user, payload.new_password)
     except RuleError as error:
-        raise HttpError(422, str(error))
+        raise FieldError(422, str(error), "new_password")
     update_session_auth_hash(request, user)
     return 204, None
 
@@ -465,9 +465,9 @@ def delete(request, payload: DeleteIn):
     """Supprime le compte : données personnelles effacées, contributions anonymisées."""
     user = request.auth
     if payload.confirmation.strip() != "SUPPRIMER":
-        raise HttpError(422, "Écris SUPPRIMER pour confirmer.")
+        raise FieldError(422, "Écris SUPPRIMER pour confirmer.", "confirmation")
     if user.has_usable_password() and not user.check_password(payload.password):
-        raise HttpError(403, "Mot de passe incorrect.")
+        raise FieldError(403, "Mot de passe incorrect.", "password")
     logout(request)
     delete_account(user)
     return 204, None

@@ -12,6 +12,8 @@ import { Outline } from "@/components/Outline";
 import { PdfLink } from "@/components/PdfLink";
 import { PracticeInvite, practiceLabel } from "@/components/PracticeInvite";
 import { PrintSource } from "@/components/PrintSource";
+import { Livres } from "@/components/Livres";
+import { Signature } from "@/components/Signature";
 import { Neighbours, SeeAlso, Trail } from "@/components/Texts";
 import { fetchCourseNote, fetchCourseNotes, fetchDemonstrations, fetchMe, fetchTopics, nullOnError } from "@/lib/api";
 import {
@@ -26,6 +28,7 @@ import {
 } from "@/lib/course-notes";
 import { englishVersionOf } from "@/lib/english-notes";
 import { figureChapter } from "@/lib/figures";
+import { pageDescription, pageTitle } from "@/lib/seo";
 import { chapterPath } from "@/lib/seo-pages";
 import { SHARE_IMAGE, SITE_URL } from "@/lib/site";
 import { insecables } from "@/lib/typography";
@@ -41,8 +44,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const proof = await fetchCourseNote(slug).catch(nullOnError);
   if (!proof || proof.kind !== "demonstration") return { title: "Démonstrations" };
   // Titre et résumé choisis pour Google quand le texte en a (en-tête titre_seo, description).
-  const title = proof.seo_title || `${proof.title} : démonstration (${proof.programs})`;
-  const description = proof.description || describeProof(proof);
+  const title = pageTitle(
+    ...(proof.seo_title ? [proof.seo_title] : [`${proof.title} : démonstration (${proof.programs})`]),
+    `${proof.title} : démonstration`,
+    proof.title,
+  );
+  const description = pageDescription(proof.description || describeProof(proof));
   const english = englishVersionOf(proof.slug);
   return {
     title,
@@ -52,7 +59,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       // La version anglaise, quand la démonstration en a une : chaque langue déclare l'autre.
       ...(english ? { languages: { fr: demonstrationPath(proof.slug), en: english } } : {}),
     },
-    openGraph: { title, description, url: demonstrationPath(proof.slug) },
+    openGraph: { title: typeof title === "string" ? title : title.absolute, description, url: demonstrationPath(proof.slug) },
     // Un brouillon n'est servi qu'à l'équipe ; il ne doit jamais être indexé.
     ...(proof.published ? {} : { robots: { index: false, follow: false } }),
   };
@@ -104,6 +111,7 @@ export default async function DemonstrationPage({ params }: Props) {
       <p className="mt-5 text-lg text-body">
         {status ? `${status.label}, niveau` : "Niveau"} {proof.programs}
       </p>
+      <Signature updatedAt={proof.updated_at} />
       {me?.is_staff && <CourseNoteReview slug={proof.slug} published={proof.published} noun="démonstration" />}
 
       <SideColumn label="Sommaire et téléchargement" className="print-hidden mt-8">
@@ -141,6 +149,7 @@ export default async function DemonstrationPage({ params }: Props) {
       {proof.topic && proof.topic_name && invite && (
         <PracticeInvite topic={proof.topic} topicName={proof.topic_name} exercises={exercises} slug={proof.slug} />
       )}
+      <Livres topic={proof.topic} chapter={topics.find((topic) => topic.slug === proof.topic)?.parent ?? null} />
       <SeeAlso
         items={[
           ...notes.map((note) => ({ href: courseNotePath(note.slug), kind: "Cours", title: note.title })),

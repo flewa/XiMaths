@@ -4,6 +4,7 @@ kind: article
 french: sommes-de-riemann
 levels: First year of university (L1, MPSI, PCSI)
 description: Why Riemann sums converge to the integral: proof for Lipschitz, continuous and piecewise continuous functions, error estimate and worked limits.
+updated: 2026-12-25
 ---
 
 ## Statement

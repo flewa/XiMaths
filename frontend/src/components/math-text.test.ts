@@ -9,9 +9,15 @@ const render = (text: string) => renderToStaticMarkup(createElement(MathText, nu
 describe("MathText", () => {
   it("rend les formules $…$ d'un titre et garde le texte autour", () => {
     const html = render("Reste de $3^{100}$ modulo 7");
-    expect(html.startsWith("Reste de <span class=\"math-text\">")).toBe(true);
+    expect(html.startsWith("Reste de <span class=\"math-text formule-courte\">")).toBe(true);
     expect(html).toContain("katex");
     expect(html.endsWith("</span> modulo 7")).toBe(true);
+  });
+
+  it("ne protège de la coupure que les formules assez courtes pour tenir", () => {
+    expect(render("Intégrale de $\\ln x / x^2$")).toContain("formule-courte");
+    expect(render("Sur $\\{(x, y) : x^2 + y^2 \\leq 1\\}$")).toContain("formule-moyenne");
+    expect(render("$\\sum_{n=1}^{+\\infty} \\frac{1}{n(n+1)(n+2)} = \\frac14$")).toContain('class="math-text"');
   });
 
   it("connaît les macros du site et laisse un titre sans formule intact", () => {

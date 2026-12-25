@@ -4,6 +4,7 @@ kind: proof
 french: theoreme-de-rolle-et-accroissements-finis
 levels: First year of university (L1, MPSI)
 description: Proofs of Rolle's theorem and the mean value theorem, with their consequences and the counterexamples that show why each hypothesis matters.
+updated: 2026-12-23
 ---
 
 ## Statement

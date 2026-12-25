@@ -4,6 +4,7 @@ kind: sheet
 french: analyse-complexe
 levels: Third year of university (L3)
 description: Complex analysis summary: holomorphic functions, Cauchy–Riemann, Cauchy's integral formula, Liouville, Laurent series and the residue theorem.
+updated: 2026-12-15
 ---
 
 ## Setting and notation

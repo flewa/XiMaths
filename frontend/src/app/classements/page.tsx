@@ -17,7 +17,7 @@ import {
   type LeaderboardEntry,
   type Me,
 } from "@/lib/api";
-import { ordinal, plural, weekRange } from "@/lib/labels";
+import { MIN_RANKED, ordinal, plural, weekRange } from "@/lib/labels";
 
 type Search = { classement?: string; semaine?: string; pairs?: string };
 
@@ -64,6 +64,8 @@ export default async function RankingsPage({ searchParams }: { searchParams: Pro
   const neighbours = board.me?.neighbours ?? [];
   // Seule la semaine en cours n'a pas de semaine suivante.
   const pastWeek = board.next_week !== null;
+  // À deux ou trois, un classement n'en est pas un : on dit où il en est, sans podium.
+  const starting = !pantheon && !pastWeek && board.total > 0 && board.total < MIN_RANKED;
   const [podium, rest] = [board.top.slice(0, 3), board.top.slice(3)];
   const step = "grid size-10 place-items-center rounded-lg text-body hover:bg-hover hover:text-ink-deep";
 
@@ -142,9 +144,24 @@ export default async function RankingsPage({ searchParams }: { searchParams: Pro
         {pantheon ? "Depuis toujours" : board.board === "global" ? "Tous niveaux" : board.board_label}
         {board.peers_level && `, parmi les ${board.peers_level}`}
       </h2>
-      <MyPosition board={board} me={me} />
+      {!starting && <MyPosition board={board} me={me} />}
 
-      {board.total === 0 ? (
+      {starting ? (
+        <section className="panneau mt-8">
+          <p className="font-titre text-2xl leading-tight text-ink-deep">
+            {plural(board.total, "membre")} {board.total > 1 ? "ont" : "a"} déjà marqué des points cette semaine.
+          </p>
+          <p className="mt-2 max-w-[56ch] text-body">
+            Le classement s&apos;affiche à partir de {MIN_RANKED} participants.
+            {board.me?.points ? ` Tu en es à ${plural(board.me.points, "point")}.` : " Une copie validée suffit pour y entrer."}
+          </p>
+          <p className="mt-6">
+            <Link href="/exercices" className={secondaryButtonClass}>
+              Choisir un exercice
+            </Link>
+          </p>
+        </section>
+      ) : board.total === 0 ? (
         <section className="panneau mt-8">
           <p className="font-titre text-2xl leading-tight text-ink-deep">
             {pastWeek ? "Personne n'a marqué de points ici cette semaine-là." : "La première place est libre."}

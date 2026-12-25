@@ -4,6 +4,7 @@ kind: sheet
 french: limites-equivalents-usuels
 levels: First year of university (L1, MPSI, PCSI)
 description: Formula sheet of standard limits and equivalents: growth rates, equivalents at 0, Stirling, rules for computing with equivalents and classic mistakes.
+updated: 2026-12-25
 ---
 
 ## Setting and notation

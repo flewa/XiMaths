@@ -36,6 +36,7 @@ import {
   fetchExercise,
 } from "@/lib/api";
 import { figureChapter } from "@/lib/figures";
+import { MIN_RANKED } from "@/lib/labels";
 import {
   ALL_LEVELS,
   HOME_VIEWS,
@@ -144,16 +145,16 @@ function ExerciseFeed({
   );
 }
 
-/** Classement de la semaine pour l'accueil ; tant que personne n'a marqué (en début de
- * semaine), celui de la semaine passée. Secondaire : sans lui, l'accueil s'affiche quand même. */
+/** Classement de la semaine pour l'accueil ; tant qu'il compte trop peu de monde (en début de
+ * semaine), celui de la semaine passée ; à défaut, rien : une place sur deux n'apprend rien. */
 async function weekLeaders() {
   try {
     const current = await fetchLeaderboard({ board: "global" });
-    if (current && current.total === 0 && current.previous_week) {
-      const previous = await fetchLeaderboard({ board: "global", week: current.previous_week });
-      if (previous && previous.total > 0) return { board: previous, lastWeek: true };
-    }
-    return current && { board: current, lastWeek: false };
+    if (!current) return null;
+    if (current.total >= MIN_RANKED) return { board: current, lastWeek: false };
+    if (!current.previous_week) return null;
+    const previous = await fetchLeaderboard({ board: "global", week: current.previous_week });
+    return previous && previous.total >= MIN_RANKED ? { board: previous, lastWeek: true } : null;
   } catch {
     return null;
   }

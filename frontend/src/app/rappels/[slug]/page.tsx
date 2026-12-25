@@ -12,6 +12,8 @@ import { Outline } from "@/components/Outline";
 import { PdfLink } from "@/components/PdfLink";
 import { PracticeInvite, practiceLabel } from "@/components/PracticeInvite";
 import { PrintSource } from "@/components/PrintSource";
+import { Livres } from "@/components/Livres";
+import { Signature } from "@/components/Signature";
 import { Neighbours, SeeAlso, Trail } from "@/components/Texts";
 import {
   fetchArticles,
@@ -37,6 +39,7 @@ import {
 } from "@/lib/course-notes";
 import { englishVersionOf } from "@/lib/english-notes";
 import { figureChapter } from "@/lib/figures";
+import { pageDescription, pageTitle } from "@/lib/seo";
 import { chapterPath } from "@/lib/seo-pages";
 import { SHARE_IMAGE, SITE_URL } from "@/lib/site";
 import { insecables } from "@/lib/typography";
@@ -69,8 +72,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!note) return { title: "Cours" };
   const cycle = cycleOf(note);
   // Titre et résumé choisis pour Google quand le texte en a (en-tête titre_seo, description).
-  const title = note.seo_title || `${noteHeading(note)} (${note.programs})`;
-  const description = note.description || describeNote(note, cycle.short);
+  const title = pageTitle(
+    ...(note.seo_title ? [note.seo_title] : [`${noteHeading(note)} (${note.programs})`, noteHeading(note)]),
+    note.title,
+  );
+  const description = pageDescription(note.description || describeNote(note, cycle.short));
   const english = englishVersionOf(note.slug);
   return {
     title,
@@ -80,7 +86,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       // La version anglaise, quand la fiche en a une : chaque langue déclare l'autre (hreflang).
       ...(english ? { languages: { fr: courseNotePath(note.slug), en: english } } : {}),
     },
-    openGraph: { title, description, url: courseNotePath(note.slug) },
+    openGraph: { title: typeof title === "string" ? title : title.absolute, description, url: courseNotePath(note.slug) },
     // Un brouillon n'est servi qu'à l'équipe ; il ne doit jamais être indexé.
     ...(note.published ? {} : { robots: { index: false, follow: false } }),
   };
@@ -134,6 +140,7 @@ export default async function CourseNotePage({ params }: Props) {
       <p className="mt-5 text-lg text-body">
         Pour {note.programs}
       </p>
+      <Signature updatedAt={note.updated_at} />
       {me?.is_staff && <CourseNoteReview slug={note.slug} published={note.published} />}
 
       <SideColumn label="Sommaire et téléchargement" className="print-hidden mt-8">
@@ -171,6 +178,7 @@ export default async function CourseNotePage({ params }: Props) {
       {note.topic && note.topic_name && invite && (
         <PracticeInvite topic={note.topic} topicName={note.topic_name} exercises={exercises} slug={note.slug} />
       )}
+      <Livres topic={note.topic} chapter={topics.find((topic) => topic.slug === note.topic)?.parent ?? null} />
       <SeeAlso
         items={[
           ...(note.topic && note.topic_name && !invite

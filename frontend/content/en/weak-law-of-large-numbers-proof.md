@@ -4,6 +4,7 @@ kind: proof
 french: loi-faible-des-grands-nombres
 levels: Second year of university (L2, MP)
 description: Proof of the weak law of large numbers from Markov's and Chebyshev's inequalities, with the variance of the sample mean and a worked example on frequencies.
+updated: 2026-12-18
 ---
 
 ## Statement

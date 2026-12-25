@@ -6,6 +6,7 @@ import { Bullets, ProseSection } from "@/components/Prose";
 export const metadata: Metadata = {
   title: "Conditions d'utilisation",
   description: "Règles de publication, licence des contenus, modération et recours sur XiMaths.",
+  alternates: { canonical: "/cgu" },
 };
 
 export default function TermsPage() {
@@ -24,6 +25,7 @@ export default function TermsPage() {
         <Bullets
           items={[
             "Un compte par personne, avec une adresse email vérifiée.",
+            "Tu as au moins 15 ans. Plus jeune, il te faut l'accord d'un parent ou de la personne qui a l'autorité parentale.",
             "Ton pseudo est public ; ton adresse email ne l'est jamais.",
             "Tu peux exporter tes données ou supprimer ton compte à tout moment, depuis les réglages.",
           ]}

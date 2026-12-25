@@ -4,6 +4,7 @@ kind: proof
 french: petit-theoreme-de-fermat
 levels: First and second year of university (L1, L2, MPSI)
 description: Two proofs of Fermat's little theorem, with the binomial theorem and by permuting residues, plus Euler's theorem, a worked example and RSA.
+updated: 2026-12-15
 ---
 
 ## Statement

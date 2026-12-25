@@ -29,10 +29,16 @@ import "./globals.css";
 // Le texte courant, et les titres (voir src/fonts/LISEZMOI.md) ; les formules ont la police de KaTeX.
 const texte = localFont({
   variable: "--font-texte",
-  src: [
-    { path: "../fonts/hanken-grotesk.woff2", weight: "100 900", style: "normal" },
-    { path: "../fonts/hanken-grotesk-italique.woff2", weight: "100 900", style: "italic" },
-  ],
+  src: "../fonts/hanken-grotesk.woff2",
+  weight: "100 900",
+});
+// À part, sans préchargement : seules quelques pages ont un mot en italique.
+const italique = localFont({
+  variable: "--font-italique",
+  src: "../fonts/hanken-grotesk-italique.woff2",
+  weight: "100 900",
+  style: "italic",
+  preload: false,
 });
 const titre = localFont({
   variable: "--font-titre-face",
@@ -113,7 +119,7 @@ export default async function RootLayout({
     <html lang={english ? "en" : "fr"} data-theme={theme}>
       {/* Sous 1024 px, la barre d'onglets du bas recouvrirait la fin de la page : on lui fait de la place. */}
       <body
-        className={`${texte.variable} ${titre.variable} pb-[calc(3.75rem+env(safe-area-inset-bottom))] font-sans antialiased has-[.landing]:pb-0 lg:pb-0`}
+        className={`${texte.variable} ${italique.variable} ${titre.variable} pb-[calc(3.75rem+env(safe-area-inset-bottom))] font-sans antialiased has-[.landing]:pb-0 lg:pb-0`}
       >
         <a
           href="#contenu"

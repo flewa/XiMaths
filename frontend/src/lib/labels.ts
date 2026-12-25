@@ -111,3 +111,6 @@ export function weekRange(start: string, end: string) {
     : `du ${day(from)} ${month(from)} au ${day(to)} ${month(to)}`;
 }
 
+
+/** Le classement de la semaine s'ouvre à ce nombre de participants : à deux, ce n'en est pas un. */
+export const MIN_RANKED = 5;

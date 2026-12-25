@@ -170,6 +170,7 @@ export function noteData(
     isAccessibleForFree: true,
     ...(note.published_at ? { datePublished: note.published_at } : {}),
     dateModified: note.updated_at,
+    author: { "@type": "Organization", name: "Rédaction XiMaths", url: siteUrl },
     publisher: { "@type": "Organization", name: "XiMaths", url: siteUrl },
   };
 }

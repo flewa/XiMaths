@@ -4,6 +4,7 @@ kind: sheet
 french: nombres-complexes
 levels: First year of university (L1, MPSI, PCSI)
 description: First-year summary on complex numbers: modulus, complex exponential, Euler and de Moivre formulas, linearization, n-th roots and quadratic equations.
+updated: 2026-12-15
 ---
 
 ## Setting and notation

@@ -12,6 +12,7 @@ import { fetchCourseNotes, fetchDemonstrations, fetchExercises, fetchLevels, fet
 import { courseNotePath, demonstrationPath, forLevel } from "@/lib/course-notes";
 import { figureChapter } from "@/lib/figures";
 import { plural } from "@/lib/labels";
+import { pageDescription, pageTitle } from "@/lib/seo";
 import { LEVEL_INTROS, chapterPath, levelPath } from "@/lib/seo-pages";
 import { insecables } from "@/lib/typography";
 
@@ -34,9 +35,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const level = await findLevel(code).catch(() => null);
   if (!level) return { title: "Niveau" };
   const count = (await fetchExercises(level.code).catch(() => [])).length;
-  const description = `${LEVEL_INTROS[level.code] ?? ""} ${plural(count, "exercice")} avec indications.`.trim();
+  const description = pageDescription(`${plural(count, "exercice")} avec indications. ${LEVEL_INTROS[level.code] ?? ""}`.trim());
   return {
-    title: heading(level),
+    title: pageTitle(heading(level), `Exercices de maths en ${level.code}`),
     description,
     alternates: { canonical: levelPath(level.code) },
     openGraph: { title: heading(level), description, url: levelPath(level.code) },

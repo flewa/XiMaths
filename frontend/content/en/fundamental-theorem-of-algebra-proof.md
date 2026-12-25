@@ -4,6 +4,7 @@ kind: proof
 french: theoreme-de-d-alembert-gauss
 levels: First year of university (L1, MPSI)
 description: An elementary proof that every non-constant complex polynomial has a root, with Bolzano–Weierstrass and d'Alembert's lemma.
+updated: 2026-12-15
 ---
 
 ## Statement

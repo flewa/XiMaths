@@ -4,6 +4,7 @@ kind: sheet
 french: calcul-algebrique
 levels: First year of university (L1, MPSI)
 description: First-year summary on algebraic computation: sigma notation, telescoping and double sums, binomial coefficients, inequalities and trigonometry.
+updated: 2026-12-15
 ---
 
 ## Setting and notation

@@ -4,6 +4,7 @@ kind: proof
 french: irrationalite-de-racine-de-2
 levels: First year of university (L1, MPSI)
 description: Proof that √2 is irrational by contradiction with a fraction in lowest terms, then the general case √n and a second proof by infinite descent.
+updated: 2026-12-15
 ---
 
 ## Statement

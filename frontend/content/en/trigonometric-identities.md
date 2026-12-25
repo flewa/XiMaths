@@ -4,6 +4,7 @@ kind: sheet
 french: formulaire-trigonometrie
 levels: First year of university (L1, MPSI, PCSI)
 description: Every trigonometric identity to know: exact values, addition, double-angle and product-to-sum formulas, half-angle tangent, with their conditions.
+updated: 2026-12-15
 ---
 
 ## Setting and notation

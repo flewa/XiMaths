@@ -9,6 +9,8 @@ import { TextList } from "@/components/Texts";
 import { fetchExercises, fetchTopics, searchTexts, type CourseNoteSummary } from "@/lib/api";
 import { notePath } from "@/lib/course-notes";
 import { plural } from "@/lib/labels";
+import { chapterPath } from "@/lib/seo-pages";
+import { closest } from "@/lib/suggest";
 
 type Search = { q?: string };
 
@@ -38,12 +40,26 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
     (item) => item.texts.length > 0,
   );
 
+  const found = texts.length + exercises.length > 0;
+  const chapters = found ? closest(query, topics.filter((topic) => topic.exercises > 0)) : [];
+
   return (
     <div className="page-wide">
       <h1>Recherche</h1>
       <SearchBox id="recherche-site" defaultValue={query} className="mt-7 h-12 max-w-[34rem]" />
-      {query && texts.length + exercises.length === 0 && <NoResult query={query} topics={topics} />}
+      {query && !found && <NoResult query={query} topics={topics} />}
       {!query && <p className="mt-6 text-body">Tape un mot : un théorème, une notion, un exercice.</p>}
+
+      {chapters.length > 0 && (
+        <p className="mt-6 flex flex-wrap items-baseline gap-x-6">
+          <span className="text-body">Chapitres&nbsp;:</span>
+          {chapters.map((topic) => (
+            <Link key={topic.slug} href={chapterPath(topic.slug)} className="lien inline-flex min-h-10 items-center">
+              {topic.name}
+            </Link>
+          ))}
+        </p>
+      )}
 
       {groups.map(({ kind, title, texts: found }) => (
         <section key={kind} aria-labelledby={`resultats-${kind}`} className="mt-12">

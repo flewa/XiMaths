@@ -4,6 +4,7 @@ kind: sheet
 french: reduction
 levels: Second year of university (L2, MP)
 description: Linear algebra summary: eigenvalues, characteristic polynomial, diagonalization and triangularization, Cayley–Hamilton and the minimal polynomial.
+updated: 2026-12-15
 ---
 
 ## Setting and notation

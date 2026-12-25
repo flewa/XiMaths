@@ -4,6 +4,7 @@ kind: proof
 french: lemme-de-cesaro
 levels: First year of university (L1, MPSI, PCSI)
 description: Proof that the averages of a convergent sequence converge to the same limit, with the infinite case, a counterexample to the converse and an application.
+updated: 2026-12-15
 ---
 
 ## Statement

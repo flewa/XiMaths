@@ -4,6 +4,7 @@ kind: proof
 french: disques-de-gershgorin
 levels: Second year of university (L2, MP)
 description: Proof of the Gershgorin circle theorem locating the eigenvalues of a complex matrix in discs, with diagonally dominant matrices and an example.
+updated: 2026-12-15
 ---
 
 ## Statement

@@ -4,6 +4,7 @@ kind: proof
 french: sommation-des-relations-de-comparaison
 levels: Second year of university (L2, MP)
 description: Proof of the summation theorem for o, O and equivalents between series: tails when they converge, partial sums when they diverge, and Cesàro.
+updated: 2026-12-15
 ---
 
 ## Statement

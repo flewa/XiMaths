@@ -4,6 +4,7 @@ kind: proof
 french: critere-des-series-alternees
 levels: First and second year of university (L1, L2, MP)
 description: Proof of the alternating series test with adjacent sequences, the bound on the remainder, and a counterexample showing why decreasing is needed.
+updated: 2026-12-15
 ---
 
 ## Statement

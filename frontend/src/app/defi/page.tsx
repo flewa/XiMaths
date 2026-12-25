@@ -14,6 +14,7 @@ export const metadata: Metadata = {
   title: "Défi du jour",
   description:
     "Un défi chronométré chaque jour, de la 1re année au master : 30 minutes, une seule tentative, un énoncé tiré pour toi, une copie écrite à la main.",
+  alternates: { canonical: "/defi" },
 };
 
 const RULES = [

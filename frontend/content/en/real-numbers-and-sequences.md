@@ -4,6 +4,7 @@ kind: sheet
 french: suites-numeriques
 levels: First year of university (L1, MPSI, PCSI)
 description: First-year summary on real numbers and sequences: supremum, squeeze theorem, monotone convergence, Bolzano–Weierstrass and recursive sequences.
+updated: 2026-12-21
 ---
 
 ## Setting and notation

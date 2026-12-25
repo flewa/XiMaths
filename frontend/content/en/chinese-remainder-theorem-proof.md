@@ -4,6 +4,7 @@ kind: proof
 french: theoreme-des-restes-chinois
 levels: Second year of university (L2, MP)
 description: Proof of the Chinese remainder theorem for coprime moduli, as congruences and as a ring isomorphism, with the explicit solution from Bézout.
+updated: 2026-12-15
 ---
 
 ## Statement

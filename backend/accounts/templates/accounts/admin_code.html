@@ -1,0 +1,30 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static "admin/css/login.css" %}">{% endblock %}
+{% block bodyclass %}{{ block.super }} login{% endblock %}
+{% block usertools %}{% endblock %}
+{% block nav-global %}{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+{% block content_title %}{% endblock %}
+{% block breadcrumbs %}{% endblock %}
+{% block content %}
+<div id="content-main">
+  {% if sent %}
+  <p>Un code vient d'être envoyé à {{ address }}. Il est valable 10 minutes.</p>
+  {% else %}
+  <p class="errornote">L'email n'est pas parti. Réessaie dans une minute ; si rien ne vient, un code peut être donné depuis le serveur (voir le README, « Administration »).</p>
+  {% endif %}
+  {% for error in form.code.errors %}<p class="errornote" role="alert">{{ error }}</p>{% endfor %}
+  <form method="post" id="login-form">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <div class="form-row">{{ form.code.label_tag }} {{ form.code }}</div>
+    <div class="submit-row"><input type="submit" value="Ouvrir l'administration"></div>
+  </form>
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <div class="submit-row"><button type="submit" name="renvoyer" value="1" class="button">Envoyer un autre code</button></div>
+  </form>
+</div>
+{% endblock %}

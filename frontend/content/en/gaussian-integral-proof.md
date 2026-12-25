@@ -4,6 +4,7 @@ kind: proof
 french: integrale-de-gauss
 levels: Second year of university (L2, MP)
 description: Proof that the integral of e^(−x²) equals √π with a parameter integral and differentiation under the integral sign, plus the polar coordinates proof.
+updated: 2026-12-15
 ---
 
 ## Statement

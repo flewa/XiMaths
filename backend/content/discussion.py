@@ -138,7 +138,7 @@ def post_message(request, exercise_id: int, payload: MessageIn):
         # Un seul niveau : répondre à une réponse, c'est répondre à sa question.
         parent = parent.parent or parent
     with transaction.atomic():
-        message = Message.objects.create(exercise=exercise, author=user, parent=parent, body=body)
+        Message.objects.create(exercise=exercise, author=user, parent=parent, body=body)
         url = f"/exercices/{exercise.pk}#discussion"
         if parent is None:
             if exercise.author_id != user.pk:

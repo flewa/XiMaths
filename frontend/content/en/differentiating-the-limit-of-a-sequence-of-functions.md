@@ -4,6 +4,7 @@ kind: proof
 french: derivation-suite-de-fonctions
 levels: Second year of university (L2, MP)
 description: Proof that if the derivatives converge uniformly, the limit of a sequence of functions is C¹ and can be differentiated term by term.
+updated: 2026-12-15
 ---
 
 ## Statement

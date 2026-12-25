@@ -79,18 +79,20 @@ def list_course_notes(request, topic: str | None = None, kind: str = CourseNote.
 
 @router.get("/search", response=list[CourseNoteSummaryOut])
 def search_texts(request, q: str):
-    """Fiches, démonstrations et articles qui contiennent les mots cherchés : d'abord ceux dont
-    le titre ou la notion en parle, puis ceux qui les citent dans leur texte."""
+    """Fiches, démonstrations et articles qui contiennent les mots cherchés : d'abord dans leur
+    titre, puis dans le nom de leur notion, enfin dans leur texte."""
     if not q.strip():
         return []
     matches = matcher(q)
-    titled, cited = [], []
+    titled, related, cited = [], [], []
     for note in visible_notes(request.user):
-        if matches(fold(f"{note.title} {note.topic.name if note.topic else ''}")):
+        if matches(fold(note.title)):
             titled.append(note)
+        elif note.topic and matches(fold(note.topic.name)):
+            related.append(note)
         elif matches(fold(note.body)):
             cited.append(note)
-    return titled + cited
+    return titled + related + cited
 
 
 @router.get("/course-notes/{slug}", response=CourseNoteOut)

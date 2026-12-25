@@ -4,6 +4,7 @@ kind: proof
 french: theoreme-du-rang
 levels: First year of university (L1, MPSI)
 description: Proof of the rank–nullity theorem with a complement of the kernel, its matrix form, isomorphisms in finite dimension and counterexamples.
+updated: 2026-12-15
 ---
 
 ## Statement

@@ -4,6 +4,7 @@ kind: sheet
 french: variables-aleatoires-discretes
 levels: Second year of university (L2, MP)
 description: Summary on discrete probability: σ-algebras, total probability, expectation, variance, geometric and Poisson laws, generating functions, Chebyshev.
+updated: 2026-12-18
 ---
 
 ## Setting and notation

@@ -15,7 +15,7 @@ from moderation.team import router as moderation_team_router
 from notifications.api import router as notifications_router
 from training.api import router as training_router
 
-from .errors import RuleError
+from .errors import FieldError, RuleError
 
 # La documentation interactive sert au développement ; en production, elle ne sert à aucun
 # visiteur et décrit toute l'API à qui la cherche.
@@ -49,6 +49,13 @@ def permission_denied(request, exc):
 @api.exception_handler(RuleError)
 def rule_error(request, exc):
     return api.create_response(request, {"detail": str(exc)}, status=409)
+
+
+@api.exception_handler(FieldError)
+def field_error(request, exc):
+    return api.create_response(
+        request, {"detail": str(exc), "field": exc.field}, status=exc.status_code
+    )
 
 
 @api.get("/health")

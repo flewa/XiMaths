@@ -7,6 +7,7 @@ import { CONTACT_EMAIL, HOST, PUBLISHER_NAME } from "@/lib/legal";
 export const metadata: Metadata = {
   title: "Mentions légales",
   description: "Éditeur, hébergeur et contact de XiMaths, et comment signaler un contenu.",
+  alternates: { canonical: "/mentions-legales" },
 };
 
 const link = "underline underline-offset-4";

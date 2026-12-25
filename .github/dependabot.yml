@@ -1,0 +1,19 @@
+# Mises à jour des bibliothèques, regroupées : une proposition par mois et par partie du site.
+# Les corrections de failles arrivent dès leur sortie si « Dependabot security updates » est
+# activé dans les réglages du dépôt (Settings › Advanced Security).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule: { interval: monthly }
+    groups: { front: { patterns: ["*"], update-types: [minor, patch] } }
+    open-pull-requests-limit: 2
+  - package-ecosystem: uv
+    directory: /backend
+    schedule: { interval: monthly }
+    groups: { serveur: { patterns: ["*"], update-types: [minor, patch] } }
+    open-pull-requests-limit: 2
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    groups: { actions: { patterns: ["*"] } }

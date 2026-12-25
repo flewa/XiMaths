@@ -4,6 +4,7 @@ kind: article
 french: theoreme-de-darboux
 levels: First year of university (L1, MPSI)
 description: The intermediate value theorem for derivatives, even discontinuous ones: two proofs of Darboux's theorem, counterexamples and worked exercises.
+updated: 2026-12-23
 ---
 
 ## Statement

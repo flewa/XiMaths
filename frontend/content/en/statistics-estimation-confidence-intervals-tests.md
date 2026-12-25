@@ -4,6 +4,7 @@ kind: sheet
 french: statistiques
 levels: Second and third year of university (L2, L3)
 description: Statistics summary: bias and mean squared error, maximum likelihood, confidence intervals for a mean or a proportion, hypothesis tests and p-values.
+updated: 2026-12-15
 ---
 
 ## Setting and notation

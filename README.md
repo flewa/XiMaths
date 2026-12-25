@@ -23,7 +23,7 @@ Dans l'application de bureau Claude Code, `.claude/launch.json` décrit les deux
 | `backend/` | API Django 5.2 + Django Ninja. Apps : `accounts` (comptes, connexion Google, niveau de confiance), `catalog` (niveaux, chapitres), `content` (exercices, solutions, relectures, votes, tâches planifiées), `duplicates` (détection des doublons), `gamification` (ledger, barème, classements, badges, niveaux de confiance, séries et objectifs), `moderation` (signalements, sanctions, appels, questions de compréhension), `notifications`, `training` (chronométré et défi du jour) |
 | `frontend/` | Next.js 16 (App Router), React 19, Tailwind 4, Markdown + KaTeX rendus côté serveur, éditeur CodeMirror 6. Design : barre latérale, titres dans la police des formules (Computer Modern, via KaTeX), un seul accent corail ; sombre par défaut, clair au choix (jetons dans `src/app/globals.css`) |
 | `dev.sh` | Lancement local en une commande : dépendances, base de démonstration, API et front |
-| `deploy/` | Mise en ligne sur un serveur (`install.sh`), mises à jour (`update.sh`), sauvegarde (`sauvegarde.sh`) et mesure d'audience (`statistiques.sh`) |
+| `deploy/` | Mise en ligne sur un serveur (`install.sh`), mises à jour (`update.sh`), retour à la version précédente (`retour.sh`), sauvegarde (`sauvegarde.sh`) et mesure d'audience (`statistiques.sh`) |
 | `marketing/tiktok/` | Vidéos TikTok en Remotion : scripts, captures de l'application, voix off ElevenLabs ([mode d'emploi](marketing/tiktok/README.md)) |
 | `docker-compose.yml` | Développement : PostgreSQL 16 avec pgvector, Redis, et bge-m3 servi par Text Embeddings Inference |
 | `docker-compose.prod.yml`, `Caddyfile` | Production : Caddy (HTTPS), PostgreSQL, Redis, l'API, le planificateur, le front et la mesure d'audience (Umami) |
@@ -62,7 +62,7 @@ npm run dev
 - Le front relaie `/api` vers Django (`next.config.ts`) : session et CSRF fonctionnent sur la même origine.
 - Évite `npm run build` pendant `npm run dev` : le serveur de dev voit passer les fichiers de la construction et peut servir une version périmée. En cas de souci, arrête-le, supprime `.next` et relance `npm run dev`.
 - Documentation de l'API : http://127.0.0.1:8000/api/docs (en développement seulement ; elle n'est pas servie en production)
-- Back-office : http://127.0.0.1:8000/admin/, avec le compte `moderateur`.
+- Back-office : http://127.0.0.1:8000/admin/, avec le compte `moderateur`. Après le mot de passe, un code à six chiffres part par email : en local, il s'affiche dans la console du backend.
 - Avec PostgreSQL et les embeddings : `docker compose up -d`, puis copier `.env.example` dans `backend/.env` et lancer les commandes avec `uv run --env-file .env …`
 - Les tâches planifiées se lancent à la main en développement : `uv run python manage.py run_jobs hourly` (ouvre aussi le défi du jour) et `run_jobs nightly`.
 
@@ -295,6 +295,12 @@ Mise à jour après un changement du code (sauvegarde, `git pull`, reconstructio
 cd /opt/ximaths && ./deploy/update.sh
 ```
 
+Le site reste en ligne pendant la construction ; les quelques secondes où l'API et le front redémarrent, Caddy fait patienter les visites. Le script vérifie ensuite que le site répond. Si la nouvelle version ne va pas, revenir à la précédente prend quelques secondes (la base n'est pas touchée) :
+
+```bash
+cd /opt/ximaths && ./deploy/retour.sh
+```
+
 Restaurer une sauvegarde :
 
 ```bash
@@ -309,9 +315,17 @@ docker compose -f docker-compose.prod.yml --env-file .env.prod exec -T backend t
 
 Copier les sauvegardes hors du serveur (sans cela, une panne du disque emporte le site et ses sauvegardes) : ajouter dans `.env.prod` une destination au format de rsync, par exemple `SAUVEGARDE_DISTANTE=utilisateur@autre-machine:/chemin/ximaths`. Il faut `rsync` sur le serveur et une connexion SSH par clé pour root. Chaque nuit, le dossier distant devient le miroir de `/var/backups/ximaths`.
 
-Être prévenu d'une panne : faire surveiller `https://<SITE_DOMAIN>/api/health` par un service de surveillance (UptimeRobot, Better Stack…), et renseigner `SENTRY_DSN` pour recevoir les erreurs du serveur.
+Être prévenu d'une panne : `.github/workflows/en-ligne.yml` interroge le site deux fois par heure, et GitHub envoie un email au propriétaire du dépôt s'il ne répond pas. Pour une surveillance à la minute, un service comme UptimeRobot peut suivre `https://<SITE_DOMAIN>/api/health` ; `SENTRY_DSN` fait recevoir les erreurs du serveur.
 
 Mentions légales : l'éditeur, l'adresse de contact et l'hébergeur sont dans `frontend/src/lib/legal.ts`.
+
+### Administration
+
+`/admin/` demande, après le mot de passe, un code à six chiffres envoyé par email au compte de l'équipe (`backend/accounts/admin_code.py`), une fois par session. Si l'email n'arrive pas, le serveur donne un code :
+
+```bash
+cd /opt/ximaths && sudo docker compose -f docker-compose.prod.yml --env-file .env.prod exec backend python manage.py code_admin <pseudo>
+```
 
 ### Mesure d'audience
 
@@ -349,6 +363,7 @@ docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
 ```bash
 cd backend
 uv run python manage.py test
+uv run ruff check .
 
 cd frontend
 npm test            # Vitest : utilitaires du front

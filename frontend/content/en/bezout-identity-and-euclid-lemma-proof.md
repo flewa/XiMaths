@@ -4,6 +4,7 @@ kind: proof
 french: theoreme-de-bezout-et-lemme-de-gauss
 levels: First year of university (L1, MPSI)
 description: Proof of Bézout's identity, the characterization of coprime integers and Euclid's lemma, with the extended Euclidean algorithm and all solutions.
+updated: 2026-12-15
 ---
 
 ## Statement

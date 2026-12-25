@@ -8,6 +8,7 @@ import { CONTACT_EMAIL } from "@/lib/legal";
 export const metadata: Metadata = {
   title: "Confidentialité",
   description: "Données collectées par XiMaths, mesure d'audience, finalités, durées de conservation et droits.",
+  alternates: { canonical: "/confidentialite" },
 };
 
 export default function PrivacyPage() {
@@ -63,6 +64,29 @@ export default function PrivacyPage() {
           ne lui sont transmis, et la décision reste toujours humaine.
         </p>
         <p>Pas de publicité, pas de revente de données, pas de traceur tiers.</p>
+      </ProseSection>
+
+      <ProseSection title="Sur quelle base">
+        <Bullets
+          items={[
+            "Le contrat que tu acceptes en créant un compte : le compte, tes contributions, la relecture, les points, et les emails indispensables (confirmation d'adresse, mot de passe oublié).",
+            "Ton consentement, que tu retires quand tu veux : la copie modèle, les notifications push, l'email académique, le résumé hebdomadaire et les autres emails facultatifs.",
+            "Notre intérêt légitime à protéger le site et à l'améliorer : limites de débit, lutte contre la fraude, modération, mesure d'audience. Tu peux t'y opposer.",
+            "La loi, quand elle impose de garder ou de retirer un contenu signalé.",
+          ]}
+        />
+      </ProseSection>
+
+      <ProseSection title="Qui d'autre y a accès">
+        <p>Des prestataires, pour ce seul travail :</p>
+        <Bullets
+          items={[
+            "OVH (France) : l'hébergement du site.",
+            "Brevo (France) : l'envoi des emails. Il reçoit ton adresse et le contenu du message.",
+            "Anthropic (États-Unis) : seulement dans les cas décrits plus haut, sans ton pseudo ni ton adresse.",
+            "Google : seulement si tu te connectes avec ton compte Google.",
+          ]}
+        />
       </ProseSection>
 
       <ProseSection title="Mesure d'audience">

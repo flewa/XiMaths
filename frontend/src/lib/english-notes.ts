@@ -15,6 +15,8 @@ export type EnglishNote = {
   french: string;
   levels: string;
   description: string;
+  /** Dernière mise à jour (AAAA-MM-JJ), écrite par scripts/dates-anglais.mjs. */
+  updated: string | null;
   body: string;
 };
 
@@ -45,6 +47,7 @@ export function parseEnglishNote(slug: string, text: string): EnglishNote {
     french: fields.french,
     levels: fields.levels,
     description: fields.description,
+    updated: fields.updated ?? null,
     body: text.slice(end + 5).trim() + "\n",
   };
 }

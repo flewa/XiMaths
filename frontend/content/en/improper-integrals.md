@@ -4,6 +4,7 @@ kind: sheet
 french: integrales-generalisees
 levels: Second year of university (L2, MP)
 description: Summary on improper integrals: convergence at each endpoint, reference integrals, comparison tests, absolute convergence and change of variables.
+updated: 2026-12-15
 ---
 
 ## Setting and notation

@@ -4,6 +4,7 @@ kind: proof
 french: bornes-atteintes-et-theoreme-de-heine
 levels: First year of university (L1, MPSI)
 description: Proofs that a continuous function on a closed bounded interval is bounded, attains its bounds and is uniformly continuous (Heine–Cantor).
+updated: 2026-12-25
 ---
 
 ## Statement
