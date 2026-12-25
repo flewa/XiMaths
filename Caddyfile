@@ -1,6 +1,14 @@
 # Proxy HTTPS de production : certificat automatique pour {$SITE_DOMAIN}.
 # L'API, l'admin des modérateurs et ses fichiers statiques vont à Django ; le reste au front.
 # Une même origine pour tout : le cookie de session et le jeton CSRF marchent sans CORS.
+
+# Pendant une mise à jour, l'API ou le front redémarre : la demande attend son retour (30 s au
+# plus) au lieu d'échouer. Rien n'a encore été envoyé, la rejouer est sans risque.
+(attente) {
+	lb_try_duration 30s
+	lb_try_interval 250ms
+}
+
 {$SITE_DOMAIN} {
 	encode zstd gzip
 
@@ -19,7 +27,9 @@
 
 	@django path /api/* /admin /admin/* /static/*
 	handle @django {
-		reverse_proxy backend:8000
+		reverse_proxy backend:8000 {
+			import attente
+		}
 	}
 
 	# Mesure d'audience : le script d'Umami et l'envoi des visites passent par le site même,
@@ -31,7 +41,34 @@
 	}
 
 	handle {
-		reverse_proxy frontend:3000
+		reverse_proxy frontend:3000 {
+			import attente
+		}
+	}
+
+	# Toujours rien au bout de 30 s : une page qui le dit, plutôt qu'une page blanche.
+	handle_errors {
+		@panne expression {err.status_code} in [502, 503, 504]
+		handle @panne {
+			header Content-Type "text/html; charset=utf-8"
+			header Retry-After 60
+			header Cache-Control no-store
+			respond `<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<meta name="robots" content="noindex">
+<meta http-equiv="refresh" content="30">
+<title>XiMaths revient</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-content:center;padding:2rem;background:#121311;color:#ece7db;font:1.125rem/1.6 system-ui,sans-serif}
+h1{font:400 2.5rem/1.15 Georgia,serif;margin:0 0 1rem}
+p{max-width:34rem;margin:0}
+</style>
+<h1>XiMaths revient dans un instant</h1>
+<p>Le site est en cours de mise à jour, ou en panne. Cette page se recharge seule toutes les 30 secondes.</p>
+</html>` 503
+		}
 	}
 }
 

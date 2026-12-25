@@ -4,6 +4,7 @@ kind: proof
 french: theoreme-spectral
 levels: Second year of university (L2, MP)
 description: Proof of the real spectral theorem: a self-adjoint endomorphism has an orthonormal basis of eigenvectors; symmetric matrices diagonalize orthogonally.
+updated: 2026-12-15
 ---
 
 ## Statement

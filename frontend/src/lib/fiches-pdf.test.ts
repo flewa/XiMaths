@@ -11,7 +11,7 @@ const NOTES = join(__dirname, "../../../backend/courses/notes");
 const PUBLIC = join(__dirname, "../../public");
 
 function notes() {
-  return ["sup", "spe", "demonstrations"].flatMap((folder) =>
+  return ["sup", "spe", "licence", "demonstrations"].flatMap((folder) =>
     readdirSync(join(NOTES, folder))
       .filter((name) => name.endsWith(".md"))
       .map((name) => ({ slug: name.replace(/\.md$/, ""), text: readFileSync(join(NOTES, folder, name), "utf8") })),

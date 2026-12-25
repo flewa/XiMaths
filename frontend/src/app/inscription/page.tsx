@@ -3,26 +3,30 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { GoogleButton, SignupForm } from "@/components/AuthForms";
-import { ApiUnavailable, logApiError } from "@/components/ExerciseMeta";
 import { PageFigure } from "@/components/MathFigure";
 import { MathText } from "@/components/MathText";
 import { fetchLevels, fetchMe, fetchProviders } from "@/lib/api";
 import { safeNext } from "@/lib/safe-next";
 import { signInReason } from "@/lib/sign-in-reason";
 
-export const metadata: Metadata = { title: "Créer un compte" };
+type Search = { searchParams: Promise<{ suivant?: string }> };
 
-export default async function SignupPage({ searchParams }: { searchParams: Promise<{ suivant?: string }> }) {
+export async function generateMetadata({ searchParams }: Search): Promise<Metadata> {
+  const { suivant } = await searchParams;
+  return {
+    title: "Créer un compte",
+    description:
+      "Crée ton compte XiMaths, gratuit et sans publicité : envoie tes copies de maths, reçois trois avis, et relis celles des autres.",
+    alternates: { canonical: "/inscription" },
+    // Chaque exercice mène ici avec son adresse de retour : une seule version est à indexer.
+    ...(suivant ? { robots: { index: false, follow: true } } : {}),
+  };
+}
+
+export default async function SignupPage({ searchParams }: Search) {
   // Venu d'un exercice, on y revient une fois le compte créé.
   const next = safeNext((await searchParams).suivant);
-  let data;
-  try {
-    data = await Promise.all([fetchMe(), fetchLevels(), fetchProviders(), signInReason(next)]);
-  } catch (error) {
-    logApiError(error);
-    return <ApiUnavailable />;
-  }
-  const [me, levels, providers, reason] = data;
+  const [me, levels, providers, reason] = await Promise.all([fetchMe(), fetchLevels(), fetchProviders(), signInReason(next)]);
   if (me) redirect(next);
   return (
     <>

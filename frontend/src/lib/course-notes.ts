@@ -139,9 +139,15 @@ export function forLevel<T extends Pick<CourseNoteSummary, "programs">>(notes: T
   return notes.filter((note) => programList(note).includes(code));
 }
 
+/** Notions traitées dans le cours d'une autre : les congruences sont dans la fiche d'arithmétique. */
+const TAUGHT_WITH: Record<string, string> = { congruences: "divisibilite-pgcd" };
+
 /** Les textes rattachés à l'un de ces chapitres ou notions, dans l'ordre de la liste. */
 export function aboutTopics<T extends Pick<CourseNoteSummary, "topic">>(notes: T[], slugs: string[]) {
-  return slugs.flatMap((slug) => notes.filter((note) => note.topic === slug));
+  const about = slugs.flatMap((slug) => notes.filter((note) => note.topic === slug));
+  // Un sujet sans texte à lui renvoie à celui du cours qui le traite.
+  const nearby = slugs.flatMap((slug) => notes.filter((note) => note.topic === TAUGHT_WITH[slug]));
+  return [...new Set([...about, ...nearby])];
 }
 
 const RESOURCE_TYPES: Record<CourseNoteSummary["kind"], string> = {
@@ -170,6 +176,7 @@ export function noteData(
     isAccessibleForFree: true,
     ...(note.published_at ? { datePublished: note.published_at } : {}),
     dateModified: note.updated_at,
+    author: { "@type": "Organization", name: "Rédaction XiMaths", url: siteUrl },
     publisher: { "@type": "Organization", name: "XiMaths", url: siteUrl },
   };
 }

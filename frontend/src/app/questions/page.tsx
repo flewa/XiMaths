@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
-import { ApiUnavailable, logApiError } from "@/components/ExerciseMeta";
 import { Icon } from "@/components/Icon";
 import { MathText } from "@/components/MathText";
 import { AnswerQuestion, OpenQuestion } from "@/components/Questions";
@@ -91,13 +90,7 @@ function PastQuestion({ question }: { question: ComprehensionQuestion }) {
 }
 
 export default async function QuestionsPage() {
-  let questions;
-  try {
-    questions = await fetchMyQuestions();
-  } catch (error) {
-    logApiError(error);
-    return <ApiUnavailable />;
-  }
+  const questions = await fetchMyQuestions();
   if (!questions) redirect("/connexion?suivant=/questions");
 
   // Le serveur range déjà les questions en attente en tête.

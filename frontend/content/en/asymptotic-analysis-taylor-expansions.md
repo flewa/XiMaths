@@ -4,6 +4,7 @@ kind: sheet
 french: developpements-limites
 levels: First year of university (L1, MPSI, PCSI)
 description: First-year summary of asymptotic analysis: little-o, big-O, equivalents, Taylor–Young formula, standard expansions at 0 and their applications.
+updated: 2026-12-15
 ---
 
 ## Setting and notation

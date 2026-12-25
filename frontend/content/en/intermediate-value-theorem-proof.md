@@ -4,6 +4,7 @@ kind: proof
 french: theoreme-des-valeurs-intermediaires
 levels: First year of university (L1, MPSI)
 description: Proof of the intermediate value theorem by bisection, its equivalent form (the image of an interval is an interval) and its classic applications.
+updated: 2026-12-23
 ---
 
 ## Statement

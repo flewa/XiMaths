@@ -3,7 +3,6 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { chipLinkClass } from "@/components/ChipRow";
-import { ApiUnavailable, logApiError } from "@/components/ExerciseMeta";
 import { JsonLd, breadcrumb } from "@/components/JsonLd";
 import { fetchTopics } from "@/lib/api";
 import { figureOf } from "@/lib/figures";
@@ -25,13 +24,7 @@ export const metadata: Metadata = {
 /** Sommaire des chapitres : la page qu'on attend en tapant l'adresse, et une entrée de plus
  * pour les moteurs. */
 export default async function ChaptersPage() {
-  let topics;
-  try {
-    topics = await fetchTopics();
-  } catch (error) {
-    logApiError(error);
-    return <ApiUnavailable />;
-  }
+  const topics = await fetchTopics();
   const chapters = topics.filter((topic) => topic.parent === null);
 
   return (

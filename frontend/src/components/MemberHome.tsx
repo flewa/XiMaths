@@ -14,7 +14,7 @@ import type {
 } from "@/lib/api";
 import { courseNotePath } from "@/lib/course-notes";
 import { sheetPreview } from "@/lib/fiches-pdf";
-import { figureChapter } from "@/lib/figures";
+import { figureFor } from "@/lib/figures";
 import { type ChallengeState, litPart } from "@/lib/home";
 import { ordinal, plural } from "@/lib/labels";
 import { chapterPath } from "@/lib/seo-pages";
@@ -81,7 +81,8 @@ export function Opening({
           <h1 className="!text-xl">{today}</h1>
           {levelName && <p className="mt-1 text-body">{levelName}</p>}
         </div>
-        <SearchBox id="recherche-accueil" className="w-full sm:w-[21rem]" />
+        {/* Sur ordinateur, la recherche est dans la barre latérale. */}
+        <SearchBox id="recherche-accueil" className="h-12 w-full sm:w-[21rem] lg:hidden" />
       </header>
       <div className="mt-[13rem] max-w-[52rem] md:mt-[clamp(2.75rem,13vh,8rem)]">{children}</div>
     </>
@@ -273,7 +274,7 @@ export function Today({ me, progress, challenge }: { me: Me; progress: Progress 
  * chapitre. */
 export function ExerciseMosaic({ exercises, topics }: { exercises: ExerciseSummary[]; topics: Topic[] }) {
   const figures = exercises.map(
-    (exercise) => figureChapter(topics, [...exercise.topics, ...exercise.notions]) ?? "accueil",
+    (exercise) => figureFor(topics, [...exercise.topics, ...exercise.notions]) ?? "accueil",
   );
   return (
     <ul className="mosaique">

@@ -2,6 +2,7 @@
 (compte actif, email vérifié)."""
 
 import random
+from collections import defaultdict
 from datetime import datetime, timedelta
 from typing import Literal
 
@@ -36,6 +37,7 @@ from . import photos
 from .feed import FEED_LABELS, build_feed, compute_scores, record_impressions
 from .latex import forbidden_commands, plain_math, title_problems
 from .models import TEXT_MAX_LENGTH, Exercise, ExerciseRead, Review, Solution, SolutionPhoto, Vote
+from .search import fold, matcher
 from .services import (
     REASSIGN_AFTER,
     REVIEWERS_PER_SOLUTION,
@@ -247,18 +249,16 @@ def at_level(exercises, level):
     return exercises.filter(Q(primary_level__code=level) | Q(levels__code=level)).distinct()
 
 
-# Au-delà, une recherche n'apporte rien de plus qu'une poignée de mots.
-SEARCH_MAX_LENGTH = 100
-
-
-def matching(exercises, text):
-    """Exercices dont le titre, l'énoncé ou un chapitre (ou une notion) contient chacun des
-    mots de `text`, sans tenir compte de la casse."""
-    for word in text[:SEARCH_MAX_LENGTH].split():
-        exercises = exercises.filter(
-            Q(title__icontains=word) | Q(statement__icontains=word) | Q(topics__name__icontains=word)
-        )
-    return exercises.distinct()
+def matching(exercises, query):
+    """Exercices dont le titre, l'énoncé, un chapitre ou une notion contient chacun des mots cherchés."""
+    texts = defaultdict(set)
+    rows = Exercise.objects.filter(status=Exercise.Status.PUBLISHED).values_list(
+        "pk", "title", "statement", "topics__name"
+    )
+    for pk, *parts in rows:
+        texts[pk].update(part for part in parts if part)
+    matches = matcher(query)
+    return exercises.filter(pk__in=[pk for pk, parts in texts.items() if matches(fold("\n".join(parts)))])
 
 
 @router.get("/exercises", response=list[ExerciseSummary])

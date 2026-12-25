@@ -42,7 +42,8 @@ def send_verification_email(user):
         "Confirme ton adresse email XiMaths",
         f"Bonjour {user.username},\n\n"
         f"Pour confirmer ton adresse et pouvoir contribuer, ouvre ce lien :\n{link}\n\n"
-        "Il est valable 3 jours.",
+        "Il est valable 3 jours.\n\n"
+        "Si tu n'as pas créé de compte sur XiMaths, n'ouvre pas ce lien et ignore cet email.",
         None,
         [user.email],
     )
@@ -250,9 +251,10 @@ def delete_account(user):
     from content.models import Exercise, ExerciseRead, Message, MessageFlag, ModelCopyView, Solution
     from gamification.models import Goal, UserBadge, WeeklyStreak
     from moderation.models import Appeal, ComprehensionQuestion
-    from notifications.models import Notification, PushSubscription
+    from notifications.models import Notification, PushSubscription, WeeklyExerciseSubscription
     from training.models import TimedSession
 
+    WeeklyExerciseSubscription.objects.filter(email__iexact=user.email).delete()
     Exercise.objects.filter(author=user).update(author=None)
     PushSubscription.objects.filter(user=user).delete()
     # L'accord pour la copie modèle ne survit pas au compte : il ne pourrait plus être retiré.

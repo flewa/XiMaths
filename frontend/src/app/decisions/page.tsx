@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { AppealForm } from "@/components/ContributionForms";
-import { ApiUnavailable, logApiError } from "@/components/ExerciseMeta";
 import { MathText } from "@/components/MathText";
 import { PageIntro } from "@/components/PageIntro";
 import { type Decision, fetchMyDecisions } from "@/lib/api";
@@ -51,13 +50,7 @@ function DecisionState({ decision }: { decision: Decision }) {
 }
 
 export default async function MyDecisionsPage() {
-  let decisions;
-  try {
-    decisions = await fetchMyDecisions();
-  } catch (error) {
-    logApiError(error);
-    return <ApiUnavailable />;
-  }
+  const decisions = await fetchMyDecisions();
   if (!decisions) redirect("/connexion?suivant=/decisions");
 
   return (

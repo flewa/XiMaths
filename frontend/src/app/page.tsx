@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { ApiUnavailable, logApiError } from "@/components/ExerciseMeta";
 import { FilterChip, Tabs } from "@/components/FilterChip";
 import { secondaryButtonClass } from "@/components/Form";
+import { InviteFriend } from "@/components/InviteFriend";
 import { JsonLd } from "@/components/JsonLd";
 import { Landing, type LandingData } from "@/components/Landing";
 import { LevelPicker } from "@/components/LevelPicker";
@@ -36,7 +36,8 @@ import {
   fetchTopics,
   fetchExercise,
 } from "@/lib/api";
-import { figureChapter } from "@/lib/figures";
+import { figureFor } from "@/lib/figures";
+import { MIN_RANKED } from "@/lib/labels";
 import {
   ALL_LEVELS,
   HOME_VIEWS,
@@ -145,16 +146,16 @@ function ExerciseFeed({
   );
 }
 
-/** Classement de la semaine pour l'accueil ; tant que personne n'a marqué (en début de
- * semaine), celui de la semaine passée. Secondaire : sans lui, l'accueil s'affiche quand même. */
+/** Classement de la semaine pour l'accueil ; tant qu'il compte trop peu de monde (en début de
+ * semaine), celui de la semaine passée ; à défaut, rien : une place sur deux n'apprend rien. */
 async function weekLeaders() {
   try {
     const current = await fetchLeaderboard({ board: "global" });
-    if (current && current.total === 0 && current.previous_week) {
-      const previous = await fetchLeaderboard({ board: "global", week: current.previous_week });
-      if (previous && previous.total > 0) return { board: previous, lastWeek: true };
-    }
-    return current && { board: current, lastWeek: false };
+    if (!current) return null;
+    if (current.total >= MIN_RANKED) return { board: current, lastWeek: false };
+    if (!current.previous_week) return null;
+    const previous = await fetchLeaderboard({ board: "global", week: current.previous_week });
+    return previous && previous.total >= MIN_RANKED ? { board: previous, lastWeek: true } : null;
   } catch {
     return null;
   }
@@ -192,41 +193,27 @@ export default async function Home({
 }) {
   const { niveau, vue } = await searchParams;
   const view = homeView(vue);
-  let data;
-  let visitor: LandingData | null = null;
-  try {
-    const [levels, me] = await Promise.all([fetchLevels(), fetchMe()]);
-    // Le visiteur a son propre accueil : ni fil d'exercices ni suivi à charger.
-    if (!me) {
-      data = null;
-      visitor = await visitorHome(levels);
-    } else {
-      // Par défaut, les exercices du niveau déclaré.
-      const level = niveau === ALL_LEVELS ? undefined : (niveau ?? me.declared_level ?? undefined);
-      const [exercises, progress, challenges, notes, leaders, topics] = await Promise.all([
-        view.sort ? fetchExercises(level, view.sort) : fetchFeed(level),
-        fetchProgress(),
-        fetchDailyChallenges(),
-        fetchCourseNotes().catch(() => []),
-        weekLeaders(),
-        fetchTopics().catch(() => []),
-      ]);
-      const first = await starterExercise(me, progress);
-      data = { levels, me, level, exercises, progress, challenges, notes, leaders, topics, first };
-    }
-  } catch (error) {
-    logApiError(error);
-    return <ApiUnavailable />;
-  }
-  if (visitor) {
+  const [levels, me] = await Promise.all([fetchLevels(), fetchMe()]);
+  // Le visiteur a son propre accueil : ni fil d'exercices ni suivi à charger.
+  if (!me) {
     return (
       <>
         <JsonLd data={SITE_DATA} />
-        <Landing {...visitor} />
+        <Landing {...await visitorHome(levels)} />
       </>
     );
   }
-  const { levels, me, level, exercises, progress, challenges, notes, leaders, topics, first } = data!;
+  // Par défaut, les exercices du niveau déclaré.
+  const level = niveau === ALL_LEVELS ? undefined : (niveau ?? me.declared_level ?? undefined);
+  const [exercises, progress, challenges, notes, leaders, topics] = await Promise.all([
+    view.sort ? fetchExercises(level, view.sort) : fetchFeed(level),
+    fetchProgress(),
+    fetchDailyChallenges(),
+    fetchCourseNotes().catch(() => []),
+    weekLeaders(),
+    fetchTopics().catch(() => []),
+  ]);
+  const first = await starterExercise(me, progress);
   // Un niveau inconnu dans l'adresse : le fil n'existe pas.
   if (!exercises) notFound();
 
@@ -240,13 +227,13 @@ export default async function Home({
   if (first) {
     lead = {
       title: first.title,
-      figure: figureChapter(topics, [...first.topics, ...first.notions]),
+      figure: figureFor(topics, [...first.topics, ...first.notions]),
       content: <FirstCopy exercise={first} />,
     };
   } else if (daily && daily.state !== "fait") {
     lead = {
       title: daily.challenge.exercise_title,
-      figure: figureChapter(topics, daily.challenge.topics),
+      figure: figureFor(topics, daily.challenge.topics),
       content: <LeadChallenge challenge={daily.challenge} state={daily.state} />,
     };
   } else if (skill?.next) {
@@ -285,6 +272,9 @@ export default async function Home({
       <div className="mt-28 grid gap-x-16 gap-y-20 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         {courseNotes.length > 0 && <CourseReview notes={courseNotes} />}
         {leaders && <Leaders board={leaders.board} lastWeek={leaders.lastWeek} />}
+      </div>
+      <div className="mt-20">
+        <InviteFriend />
       </div>
     </div>
   );

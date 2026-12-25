@@ -4,6 +4,7 @@ kind: proof
 french: nombres-premiers-infinite-et-decomposition
 levels: First year of university (L1, MPSI)
 description: Euclid's proof that there are infinitely many primes, with the existence of a prime divisor and the fundamental theorem of arithmetic.
+updated: 2026-12-15
 ---
 
 ## Statement

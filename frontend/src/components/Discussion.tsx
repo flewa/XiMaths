@@ -111,7 +111,7 @@ function Entry({
   }
 
   if (message.removed) {
-    return <p className="text-sm italic text-mute">Message retiré.</p>;
+    return <p className="text-sm text-mute">Message retiré.</p>;
   }
   return (
     <div className="flex gap-3">

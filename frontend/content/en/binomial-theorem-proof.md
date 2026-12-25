@@ -4,6 +4,7 @@ kind: proof
 french: formule-du-binome-de-newton
 levels: First year of university (L1, MPSI)
 description: Two proofs of the binomial theorem, by induction with Pascal's rule and by counting, valid in any ring when the two terms commute, with classic sums.
+updated: 2026-12-15
 ---
 
 ## Statement

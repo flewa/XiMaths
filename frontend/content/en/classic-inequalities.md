@@ -4,6 +4,7 @@ kind: sheet
 french: inegalites-classiques
 levels: First year of university (L1, MPSI, PCSI)
 description: Formula sheet of classic inequalities with their equality cases: triangle, Bernoulli, AM-GM, Cauchy–Schwarz, Jensen, Young, Markov and Chebyshev.
+updated: 2026-12-15
 ---
 
 ## Setting and notation

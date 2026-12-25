@@ -4,6 +4,7 @@ kind: sheet
 french: series-numeriques
 levels: Second year of university (L2, MP)
 description: Summary on series: p-series, comparison and ratio tests, integral test, absolute convergence, alternating series, Cauchy product, summable families.
+updated: 2026-12-15
 ---
 
 ## Setting and notation

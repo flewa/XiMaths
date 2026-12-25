@@ -4,6 +4,7 @@ kind: proof
 french: diagonalisabilite-polynome-annulateur
 levels: Second year of university (L2, MP)
 description: Proof that an endomorphism is diagonalizable if and only if it is annihilated by a split polynomial with simple roots, via its minimal polynomial.
+updated: 2026-12-15
 ---
 
 ## Statement

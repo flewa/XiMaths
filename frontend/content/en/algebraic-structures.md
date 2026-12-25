@@ -4,6 +4,7 @@ kind: sheet
 french: structures-algebriques
 levels: First year of university (L1, MPSI)
 description: An algebraic structure is a set with operations obeying axioms. Definition, examples and counterexamples, then groups, rings and fields.
+updated: 2026-12-16
 ---
 
 ## What is an algebraic structure?

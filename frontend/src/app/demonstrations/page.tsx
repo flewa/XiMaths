@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { ApiUnavailable, logApiError } from "@/components/ExerciseMeta";
 import { SideColumn, SideList } from "@/components/SideColumn";
 import { DraftNotice, TextList } from "@/components/Texts";
 import { fetchDemonstrations, fetchMe, nullOnError } from "@/lib/api";
@@ -11,20 +10,12 @@ import { PROOF_STATUS, demonstrationPath, proofSections } from "@/lib/course-not
 export const metadata: Metadata = {
   title: "Démonstrations de théorèmes, niveau MP et L2",
   description:
-    "Les démonstrations complètes des grands théorèmes de MP et de L2 : réduction, séries entières, suites de fonctions, probabilités, et des classiques hors programme.",
+    "Les démonstrations complètes des grands théorèmes de MP et de L2 : réduction, séries entières, suites de fonctions, probabilités, et des classiques.",
   alternates: { canonical: "/demonstrations" },
 };
 
 export default async function DemonstrationsPage() {
-  let data;
-  try {
-    const [proofs, me] = await Promise.all([fetchDemonstrations(), fetchMe().catch(nullOnError)]);
-    data = { proofs, me };
-  } catch (error) {
-    logApiError(error);
-    return <ApiUnavailable />;
-  }
-  const { proofs, me } = data;
+  const [proofs, me] = await Promise.all([fetchDemonstrations(), fetchMe().catch(nullOnError)]);
   // Rien de publié, et pas de l'équipe : la page n'existe pas encore pour ce visiteur.
   if (proofs.length === 0) notFound();
   const review = me?.is_staff ?? false;

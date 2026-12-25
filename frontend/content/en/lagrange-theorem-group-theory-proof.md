@@ -4,6 +4,7 @@ kind: proof
 french: theoreme-de-lagrange-groupes
 levels: Second year of university (L2, MP)
 description: Proof that the order of a subgroup and of an element divide the order of a finite group, by cosets, with the corollaries of Fermat and Euler.
+updated: 2026-12-15
 ---
 
 ## Statement

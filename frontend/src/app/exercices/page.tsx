@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { ApiUnavailable, Difficulty, logApiError } from "@/components/ExerciseMeta";
+import { Difficulty } from "@/components/ExerciseMeta";
 import { PAGE_STEP, PagedExerciseList, shownCount } from "@/components/ExerciseList";
 import { FilterChip, Tabs } from "@/components/FilterChip";
 import { ActiveFilter, type Filter, FilterColumn, FilterMenus } from "@/components/Filters";
 import { SideColumn } from "@/components/SideColumn";
+import { NoResult } from "@/components/NoResult";
 import { SearchBox } from "@/components/SearchBox";
 import { type ExerciseSort, fetchExercises, fetchLevels, fetchTopics } from "@/lib/api";
 import { facetCounts, filterExercises, readDifficulty } from "@/lib/catalog";
@@ -17,7 +18,7 @@ type Search = { niveau?: string; chapitre?: string; difficulte?: string; tri?: s
 export async function generateMetadata({ searchParams }: { searchParams: Promise<Search> }): Promise<Metadata> {
   const { niveau, chapitre, difficulte, q } = await searchParams;
   return {
-    title: "Parcourir les exercices",
+    title: "Exercices de maths du supérieur",
     description:
       "Tous les exercices de maths du supérieur publiés sur XiMaths, de la L1 au M2 et en prépa : récents, populaires, ou sans solution envoyée.",
     // Les variantes filtrées ou triées renvoient à une seule adresse : la page du niveau, ou le catalogue.
@@ -69,14 +70,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
     difficulte: readDifficulty(params.difficulte),
     tri: sort.value,
   };
-  let data;
-  try {
-    data = await Promise.all([fetchLevels(), fetchTopics(), fetchExercises(undefined, sort.sort, undefined, state.q)]);
-  } catch (error) {
-    logApiError(error);
-    return <ApiUnavailable />;
-  }
-  const [levels, topics, all] = data;
+  const [levels, topics, all] = await Promise.all([fetchLevels(), fetchTopics(), fetchExercises(undefined, sort.sort, undefined, state.q)]);
   const filter = { level: state.niveau, topic: state.chapitre, difficulty: state.difficulte };
   const exercises = filterExercises(all, filter, topics);
   const counts = facetCounts(all, filter, topics);
@@ -163,11 +157,14 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
 
   return (
     <div className="page-wide">
-      <h1>Parcourir les exercices</h1>
+      <h1>Exercices</h1>
       <SearchBox
         id="recherche-catalogue"
+        label="Chercher un exercice"
+        placeholder="Chercher un exercice"
+        action="/exercices"
         defaultValue={state.q ?? ""}
-        className="mt-7 max-w-[34rem]"
+        className="mt-7 h-12 max-w-[34rem]"
         keep={{
           niveau: state.niveau,
           chapitre: state.chapitre,
@@ -216,13 +213,17 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
       {sort.intro && <p className="max-w-[62ch] text-body">{sort.intro}</p>}
 
       {exercises.length === 0 ? (
-        <p className="mt-6 border-t border-hairline pt-6 text-body">
-          Aucun exercice ne correspond. Retire un filtre, ou{" "}
-          <Link href="/exercices/nouveau" className="lien">
-            publie le premier
-          </Link>
-          .
-        </p>
+        state.q && all.length === 0 ? (
+          <NoResult query={state.q} topics={topics} />
+        ) : (
+          <p className="mt-6 border-t border-hairline pt-6 text-body">
+            Aucun exercice ne réunit tous ces choix. Retire un filtre, ou{" "}
+            <Link href={browseHref({ tri: sort.value })} className="lien">
+              reviens à tous les exercices
+            </Link>
+            .
+          </p>
+        )
       ) : (
         <PagedExerciseList exercises={exercises} shown={shown} moreHref={(count) => browseHref(state, count)} />
       )}

@@ -4,6 +4,7 @@ kind: sheet
 french: denombrement
 levels: First year of university (L1, MPSI)
 description: Counting summary: unions, products, tuples, arrangements, permutations and combinations, combinatorial proofs and how to choose the right model.
+updated: 2026-12-15
 ---
 
 ## Setting and notation

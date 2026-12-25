@@ -274,6 +274,39 @@ class ApiTests(TestCase):
         self.assertFalse(self.client.get("/api/auth/me").json()["is_staff"])
 
 
+class SearchTests(TestCase):
+    """La recherche de tout le site : titre, puis notion, puis texte ; sans accents ni brouillons."""
+
+    @classmethod
+    def setUpTestData(cls):
+        import_sources(
+            [
+                source(NOTE.replace("Séries entières", "Développements usuels"), slug="cite"),
+                source(PROOF, slug="noyaux", kind="demonstration", cycle=""),
+                source(NOTE.replace("ordre: 3", "ordre: 4"), slug="titre"),
+                source(
+                    NOTE.replace("Séries entières", "Formulaire").replace("ordre: 3", "ordre: 5").replace(
+                        "notion: series-entieres\n", ""
+                    ),
+                    slug="texte",
+                ),
+            ]
+        )
+        CourseNote.objects.exclude(slug="noyaux").update(published_at="2026-01-01T00:00:00Z")
+
+    def slugs(self, query):
+        return [note["slug"] for note in self.client.get("/api/search", {"q": query}).json()]
+
+    def test_the_title_comes_before_the_topic_and_the_text(self):
+        self.assertEqual(self.slugs("series entieres"), ["titre", "cite"])
+        self.assertEqual(self.slugs("SÉRIES entières"), ["titre", "cite"])
+        self.assertEqual(set(self.slugs("rayon de convergence")), {"cite", "titre", "texte"})
+
+    def test_a_draft_stays_hidden_and_an_empty_search_finds_nothing(self):
+        self.assertEqual(self.slugs("noyaux"), [])
+        self.assertEqual(self.slugs("  "), [])
+
+
 class RetiredNotesTests(TestCase):
     """Fiches retirées parce qu'elles en doublaient une autre."""
 

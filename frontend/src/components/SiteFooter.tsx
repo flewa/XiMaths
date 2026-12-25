@@ -1,18 +1,24 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 import type { Level, Topic } from "@/lib/api";
 import { LEVEL_TRACKS } from "@/lib/labels";
 import { CONTACT_EMAIL } from "@/lib/legal";
 import { chapterPath, levelPath } from "@/lib/seo-pages";
-import { SOCIAL_PROFILES } from "@/lib/site";
+import { SOCIAL_PROFILES, languageOf } from "@/lib/site";
 
-const link = "inline-flex min-h-8 items-center hover:text-accent-text";
+// Au moins 24 px de large, même pour « L1 » : un doigt ne tombe pas sur le voisin.
+const link = "inline-flex min-h-8 min-w-6 items-center hover:text-accent-text";
 const heading = "font-semibold text-ink-deep";
 
 /** Le pied de page est l'index du site, comme à la fin d'un livre : tous les niveaux, tous les
  * chapitres, puis les pages du site. Il est le même partout ; les moteurs y trouvent un lien
  * vers chaque niveau et chaque chapitre depuis n'importe quelle page. */
 export function SiteFooter({ levels, topics, articles }: { levels: Level[]; topics: Topic[]; articles: boolean }) {
+  const pathname = usePathname();
+  if (languageOf(pathname) === "en") return <EnglishFooter />;
   return (
     <footer className="mt-20 pb-12 text-sm text-body sm:mt-28">
       <nav aria-label="Pied de page" className="grid grid-cols-2 gap-x-8 gap-y-9 border-t border-hairline-strong pt-8 lg:grid-cols-[1.6fr_1fr_1fr]">
@@ -57,11 +63,12 @@ export function SiteFooter({ levels, topics, articles }: { levels: Level[]; topi
           <p className={heading}>Réviser</p>
           <ul className="mt-2">
             {[
-              ["/rappels", "Rappels de cours"],
+              ["/rappels", "Cours"],
               ["/fiches-revision", "Fiches à imprimer"],
               ["/demonstrations", "Démonstrations"],
               ...(articles ? [["/articles", "Articles"]] : []),
               ["/defi", "Défi du jour"],
+              ["/exercice-de-la-semaine", "Exercice de la semaine par email"],
               ["/classements", "Classements"],
               ["/badges", "Badges"],
             ].map(([href, label]) => (
@@ -80,6 +87,9 @@ export function SiteFooter({ levels, topics, articles }: { levels: Level[]; topi
         </div>
       </nav>
       <p className="mt-9 flex flex-wrap gap-x-5 text-mute">
+        <Link href="/professeurs" className={link}>
+          Professeurs
+        </Link>
         <Link href="/cgu" className={link}>
           Conditions
         </Link>
@@ -101,6 +111,33 @@ export function SiteFooter({ levels, topics, articles }: { levels: Level[]; topi
           Contenus sous licence CC BY-SA 4.0
         </a>
       </p>
+    </footer>
+  );
+}
+
+function EnglishFooter() {
+  return (
+    <footer className="mt-20 pb-12 text-sm text-body sm:mt-28">
+      <nav aria-label="Footer" className="flex flex-wrap gap-x-5 border-t border-hairline-strong pt-6 text-mute">
+        <Link href="/en" className={link}>
+          Formula sheets and proofs
+        </Link>
+        <Link href="/" lang="fr" hrefLang="fr" className={link}>
+          XiMaths en français
+        </Link>
+        <Link href="/confidentialite" hrefLang="fr" className={link}>
+          Privacy (in French)
+        </Link>
+        <Link href="/mentions-legales" hrefLang="fr" className={link}>
+          Legal notice (in French)
+        </Link>
+        <a href={`mailto:${CONTACT_EMAIL}`} className={link}>
+          Contact
+        </a>
+        <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.en" rel="license" className={link}>
+          Content under CC BY-SA 4.0
+        </a>
+      </nav>
     </footer>
   );
 }

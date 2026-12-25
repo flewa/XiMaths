@@ -4,6 +4,7 @@ kind: sheet
 french: applications-lineaires
 levels: First year of university (L1, MPSI, PCSI)
 description: First-year summary on linear algebra: subspaces, direct sums, bases and dimension, linear maps, kernel and image, rank–nullity, projections.
+updated: 2026-12-15
 ---
 
 ## Setting and notation

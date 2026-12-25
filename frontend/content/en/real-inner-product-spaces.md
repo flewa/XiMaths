@@ -4,6 +4,7 @@ kind: sheet
 french: espaces-prehilbertiens
 levels: First and second year of university (L1, L2, MPSI)
 description: First-year summary on real inner product spaces: norm, Cauchy–Schwarz, orthogonality, Gram–Schmidt, orthonormal bases and orthogonal projection.
+updated: 2026-12-15
 ---
 
 ## Setting and notation

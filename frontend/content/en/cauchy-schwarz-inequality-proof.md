@@ -4,6 +4,7 @@ kind: proof
 french: inegalite-de-cauchy-schwarz
 levels: First year of university (L1, MPSI)
 description: Proof of the Cauchy–Schwarz inequality with the discriminant of a quadratic, the equality case, and the versions for sums and integrals.
+updated: 2026-12-15
 ---
 
 ## Statement

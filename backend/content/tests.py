@@ -6,6 +6,7 @@ from django.core.exceptions import PermissionDenied
 from django.test import TestCase
 from django.utils import timezone
 
+from accounts.admin_code import SESSION_KEY as ADMIN_CODE_KEY
 from config.errors import RuleError
 from catalog.models import Level, Topic
 from gamification.services import balance
@@ -24,6 +25,14 @@ from .services import (
 User = get_user_model()
 TL = User.TrustLevel
 Verdict = Review.Verdict
+
+
+def enter_admin(client, user):
+    """Une session de l'admin déjà ouverte : connexion et code par email passés."""
+    client.force_login(user)
+    session = client.session
+    session[ADMIN_CODE_KEY] = user.pk
+    session.save()
 
 
 def make_user(name, *, trust=TL.MEMBER, level="L2", joined_days_ago=30, **fields):

@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 
-import { ApiUnavailable, logApiError } from "@/components/ExerciseMeta";
 import { JsonLd, breadcrumb } from "@/components/JsonLd";
 import { SideColumn, SideList } from "@/components/SideColumn";
 import { TextList } from "@/components/Texts";
@@ -23,13 +22,7 @@ type Group = { id: string; title: string; intro: string; notes: CourseNoteSummar
 /** Toutes les fiches en PDF sur une page : ce que cherchent les élèves (« fiche révision
  * maths prépa pdf »), et ce qu'ils s'envoient. */
 export default async function RevisionSheetsPage() {
-  let data;
-  try {
-    data = await Promise.all([fetchCourseNotes(), fetchDemonstrations()]);
-  } catch (error) {
-    logApiError(error);
-    return <ApiUnavailable />;
-  }
+  const data = await Promise.all([fetchCourseNotes(), fetchDemonstrations()]);
   const [notes, proofs] = data.map((list) => list.filter((note) => note.published && pdfPath(note.slug)));
   const groups: Group[] = [
     {

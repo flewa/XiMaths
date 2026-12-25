@@ -4,6 +4,7 @@ kind: sheet
 french: formes-quadratiques
 levels: Second and third year of university (L2, L3)
 description: Summary of bilinear and quadratic forms: matrices and congruence, polarization, Gauss reduction, Sylvester's law of inertia and positive definite forms.
+updated: 2026-12-15
 ---
 
 ## Setting and notation

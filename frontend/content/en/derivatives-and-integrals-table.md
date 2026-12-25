@@ -4,6 +4,7 @@ kind: sheet
 french: derivees-primitives-usuelles
 levels: First year of university (L1, MPSI, PCSI)
 description: Table of derivatives and antiderivatives of the standard functions with their domains, the rules, integration by parts and substitution.
+updated: 2026-12-15
 ---
 
 ## Setting and notation

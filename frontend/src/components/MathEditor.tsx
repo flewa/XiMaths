@@ -44,6 +44,8 @@ export function MathEditor({
   onChange,
   rows = 8,
   placeholder = "",
+  "aria-describedby": describedBy,
+  "aria-invalid": invalid,
 }: {
   id: string;
   label: string;
@@ -51,6 +53,9 @@ export function MathEditor({
   onChange: (value: string) => void;
   rows?: number;
   placeholder?: string;
+  /** Posés par <Field> : l'aide du champ, et l'erreur s'il est refusé. */
+  "aria-describedby"?: string;
+  "aria-invalid"?: boolean;
 }) {
   const parent = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
@@ -100,6 +105,16 @@ export function MathEditor({
     }
   }, [value]);
 
+  // Posés sur la zone de texte sans recréer l'éditeur : la saisie reste.
+  useEffect(() => {
+    const text = view.current?.contentDOM;
+    if (!text) return;
+    if (describedBy) text.setAttribute("aria-describedby", describedBy);
+    else text.removeAttribute("aria-describedby");
+    if (invalid) text.setAttribute("aria-invalid", "true");
+    else text.removeAttribute("aria-invalid");
+  }, [describedBy, invalid, id, label, rows, placeholder]);
+
   function insert(snippet: Snippet) {
     const editor = view.current;
     if (!editor) return;
@@ -122,13 +137,13 @@ export function MathEditor({
             key={snippet.title}
             type="button"
             title={snippet.title}
-            aria-label={snippet.title}
             // Garde la sélection de l'éditeur pendant le clic.
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => insert(snippet)}
             className="min-w-8 rounded-sm px-1.5 py-0.5 text-sm text-body hover:bg-surface-card hover:text-ink"
           >
             {snippet.label}
+            <span className="sr-only"> {snippet.title}</span>
           </button>
         ))}
       </div>

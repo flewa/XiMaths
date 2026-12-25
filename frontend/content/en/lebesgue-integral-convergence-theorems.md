@@ -4,6 +4,7 @@ kind: sheet
 french: integrale-lebesgue
 levels: Third year of university (L3)
 description: Lebesgue integration summary: measures, measurable functions, monotone and dominated convergence, Fatou's lemma, Fubini–Tonelli, change of variables.
+updated: 2026-12-15
 ---
 
 ## Setting and notation

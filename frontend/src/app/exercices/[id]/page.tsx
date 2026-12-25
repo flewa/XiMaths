@@ -14,13 +14,15 @@ import { Figures } from "@/components/Figures";
 import { CopyPhotoList } from "@/components/CopyPhotos";
 import { Discussion } from "@/components/Discussion";
 import { ExerciseShare, ReadBeacon } from "@/components/ExerciseShare";
-import { ApiUnavailable, Difficulty, License, logApiError } from "@/components/ExerciseMeta";
+import { Difficulty, License } from "@/components/ExerciseMeta";
 import { ExerciseList } from "@/components/ExerciseList";
 import { primaryButtonClass, secondaryButtonClass } from "@/components/Form";
+import { FirstCopy } from "@/components/FirstCopy";
 import { HideWhileVisible } from "@/components/HideWhileVisible";
 import { JsonLd, breadcrumb } from "@/components/JsonLd";
 import { SideColumn } from "@/components/SideColumn";
 import { PageFigure } from "@/components/MathFigure";
+import { PrintSource } from "@/components/PrintSource";
 import { MathMarkdown } from "@/components/MathMarkdown";
 import { ModelCandidates, ModelConsent, ModelCopyPanel } from "@/components/ModelCopy";
 import { ReportButton } from "@/components/ReportButton";
@@ -37,26 +39,23 @@ import {
   fetchTopics,
   fetchCourseNotes,
   fetchDemonstrations,
+  isTeam,
   nullOnError,
   type AuthorReview,
-  type CourseNoteSummary,
-  type DiscussionMessage,
   type ExerciseDetail,
   type ExerciseStats,
   type ExerciseSummary,
   type Me,
   type MemberRef,
-  type ModelCandidate,
-  type ModelCopy,
   type MySolution,
   type Topic,
 } from "@/lib/api";
 import { aboutTopics, courseNotePath, demonstrationPath } from "@/lib/course-notes";
 import { SOLUTION_STATUS_LABELS, dateFormat } from "@/lib/labels";
-import { figureChapter } from "@/lib/figures";
-import { excerpt } from "@/lib/seo";
+import { figureFor } from "@/lib/figures";
+import { excerpt, pageTitle } from "@/lib/seo";
 import { chapterPath, levelPath, ofChapter } from "@/lib/seo-pages";
-import { SHARE_IMAGE, SITE_URL } from "@/lib/site";
+import { SHARE_IMAGE, SITE_URL, authorData } from "@/lib/site";
 import { insecables } from "@/lib/typography";
 import { MathText } from "@/components/MathText";
 
@@ -80,7 +79,6 @@ function voteBlocker(me: Me | null, author: string | null) {
 
 // Signaler un doublon est un droit du niveau Relecteur.
 const REVIEWER_TRUST_LEVEL = 2;
-const MODERATOR_TRUST_LEVEL = 4;
 
 /** Bouton « Signaler », pour un membre vérifié et sur le contenu des autres seulement. */
 function Report({ me, author, ...target }: { me: Me | null; author: string | null } & Omit<
@@ -93,20 +91,22 @@ function Report({ me, author, ...target }: { me: Me | null; author: string | nul
 
 // Longueur qu'un moteur affiche pour une description.
 const DESCRIPTION_MAX = 158;
+const DESCRIBED_LEVELS = 3;
 
 /** « exercice de séries entières » : la notion d'abord, plus précise que le chapitre. */
 function kindOf(exercise: ExerciseSummary) {
   const subject = exercise.notions[0] ?? exercise.topics[0];
-  return subject ? `exercice ${ofChapter(subject)}` : "exercice de maths";
+  return `exercice ${subject ? ofChapter(subject) : "de maths"}`;
 }
 
 /** « Exercice de séries entières, niveau L2, MP, PSI. Déterminer le rayon… 2 indications. » */
 function describe(exercise: ExerciseDetail) {
   const kind = kindOf(exercise);
-  const head = `${kind.charAt(0).toUpperCase()}${kind.slice(1)}, niveau ${exercise.levels.join(", ")}. `;
+  const levels = [exercise.primary_level, ...exercise.levels.filter((code) => code !== exercise.primary_level)];
+  const head = `${kind.charAt(0).toUpperCase()}${kind.slice(1)}, niveau ${levels.slice(0, DESCRIBED_LEVELS).join(", ")}. `;
   const hints = exercise.hints.length;
   const tail = hints > 0 ? ` ${hints} indication${hints > 1 ? "s" : ""} pour avancer.` : "";
-  return `${head}${excerpt(exercise.statement, Math.max(60, DESCRIPTION_MAX - head.length - tail.length))}${tail}`;
+  return `${head}${excerpt(exercise.statement, DESCRIPTION_MAX - head.length - tail.length)}${tail}`;
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -117,7 +117,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // Un doublon fusionné reste lisible, mais l'adresse de référence est celle du canonique.
   const canonical = `/exercices/${exercise.merged_into ?? exercise.id}`;
   // « Intégrales de Wallis : exercice de calcul intégral (MPSI) » : ce que l'élève tape.
-  const title = `${exercise.title_text} : ${kindOf(exercise)} (${exercise.primary_level})`;
+  const name = exercise.title_text;
+  const title = pageTitle(
+    `${name} : ${kindOf(exercise)} (${exercise.primary_level})`,
+    `${name} : ${kindOf(exercise)}`,
+    `${name} : exercice (${exercise.primary_level})`,
+    `${name} (${exercise.primary_level})`,
+    name,
+  );
   return {
     title,
     description,
@@ -146,7 +153,7 @@ function exerciseData(exercise: ExerciseDetail, topics: Topic[]) {
     isAccessibleForFree: true,
     license: "https://creativecommons.org/licenses/by-sa/4.0/",
     datePublished: exercise.published_at,
-    ...(exercise.author ? { author: { "@type": "Person", name: exercise.author } } : {}),
+    ...(exercise.author ? { author: authorData(exercise.author) } : {}),
     publisher: { "@type": "Organization", name: "XiMaths", url: SITE_URL },
   };
 }
@@ -168,37 +175,20 @@ function trail(exercise: ExerciseDetail, topics: Topic[]): [string, string][] {
 
 export default async function ExercisePage({ params }: Props) {
   const { id } = await params;
-  let exercise: ExerciseDetail | null;
-  let me: Me | null;
-  let topics: Topic[];
-  let related: ExerciseSummary[];
-  let mySolutions: MySolution[] = [];
-  let messages: DiscussionMessage[];
-  let modelCopy: ModelCopy | null;
-  let candidates: ModelCandidate[] = [];
-  let courseNotes: CourseNoteSummary[];
-  let proofs: CourseNoteSummary[];
-  try {
-    [exercise, me, topics, related, messages, modelCopy, courseNotes, proofs] = await Promise.all([
-      fetchExercise(id),
-      fetchMe(),
-      fetchTopics(),
-      fetchRelated(Number(id)),
-      fetchMessages(Number(id)),
-      fetchModelCopy(Number(id)),
-      // Le cours de la notion, à côté de l'exercice : sans lui, la page ne vit pas.
-      fetchCourseNotes().catch(() => []),
-      fetchDemonstrations().catch(() => []),
-    ]);
-    if (exercise && me) mySolutions = await fetchMySolutions(exercise.id);
-    // L'équipe choisit la copie modèle depuis la page de l'exercice.
-    if (exercise && me && (me.is_staff || me.trust_level >= MODERATOR_TRUST_LEVEL)) {
-      candidates = await fetchModelCandidates(exercise.id);
-    }
-  } catch (error) {
-    logApiError(error);
-    return <ApiUnavailable />;
-  }
+  const [exercise, me, topics, related, messages, modelCopy, courseNotes, proofs] = await Promise.all([
+    fetchExercise(id),
+    fetchMe(),
+    fetchTopics(),
+    fetchRelated(Number(id)),
+    fetchMessages(Number(id)),
+    fetchModelCopy(Number(id)),
+    // Le cours de la notion, à côté de l'exercice : sans lui, la page ne vit pas.
+    fetchCourseNotes().catch(() => []),
+    fetchDemonstrations().catch(() => []),
+  ]);
+  const mySolutions = exercise && me ? await fetchMySolutions(exercise.id) : [];
+  // L'équipe choisit la copie modèle depuis la page de l'exercice.
+  const candidates = exercise && isTeam(me) ? await fetchModelCandidates(exercise.id) : [];
   if (!exercise) notFound();
   // Doublon fusionné : son adresse redirige vers l'exercice canonique, qui a repris ses solutions.
   if (exercise.merged_into) permanentRedirect(`/exercices/${exercise.merged_into}`);
@@ -212,9 +202,9 @@ export default async function ExercisePage({ params }: Props) {
   const theorems = aboutTopics(proofs, topicSlugs).slice(0, 3);
 
   return (
-    <article className="page-wide">
-      <PageFigure name={figureChapter(topics, [...exercise.topics, ...exercise.notions])} />
-      <div className={reading}>
+    <article className="print-sheet print-exercice page-wide">
+      <PageFigure name={figureFor(topics, [...exercise.topics, ...exercise.notions])} />
+      <div className={`print-garde ${reading}`}>
         <Trail items={[{ href: "/exercices", label: "Tous les exercices" }]} />
         <h1>
           <MathText>{exercise.title}</MathText>
@@ -280,7 +270,7 @@ export default async function ExercisePage({ params }: Props) {
             )}
           </dl>
           <HideWhileVisible target="ta-solution">
-            <p className="mt-5 xl:mt-8">
+            <p className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3 xl:mt-8 xl:block">
               <a href="#ta-solution" className={`${pending ? secondaryButtonClass : primaryButtonClass} xl:w-full`}>
                 {pending ? "Copie en relecture" : "Envoyer ma copie"}
               </a>
@@ -290,7 +280,7 @@ export default async function ExercisePage({ params }: Props) {
       </SideColumn>
 
       {/* L'énoncé est la page : la plus grande taille de texte courant du site. */}
-      <section aria-labelledby="enonce" className={`${reading} mt-9 text-lg leading-[1.7] text-ink-deep sm:mt-12`}>
+      <section aria-labelledby="enonce" className={`print-garde ${reading} mt-9 text-lg leading-[1.7] text-ink-deep sm:mt-12`}>
         <h2 id="enonce" className="sr-only">
           Énoncé
         </h2>
@@ -345,7 +335,7 @@ export default async function ExercisePage({ params }: Props) {
         </h2>
         <ExerciseStatsLine stats={exercise.stats} />
         {!me ? (
-          <SignupInvite exerciseId={exercise.id} />
+          <FirstCopy exerciseId={exercise.id} />
         ) : !me.email_verified ? (
           <div className="mt-3">
             <VerifyEmailNotice email={me.email} action="envoyer ta copie" />
@@ -438,33 +428,8 @@ export default async function ExercisePage({ params }: Props) {
         </p>
         <Report me={me} author={exercise.author} target="exercise" targetId={exercise.id} />
       </div>
+      <PrintSource path={`/exercices/${exercise.id}`} what="Cet exercice" />
     </article>
-  );
-}
-
-/** Le visiteur qui veut envoyer sa copie n'a souvent pas encore de compte : on le lui propose
- * en premier, et on le ramène ici une fois inscrit. */
-function SignupInvite({ exerciseId }: { exerciseId: number }) {
-  const back = encodeURIComponent(`/exercices/${exerciseId}#ta-solution`);
-  return (
-    <div className="mt-6 border-t border-hairline-strong pt-6">
-      <p className="max-w-[52ch] text-lg text-ink">
-        Cherche sur papier et prends ta copie en photo. Trois étudiants la relisent et te disent ce qui est
-        juste, et où ça bloque.
-      </p>
-      <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-        <Link href={`/inscription?suivant=${back}`} className={primaryButtonClass}>
-          Créer un compte
-        </Link>
-        <Link
-          href={`/connexion?suivant=${back}`}
-          className="lien inline-flex min-h-10 items-center"
-        >
-          J&apos;ai déjà un compte
-        </Link>
-      </p>
-      <p className="mt-3 text-sm text-body">Gratuit et sans publicité.</p>
-    </div>
   );
 }
 

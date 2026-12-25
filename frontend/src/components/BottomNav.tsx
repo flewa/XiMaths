@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { languageOf } from "@/lib/site";
+
 import { Icon, type IconName } from "./Icon";
 
 /** `short` : le mot affiché sous l'icône ; `label` : le nom complet, pour les lecteurs d'écran. */
@@ -12,8 +14,8 @@ const FEED: Item = { href: "/", icon: "home", label: "Accueil", short: "Accueil"
 const BROWSE: Item = {
   href: "/exercices",
   icon: "browse",
-  label: "Parcourir les exercices",
-  short: "Parcourir",
+  label: "Exercices",
+  short: "Exercices",
   match: (path) => path.startsWith("/exercices") && path !== "/exercices/nouveau",
 };
 const CHALLENGE: Item = { href: "/defi", icon: "timer", label: "Défi du jour", short: "Défi", match: (path) => path.startsWith("/defi") };
@@ -25,7 +27,7 @@ const RANKINGS: Item = {
   match: (path) => path.startsWith("/classements"),
 };
 
-// Au centre, ce qu'on vient faire : résoudre. Publier reste dans le menu et sur « Parcourir ».
+// Au centre, ce qu'on vient faire : résoudre. Publier reste dans le menu et sur « Exercices ».
 const SIGNED_IN: Item[] = [
   FEED,
   BROWSE,
@@ -52,6 +54,8 @@ export function BottomNav({ signedIn }: { signedIn: boolean }) {
   if (HIDDEN_ON.some((pattern) => pattern.test(pathname))) return null;
   // L'accueil du visiteur tient en une action : pas d'onglets.
   if (!signedIn && pathname === "/") return null;
+  // Les pages anglaises ont leur menu, en anglais.
+  if (languageOf(pathname) === "en") return null;
   const items = signedIn ? SIGNED_IN : VISITOR;
   return (
     <nav

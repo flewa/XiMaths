@@ -4,6 +4,7 @@ kind: sheet
 french: groupes-anneaux-corps
 levels: Second and third year of university (L2, L3)
 description: Abstract algebra summary: Lagrange's theorem, cyclic groups, quotients, group actions and Burnside, the symmetric group, ideals and finite fields.
+updated: 2026-12-15
 ---
 
 ## Setting and notation

@@ -3,7 +3,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ChipRow, chipLinkClass } from "@/components/ChipRow";
-import { ApiUnavailable, logApiError } from "@/components/ExerciseMeta";
 import { PagedExerciseList, shownCount } from "@/components/ExerciseList";
 import { JsonLd, breadcrumb } from "@/components/JsonLd";
 import { PageFigure } from "@/components/MathFigure";
@@ -11,9 +10,10 @@ import { SideColumn } from "@/components/SideColumn";
 import { Trail } from "@/components/Texts";
 import { fetchCourseNotes, fetchDemonstrations, fetchExercises, fetchLevels, fetchTopics, type Level } from "@/lib/api";
 import { courseNotePath, demonstrationPath, forLevel } from "@/lib/course-notes";
-import { figureChapter } from "@/lib/figures";
+import { figureFor } from "@/lib/figures";
 import { plural } from "@/lib/labels";
-import { LEVEL_INTROS, chapterPath, levelPath } from "@/lib/seo-pages";
+import { pageDescription, pageTitle } from "@/lib/seo";
+import { LEVEL_INTROS, chapterPath, levelPath, stock } from "@/lib/seo-pages";
 import { insecables } from "@/lib/typography";
 
 type Props = { params: Promise<{ code: string }>; searchParams?: Promise<{ voir?: string }> };
@@ -34,10 +34,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { code } = await params;
   const level = await findLevel(code).catch(() => null);
   if (!level) return { title: "Niveau" };
-  const count = (await fetchExercises(level.code).catch(() => [])).length;
-  const description = `${LEVEL_INTROS[level.code] ?? ""} ${plural(count, "exercice")} avec indications.`.trim();
+  const exercises = await fetchExercises(level.code).catch(() => []);
+  const description = pageDescription(`${stock(exercises)} ${LEVEL_INTROS[level.code] ?? ""}`.trim());
   return {
-    title: heading(level),
+    title: pageTitle(heading(level), `Exercices de maths en ${level.code}`),
     description,
     alternates: { canonical: levelPath(level.code) },
     openGraph: { title: heading(level), description, url: levelPath(level.code) },
@@ -47,25 +47,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function LevelPage({ params, searchParams }: Props) {
   const { code } = await params;
   const shown = shownCount((await searchParams)?.voir);
-  let data;
-  try {
-    const level = await findLevel(code);
-    if (!level) notFound();
-    const [exercises, topics, notes, proofs] = await Promise.all([
-      fetchExercises(level.code),
-      fetchTopics(),
-      fetchCourseNotes().catch(() => []),
-      fetchDemonstrations().catch(() => []),
-    ]);
-    data = { level, exercises, topics, notes, proofs };
-  } catch (error) {
-    logApiError(error);
-    return <ApiUnavailable />;
-  }
-  const { level, exercises, topics } = data;
+  const level = await findLevel(code);
+  if (!level) notFound();
+  const [exercises, topics, notes, proofs] = await Promise.all([
+    fetchExercises(level.code),
+    fetchTopics(),
+    fetchCourseNotes().catch(() => []),
+    fetchDemonstrations().catch(() => []),
+  ]);
   // Le cours et les démonstrations au programme de ce niveau, pour réviser après la liste.
-  const lessons = forLevel(data.notes, level.code);
-  const theorems = forLevel(data.proofs, level.code);
+  const lessons = forLevel(notes, level.code);
+  const theorems = forLevel(proofs, level.code);
   // Les chapitres présents à ce niveau, dans l'ordre du catalogue.
   const present = new Set(exercises.flatMap((exercise) => exercise.topics));
   const chapters = topics.filter((topic) => topic.parent === null && present.has(topic.name));
@@ -79,7 +71,7 @@ export default async function LevelPage({ params, searchParams }: Props) {
   // Le dessin de la page : celui du chapitre qui a le plus d'exercices à ce niveau.
   const chapterCount = (name: string) => exercises.filter((exercise) => exercise.topics.includes(name)).length;
   const main = [...chapters].sort((a, b) => chapterCount(b.name) - chapterCount(a.name)).map((topic) => topic.slug);
-  const figure = figureChapter(topics, main);
+  const figure = figureFor(topics, main);
   const browse = `/exercices?niveau=${level.code}`;
 
   return (
@@ -136,6 +128,13 @@ export default async function LevelPage({ params, searchParams }: Props) {
           />
         )}
       </section>
+
+      <p className="mt-10 text-body">
+        Un exercice de {level.code} chaque lundi dans ta boîte mail, sans compte&nbsp;:{" "}
+        <Link href={`/exercice-de-la-semaine?niveau=${level.code}`} className="lien">
+          recevoir l&apos;exercice de la semaine
+        </Link>
+      </p>
 
       {lessons.length + theorems.length > 0 && (
         <section aria-labelledby="reviser" className="mt-16">

@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { CourseNoteSummary, DailyChallenge, ExerciseDetail, ExerciseSummary, Level, Topic } from "@/lib/api";
 import { demonstrationPath, notePath } from "@/lib/course-notes";
 import { pdfPath } from "@/lib/fiches-pdf";
-import { figureChapter, figureOf } from "@/lib/figures";
+import { figureFor, figureOf } from "@/lib/figures";
 import { LEVEL_TRACKS, plural } from "@/lib/labels";
 import { chapterPath, levelPath } from "@/lib/seo-pages";
 import { insecables } from "@/lib/typography";
@@ -16,6 +16,7 @@ import { MathMarkdown } from "./MathMarkdown";
 import { MathText } from "./MathText";
 import { RolleFigure } from "./RolleFigure";
 import { SurfaceTournante } from "./SurfaceTournante";
+import { TourneSurface } from "./TourneSurface";
 
 export type LandingData = {
   levels: Level[];
@@ -56,7 +57,7 @@ function Opening() {
   return (
     <section className="relative -mt-16 overflow-hidden bg-canvas min-[75rem]:-mt-24">
       <div aria-hidden="true" className="figure-maths figure-accueil">
-        <Image src={figure.craie} width={figure.width} height={figure.height} alt="" sizes="(min-width: 768px) 62vw, 112vw" preload />
+        <Image src={figure.craie} width={figure.width} height={figure.height} alt="" sizes="(min-width: 768px) 62vw, 112vw" loading="eager" fetchPriority="high" />
         <Trace name="accueil" figure={figure} />
         <SurfaceTournante />
       </div>
@@ -79,7 +80,7 @@ function Opening() {
           </div>
         </div>
         <p className="mt-12 text-sm text-mute md:ml-auto md:text-right">
-          <MathText>{figure.caption}</MathText> Fais-la tourner.
+          <MathText>{figure.caption}</MathText> <TourneSurface>Fais-la tourner</TourneSurface>
         </p>
       </div>
     </section>
@@ -181,34 +182,35 @@ function Chapters({ topics }: { topics: Topic[] }) {
   });
   if (shown.length === 0) return null;
   return (
-    <section aria-labelledby="chapitres" className="cadre pt-28 sm:pt-40">
+    <section aria-labelledby="chapitres" className="cadre pt-20 sm:pt-40">
       <h2 id="chapitres" className="grand-titre">
         Choisis ton chapitre
       </h2>
       <p className="mt-4 max-w-[52ch] text-lg text-body">
         Chaque dessin est un objet du chapitre, calculé. En corail, ce qu&apos;il faut y regarder.
       </p>
-      <ul className="mt-10 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-12">
+      <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-7 sm:mt-10 sm:gap-x-6 sm:gap-y-12 lg:grid-cols-12">
         {shown.map(({ slug, span, position, topic, figure }) => (
-          <li key={slug} className={`group relative ${span}`}>
-            <div className="figure-maths figure-tracee h-60 rounded-xl bg-planche sm:h-72 lg:h-[23rem]">
+          <li key={slug} className={`group relative max-sm:last:odd:col-span-2 ${span}`}>
+            <div className="figure-maths figure-tracee h-36 rounded-xl bg-planche sm:h-72 lg:h-[23rem]">
               <Image
                 src={figure.craie}
                 width={figure.width}
                 height={figure.height}
                 alt=""
-                sizes="(min-width: 1024px) 50vw, (min-width: 640px) 50vw, 100vw"
+                sizes="50vw"
                 className="size-full object-cover"
                 style={{ objectPosition: position }}
               />
               <Trace name={slug} figure={figure} position={position} />
             </div>
-            <h3 className="mt-4 !text-2xl">
+            <h3 className="mt-3 sm:mt-4 sm:!text-2xl">
               <Link href={chapterPath(slug)} className="after:absolute after:inset-0 group-hover:text-accent-text">
                 {topic.name}
               </Link>
             </h3>
-            <p className="mt-1 max-w-[44ch] text-mute">
+            {/* Sur téléphone, deux dessins par ligne : la légende attend dans la page du chapitre. */}
+            <p className="mt-1 max-w-[44ch] text-mute max-sm:hidden">
               <MathText>{figure.caption}</MathText>
             </p>
           </li>
@@ -252,7 +254,7 @@ const REVIEWS = [
 /** Une copie d'exemple et les trois avis qu'elle reçoit, côte à côte. */
 function Reviews() {
   return (
-    <section aria-labelledby="avis" className="cadre pt-28 sm:pt-40">
+    <section aria-labelledby="avis" className="cadre pt-20 sm:pt-40">
       <h2 id="avis" className="grand-titre max-w-[15em]">
         Trois relecteurs, trois avis écrits
       </h2>
@@ -296,7 +298,7 @@ function Proof({ proofs }: { proofs: CourseNoteSummary[] }) {
   const rolle = proofs.find((proof) => proof.slug === ROLLE);
   const others = proofs.filter((proof) => proof.slug !== ROLLE).slice(0, SHOWN_PROOFS);
   return (
-    <section aria-labelledby="preuves" className="cadre pt-28 sm:pt-40">
+    <section aria-labelledby="preuves" className="cadre pt-20 sm:pt-40">
       <div className="grid items-center gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
         <RolleFigure slopeLabel={<MathText>{"$f'(x) =$"}</MathText>} zeroLabel={<MathText>{"$f'(c) = 0$"}</MathText>} />
         <div className="max-lg:order-first">
@@ -324,12 +326,12 @@ function Proof({ proofs }: { proofs: CourseNoteSummary[] }) {
         </div>
       </div>
       {others.length > 0 && (
-        <div className="mt-20">
+        <div className="mt-12 sm:mt-20">
           <p className="text-body">{plural(proofs.length, "démonstration")} sur le site, dont&nbsp;:</p>
           <ul className="mt-3 grid gap-x-14 sm:grid-cols-2">
             {others.map((proof) => (
-              <li key={proof.slug} className="border-b border-hairline">
-                <Link href={demonstrationPath(proof.slug)} className="font-titre block py-4 text-xl leading-snug hover:!text-accent-text">
+              <li key={proof.slug} className="border-b border-hairline max-sm:nth-[n+5]:hidden">
+                <Link href={demonstrationPath(proof.slug)} className="font-titre block py-3.5 sm:py-4 text-xl leading-snug hover:!text-accent-text">
                   {insecables(proof.title)}
                 </Link>
               </li>
@@ -372,7 +374,7 @@ function Sheets({ notes, proofs }: { notes: CourseNoteSummary[]; proofs: CourseN
     </figcaption>
   );
   return (
-    <section aria-labelledby="fiches" className="cadre pt-28 sm:pt-40">
+    <section aria-labelledby="fiches" className="cadre pt-20 sm:pt-40">
       <div>
         <div className="grid items-start gap-x-14 gap-y-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
           <figure className="max-lg:order-2">
@@ -402,7 +404,7 @@ function Sheets({ notes, proofs }: { notes: CourseNoteSummary[]; proofs: CourseN
               </p>
             </div>
             {rest.length > 0 && (
-              <div className="grid grid-cols-2 gap-6 max-lg:order-3 lg:mt-14">
+              <div className="grid grid-cols-2 gap-6 max-lg:order-3 max-sm:hidden lg:mt-14">
                 {rest.map((sheet) => (
                   <figure key={sheet.slug}>
                     <Image
@@ -434,7 +436,7 @@ $$`;
 
 function Publish() {
   return (
-    <section aria-labelledby="proposer" className="cadre pt-28 sm:pt-40">
+    <section aria-labelledby="proposer" className="cadre pt-20 sm:pt-40">
       <h2 id="proposer" className="grand-titre">
         Propose ton exercice en LaTeX
       </h2>
@@ -443,11 +445,11 @@ function Publish() {
         qu&apos;un autre membre le résout, puis 3 à chaque nouvelle résolution.
       </p>
       <div className="mt-10 grid gap-x-16 gap-y-8 md:grid-cols-2">
-        <div className="border-t border-hairline-strong pt-5">
+        <div className="min-w-0 border-t border-hairline-strong pt-5">
           <p className="text-mute">Tu écris</p>
           <pre className="mt-4 whitespace-pre-wrap font-mono text-sm leading-loose text-ink">{SOURCE}</pre>
         </div>
-        <div className="border-t border-hairline-strong pt-5">
+        <div className="min-w-0 border-t border-hairline-strong pt-5">
           <p className="text-mute">Les autres lisent</p>
           <div className="mt-3 text-xl text-ink-deep">
             <MathMarkdown>{SOURCE}</MathMarkdown>
@@ -488,7 +490,7 @@ const ANSWERS = [
 
 function Afterwards() {
   return (
-    <section aria-labelledby="apres" className="cadre pt-28 sm:pt-40">
+    <section aria-labelledby="apres" className="cadre pt-20 sm:pt-40">
       <div className="grid gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
         <h2 id="apres" className="grand-titre">
           Ce que devient ta copie
@@ -508,9 +510,9 @@ function Afterwards() {
 
 /** La fin de la page : un vrai exercice à chercher, et le dessin de son chapitre. */
 function Closing({ first, topics }: { first: ExerciseDetail | null; topics: Topic[] }) {
-  const figure = figureOf((first && figureChapter(topics, [...first.topics, ...first.notions])) ?? "geometrie")!;
+  const figure = figureOf((first && figureFor(topics, [...first.topics, ...first.notions])) ?? "geometrie")!;
   return (
-    <section aria-labelledby="commencer" className="cadre pt-28 sm:pt-40">
+    <section aria-labelledby="commencer" className="cadre pt-20 sm:pt-40">
       <div className="grid items-start gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
         <div>
           <h2 id="commencer" className="grand-titre">
@@ -521,7 +523,7 @@ function Closing({ first, topics }: { first: ExerciseDetail | null; topics: Topi
           </p>
           {first && (
             <div className="mt-8 border-t border-hairline-strong pt-5">
-              <h3 className="!text-2xl">
+              <h3 className="text-balance !text-2xl">
                 <Link href={`/exercices/${first.id}`} className="hover:text-accent-text">
                   <MathText>{first.title}</MathText>
                 </Link>
@@ -540,7 +542,7 @@ function Closing({ first, topics }: { first: ExerciseDetail | null; topics: Topi
             </Link>
           </p>
         </div>
-        <div aria-hidden="true" className="figure-maths">
+        <div aria-hidden="true" className="figure-maths max-sm:hidden">
           <Image src={figure.src} width={figure.width} height={figure.height} alt="" sizes="(min-width: 1024px) 48vw, 92vw" className="h-auto w-full" />
         </div>
       </div>

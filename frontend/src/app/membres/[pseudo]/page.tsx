@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 
 import { Avatar } from "@/components/Avatar";
 import { BadgeMedal } from "@/components/BadgeMedal";
-import { ApiUnavailable, logApiError } from "@/components/ExerciseMeta";
 import { ExerciseList } from "@/components/ExerciseList";
 import { Figures } from "@/components/Figures";
 import { primaryButtonClass, secondaryButtonClass } from "@/components/Form";
@@ -36,19 +35,11 @@ function stats(member: Member) {
 
 export default async function MemberPage({ params }: Props) {
   const { pseudo } = await params;
-  let data;
-  try {
-    const [member, catalog, me] = await Promise.all([
-      fetchMember(decodeURIComponent(pseudo)),
-      fetchBadges(),
-      fetchMe().catch(nullOnError),
-    ]);
-    data = { member, catalog, me };
-  } catch (error) {
-    logApiError(error);
-    return <ApiUnavailable />;
-  }
-  const { member, catalog, me } = data;
+  const [member, catalog, me] = await Promise.all([
+    fetchMember(decodeURIComponent(pseudo)),
+    fetchBadges(),
+    fetchMe().catch(nullOnError),
+  ]);
   if (!member) notFound();
 
   const figures = stats(member);

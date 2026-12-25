@@ -4,6 +4,7 @@ kind: proof
 french: equivalence-des-normes
 levels: Second year of university (L2, MP)
 description: Proof that all norms on a finite-dimensional vector space are equivalent, by comparison with the sup norm, with a counterexample in infinite dimension.
+updated: 2026-12-15
 ---
 
 ## Statement

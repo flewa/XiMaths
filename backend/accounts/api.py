@@ -13,7 +13,7 @@ from django.contrib.auth import authenticate, login, logout, update_session_auth
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
-from django.db.models import F, Q
+from django.db.models import F
 from django.http import HttpResponse, HttpResponseRedirect
 from django.middleware.csrf import get_token
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -24,14 +24,14 @@ from ninja.utils import check_csrf
 from pydantic import Field
 
 from catalog.models import Level, Topic
-from config.errors import RuleError
+from config.errors import FieldError, RuleError
 from config.throttles import AnonRouteThrottle, AuthRouteThrottle
 from content.models import Review, Solution
 from moderation.models import ComprehensionQuestion
 from gamification.services import balance
 from gamification.skills import contributor_level
 
-from . import academic, google
+from . import academic, attempts, google
 from .permissions import is_moderator
 from .models import User
 from .profile import AVATAR_COLORS, AVATAR_SYMBOLS, avatar_of, profile_problems
@@ -212,7 +212,7 @@ class DeleteIn(Schema):
 def require_csrf(request):
     """Les routes sans session (inscription, connexion) vérifient le CSRF elles-mêmes."""
     if check_csrf(request):
-        raise HttpError(403, "Jeton CSRF manquant ou invalide : recharge la page.")
+        raise HttpError(403, "La page est restée ouverte trop longtemps. Recharge-la, puis réessaie.")
 
 
 @router.get("/csrf")
@@ -232,11 +232,11 @@ def signup(request, payload: SignupIn):
     try:
         validate_email(email)
     except ValidationError:
-        raise HttpError(422, "Cette adresse email n'est pas valide.")
+        raise FieldError(422, "Cette adresse email n'est pas valide.", "email")
     if User.objects.filter(username__iexact=payload.username).exists():
-        raise HttpError(409, "Ce pseudo est déjà pris.")
+        raise FieldError(409, "Ce pseudo est déjà pris.", "username")
     if User.objects.filter(email__iexact=email).exists():
-        raise HttpError(409, "Un compte existe déjà avec cette adresse email.")
+        raise FieldError(409, "Un compte existe déjà avec cette adresse email.", "email")
     level = None
     if payload.declared_level:
         level = Level.objects.filter(code=payload.declared_level).first()
@@ -247,7 +247,7 @@ def signup(request, payload: SignupIn):
     try:
         validate_password(payload.password, user)
     except ValidationError as error:
-        raise HttpError(422, " ".join(error.messages))
+        raise FieldError(422, " ".join(error.messages), "password")
     user.set_password(payload.password)
     user.save()
 
@@ -264,15 +264,15 @@ def signup(request, payload: SignupIn):
 @router.post("/login", response=MeOut, throttle=[AnonRouteThrottle("connexion", "10/m")])
 def login_view(request, payload: LoginIn):
     require_csrf(request)
-    identifier = payload.login.strip()
-    account = User.objects.filter(
-        Q(username__iexact=identifier) | Q(email__iexact=identifier)
-    ).first()
+    if not attempts.allowed(request, payload.login):
+        raise HttpError(429, attempts.TOO_MANY)
+    account = attempts.account_for(payload.login)
     user = account and authenticate(
         request, username=account.username, password=payload.password
     )
     if not user:
         raise HttpError(401, "Pseudo, email ou mot de passe incorrect.")
+    attempts.reset(request, payload.login)
     # Un compte suspendu se connecte encore, pour lire la décision et faire appel ;
     # contributor() lui refuse toute contribution.
     login(request, user)
@@ -362,7 +362,7 @@ def academic_email(request, payload: EmailIn):
     try:
         academic.send_academic_link(request.auth, payload.email)
     except RuleError as error:
-        raise HttpError(422, str(error))
+        raise FieldError(422, str(error), "email")
     return 204, None
 
 
@@ -423,9 +423,10 @@ def password_reset(request, payload: EmailIn):
 def password_reset_confirm(request, payload: ResetIn):
     require_csrf(request)
     try:
-        reset_password(payload.uid, payload.token, payload.password)
+        user = reset_password(payload.uid, payload.token, payload.password)
     except RuleError as error:
         raise HttpError(400, str(error))
+    attempts.reset(request, user.username)
     return 204, None
 
 
@@ -439,11 +440,11 @@ def change_password(request, payload: PasswordIn):
     """Change le mot de passe ; un compte créé avec Google en choisit un sans l'ancien."""
     user = request.auth
     if user.has_usable_password() and not user.check_password(payload.current_password):
-        raise HttpError(403, "Mot de passe actuel incorrect.")
+        raise FieldError(403, "Mot de passe actuel incorrect.", "current_password")
     try:
         set_password(user, payload.new_password)
     except RuleError as error:
-        raise HttpError(422, str(error))
+        raise FieldError(422, str(error), "new_password")
     update_session_auth_hash(request, user)
     return 204, None
 
@@ -464,9 +465,9 @@ def delete(request, payload: DeleteIn):
     """Supprime le compte : données personnelles effacées, contributions anonymisées."""
     user = request.auth
     if payload.confirmation.strip() != "SUPPRIMER":
-        raise HttpError(422, "Écris SUPPRIMER pour confirmer.")
+        raise FieldError(422, "Écris SUPPRIMER pour confirmer.", "confirmation")
     if user.has_usable_password() and not user.check_password(payload.password):
-        raise HttpError(403, "Mot de passe incorrect.")
+        raise FieldError(403, "Mot de passe incorrect.", "password")
     logout(request)
     delete_account(user)
     return 204, None

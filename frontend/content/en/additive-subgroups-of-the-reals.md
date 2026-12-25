@@ -4,6 +4,7 @@ kind: proof
 french: sous-groupes-additifs-de-r
 levels: Second year of university (L2, MP)
 description: Proof that every subgroup of (ℝ, +) is aℤ or dense in ℝ, with the corollary that ℤ + αℤ is dense exactly when α is irrational.
+updated: 2026-12-15
 ---
 
 ## Statement

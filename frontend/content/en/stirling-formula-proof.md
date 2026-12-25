@@ -4,6 +4,7 @@ kind: proof
 french: formule-de-stirling
 levels: First and second year of university (L1, L2, MPSI)
 description: A complete proof of Stirling's formula n! ~ √(2πn)(n/e)^n, with a telescoping series for the constant and Wallis integrals to identify √(2π).
+updated: 2026-12-15
 ---
 
 ## Statement

@@ -4,6 +4,7 @@ kind: proof
 french: theoreme-d-abel-radial
 levels: Second year of university (L2, MP)
 description: Proof of Abel's theorem: if a power series converges at an endpoint, its sum tends to the value of the series there. Applied to ln 2 and π/4.
+updated: 2026-12-15
 ---
 
 ## Statement

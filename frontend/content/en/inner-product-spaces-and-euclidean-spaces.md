@@ -4,6 +4,7 @@ kind: sheet
 french: espaces-euclidiens
 levels: Second year of university (L2, MP)
 description: Summary on inner product spaces: Cauchy–Schwarz, Gram–Schmidt, orthogonal projection, orthogonal matrices, self-adjoint maps, spectral theorem.
+updated: 2026-12-15
 ---
 
 ## Setting and notation

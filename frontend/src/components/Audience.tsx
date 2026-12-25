@@ -17,10 +17,11 @@ if (typeof window !== "undefined") window.ximathsAudience = beforeSend;
 
 /** Mesure d'audience : Umami, sur le serveur de XiMaths, sans cookie. Le script et les
  * visites passent par /mesure/ sur le site même (voir Caddyfile). */
-export function AudienceTracker({ websiteId, domain }: { websiteId: string; domain: string }) {
+export function AudienceTracker({ websiteId, domain, nonce }: { websiteId: string; domain: string; nonce?: string }) {
   return (
     <Script
       src="/mesure/script.js"
+      nonce={nonce}
       data-website-id={websiteId}
       data-domains={domain}
       data-before-send="ximathsAudience"

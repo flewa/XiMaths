@@ -4,6 +4,7 @@ kind: sheet
 french: derivation
 levels: First year of university (L1, MPSI, PCSI)
 description: First-year summary on differentiation: rules, inverse functions, extrema, Rolle and the mean value theorem, Leibniz formula, convexity and Jensen.
+updated: 2026-12-23
 ---
 
 ## Setting and notation

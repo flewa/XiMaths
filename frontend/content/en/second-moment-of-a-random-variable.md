@@ -4,6 +4,7 @@ kind: article
 french: moment-d-ordre-2
 levels: Second year of university (L2, MP)
 description: Second moment E(X²) of a random variable: existence, link with the variance, and its value for the standard distributions: binomial, Poisson, normal…
+updated: 2026-12-18
 ---
 
 ## The problem

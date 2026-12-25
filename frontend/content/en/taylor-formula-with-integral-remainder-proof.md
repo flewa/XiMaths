@@ -4,6 +4,7 @@ kind: proof
 french: formule-de-taylor-reste-integral
 levels: First year of university (L1, MPSI)
 description: Proof of Taylor's formula with integral remainder by induction and integration by parts, the Taylor–Lagrange inequality and the exponential series.
+updated: 2026-12-15
 ---
 
 ## Statement

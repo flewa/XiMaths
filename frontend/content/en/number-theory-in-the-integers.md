@@ -4,6 +4,7 @@ kind: sheet
 french: arithmetique
 levels: First year of university (L1, MPSI)
 description: First-year summary on number theory: gcd and Euclid's algorithm, Bézout, Gauss's lemma, primes and factorization, congruences and Fermat's theorem.
+updated: 2026-12-15
 ---
 
 ## Setting and notation

@@ -15,6 +15,7 @@ const PRIVATE = [
   "/photos/",
   "/progression",
   "/questions",
+  "/recherche",
   "/reglages",
   "/relectures",
   "/signalements",

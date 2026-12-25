@@ -4,6 +4,7 @@ kind: proof
 french: theoreme-de-bolzano-weierstrass
 levels: First year of university (L1, MPSI)
 description: Every bounded real sequence has a convergent subsequence: two proofs (peak lemma, bisection), the extension to ℂ and ℝⁿ, and why it fails in ℚ.
+updated: 2026-12-21
 ---
 
 ## Statement

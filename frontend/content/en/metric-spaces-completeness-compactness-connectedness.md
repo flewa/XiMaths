@@ -4,6 +4,7 @@ kind: sheet
 french: espaces-metriques
 levels: Third year of university (L3)
 description: Complete and compact metric spaces: Cauchy sequences, Banach fixed point, Baire, Borel–Lebesgue, Heine, then connectedness, with common mistakes.
+updated: 2026-12-21
 ---
 
 ## Setting and notation

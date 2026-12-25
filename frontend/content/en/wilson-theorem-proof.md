@@ -4,6 +4,7 @@ kind: proof
 french: theoreme-de-wilson
 levels: First and second year of university (L1, L2, MPSI, MP)
 description: Proof of Wilson's theorem, p is prime if and only if (p − 1)! ≡ −1 mod p, by pairing residues with their inverses, with a proof using polynomials.
+updated: 2026-12-15
 ---
 
 ## Statement

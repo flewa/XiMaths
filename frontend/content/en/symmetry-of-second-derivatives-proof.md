@@ -4,6 +4,7 @@ kind: proof
 french: theoreme-de-schwarz
 levels: Second year of university (L2, MP)
 description: Proof that mixed partial derivatives of a C² function are equal, with the mean value theorem on a second difference and the classic counterexample.
+updated: 2026-12-15
 ---
 
 ## Statement

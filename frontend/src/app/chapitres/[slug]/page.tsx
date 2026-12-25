@@ -3,7 +3,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ChipRow, chipLinkClass } from "@/components/ChipRow";
-import { ApiUnavailable, logApiError } from "@/components/ExerciseMeta";
 import { PagedExerciseList, shownCount } from "@/components/ExerciseList";
 import { JsonLd, breadcrumb } from "@/components/JsonLd";
 import { PageFigure } from "@/components/MathFigure";
@@ -21,9 +20,10 @@ import {
   fetchTopics,
 } from "@/lib/api";
 import { articlePath, courseNotePath, demonstrationPath, newestFirst } from "@/lib/course-notes";
-import { figureChapter } from "@/lib/figures";
+import { figureFor } from "@/lib/figures";
 import { plural } from "@/lib/labels";
-import { chapterPath, levelPath, notionsOf, ofChapter, topicIntro } from "@/lib/seo-pages";
+import { pageDescription, pageTitle } from "@/lib/seo";
+import { chapterPath, levelPath, notionsOf, ofChapter, stock, topicIntro } from "@/lib/seo-pages";
 import { insecables } from "@/lib/typography";
 
 type Props = { params: Promise<{ slug: string }>; searchParams?: Promise<{ voir?: string }> };
@@ -65,9 +65,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     fetchLevels().catch(() => []),
   ]);
   const heading = title(topic, levelsOf(exercises, levels));
-  const description = `${topicIntro(topic.slug)} ${plural(exercises.length, "exercice")} avec indications.`.trim();
+  const description = pageDescription(`${stock(exercises)} ${topicIntro(topic.slug)}`.trim());
   return {
-    title: heading,
+    title: pageTitle(heading, `Exercices ${ofChapter(topic.name)}`),
     description,
     alternates: { canonical: chapterPath(topic.slug) },
     openGraph: { title: heading, description, url: chapterPath(topic.slug) },
@@ -91,23 +91,16 @@ function TopicChips({ label, topics, className }: { label: string; topics: Topic
 export default async function ChapterPage({ params, searchParams }: Props) {
   const { slug } = await params;
   const shown = shownCount((await searchParams)?.voir);
-  let data;
-  try {
-    const found = await load(slug);
-    if (!found) notFound();
-    const [exercises, levels, courseNotes, proofs, articles] = await Promise.all([
-      fetchExercises(undefined, "recent", found.topic.slug),
-      fetchLevels(),
-      fetchCourseNotes(found.topic.slug),
-      fetchDemonstrations(found.topic.slug),
-      fetchArticles(found.topic.slug).then(newestFirst),
-    ]);
-    data = { ...found, exercises, levels, courseNotes, proofs, articles };
-  } catch (error) {
-    logApiError(error);
-    return <ApiUnavailable />;
-  }
-  const { topic, parent, topics, exercises, levels, courseNotes, proofs, articles } = data;
+  const found = await load(slug);
+  if (!found) notFound();
+  const { topic, parent, topics } = found;
+  const [exercises, levels, courseNotes, proofs, articles] = await Promise.all([
+    fetchExercises(undefined, "recent", topic.slug),
+    fetchLevels(),
+    fetchCourseNotes(topic.slug),
+    fetchDemonstrations(topic.slug),
+    fetchArticles(topic.slug).then(newestFirst),
+  ]);
   const reached = levelsOf(exercises, levels);
   const trail: [string, string][] = [
     ["Accueil", "/"],
@@ -118,7 +111,7 @@ export default async function ChapterPage({ params, searchParams }: Props) {
 
   return (
     <div className="page-wide">
-      <PageFigure name={figureChapter(topics, [topic.slug])} />
+      <PageFigure name={figureFor(topics, [topic.slug])} />
       <JsonLd data={breadcrumb(trail)} />
       <Trail
         items={[
@@ -165,7 +158,7 @@ export default async function ChapterPage({ params, searchParams }: Props) {
       {courseNotes.length + proofs.length + articles.length > 0 && (
         <section aria-labelledby="reviser" className="mt-16">
           <h2 id="reviser">Revoir le cours</h2>
-          <ChipRow label="Rappels de cours" count={courseNotes.length}>
+          <ChipRow label="Cours" count={courseNotes.length}>
             {courseNotes.map((note) => (
               <Link key={note.slug} href={courseNotePath(note.slug)} className={chipLinkClass}>
                 {insecables(note.title)}{" "}

@@ -1,4 +1,3 @@
-import { unstable_rethrow } from "next/navigation";
 
 /** Difficulté en cinq points, allumés jusqu'à sa valeur ; `withLabel` l'écrit aussi en toutes
  * lettres, `short` en chiffres (« 2/5 »). */
@@ -46,20 +45,4 @@ export function License({ code }: { code: string }) {
 
 export function LevelTags({ levels }: { levels: string[] }) {
   return <span className="font-medium text-ink">{levels.join(", ")}</span>;
-}
-
-/** À appeler dans le catch d'une page : laisse remonter les signaux internes de Next
- * (rendu dynamique, redirection), puis consigne la vraie erreur. */
-export function logApiError(error: unknown) {
-  unstable_rethrow(error);
-  console.error(error);
-}
-
-export function ApiUnavailable() {
-  return (
-    <div role="alert">
-      <h1>L&apos;API ne répond pas</h1>
-      <p className="mt-5 text-body">Lance le backend Django sur le port 8000, puis recharge la page.</p>
-    </div>
-  );
 }

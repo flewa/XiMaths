@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
-import { ApiUnavailable, logApiError } from "@/components/ExerciseMeta";
 import { VerifyEmailNotice } from "@/components/AccountControls";
 import { TrainingStart } from "@/components/Training";
 import { fetchExercise, fetchMe, fetchTrainingOptions } from "@/lib/api";
@@ -22,14 +21,7 @@ const RULES = [
 
 export default async function TrainingRulesPage({ params }: Props) {
   const { id } = await params;
-  let data;
-  try {
-    data = await Promise.all([fetchMe(), fetchExercise(id), fetchTrainingOptions(id)]);
-  } catch (error) {
-    logApiError(error);
-    return <ApiUnavailable />;
-  }
-  const [me, exercise, options] = data;
+  const [me, exercise, options] = await Promise.all([fetchMe(), fetchExercise(id), fetchTrainingOptions(id)]);
   if (!me) redirect(`/connexion?suivant=/exercices/${id}/chrono`);
   if (!exercise || !options) notFound();
 

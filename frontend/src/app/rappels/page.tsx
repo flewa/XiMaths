@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { ApiUnavailable, logApiError } from "@/components/ExerciseMeta";
 import { SideColumn, SideList } from "@/components/SideColumn";
 import { MathMarkdown } from "@/components/MathMarkdown";
 import { DraftNotice, TextList } from "@/components/Texts";
@@ -12,20 +11,12 @@ import { CONVENTIONS, CYCLES, courseNotePath, frenchSpacing } from "@/lib/course
 export const metadata: Metadata = {
   title: "Résumés de cours de maths : prépa et licence",
   description:
-    "Les cours de maths de prépa (MPSI, MP2I, PCSI, MP, PSI) et de licence, chapitre par chapitre : définitions, théorèmes avec leurs hypothèses exactes, formulaires, méthodes et pièges fréquents.",
+    "Les cours de maths de prépa (MPSI, PCSI, MP, PSI) et de licence, par chapitre : définitions, théorèmes avec leurs hypothèses exactes, formulaires et pièges.",
   alternates: { canonical: "/rappels" },
 };
 
 export default async function CourseNotesPage() {
-  let data;
-  try {
-    const [notes, me] = await Promise.all([fetchCourseNotes(), fetchMe().catch(nullOnError)]);
-    data = { notes, me };
-  } catch (error) {
-    logApiError(error);
-    return <ApiUnavailable />;
-  }
-  const { notes, me } = data;
+  const [notes, me] = await Promise.all([fetchCourseNotes(), fetchMe().catch(nullOnError)]);
   // Rien de publié, et pas de l'équipe : la page n'existe pas encore pour ce visiteur.
   if (notes.length === 0) notFound();
   // L'équipe voit l'état de chaque fiche, brouillons compris.
@@ -40,7 +31,7 @@ export default async function CourseNotesPage() {
 
   return (
     <div className="page-wide">
-      <h1>Rappels de cours</h1>
+      <h1>Cours</h1>
       <p className="mt-5 max-w-[58ch] text-lg text-body">
         Le programme de prépa scientifique et de licence, chapitre par chapitre : définitions, théorèmes avec leurs
         hypothèses exactes, méthodes et pièges fréquents. De quoi revoir le cours avant d&apos;attaquer les exercices.

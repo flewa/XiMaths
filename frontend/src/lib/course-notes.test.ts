@@ -8,7 +8,7 @@ import { unified } from "unified";
 import { visit } from "unist-util-visit";
 import { describe, expect, it } from "vitest";
 
-import { normalizeMath } from "@/components/MathMarkdown";
+import { normalizeMath } from "@/lib/markdown";
 import { MACROS } from "@/lib/katex-macros";
 
 import type { CourseNoteSummary } from "./api";

@@ -4,6 +4,7 @@ kind: proof
 french: decomposition-de-dunford
 levels: Second year of university (L2, MP)
 description: Proof that every endomorphism with a split characteristic polynomial is uniquely the sum of a diagonalizable and a nilpotent part that commute.
+updated: 2026-12-15
 ---
 
 ## Statement

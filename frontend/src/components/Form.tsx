@@ -1,7 +1,9 @@
+import { cloneElement, isValidElement } from "react";
+
 import { Icon } from "./Icon";
 
 export const inputClass =
-  "w-full rounded-lg border border-hairline-strong bg-surface-soft px-3.5 py-2.5 text-ink outline-none placeholder:text-mute focus:border-accent focus:ring-3 focus:ring-accent/20";
+  "w-full rounded-lg border border-hairline-strong bg-surface-soft px-3.5 py-2.5 text-ink outline-none placeholder:text-mute focus:border-accent focus:ring-3 focus:ring-accent/20 aria-invalid:border-danger-text";
 
 // Trois tailles de bouton sur tout le site : petit, moyen (par défaut) et grand (l'action unique
 // d'un écran d'accueil). Plein, couleur de craie : ce que l'élève vient faire. Encadré : le reste.
@@ -41,24 +43,45 @@ export function ChoiceChip({
   );
 }
 
+/** Un champ, son nom, son aide et ce qu'on lui reproche. L'aide et l'erreur sont reliées au champ :
+ * un lecteur d'écran les lit en y arrivant. */
 export function Field({
   label,
   htmlFor,
   hint,
+  error,
   children,
 }: {
   label: string;
   htmlFor?: string;
   hint?: string;
+  error?: string;
   children: React.ReactNode;
 }) {
+  const hintId = hint && htmlFor ? `${htmlFor}-aide` : undefined;
+  const errorId = error && htmlFor ? `${htmlFor}-erreur` : undefined;
+  const described = [errorId, hintId].filter(Boolean).join(" ");
+  const control =
+    described && isValidElement<React.AriaAttributes>(children)
+      ? cloneElement(children, { "aria-describedby": described, ...(error ? { "aria-invalid": true } : {}) })
+      : children;
   return (
     <div className="space-y-1.5">
       <label htmlFor={htmlFor} className="block font-semibold text-ink-deep">
         {label}
       </label>
-      {children}
-      {hint && <p className="text-sm text-mute">{hint}</p>}
+      {control}
+      {error && (
+        <p id={errorId} role="alert" className="flex gap-1.5 text-sm text-danger-text">
+          <Icon name="alert" size={16} className="mt-0.5 shrink-0" />
+          {error}
+        </p>
+      )}
+      {hint && (
+        <p id={hintId} className="text-sm text-mute">
+          {hint}
+        </p>
+      )}
     </div>
   );
 }
@@ -120,7 +143,18 @@ export function SubmitButton({
 }) {
   return (
     <button type="submit" disabled={pending} className={danger ? dangerButtonClass : primaryButtonClass}>
-      {pending ? "Un instant…" : children}
+      <PendingLabel pending={pending}>{children}</PendingLabel>
     </button>
+  );
+}
+
+/** Le texte d'un bouton, et « Un instant… » à sa place pendant l'envoi : le bouton garde sa taille,
+ * et ce qui l'entoure ne bouge pas. */
+export function PendingLabel({ pending, children }: { pending: boolean; children: React.ReactNode }) {
+  return (
+    <span className="relative inline-flex items-center justify-center">
+      <span className={pending ? "invisible" : undefined}>{children}</span>
+      {pending && <span className="absolute whitespace-nowrap">Un instant…</span>}
+    </span>
   );
 }

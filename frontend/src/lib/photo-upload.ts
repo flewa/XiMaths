@@ -33,7 +33,7 @@ export async function readUpload(token: string): Promise<PhotoUploadState | null
 
 /** Dépose une photo, réduite par le navigateur quand il sait la lire ; le serveur la
  * redresse et la réencode de toute façon, sans ses métadonnées. */
-export async function sendPhoto(token: string, file: File) {
+export async function sendPhoto(token: string, file: Blob) {
   const image = (await prepareImage(file)) ?? file;
   const form = new FormData();
   form.append("photo", image, "copie.jpg");

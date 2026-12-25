@@ -7,7 +7,7 @@ from moderation.models import ModerationLog, Report
 from notifications.models import Notification
 
 from .models import Exercise, Solution
-from .tests import ContentTestCase, Verdict, make_user
+from .tests import ContentTestCase, make_user
 
 Action = ModerationLog.Action
 

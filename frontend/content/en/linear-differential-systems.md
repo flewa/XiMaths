@@ -4,6 +4,7 @@ kind: sheet
 french: systemes-differentiels-lineaires
 levels: Second year of university (L2, MP)
 description: Summary on linear differential systems X' = AX + B: existence and uniqueness, matrix exponential, Wronskian and variation of parameters.
+updated: 2026-12-15
 ---
 
 ## Setting and notation

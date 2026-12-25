@@ -4,6 +4,7 @@ kind: sheet
 french: espaces-vectoriels-normes
 levels: Second year of university (L2, MP)
 description: Summary on normed vector spaces: equivalent norms, open and closed sets, density, continuous linear maps, compactness and path-connectedness.
+updated: 2026-12-15
 ---
 
 ## Setting and notation

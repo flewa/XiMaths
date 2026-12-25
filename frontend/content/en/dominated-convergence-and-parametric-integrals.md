@@ -4,6 +4,7 @@ kind: sheet
 french: integrales-a-parametre
 levels: Second year of university (L2, MP)
 description: Summary on dominated convergence: term-by-term integration, continuity and differentiation under the integral sign, and the Gamma function.
+updated: 2026-12-15
 ---
 
 ## Setting and notation

@@ -4,6 +4,7 @@ kind: proof
 french: cayley-hamilton
 levels: Second year of university (L2, MP)
 description: A complete proof of the Cayley–Hamilton theorem with cyclic subspaces and companion matrices, and the classic false proof to avoid.
+updated: 2026-12-15
 ---
 
 ## Statement

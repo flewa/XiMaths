@@ -1,5 +1,7 @@
 // Pages d'entrée par niveau et par chapitre : adresses, titres et textes d'introduction.
 
+import { plural } from "./labels";
+
 /** /niveaux/mpsi ↔ MPSI. */
 export function levelPath(code: string) {
   return `/niveaux/${code.toLowerCase()}`;
@@ -137,4 +139,9 @@ export function notionsOf<T extends { parent: string | null; exercises: number; 
   return topics
     .filter((topic) => topic.parent === chapter && topic.exercises > 0)
     .sort((a, b) => b.exercises - a.exercises || a.name.localeCompare(b.name, "fr"));
+}
+
+/** « 66 exercices avec indications. » : ce qu'une page de niveau ou de chapitre propose. */
+export function stock(exercises: unknown[]) {
+  return `${plural(exercises.length, "exercice")} avec indications.`;
 }

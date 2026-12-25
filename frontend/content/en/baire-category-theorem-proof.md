@@ -4,6 +4,7 @@ kind: article
 french: theoreme-de-baire
 levels: Third year of university (L3)
 description: Proof of the Baire category theorem with nested closed balls, counterexamples for each hypothesis, and applications: ℝ is uncountable, ℚ is not a Gδ.
+updated: 2026-12-16
 ---
 
 ## Statement

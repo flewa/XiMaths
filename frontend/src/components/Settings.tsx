@@ -7,9 +7,11 @@ import type { Level, Me } from "@/lib/api";
 import { apiPost } from "@/lib/client-api";
 import { dateFormat } from "@/lib/labels";
 import { DEFAULT_THEME, THEME_COOKIE, type Theme } from "@/lib/site";
+import { useFailure } from "@/lib/use-failure";
 
 import { Checkbox, Field, FormMessage, SubmitButton, inputClass } from "./Form";
 import { LevelOptions } from "./LevelOptions";
+import { PasswordInput } from "./PasswordInput";
 
 export function PreferencesForm({ me, levels }: { me: Me; levels: Level[] }) {
   const router = useRouter();
@@ -121,7 +123,8 @@ export function ThemeChoice({ current }: { current: Theme }) {
 }
 
 export function AcademicEmailForm({ me }: { me: Me }) {
-  const [result, setResult] = useState<{ error?: string; success?: string }>({});
+  const [success, setSuccess] = useState<string | null>(null);
+  const failure = useFailure(["email"]);
   const [pending, setPending] = useState(false);
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -132,11 +135,8 @@ export function AcademicEmailForm({ me }: { me: Me }) {
     const sent = await apiPost("/auth/academic", { email });
     setPending(false);
     if (sent.ok) formElement.reset();
-    setResult(
-      sent.ok
-        ? { success: `Lien envoyé à ${email.trim()} : il est valable 3 jours.` }
-        : { error: sent.error },
-    );
+    failure.fail(sent.ok ? null : sent);
+    setSuccess(sent.ok ? `Lien envoyé à ${email.trim()} : il est valable 3 jours.` : null);
   }
 
   return (
@@ -155,6 +155,7 @@ export function AcademicEmailForm({ me }: { me: Me }) {
         <Field
           label={me.academic_verified_at ? "Vérifier une autre adresse" : "Adresse académique"}
           htmlFor="academic_email"
+          error={failure.of("email")}
           hint="On ne garde pas cette adresse : seulement son domaine, et une empreinte qui l'empêche de servir à un second compte."
         >
           <input
@@ -167,7 +168,7 @@ export function AcademicEmailForm({ me }: { me: Me }) {
             className={inputClass}
           />
         </Field>
-        <FormMessage error={result.error} success={result.success} />
+        <FormMessage error={failure.general} success={success} />
         <SubmitButton pending={pending}>Recevoir le lien</SubmitButton>
       </form>
     </div>
@@ -175,7 +176,8 @@ export function AcademicEmailForm({ me }: { me: Me }) {
 }
 
 export function PasswordForm({ hasPassword }: { hasPassword: boolean }) {
-  const [result, setResult] = useState<{ error?: string; success?: string }>({});
+  const [success, setSuccess] = useState<string | null>(null);
+  const failure = useFailure(["current_password", "new_password"]);
   const [pending, setPending] = useState(false);
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -189,37 +191,34 @@ export function PasswordForm({ hasPassword }: { hasPassword: boolean }) {
     });
     setPending(false);
     if (saved.ok) formElement.reset();
-    setResult(saved.ok ? { success: "Mot de passe changé." } : { error: saved.error });
+    failure.fail(saved.ok ? null : saved);
+    setSuccess(saved.ok ? "Mot de passe changé." : null);
   }
 
   return (
     <form onSubmit={onSubmit} className="space-y-4">
       {hasPassword ? (
-        <Field label="Mot de passe actuel" htmlFor="current_password">
-          <input
+        <Field label="Mot de passe actuel" htmlFor="current_password" error={failure.of("current_password")}>
+          <PasswordInput
             id="current_password"
             name="current_password"
-            type="password"
             required
             autoComplete="current-password"
-            className={inputClass}
           />
         </Field>
       ) : (
         <p className="text-body">Ton compte a été créé avec Google : tu peux aussi choisir un mot de passe.</p>
       )}
-      <Field label="Nouveau mot de passe" htmlFor="new_password">
-        <input
+      <Field label="Nouveau mot de passe" htmlFor="new_password" error={failure.of("new_password")}>
+        <PasswordInput
           id="new_password"
           name="new_password"
-          type="password"
           required
           minLength={8}
           autoComplete="new-password"
-          className={inputClass}
         />
       </Field>
-      <FormMessage error={result.error} success={result.success} />
+      <FormMessage error={failure.general} success={success} />
       <SubmitButton pending={pending}>{hasPassword ? "Changer" : "Choisir"} le mot de passe</SubmitButton>
     </form>
   );
@@ -227,7 +226,7 @@ export function PasswordForm({ hasPassword }: { hasPassword: boolean }) {
 
 export function DeleteAccountForm({ hasPassword }: { hasPassword: boolean }) {
   const router = useRouter();
-  const [error, setError] = useState<string | null>(null);
+  const failure = useFailure(["confirmation", "password"]);
   const [pending, setPending] = useState(false);
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -239,7 +238,7 @@ export function DeleteAccountForm({ hasPassword }: { hasPassword: boolean }) {
       password: form.get("password") ?? "",
     });
     setPending(false);
-    if (!deleted.ok) return setError(deleted.error);
+    if (!deleted.ok) return failure.fail(deleted);
     // Session fermée côté serveur : l'accueil se recharge en visiteur.
     router.push("/");
     router.refresh();
@@ -251,22 +250,20 @@ export function DeleteAccountForm({ hasPassword }: { hasPassword: boolean }) {
         Tes données personnelles sont effacées. Tes exercices et solutions restent publiés, sans ton pseudo,
         comme le prévoit leur licence. C&apos;est définitif.
       </p>
-      <Field label="Écris SUPPRIMER pour confirmer" htmlFor="confirmation">
+      <Field label="Écris SUPPRIMER pour confirmer" htmlFor="confirmation" error={failure.of("confirmation")}>
         <input id="confirmation" name="confirmation" required autoComplete="off" className={inputClass} />
       </Field>
       {hasPassword && (
-        <Field label="Mot de passe" htmlFor="delete_password">
-          <input
+        <Field label="Mot de passe" htmlFor="delete_password" error={failure.of("password")}>
+          <PasswordInput
             id="delete_password"
             name="password"
-            type="password"
             required
             autoComplete="current-password"
-            className={inputClass}
           />
         </Field>
       )}
-      <FormMessage error={error} />
+      <FormMessage error={failure.general} />
       <SubmitButton pending={pending} danger>
         Supprimer mon compte
       </SubmitButton>

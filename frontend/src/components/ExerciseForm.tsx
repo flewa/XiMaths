@@ -6,6 +6,7 @@ import { useDeferredValue, useEffect, useState } from "react";
 import type { Level, SimilarExercise, Topic } from "@/lib/api";
 import { apiPost, apiPut } from "@/lib/client-api";
 import { DIFFICULTIES } from "@/lib/labels";
+import { useFailure } from "@/lib/use-failure";
 
 import { DuplicateScreen, SimilarPanel, type PublishChoice } from "./Duplicates";
 import { ChoiceChip, Field, FormMessage, SubmitButton, inputClass } from "./Form";
@@ -49,7 +50,7 @@ export function ExerciseForm({
   const [primaryLevel, setPrimaryLevel] = useState(defaultLevel ?? levels[0]?.code ?? "");
   const [sourceType, setSourceType] = useState("personnel");
   const [hints, setHints] = useState<string[]>([""]);
-  const [error, setError] = useState<string | null>(null);
+  const failure = useFailure(["title", "statement"]);
   const [pending, setPending] = useState(false);
   // Brouillon déjà enregistré : après l'écran des doublons, on le modifie au lieu d'en créer un autre.
   const [draftId, setDraftId] = useState<number | null>(null);
@@ -78,7 +79,7 @@ export function ExerciseForm({
 
   async function publish(id: number, choice?: PublishChoice) {
     setPending(true);
-    setError(null);
+    failure.clear();
     const published = await apiPost(`/exercises/${id}/publish`, choice ?? {});
     if (published.ok) {
       router.push(`/exercices/${id}`);
@@ -91,16 +92,19 @@ export function ExerciseForm({
       setCandidates(found);
       window.scrollTo({ top: 0 });
     } else {
-      setError(published.error);
+      failure.fail(published);
     }
   }
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (statement.trim().length < 10) return setError("L'énoncé fait au moins 10 caractères.");
+    if (statement.trim().length < 10) {
+      const message = "Au moins 10 caractères.";
+      return failure.fail({ error: message, fields: { statement: message } });
+    }
     const form = new FormData(event.currentTarget);
     setPending(true);
-    setError(null);
+    failure.clear();
     const payload = {
       title: form.get("title"),
       statement,
@@ -120,7 +124,7 @@ export function ExerciseForm({
         : await apiPut<{ id: number }>(`/exercises/${draftId}`, payload);
     if (!draft.ok) {
       setPending(false);
-      return setError(draft.error);
+      return failure.fail(draft);
     }
     setDraftId(draft.data.id);
     await publish(draft.data.id);
@@ -132,11 +136,11 @@ export function ExerciseForm({
         <DuplicateScreen
           candidates={candidates}
           pending={pending}
-          error={error}
+          error={failure.general}
           onPublish={(choice) => draftId !== null && publish(draftId, choice)}
           onBack={() => {
             setCandidates(null);
-            setError(null);
+            failure.clear();
           }}
         />
       )}
@@ -145,6 +149,7 @@ export function ExerciseForm({
         <Field
           label="Titre"
           htmlFor="title"
+          error={failure.of("title")}
           hint="Les formules entre $…$, comme dans l'énoncé : « Reste de $3^{100}$ modulo 7 »."
         >
           <input
@@ -164,7 +169,7 @@ export function ExerciseForm({
           </p>
         )}
 
-        <Field label="Énoncé" htmlFor="statement" hint={LATEX_HELP}>
+        <Field label="Énoncé" htmlFor="statement" hint={LATEX_HELP} error={failure.of("statement")}>
           <MathEditor id="statement" label="Énoncé" value={statement} onChange={setStatement} />
         </Field>
         {preview.trim() && (
@@ -306,7 +311,7 @@ export function ExerciseForm({
           </p>
         </fieldset>
 
-        <FormMessage error={candidates ? null : error} />
+        <FormMessage error={candidates ? null : failure.general} />
         <SubmitButton pending={pending}>Publier l&apos;exercice</SubmitButton>
       </form>
     </>

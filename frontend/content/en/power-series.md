@@ -4,6 +4,7 @@ kind: sheet
 french: series-entieres
 levels: Second year of university (L2, MP)
 description: Power series summary: radius of convergence, ratio test, Cauchy product, term-by-term differentiation and integration, standard expansions and methods.
+updated: 2026-12-15
 ---
 
 ## Setting and notation

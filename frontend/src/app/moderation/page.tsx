@@ -3,7 +3,6 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
 import { CopyPhotoList } from "@/components/CopyPhotos";
-import { ApiUnavailable, logApiError } from "@/components/ExerciseMeta";
 import { MathMarkdown } from "@/components/MathMarkdown";
 import { MathText } from "@/components/MathText";
 import { AppealDecision, ClaimControl, MessageDecision, ReportDecision } from "@/components/Moderation";
@@ -245,15 +244,8 @@ export default async function ModerationPage({ searchParams }: { searchParams: P
     appels: fetchAppealQueue,
     journal: fetchModerationLog,
   };
-  let data;
-  try {
-    const [me, summary, items] = await Promise.all([fetchMe(), fetchModerationSummary(), loaders[file]()]);
-    data = { me, summary, items: items ?? [] };
-  } catch (error) {
-    logApiError(error);
-    return <ApiUnavailable />;
-  }
-  const { me, summary, items } = data;
+  const [me, summary, loaded] = await Promise.all([fetchMe(), fetchModerationSummary(), loaders[file]()]);
+  const items = loaded ?? [];
   if (!me) redirect("/connexion?suivant=/moderation");
   // Réservé à l'équipe : pour les autres, la page n'existe pas.
   if (!summary) notFound();

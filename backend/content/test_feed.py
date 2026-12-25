@@ -148,6 +148,9 @@ class FeedApiTests(FeedTestCase):
         )
         self.assertEqual(self.client.get("/api/feed", {"level": "XX"}).status_code, 404)
 
+    def listed(self, **params):
+        return [exercise["id"] for exercise in self.client.get("/api/exercises", params).json()]
+
     def test_the_list_sorts_by_popularity_or_keeps_the_unsolved(self):
         Exercise.objects.all().delete()
         quiet = self.published(days_ago=1)
@@ -155,10 +158,9 @@ class FeedApiTests(FeedTestCase):
         for _ in range(3):
             self.solve(popular)
 
-        ids = lambda sort: [e["id"] for e in self.client.get("/api/exercises", {"sort": sort}).json()]
-        self.assertEqual(ids("recent"), [quiet.pk, popular.pk])
-        self.assertEqual(ids("popular"), [popular.pk, quiet.pk])
-        self.assertEqual(ids("unsolved"), [quiet.pk])
+        self.assertEqual(self.listed(sort="recent"), [quiet.pk, popular.pk])
+        self.assertEqual(self.listed(sort="popular"), [popular.pk, quiet.pk])
+        self.assertEqual(self.listed(sort="unsolved"), [quiet.pk])
 
     def test_trending_favours_recent_activity_over_old_popularity(self):
         Exercise.objects.all().delete()
@@ -168,9 +170,8 @@ class FeedApiTests(FeedTestCase):
             self.solve(old_hit, days_ago=180)
         self.solve(recent, days_ago=1)
 
-        ids = lambda sort: [e["id"] for e in self.client.get("/api/exercises", {"sort": sort}).json()]
-        self.assertEqual(ids("popular"), [old_hit.pk, recent.pk])
-        self.assertEqual(ids("trending"), [recent.pk, old_hit.pk])
+        self.assertEqual(self.listed(sort="popular"), [old_hit.pk, recent.pk])
+        self.assertEqual(self.listed(sort="trending"), [recent.pk, old_hit.pk])
 
     def test_an_exercise_is_new_for_a_week(self):
         Exercise.objects.all().delete()
@@ -186,9 +187,30 @@ class FeedApiTests(FeedTestCase):
         matrix = self.published(days_ago=2)
         Exercise.objects.filter(pk=matrix.pk).update(title="Puissances d'une matrice", statement="Soit $A$ une matrice.")
 
-        found = lambda q: [e["id"] for e in self.client.get("/api/exercises", {"q": q}).json()]
-        self.assertEqual(found("RAYON"), [series.pk])
-        self.assertEqual(found("série"), [series.pk])
-        self.assertEqual(found("matrice puissances"), [matrix.pk])
-        self.assertEqual(found("rayon matrice"), [])
-        self.assertEqual(found("   "), [series.pk, matrix.pk])
+        self.assertEqual(self.listed(q="RAYON"), [series.pk])
+        self.assertEqual(self.listed(q="série"), [series.pk])
+        self.assertEqual(self.listed(q="matrice puissances"), [matrix.pk])
+        self.assertEqual(self.listed(q="rayon matrice"), [])
+        self.assertEqual(self.listed(q="   "), [series.pk, matrix.pk])
+
+    def test_search_ignores_accents_ligatures_and_plurals(self):
+        Exercise.objects.all().delete()
+        series = self.published(days_ago=1)
+        Exercise.objects.filter(pk=series.pk).update(title="Série entière et nœud", statement="Tracer la courbe.")
+        ideal = self.published(days_ago=2)
+        Exercise.objects.filter(pk=ideal.pk).update(title="Un idéal de $\\mathbb{Z}$", statement="C'est l'énoncé.")
+
+        for query in ("serie entiere", "SÉRIES", "series entieres", "noeud", "nœuds"):
+            self.assertEqual(self.listed(q=query), [series.pk], query)
+        for query in ("ideal", "idéaux", "l’enonce"):
+            self.assertEqual(self.listed(q=query), [ideal.pk], query)
+        # Un pluriel ne devient pas un bout de mot : « cours » ne trouve pas « courbe ».
+        self.assertEqual(self.listed(q="cours"), [])
+        # Une saisie qui ressemble à une expression régulière reste du texte.
+        self.assertEqual(self.listed(q="(serie.*"), [])
+
+    def test_search_never_shows_an_unpublished_exercise(self):
+        Exercise.objects.all().delete()
+        hidden = self.published(days_ago=1)
+        Exercise.objects.filter(pk=hidden.pk).update(title="Secret", status=Exercise.Status.DRAFT)
+        self.assertEqual(self.client.get("/api/exercises", {"q": "secret"}).json(), [])

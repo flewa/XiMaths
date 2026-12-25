@@ -4,6 +4,7 @@ kind: sheet
 french: polynomes
 levels: First year of university (L1, MPSI, PCSI)
 description: First-year summary on polynomials: division, roots and multiplicity, factorization over ℂ and ℝ, Vieta, Lagrange interpolation and partial fractions.
+updated: 2026-12-15
 ---
 
 ## Setting and notation

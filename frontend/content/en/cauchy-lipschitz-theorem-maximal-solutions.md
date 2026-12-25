@@ -4,6 +4,7 @@ kind: sheet
 french: equations-differentielles-non-lineaires
 levels: Third year of university (L3)
 description: Summary on nonlinear ODEs: Cauchy–Lipschitz (Picard–Lindelöf) theorem, maximal solutions, blow-up, Grönwall's lemma and separable equations.
+updated: 2026-12-15
 ---
 
 ## Setting and notation

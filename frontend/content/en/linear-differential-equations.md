@@ -4,6 +4,7 @@ kind: sheet
 french: equations-differentielles
 levels: First year of university (L1, MPSI, PCSI)
 description: Summary on linear ODEs of first and second order: variation of the constant, characteristic equation and particular solutions for common right-hand sides.
+updated: 2026-12-15
 ---
 
 ## Setting and notation

@@ -94,3 +94,25 @@ export function excerpt(markdown: string, max = DESCRIPTION_LENGTH) {
   const space = cut.lastIndexOf(" ");
   return `${(space > max / 2 ? cut.slice(0, space) : cut).replace(/[\s,;:.]+$/, "")}…`;
 }
+
+// Au-delà, Google coupe le titre. Le gabarit du site ajoute « · XiMaths » à la fin.
+const TITLE_LENGTH = 65;
+const BRAND_LENGTH = " · XiMaths".length;
+
+/** Le titre d'une page : la première version, de la plus complète à la plus courte, qui tient en
+ * entier dans Google ; sans le nom du site s'il fait déborder (Google l'affiche déjà au-dessus). */
+export function pageTitle(...versions: string[]): string | { absolute: string } {
+  for (const version of versions) {
+    if (version.length + BRAND_LENGTH <= TITLE_LENGTH) return version;
+    if (version.length <= TITLE_LENGTH) return { absolute: version };
+  }
+  return { absolute: excerpt(versions.at(-1) ?? "", TITLE_LENGTH) };
+}
+
+/** Le résumé d'une page, ramené à la longueur que Google affiche : des phrases entières quand
+ * elles suffisent, sinon coupé à un mot. */
+export function pageDescription(text: string) {
+  if (text.length <= DESCRIPTION_LENGTH) return text;
+  const sentence = text.slice(0, DESCRIPTION_LENGTH + 1).search(/[.!?] (?!.*[.!?] )/);
+  return sentence >= 90 ? text.slice(0, sentence + 1) : excerpt(text);
+}

@@ -2,24 +2,20 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { BadgeMedal } from "@/components/BadgeMedal";
-import { ApiUnavailable, logApiError } from "@/components/ExerciseMeta";
 import { Progres } from "@/components/Progres";
 import { Tag } from "@/components/Tag";
 import { fetchBadges, fetchMe } from "@/lib/api";
 import { dateFormat, plural } from "@/lib/labels";
 import { BADGE_ART } from "@/lib/profile-art";
 
-export const metadata: Metadata = { title: "Badges" };
+export const metadata: Metadata = {
+  title: "Badges",
+  description: "Les badges de XiMaths : ce que chacun récompense, des premières copies aux relectures, et comment les gagner.",
+  alternates: { canonical: "/badges" },
+};
 
 export default async function BadgesPage() {
-  let data;
-  try {
-    data = await Promise.all([fetchBadges(), fetchMe()]);
-  } catch (error) {
-    logApiError(error);
-    return <ApiUnavailable />;
-  }
-  const [badges, me] = data;
+  const [badges, me] = await Promise.all([fetchBadges(), fetchMe()]);
   const earned = badges.filter((badge) => badge.awarded_at);
   const others = badges.filter((badge) => !badge.awarded_at);
 

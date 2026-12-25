@@ -4,6 +4,7 @@ kind: proof
 french: continuite-limite-uniforme
 levels: Second year of university (L2, MP)
 description: The epsilon-over-three proof that a uniform limit of continuous functions is continuous, and why pointwise convergence is not enough.
+updated: 2026-12-15
 ---
 
 ## Statement

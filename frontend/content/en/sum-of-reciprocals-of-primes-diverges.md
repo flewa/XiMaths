@@ -4,6 +4,7 @@ kind: proof
 french: serie-des-inverses-des-premiers
 levels: Second year of university (L2, MP)
 description: Erdős's 1938 counting proof that the sum of the reciprocals of the primes diverges, with its log log x growth and the prime number theorem.
+updated: 2026-12-15
 ---
 
 ## Statement

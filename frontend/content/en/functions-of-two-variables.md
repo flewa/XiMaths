@@ -4,6 +4,7 @@ kind: sheet
 french: fonctions-deux-variables
 levels: First and second year of university (L1, L2, MPSI)
 description: Summary on functions of two variables: continuity, partial derivatives, C¹ functions, tangent plane, gradient, chain rule and local extrema.
+updated: 2026-12-15
 ---
 
 ## Setting and notation

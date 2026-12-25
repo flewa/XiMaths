@@ -4,6 +4,7 @@ kind: proof
 french: lemme-des-noyaux
 levels: Second year of university (L2, MP)
 description: Proof of the kernel decomposition lemma: for pairwise coprime polynomials, ker P(u) is the direct sum of the kernels, with polynomial projections.
+updated: 2026-12-15
 ---
 
 ## Statement

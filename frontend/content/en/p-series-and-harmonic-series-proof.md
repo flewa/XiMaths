@@ -4,6 +4,7 @@ kind: proof
 french: series-de-riemann
 levels: First and second year of university (L1, L2, MPSI, MP)
 description: Proof that the series of 1/n^p converges if and only if p > 1, by comparison with an integral, with H(n) ~ ln n and the Euler–Mascheroni constant.
+updated: 2026-12-15
 ---
 
 ## Statement

@@ -4,6 +4,7 @@ kind: sheet
 french: limites-continuite
 levels: First year of university (L1, MPSI, PCSI)
 description: First-year summary on limits and continuity: epsilon-delta, sequential characterization, intermediate and extreme value theorems, uniform continuity.
+updated: 2026-12-15
 ---
 
 ## Setting and notation
