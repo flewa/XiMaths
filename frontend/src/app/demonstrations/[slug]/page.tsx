@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 
 import { CourseNoteReview } from "@/components/CourseNotes";
+import { ExerciceDuChapitre } from "@/components/ExerciceDuChapitre";
 import { ExerciseShare } from "@/components/ExerciseShare";
 import { JsonLd, breadcrumb } from "@/components/JsonLd";
 import { PageFigure } from "@/components/MathFigure";
@@ -113,6 +114,8 @@ export default async function DemonstrationPage({ params }: Props) {
       </p>
       <Signature updatedAt={proof.updated_at} />
       {me?.is_staff && <CourseNoteReview slug={proof.slug} published={proof.published} noun="démonstration" />}
+
+      <ExerciceDuChapitre topic={proof.topic} slug={proof.slug} />
 
       <SideColumn label="Sommaire et téléchargement" className="print-hidden mt-8">
         <Outline items={parts} />

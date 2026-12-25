@@ -109,6 +109,15 @@ test("un exercice et l'affiche s'impriment chacun sur une seule feuille", async 
   }
 });
 
+test("une fiche propose un exercice du chapitre dès le premier écran", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto("/rappels/series-numeriques");
+  const exercice = page.getByRole("complementary", { name: "Un exercice du chapitre" }).getByRole("link");
+  await expect(exercice).toBeInViewport({ ratio: 1 });
+  await exercice.click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Une série de Riemann");
+});
+
 /** Les animations jouées depuis l'ouverture de la page, et le corail qui se trace. */
 async function jouees(page: Page) {
   await page.addInitScript(() => {

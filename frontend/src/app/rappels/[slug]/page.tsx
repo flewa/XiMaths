@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 
 import { CourseNoteReview } from "@/components/CourseNotes";
+import { ExerciceDuChapitre } from "@/components/ExerciceDuChapitre";
 import { ExerciseShare } from "@/components/ExerciseShare";
 import { JsonLd, breadcrumb } from "@/components/JsonLd";
 import { PageFigure } from "@/components/MathFigure";
@@ -142,6 +143,8 @@ export default async function CourseNotePage({ params }: Props) {
       </p>
       <Signature updatedAt={note.updated_at} />
       {me?.is_staff && <CourseNoteReview slug={note.slug} published={note.published} />}
+
+      <ExerciceDuChapitre topic={note.topic} slug={note.slug} />
 
       <SideColumn label="Sommaire et téléchargement" className="print-hidden mt-8">
         <Outline items={parts} />
