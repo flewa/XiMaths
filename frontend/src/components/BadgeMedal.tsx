@@ -57,7 +57,7 @@ export function BadgeMedal({
         <circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" strokeWidth={64 / size} />
       ) : (
         <g fill="none" stroke="currentColor" strokeWidth={0.85 * (56 / size)}>
-          <path id={id} d={strand(petals)} />
+          <path id={id} d={strand(petals)} pathLength={1} />
           {Array.from({ length: strands - 1 }, (_, index) => (
             <use key={index} href={`#${id}`} transform={`rotate(${((360 / petals) * (index + 1)) / strands} 32 32)`} />
           ))}

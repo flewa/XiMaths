@@ -67,6 +67,7 @@ export function ExerciseShare({
       data-umami-event-via="lien"
       className={pill}
     >
+      {copied && <Icon name="check" size={16} className="coche" />}
       {copied ? "Lien copié" : "Copier le lien"}
     </button>
   );

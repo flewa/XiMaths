@@ -1,5 +1,6 @@
 import { Icon } from "./Icon";
 import { MathText } from "./MathText";
+import { OutlineList } from "./OutlineList";
 
 // En deçà, la page se parcourt d'un coup d'œil.
 const MIN_PARTS = 4;
@@ -12,15 +13,7 @@ export function Outline({ items }: { items: { id: string; title: string }[] }) {
     <nav aria-label="Sommaire" className="print-hidden">
       <div className="text-sm max-xl:hidden">
         <p className="font-semibold text-ink-deep">Sommaire</p>
-        <ol className="mt-1">
-          {items.map((item) => (
-            <li key={item.id}>
-              <a href={`#${item.id}`} className="block py-1 leading-snug text-body hover:text-accent-text hover:underline">
-                <MathText>{item.title}</MathText>
-              </a>
-            </li>
-          ))}
-        </ol>
+        <OutlineList items={items.map(({ id, title }) => ({ id, label: <MathText>{title}</MathText> }))} />
       </div>
       <details className="plain group rounded-lg border border-hairline-strong xl:hidden">
         <summary className="flex min-h-12 items-center justify-between gap-3 px-4 font-semibold text-ink-deep">

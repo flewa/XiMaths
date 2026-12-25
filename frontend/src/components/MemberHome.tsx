@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ViewTransition } from "react";
 
 import type {
   CourseNoteSummary,
@@ -25,6 +26,7 @@ import { largePrimaryButtonClass } from "./Form";
 import { FigureCrop, PageFigure } from "./MathFigure";
 import { MathMarkdown } from "./MathMarkdown";
 import { MathText } from "./MathText";
+import { Progres } from "./Progres";
 import { SearchBox } from "./SearchBox";
 
 const DAY_LETTERS = ["L", "M", "M", "J", "V", "S", "D"];
@@ -41,13 +43,15 @@ export function WeekDays({ days }: { days: Progress["days"] }) {
     <span
       role="img"
       aria-label={active.length ? `Jours actifs : ${active.join(", ")}` : "Aucun jour actif cette semaine"}
+      data-vue=""
       className="-ml-2 mt-3 flex max-w-[15.5rem] justify-between"
     >
       {days.map((day, index) => (
         <span
           key={day.date}
+          style={{ "--rang": active.indexOf(DAY_NAMES[index]) } as React.CSSProperties}
           className={`grid size-8 place-items-center rounded-full text-sm font-semibold ${
-            day.active ? "bg-ink-deep text-canvas" : index === today ? "text-ink-deep" : "text-mute"
+            day.active ? "jour-actif bg-ink-deep text-canvas" : index === today ? "text-ink-deep" : "text-mute"
           } ${index === today ? "underline decoration-2 underline-offset-4" : ""}`}
         >
           {DAY_LETTERS[index]}
@@ -282,13 +286,15 @@ export function ExerciseMosaic({ exercises, topics }: { exercises: ExerciseSumma
         return (
           <li key={exercise.id}>
             <Link href={`/exercices/${exercise.id}`} className="tuile group">
-              <span className="tuile-dessin">
-                <FigureCrop
-                  name={figure}
-                  crop={crop}
-                  sizes={wide ? "(min-width: 640px) 60rem, 150vw" : "(min-width: 640px) 34rem, 130vw"}
-                />
-              </span>
+              <ViewTransition name={`exercice-${exercise.id}`} share="dessin" default="none">
+                <span className="tuile-dessin">
+                  <FigureCrop
+                    name={figure}
+                    crop={crop}
+                    sizes={wide ? "(min-width: 640px) 60rem, 150vw" : "(min-width: 640px) 34rem, 130vw"}
+                  />
+                </span>
+              </ViewTransition>
               <span className="tuile-texte">
                 <span
                   className={`titre-formule font-titre block text-pretty text-ink-deep group-hover:text-accent-text ${
@@ -311,9 +317,10 @@ export function ExerciseMosaic({ exercises, topics }: { exercises: ExerciseSumma
 }
 
 /** Les sept chapitres du membre : chaque dessin s'allume par le bas quand il progresse. */
-export function ChapterLights({ skills }: { skills: Skill[] }) {
+export function ChapterLights({ username, skills }: { username: string; skills: Skill[] }) {
   return (
     <section aria-labelledby="chapitres">
+      <Progres username={username} chapitres={Object.fromEntries(skills.map((skill) => [skill.slug, litPart(skill)]))} />
       <h2 id="chapitres">Tes chapitres</h2>
       <p className="mt-2 max-w-[58ch] text-body">
         {skills.some((skill) => skill.solved > 0)
@@ -324,13 +331,16 @@ export function ChapterLights({ skills }: { skills: Skill[] }) {
         {skills.map((skill) => (
           <li key={skill.slug}>
             <Link href={chapterPath(skill.slug)} className="group block">
-              <span
-                className="chapitre-dessin h-44 lg:h-56"
-                style={{ "--part": `${litPart(skill)}%` } as React.CSSProperties}
-              >
-                <FigureCrop name={skill.slug} whole sizes="40rem" className="eteint" />
-                {skill.solved > 0 && <FigureCrop name={skill.slug} whole sizes="40rem" className="allume" />}
-              </span>
+              <ViewTransition name={`chapitre-${skill.slug}`} share="dessin" default="none">
+                <span
+                  data-chapitre={skill.slug}
+                  className="chapitre-dessin h-44 lg:h-56"
+                  style={{ "--part": `${litPart(skill)}%` } as React.CSSProperties}
+                >
+                  <FigureCrop name={skill.slug} whole sizes="40rem" className="eteint" />
+                  {skill.solved > 0 && <FigureCrop name={skill.slug} whole sizes="40rem" className="allume" />}
+                </span>
+              </ViewTransition>
               <span className="font-titre mt-3 block text-lg leading-tight text-ink-deep group-hover:text-accent-text">
                 {skill.topic}
               </span>

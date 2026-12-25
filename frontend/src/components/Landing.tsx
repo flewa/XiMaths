@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ViewTransition } from "react";
 
 import type { CourseNoteSummary, DailyChallenge, ExerciseDetail, ExerciseSummary, Level, Topic } from "@/lib/api";
 import { demonstrationPath, notePath } from "@/lib/course-notes";
@@ -11,9 +12,11 @@ import { insecables } from "@/lib/typography";
 
 import { ExerciseList } from "./ExerciseList";
 import { largePrimaryButtonClass, primaryButtonClass, secondaryButtonClass } from "./Form";
+import { Trace } from "./MathFigure";
 import { MathMarkdown } from "./MathMarkdown";
 import { MathText } from "./MathText";
 import { RolleFigure } from "./RolleFigure";
+import { SurfaceTournante } from "./SurfaceTournante";
 
 export type LandingData = {
   levels: Level[];
@@ -54,7 +57,9 @@ function Opening() {
   return (
     <section className="relative -mt-16 overflow-hidden bg-canvas min-[75rem]:-mt-24">
       <div aria-hidden="true" className="figure-maths figure-accueil">
-        <Image src={figure.src} width={figure.width} height={figure.height} alt="" sizes="(min-width: 768px) 62vw, 112vw" preload />
+        <Image src={figure.craie} width={figure.width} height={figure.height} alt="" sizes="(min-width: 768px) 62vw, 112vw" preload />
+        <Trace name="accueil" figure={figure} />
+        <SurfaceTournante />
       </div>
       <div className="cadre relative flex min-h-[min(56rem,100svh)] flex-col pb-8 pt-16 min-[75rem]:pt-24">
         <div className="my-auto pt-[38svh] md:pt-0">
@@ -75,7 +80,7 @@ function Opening() {
           </div>
         </div>
         <p className="mt-12 text-sm text-mute md:ml-auto md:text-right">
-          <MathText>{figure.caption}</MathText>
+          <MathText>{figure.caption}</MathText> Fais-la tourner.
         </p>
       </div>
     </section>
@@ -160,13 +165,13 @@ function Daily({ challenges }: { challenges: DailyChallenge[] }) {
 
 // La place de chaque chapitre dans la grille : une grande figure, une petite, puis l'inverse.
 const CHAPTERS = [
-  { slug: "analyse", span: "lg:col-span-7", crop: "" },
-  { slug: "arithmetique", span: "lg:col-span-5", crop: "" },
-  { slug: "topologie", span: "lg:col-span-5", crop: "" },
-  { slug: "algebre", span: "lg:col-span-7", crop: "object-left-bottom" },
-  { slug: "algebre-lineaire", span: "lg:col-span-4", crop: "" },
-  { slug: "probabilites", span: "lg:col-span-4", crop: "object-left" },
-  { slug: "geometrie", span: "lg:col-span-4", crop: "" },
+  { slug: "analyse", span: "lg:col-span-7", position: "50% 50%" },
+  { slug: "arithmetique", span: "lg:col-span-5", position: "50% 50%" },
+  { slug: "topologie", span: "lg:col-span-5", position: "50% 50%" },
+  { slug: "algebre", span: "lg:col-span-7", position: "0% 100%" },
+  { slug: "algebre-lineaire", span: "lg:col-span-4", position: "50% 50%" },
+  { slug: "probabilites", span: "lg:col-span-4", position: "0% 50%" },
+  { slug: "geometrie", span: "lg:col-span-4", position: "50% 50%" },
 ];
 
 function Chapters({ topics }: { topics: Topic[] }) {
@@ -185,18 +190,22 @@ function Chapters({ topics }: { topics: Topic[] }) {
         Chaque dessin est un objet du chapitre, calculé. En corail, ce qu&apos;il faut y regarder.
       </p>
       <ul className="mt-10 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-12">
-        {shown.map(({ slug, span, crop, topic, figure }) => (
+        {shown.map(({ slug, span, position, topic, figure }) => (
           <li key={slug} className={`group relative ${span}`}>
-            <div className="figure-maths h-60 overflow-hidden rounded-xl bg-planche sm:h-72 lg:h-[23rem]">
-              <Image
-                src={figure.src}
-                width={figure.width}
-                height={figure.height}
-                alt=""
-                sizes="(min-width: 1024px) 50vw, (min-width: 640px) 50vw, 100vw"
-                className={`size-full object-cover ${crop}`}
-              />
-            </div>
+            <ViewTransition name={`chapitre-${slug}`} share="dessin" default="none">
+              <div data-vue="" className="figure-maths figure-tracee h-60 rounded-xl bg-planche sm:h-72 lg:h-[23rem]">
+                <Image
+                  src={figure.craie}
+                  width={figure.width}
+                  height={figure.height}
+                  alt=""
+                  sizes="(min-width: 1024px) 50vw, (min-width: 640px) 50vw, 100vw"
+                  className="size-full object-cover"
+                  style={{ objectPosition: position }}
+                />
+                <Trace name={slug} figure={figure} position={position} />
+              </div>
+            </ViewTransition>
             <h3 className="mt-4 !text-2xl">
               <Link href={chapterPath(slug)} className="after:absolute after:inset-0 group-hover:text-accent-text">
                 {topic.name}
@@ -254,16 +263,16 @@ function Reviews() {
         Ils sont tirés au sort et anonymes. Chacun donne son verdict et l&apos;explique. Voici un exemple, avec une copie
         retapée pour la lecture.
       </p>
-      <div className="mt-12 grid items-start gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+      <div data-vue="" className="avis mt-12 grid items-start gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
         <div className="copie border-t border-hairline-strong pt-3 text-lg text-ink-deep">
           <MathMarkdown>{COPY}</MathMarkdown>
         </div>
         <div className="border-t border-hairline-strong pt-6">
           <ol className="space-y-9">
             {REVIEWS.map((review, index) => (
-              <li key={index}>
+              <li key={index} style={{ "--rang": index } as React.CSSProperties}>
                 <p className="text-mute">
-                  Relecteur {index + 1}&nbsp;: <span className={`font-semibold ${review.color}`}>{review.verdict}</span>
+                  Relecteur {index + 1}&nbsp;: <span className={`verdict font-semibold ${review.color}`}>{review.verdict}</span>
                 </p>
                 <p className="mt-1.5 max-w-[42ch] text-xl leading-normal text-ink-deep">
                   <MathText>{review.comment}</MathText>
@@ -271,7 +280,7 @@ function Reviews() {
               </li>
             ))}
           </ol>
-          <p className="mt-9 max-w-[46ch] border-t border-hairline pt-6 text-body">
+          <p className="valide mt-9 max-w-[46ch] border-t border-hairline pt-6 text-body">
             <strong className="font-semibold text-success">Copie validée.</strong> Les trois la jugent juste, même avec
             une lacune&nbsp;: elle rapporte ses points.
           </p>

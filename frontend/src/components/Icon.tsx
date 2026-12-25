@@ -50,7 +50,7 @@ const PATHS = {
       <path d="M10 6.5v4.25M10 13.5v.01" />
     </>
   ),
-  check: <path d="m5 10.5 3.25 3.25L15 7" />,
+  check: <path pathLength={1} d="m5 10.5 3.25 3.25L15 7" />,
   search: (
     <>
       <circle cx="9" cy="9" r="5.5" />

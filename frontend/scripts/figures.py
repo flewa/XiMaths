@@ -2,12 +2,16 @@
 
     python scripts/figures.py [nom ...]     (numpy, pycairo, pillow ; moins d'une minute par figure)
 
+Chaque figure donne deux images, avec et sans son corail (<nom>.webp et <nom>-craie.webp), et le
+corail en tracés dans src/lib/traces.json : c'est lui que le site dessine sous les yeux du lecteur.
+
 Elles sont faites comme les planches d'un traité : des traits de craie d'épaisseur constante, sans
 halo ni dégradé, et un seul élément en corail, celui dont parle la légende. Le fond est noir pur :
 la feuille de style le pose en « screen » sur le thème sombre, et l'inverse sur le thème clair.
 Les légendes affichées sur le site sont dans src/lib/figures.ts : les garder d'accord avec ce fichier.
 """
 
+import json
 import sys
 from multiprocessing import Pool
 from pathlib import Path
@@ -16,9 +20,32 @@ import cairo
 import numpy as np
 from PIL import Image
 
-OUT = Path(__file__).resolve().parent.parent / "public" / "planches"
+RACINE = Path(__file__).resolve().parent.parent
+OUT = RACINE / "public" / "planches"
+TRACES = RACINE / "src" / "lib" / "traces.json"
+# Les 27 droites dans l'espace (un point, une direction), pour la surface qu'on fait tourner.
+ESPACE = RACINE / "src" / "lib" / "droites.json"
 CRAIE = np.array([236, 231, 219])
 CORAIL = np.array([255, 128, 98])
+
+
+def _simplifie(points, ecart=0.6):
+    """Douglas-Peucker : la même ligne brisée à `ecart` pixels près, avec bien moins de points."""
+    garde = np.zeros(len(points), bool)
+    garde[[0, -1]] = True
+    pile = [(0, len(points) - 1)]
+    while pile:
+        a, b = pile.pop()
+        if b - a < 2:
+            continue
+        p, corde = points[a + 1 : b] - points[a], points[b] - points[a]
+        longueur = np.hypot(*corde)
+        d = np.abs(p[:, 0] * corde[1] - p[:, 1] * corde[0]) / longueur if longueur > 1e-9 else np.hypot(*p.T)
+        k = int(d.argmax())
+        if d[k] > ecart:
+            garde[a + 1 + k] = True
+            pile += [(a, a + 1 + k), (a + 1 + k, b)]
+    return points[garde]
 
 
 class Planche:
@@ -28,6 +55,7 @@ class Planche:
         self.w, self.h = width * 2, height * 2
         self.x0, self.x1, self.y0, self.y1 = box
         self.calques = {name: cairo.ImageSurface(cairo.FORMAT_A8, self.w, self.h) for name in ("craie", "corail")}
+        self.corail = {"traits": [], "points": []}
 
     def pixels(self, x, y):
         return (np.asarray(x) - self.x0) / (self.x1 - self.x0) * self.w, (self.y1 - np.asarray(y)) / (
@@ -42,6 +70,11 @@ class Planche:
         c.set_line_join(cairo.LINE_JOIN_ROUND)
         c.set_source_rgba(0, 0, 0, force)
         u, v = self.pixels(x, y)
+        if calque == "corail":
+            points = _simplifie(np.stack([u, v], 1) / 2).round().astype(int)
+            d = "M" + "L".join(f"{p} {q}" for p, q in points) + ("Z" if ferme else "")
+            self.corail["largeur"] = largeur
+            self.corail["traits"].append({"d": d})
         c.move_to(u[0], v[0])
         for p, q in zip(u[1:], v[1:]):
             c.line_to(p, q)
@@ -64,6 +97,8 @@ class Planche:
         c = cairo.Context(self.calques[calque])
         c.set_source_rgba(0, 0, 0, force)
         u, v = self.pixels(x, y)
+        if calque == "corail":
+            self.corail["points"].append([round(float(u) / 2), round(float(v) / 2), rayon])
         c.arc(float(u), float(v), rayon * 2, 0, 2 * np.pi)
         c.fill()
 
@@ -81,10 +116,14 @@ class Planche:
         if craie is not None:
             c = 1 - (1 - c) * (1 - craie)
         k = moitie(self.lire("corail"))[..., None]
-        rgb = c[..., None] * CRAIE * (1 - k) + CORAIL * k
-        path = OUT / f"{name}.webp"
-        Image.fromarray(np.clip(rgb + 0.5, 0, 255).astype("uint8")).save(path, quality=quality, method=6)
-        print(name, path.stat().st_size // 1024, "Ko", flush=True)
+        for suite, part in (("", k), ("-craie", 0 * k)):
+            rgb = c[..., None] * CRAIE * (1 - part) + CORAIL * part
+            path = OUT / f"{name}{suite}.webp"
+            Image.fromarray(np.clip(rgb + 0.5, 0, 255).astype("uint8")).save(path, quality=quality, method=6)
+            print(path.name, path.stat().st_size // 1024, "Ko", flush=True)
+        traces = json.loads(TRACES.read_text()) if TRACES.exists() else {}
+        traces[name] = {key: value for key, value in self.corail.items() if value}
+        TRACES.write_text(json.dumps(dict(sorted(traces.items())), separators=(",", ":")) + "\n")
 
 
 # ------------------------------------------------------------------ la surface de Clebsch
@@ -229,7 +268,11 @@ def accueil():
     craie = (craie[::2, ::2] + craie[1::2, ::2] + craie[::2, 1::2] + craie[1::2, 1::2]) / 4
     droites = _droites()
     assert len(droites) == 27, len(droites)
-    for p, d in droites:
+    # Tirées en éventail, dans l'ordre de leurs angles ; chacune de bas en haut.
+    droites = [(p, d if d @ haut > 0 else -d) for p, d in droites]
+    droites.sort(key=lambda droite_: np.arctan2(droite_[1] @ haut, droite_[1] @ droite))
+    ESPACE.write_text(json.dumps([[round(float(c), 5) for c in (*p, *d)] for p, d in droites], separators=(",", ":")) + "\n")
+    for numero, (p, d) in enumerate(droites):
         t = np.linspace(-6, 6, 9000)
         q = p + t[:, None] * d
         ok = np.linalg.norm(q, axis=1) < rayon
@@ -240,8 +283,13 @@ def accueil():
         i = np.clip(((fig.y1 - b) / (fig.y1 - fig.y0) * fig.h).astype(int), 0, fig.h - 1)
         j = np.clip(((a - fig.x0) / (fig.x1 - fig.x0) * fig.w).astype(int), 0, fig.w - 1)
         vu = c > np.nan_to_num(z[i, j], nan=-9) - 0.03
-        for debut, fin in _morceaux(vu):
+        # Un morceau visible commence quand la droite sort de derrière la surface.
+        morceaux = _morceaux(vu)
+        premier, dernier = morceaux[0][0], morceaux[-1][1]
+        for debut, fin in morceaux:
             fig.trait(a[debut:fin], b[debut:fin], 3.2, 1, "corail")
+            part = [(i - premier) / (dernier - premier) for i in (debut, fin)]
+            fig.corail["traits"][-1] |= {"rang": numero, "de": round(part[0], 3), "a": round(part[1], 3)}
     fig.save("accueil", craie)
 
 

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 
 import type { Avatar as AvatarData, Level, Topic } from "@/lib/api";
 import { LEVEL_TRACKS } from "@/lib/labels";
@@ -305,11 +305,25 @@ function AccountFooter({ account }: { account: NavAccount }) {
   );
 }
 
+// Le geste de la main qui écrit ξ : une boucle en haut, une au milieu, la queue.
+const XI =
+  "M30 2C29 7 28.5 12 30 16.5L45 16.5L31 16.5C20 19 14 28 14.5 35C15 40 18 43 22 44L39 44L22 44C12 50 5 58 5.5 65C6 71 11 73.5 16 75L32 81C37 84 36 92 28 93.5C24 94 19 92 14 90";
+
 export function Brand({ className = "" }: { className?: string }) {
+  const id = useId();
   return (
-    <Link href="/" className={`font-titre inline-flex items-baseline gap-2 text-2xl leading-none ${className}`}>
-      <span aria-hidden="true" className="font-math text-[1.12em] italic leading-none text-accent">
-        ξ
+    <Link href="/" className={`marque font-titre inline-flex items-baseline gap-2 text-2xl leading-none ${className}`}>
+      <span aria-hidden="true" className="font-math relative text-[1.12em] italic leading-none text-accent">
+        <span className="xi">ξ</span>
+        {/* Au survol, la lettre s'écrit : ce geste découvre une seconde lettre, posée sur la première. */}
+        <svg viewBox="0 0 100 100" className="xi-trace">
+          <mask id={id} maskUnits="userSpaceOnUse" x="-10" y="-10" width="120" height="120">
+            <path d={XI} pathLength={1} fill="none" stroke="#fff" strokeWidth={13} />
+          </mask>
+          <text x="0" y="75" fontSize="100" mask={`url(#${id})`}>
+            ξ
+          </text>
+        </svg>
       </span>
       XiMaths
     </Link>

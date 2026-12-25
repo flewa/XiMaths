@@ -1,17 +1,70 @@
 import Image from "next/image";
+import { ViewTransition } from "react";
 
-import { figureCrop, figureFocus, figureLarge, figureOf } from "@/lib/figures";
+import { type Figure, figureCrop, figureFocus, figureLarge, figureOf } from "@/lib/figures";
+import { TRACES } from "@/lib/traces";
+
+// La surface de l'accueil : ses 27 droites partent une à une, une fois la surface à moitié gravée.
+const DEPART = 620;
+const ECART = 34;
+const DROITE = 520;
+
+/** Le corail d'une figure, posé trait pour trait sur sa version à la craie, et qui se trace (voir
+ * « Mouvement » dans globals.css). `position` : le cadrage de l'image, en %, s'il la recadre. */
+export function Trace({ name, figure, position }: { name: string; figure: Figure; position?: string }) {
+  const { largeur, traits = [], points = [] } = TRACES[name] ?? {};
+  const [x, y] = (position ?? "50% 50%").split(" ").map((value) => parseFloat(value) / 100);
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox={`0 0 ${figure.width} ${figure.height}`}
+      className="trace"
+      style={{ "--r": figure.width / figure.height, "--x": x, "--y": y } as React.CSSProperties}
+    >
+      {traits.map(({ d, rang, de = 0, a = 1 }, index) => (
+        <path
+          key={index}
+          d={d}
+          pathLength={1}
+          strokeWidth={largeur}
+          style={
+            rang === undefined
+              ? undefined
+              : ({
+                  "--debut": `${Math.round(DEPART + rang * ECART + de * DROITE)}ms`,
+                  "--duree": `${Math.max(16, Math.round((a - de) * DROITE))}ms`,
+                } as React.CSSProperties)
+          }
+        />
+      ))}
+      {points.map(([cx, cy, r], index) => (
+        <circle key={index} cx={cx} cy={cy} r={r} style={{ "--debut": `${index * 70}ms` } as React.CSSProperties} />
+      ))}
+    </svg>
+  );
+}
 
 /** La figure d'un chapitre à côté du titre d'une page (voir .figure-page). Elle accompagne le
- * titre sans rien apprendre de plus : les lecteurs d'écran l'ignorent. `large` : pour l'accueil,
- * plus grande. `whole` : entière, à droite d'un formulaire. */
-export function PageFigure({ name, large = false, whole = false }: { name: string | null; large?: boolean; whole?: boolean }) {
+ * titre sans rien apprendre de plus : les lecteurs d'écran l'ignorent. Son corail se trace à
+ * l'arrivée. `large` : pour l'accueil, plus grande. `whole` : entière, à droite d'un formulaire.
+ * `from` : le nom de la vignette d'où l'on vient (<ViewTransition>), qui grandit jusqu'ici. */
+export function PageFigure({
+  name,
+  large = false,
+  whole = false,
+  from,
+}: {
+  name: string | null;
+  large?: boolean;
+  whole?: boolean;
+  from?: string;
+}) {
   const figure = name ? figureOf(name) : null;
   if (!name || !figure) return null;
-  return (
+  const drawing = (
     <div aria-hidden="true" className={`figure-maths figure-page print-hidden bg-canvas ${large ? "figure-page-grande" : ""} ${whole ? "figure-page-entiere" : ""}`}>
       <Image
-        src={figure.src}
+        src={figure.craie}
         width={figure.width}
         height={figure.height}
         alt=""
@@ -19,7 +72,14 @@ export function PageFigure({ name, large = false, whole = false }: { name: strin
         loading="eager"
         style={{ objectPosition: figureLarge(name) }}
       />
+      <Trace name={name} figure={figure} position={figureLarge(name)} />
     </div>
+  );
+  if (!from) return drawing;
+  return (
+    <ViewTransition name={from} share="dessin" default="none">
+      {drawing}
+    </ViewTransition>
   );
 }
 

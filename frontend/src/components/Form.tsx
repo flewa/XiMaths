@@ -5,7 +5,9 @@ export const inputClass =
 
 // Trois tailles de bouton sur tout le site : petit, moyen (par défaut) et grand (l'action unique
 // d'un écran d'accueil). Plein, couleur de craie : ce que l'élève vient faire. Encadré : le reste.
-const button = "inline-flex items-center justify-center gap-2 rounded-lg text-center font-semibold leading-tight";
+// Tous s'enfoncent un peu sous le doigt.
+const button =
+  "inline-flex items-center justify-center gap-2 rounded-lg text-center font-semibold leading-tight transition-[scale,background-color,border-color] duration-150 active:not-disabled:scale-[0.965] active:not-disabled:duration-75";
 const small = "min-h-9 px-3 py-1 text-sm";
 const medium = "min-h-11 px-5 py-2 text-base";
 const large = "min-h-13 px-7 py-2.5 text-lg";

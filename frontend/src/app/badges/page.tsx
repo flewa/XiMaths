@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { BadgeMedal } from "@/components/BadgeMedal";
 import { ApiUnavailable, logApiError } from "@/components/ExerciseMeta";
+import { Progres } from "@/components/Progres";
 import { Tag } from "@/components/Tag";
 import { fetchBadges, fetchMe } from "@/lib/api";
 import { dateFormat, plural } from "@/lib/labels";
@@ -32,12 +33,15 @@ export default async function BadgesPage() {
 
       {earned.length > 0 && (
         <section aria-labelledby="obtenus" className="mt-14">
+          {me && (
+            <Progres username={me.username} badges={earned.map(({ slug, awarded_at }) => ({ slug, awardedAt: awarded_at! }))} />
+          )}
           <h2 id="obtenus">
             Tes badges, {earned.length} sur {badges.length}
           </h2>
           <ul className="mt-6 grid gap-x-10 gap-y-8 sm:grid-cols-2">
             {earned.map((badge) => (
-              <li key={badge.slug} className="flex items-center gap-5">
+              <li key={badge.slug} data-badge={badge.slug} className="flex items-center gap-5">
                 <BadgeMedal slug={badge.slug} size={80} />
                 <div className="min-w-0">
                   <h3 className="!text-xl">{badge.name}</h3>

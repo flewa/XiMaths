@@ -157,8 +157,9 @@
   --text-2xl--line-height: 1.2;
   --text-3xl: 2.5rem;
   --text-3xl--line-height: 1.05;
-  /* Une seule courbe pour tous les mouvements. */
+  /* Deux courbes : --ease-out pour ce qui répond à un geste, --ease-trace pour ce qui se dessine. */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-trace: cubic-bezier(0.45, 0.05, 0.25, 1);
   --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
   /* « xl » : assez large pour la barre latérale, le texte et la colonne de droite. */
   --breakpoint-xl: 85rem;
@@ -439,8 +440,19 @@ header.site > .cadre,
 /* ---------------------------------------------------------------- les figures
  * Calculées sur fond noir (scripts/figures.py). « screen » ne garde que leur lumière sur le fond
  * sombre ; sur le thème clair, on les inverse : le corail devient de l'encre sur du papier. */
+.figure-maths {
+  /* Les deux craies des images (CRAIE et CORAIL dans figures.py), pour ce qui se dessine dessus. */
+  --craie: rgb(236 231 219);
+  --corail: rgb(255 128 98);
+}
+
 .figure-maths img {
   mix-blend-mode: screen;
+}
+
+:root[data-theme="light"] .figure-maths {
+  --craie: rgb(29 24 12);
+  --corail: rgb(204 77 47);
 }
 
 :root[data-theme="light"] .figure-maths img {
@@ -449,10 +461,48 @@ header.site > .cadre,
 }
 
 @media (prefers-color-scheme: light) {
+  :root[data-theme="system"] .figure-maths {
+    --craie: rgb(29 24 12);
+    --corail: rgb(204 77 47);
+  }
+
   :root[data-theme="system"] .figure-maths img {
     filter: invert(1) hue-rotate(180deg) grayscale(var(--gris, 0));
     mix-blend-mode: multiply;
   }
+}
+
+/* Le corail d'un dessin, en tracés (MathFigure.tsx) : la même boîte que l'image, recadrée comme
+ * elle (object-fit: cover, object-position). --r : son rapport largeur sur hauteur. */
+.figure-page,
+.figure-tracee {
+  container-type: size;
+}
+
+.figure-tracee {
+  position: relative;
+  overflow: hidden;
+}
+
+.trace {
+  --l: max(100cqw, 100cqh * var(--r));
+  position: absolute;
+  left: calc((100cqw - var(--l)) * var(--x));
+  top: calc((100cqh - var(--l) / var(--r)) * var(--y));
+  width: var(--l);
+  max-width: none;
+  height: auto;
+  overflow: visible;
+}
+
+.trace path {
+  fill: none;
+  stroke: var(--corail);
+  stroke-linejoin: round;
+}
+
+.trace circle {
+  fill: var(--corail);
 }
 
 /* La figure d'un chapitre, à droite du titre de la page, jusqu'au bord de l'écran. Elle ne
@@ -511,6 +561,10 @@ header.site > .cadre,
 
   .figure-page-entiere img {
     object-fit: contain;
+  }
+
+  .figure-page-entiere .trace {
+    --l: min(100cqw, 100cqh * var(--r));
   }
 }
 
@@ -677,12 +731,24 @@ header.site > .cadre,
 
 .chapitre-dessin .eteint img {
   --gris: 1;
-  opacity: 0.6;
+  opacity: 0.42;
   filter: grayscale(1);
 }
 
+/* Le masque isole le dessin de ce qu'il y a dessous : le mélange se fait ici, plus sur l'image. */
 .chapitre-dessin .allume {
+  mix-blend-mode: screen;
   mask-image: linear-gradient(to top, #000 calc(var(--part) - 10%), transparent calc(var(--part) + 10%));
+}
+
+:root[data-theme="light"] .chapitre-dessin .allume {
+  mix-blend-mode: multiply;
+}
+
+@media (prefers-color-scheme: light) {
+  :root[data-theme="system"] .chapitre-dessin .allume {
+    mix-blend-mode: multiply;
+  }
 }
 
 /* L'ouverture de l'accueil : la figure derrière le titre, à droite sur grand écran, au-dessus de
@@ -693,10 +759,12 @@ header.site > .cadre,
   background: var(--canvas);
 }
 
-/* La surface a son propre contour : elle tient à droite du titre, sans fondu. */
-.figure-accueil img {
+/* La surface a son propre contour : elle tient à droite du titre, sans fondu. L'image, ses droites
+ * et la version qui tourne (SurfaceTournante) partagent la même boîte. */
+.figure-accueil > * {
   position: absolute;
   top: 50%;
+  left: auto;
   right: max(-6vw, calc(50vw - 48rem));
   width: min(55vw, 58rem, 106svh);
   max-width: none;
@@ -704,8 +772,26 @@ header.site > .cadre,
   translate: 0 -50%;
 }
 
+.figure-accueil canvas {
+  aspect-ratio: 2200 / 1900;
+  visibility: hidden;
+}
+
+.figure-accueil[data-tourne] canvas {
+  visibility: visible;
+}
+
+.figure-accueil[data-tourne] > :not(canvas) {
+  visibility: hidden;
+}
+
+/* Au doigt, on la tourne de côté ; de haut en bas, la page défile. */
+section:has(> .figure-accueil) {
+  touch-action: pan-y pinch-zoom;
+}
+
 @media (max-width: 767px) {
-  .figure-accueil img {
+  .figure-accueil > * {
     top: 3.75rem;
     right: -6vw;
     width: min(100vw, 43svh);
@@ -740,6 +826,43 @@ select:not([multiple]) {
 @utility panneau {
   border-block: 1px solid var(--hairline-strong);
   padding-block: clamp(1.5rem, 0.9rem + 1.6vw, 2rem);
+}
+
+/* Le trait des onglets (FilterChip.tsx) et le point du sommaire (OutlineList.tsx). */
+.onglet-trait {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  height: 3px;
+  background: var(--ink-deep);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+[data-glisse] .onglet {
+  border-color: transparent;
+}
+
+.lecture {
+  position: absolute;
+  top: 0.72rem;
+  left: -0.65rem;
+  width: 0.3rem;
+  height: 0.3rem;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* Le ξ de la marque qui s'écrit (SidebarNav.tsx). */
+.xi-trace {
+  position: absolute;
+  inset: 0;
+  width: 1em;
+  height: 1em;
+  overflow: visible;
+  visibility: hidden;
+  fill: currentColor;
 }
 
 .math-markdown p {
@@ -1004,6 +1127,308 @@ select:not([multiple]) {
   font-size: 1.6cqw;
   font-weight: 400;
   color: #4b4b4b;
+}
+
+/* ---------------------------------------------------------------- mouvement
+ * Tout ce qui bouge ici est soit la réponse à un geste, soit un objet qui se dessine : une courbe
+ * se trace, un résultat s'encadre, un chapitre s'allume. Chaque mouvement se joue une fois.
+ * Sans script, à l'impression, ou si l'on a demandé moins d'animations, tout est déjà en place.
+ *   data-etat="attente" : pas encore à l'écran ; "joue" : on vient d'y arriver (lib/en-vue.ts). */
+@property --leve {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+
+@property --part {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 0%;
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  :root {
+    --rapide: 160ms;
+    --base: 240ms;
+    --lent: 420ms;
+  }
+
+  html {
+    interpolate-size: allow-keywords;
+  }
+
+  @keyframes trace {
+    from {
+      stroke-dashoffset: 1.002;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes pose {
+    from {
+      opacity: 0;
+      transform: scale(0.8);
+    }
+  }
+
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      transform: translateY(0.5rem);
+    }
+  }
+
+  @keyframes ouvre {
+    from {
+      opacity: 0;
+      transform: translateY(var(--de, -0.4rem)) scale(0.985);
+    }
+  }
+
+  @keyframes remplit {
+    from {
+      transform: scaleX(0);
+    }
+  }
+
+  @keyframes grave {
+    from {
+      --leve: 6%;
+    }
+  }
+
+  @keyframes allume {
+    from {
+      --part: var(--avant);
+    }
+  }
+
+  /* Le cadre d'un résultat, tiré comme à la règle : en haut, à droite, en bas, à gauche. */
+  @keyframes encadre {
+    0% {
+      background-size: 0 1px, 1px 0, 0 1px, 1px 0;
+    }
+    38% {
+      background-size: 100% 1px, 1px 0, 0 1px, 1px 0;
+    }
+    50% {
+      background-size: 100% 1px, 1px 100%, 0 1px, 1px 0;
+    }
+    88% {
+      background-size: 100% 1px, 1px 100%, 100% 1px, 1px 0;
+    }
+    100% {
+      background-size: 100% 1px, 1px 100%, 100% 1px, 1px 100%;
+    }
+  }
+
+  /* Les dessins : la craie est là, le corail se trace. */
+  .trace path {
+    stroke-dasharray: 1 1.1;
+    animation: trace var(--duree, 1700ms) var(--ease-trace) var(--debut, 250ms) both;
+  }
+
+  .trace circle {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: pose var(--lent) var(--ease-out) calc(var(--debut) + 250ms) both;
+  }
+
+  /* L'accueil : la surface se grave de bas en haut, puis ses 27 droites partent une à une. */
+  .figure-accueil img {
+    mask-image: linear-gradient(to top, #000 var(--leve), transparent calc(var(--leve) + 14%));
+    animation: grave 1050ms cubic-bezier(0.35, 0.2, 0.3, 1) both;
+  }
+
+  .figure-accueil .trace path {
+    animation-timing-function: linear;
+  }
+
+  [data-etat="attente"] :is(.trace path, .trace circle, .barre-pleine, .jour-actif) {
+    animation-name: none;
+  }
+
+  [data-etat="attente"] .trace path {
+    stroke-dashoffset: 1.002;
+  }
+
+  [data-etat="attente"] :is(.trace circle, .jour-actif) {
+    opacity: 0;
+  }
+
+  [data-etat="attente"] .barre-pleine {
+    transform: scaleX(0);
+  }
+
+  .barre-pleine {
+    transform-origin: left;
+    animation: remplit 700ms var(--ease-trace) 150ms both;
+  }
+
+  .jour-actif {
+    animation: pose var(--lent) var(--ease-out) calc(150ms + var(--rang) * 70ms) both;
+  }
+
+  /* Un résultat s'encadre quand on y arrive. */
+  :is(.course-note, .copie) blockquote[data-etat],
+  .avis[data-etat] .copie blockquote {
+    border-color: transparent;
+    background:
+      linear-gradient(var(--stone) 0 0) 0 0 / 0 1px,
+      linear-gradient(var(--stone) 0 0) 100% 0 / 1px 0,
+      linear-gradient(var(--stone) 0 0) 100% 100% / 0 1px,
+      linear-gradient(var(--stone) 0 0) 0 100% / 1px 0;
+    background-origin: border-box;
+    background-repeat: no-repeat;
+  }
+
+  :is(.course-note, .copie) blockquote[data-etat="joue"],
+  .avis[data-etat="joue"] .copie blockquote {
+    animation: encadre 900ms var(--ease-trace) 80ms both;
+  }
+
+  /* La copie d'exemple : les trois avis tombent, la conclusion s'encadre, la copie est validée. */
+  .avis[data-etat="attente"] :is(li, .valide) {
+    opacity: 0;
+  }
+
+  .avis[data-etat="joue"] li {
+    animation: arrive var(--lent) var(--ease-out) calc(200ms + var(--rang) * 420ms) both;
+  }
+
+  .avis[data-etat="joue"] .verdict {
+    display: inline-block;
+    transform-origin: left;
+    animation: pose var(--lent) var(--ease-out) calc(420ms + var(--rang) * 420ms) both;
+  }
+
+  .avis[data-etat="joue"] .copie blockquote {
+    animation-delay: 1600ms;
+  }
+
+  .avis[data-etat="joue"] .valide {
+    animation: arrive var(--lent) var(--ease-out) 2350ms both;
+  }
+
+  /* Un chapitre qui a avancé s'allume depuis ce qu'on en avait vu ; un badge gagné se grave. */
+  [data-chapitre][data-etat="attente"] {
+    --part: var(--avant) !important;
+  }
+
+  [data-chapitre][data-etat="joue"] {
+    animation: allume 1300ms var(--ease-trace) 150ms both;
+  }
+
+  [data-badge][data-etat] svg g {
+    stroke-dasharray: 1 1.1;
+  }
+
+  [data-badge][data-etat="attente"] svg {
+    visibility: hidden;
+  }
+
+  [data-badge][data-etat="joue"] svg g {
+    animation: trace 1300ms var(--ease-trace) both;
+  }
+
+  [data-badge][data-etat="joue"] svg text {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: pose var(--lent) var(--ease-out) 1000ms both;
+  }
+
+  /* Les menus s'ouvrent depuis leur bouton, les repliables se déplient. */
+  details.plain[open] > .absolute {
+    transform-origin: top left;
+    animation: ouvre var(--rapide) var(--ease-out);
+  }
+
+  details.plain[open] > .absolute.right-0 {
+    transform-origin: top right;
+  }
+
+  details.plain[open] > .absolute.bottom-full {
+    --de: 0.4rem;
+    transform-origin: bottom left;
+  }
+
+  details:not(.plain)::details-content {
+    height: 0;
+    overflow: clip;
+    transition:
+      height var(--base) var(--ease-out),
+      content-visibility var(--base) allow-discrete;
+  }
+
+  details[open]:not(.plain)::details-content {
+    height: auto;
+  }
+
+  .coche path {
+    stroke-dasharray: 1 1.1;
+    animation: trace var(--base) var(--ease-trace) 60ms both;
+  }
+
+  [data-glisse] .onglet-trait,
+  .lecture {
+    transition:
+      transform var(--base) var(--ease-out),
+      opacity var(--base) var(--ease-out);
+  }
+
+  .marque:hover .xi {
+    opacity: 0.25;
+  }
+
+  .marque:hover .xi-trace {
+    visibility: visible;
+  }
+
+  .marque:hover .xi-trace path {
+    stroke-dasharray: 1 1.1;
+    animation: trace 620ms var(--ease-trace) both;
+  }
+
+  /* D'une page à l'autre : le dessin d'une vignette devient celui de la page qu'elle ouvre. */
+  ::view-transition-group(.dessin) {
+    animation-duration: 520ms;
+    animation-timing-function: var(--ease-trace);
+  }
+
+  ::view-transition-old(.dessin),
+  ::view-transition-new(.dessin) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    animation-duration: 520ms;
+  }
+}
+
+/* On peut cliquer sans attendre la fin d'un passage de page, et lire : du dessin qui passe sur le
+ * texte, on ne garde que la lumière. */
+::view-transition {
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+
+:root[data-theme="light"]::view-transition {
+  mix-blend-mode: multiply;
+}
+
+@media (prefers-color-scheme: light) {
+  :root[data-theme="system"]::view-transition {
+    mix-blend-mode: multiply;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
 }
 
 @media print {

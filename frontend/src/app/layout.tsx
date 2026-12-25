@@ -6,6 +6,7 @@ import "katex/dist/katex.min.css";
 import { VerifyBanner } from "@/components/AccountControls";
 import { AudienceTracker } from "@/components/Audience";
 import { BottomNav } from "@/components/BottomNav";
+import { EnVue } from "@/components/EnVue";
 import { SiteFooter } from "@/components/SiteFooter";
 import { Sidebar, type NavAccount } from "@/components/SidebarNav";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -124,6 +125,7 @@ export default async function RootLayout({
             </div>
           </div>
         </div>
+        <EnVue />
         <BottomNav signedIn={me !== null} />
         {audience && <AudienceTracker websiteId={audience} domain={new URL(SITE_URL).hostname} />}
       </body>

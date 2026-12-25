@@ -118,7 +118,7 @@ export default async function ChapterPage({ params, searchParams }: Props) {
 
   return (
     <div className="page-wide">
-      <PageFigure name={figureChapter(topics, [topic.slug])} />
+      <PageFigure name={figureChapter(topics, [topic.slug])} from={`chapitre-${topic.slug}`} />
       <JsonLd data={breadcrumb(trail)} />
       <Trail
         items={[

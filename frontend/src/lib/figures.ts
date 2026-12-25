@@ -1,10 +1,11 @@
 import type { Topic } from "./api";
 
-export type Figure = { src: string; width: number; height: number; caption: string };
+/** `craie` : la même image sans son corail, sous le corail qui se trace (voir lib/traces.ts). */
+export type Figure = { src: string; craie: string; width: number; height: number; caption: string };
 
 /** Les figures calculées par scripts/figures.py, une par chapitre, et leur légende (les
  * formules entre $…$). Les légendes disent ce que l'image montre : les garder d'accord avec le script. */
-const FIGURES: Record<string, Omit<Figure, "src">> = {
+const FIGURES: Record<string, Omit<Figure, "src" | "craie">> = {
   accueil: {
     width: 2200,
     height: 1900,
@@ -49,7 +50,7 @@ const FIGURES: Record<string, Omit<Figure, "src">> = {
 
 export function figureOf(name: string): Figure | null {
   const figure = FIGURES[name];
-  return figure ? { src: `/planches/${name}.webp`, ...figure } : null;
+  return figure ? { src: `/planches/${name}.webp`, craie: `/planches/${name}-craie.webp`, ...figure } : null;
 }
 
 /** Les beaux morceaux de chaque figure : position en %, puis agrandissement. Une tuile prise au

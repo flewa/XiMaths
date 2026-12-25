@@ -279,7 +279,7 @@ export default async function Home({
       </div>
       {progress && progress.skills.length > 0 && (
         <div className="mt-28">
-          <ChapterLights skills={progress.skills} />
+          <ChapterLights username={me.username} skills={progress.skills} />
         </div>
       )}
       <div className="mt-28 grid gap-x-16 gap-y-20 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
