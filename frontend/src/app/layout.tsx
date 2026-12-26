@@ -12,6 +12,7 @@ import { Sidebar, type NavAccount } from "@/components/SidebarNav";
 import { SiteHeader } from "@/components/SiteHeader";
 import { Suivi } from "@/components/Suivi";
 import { canReview, fetchArticles, fetchLevels, fetchMe, fetchTopics, isTeam, nullOnError } from "@/lib/api";
+import { bannerOf } from "@/lib/figures";
 import { chaptersOf } from "@/lib/seo-pages";
 import { SCRIPT_MOUVEMENT, TOUJOURS } from "@/lib/mouvement";
 import { preloadFormulaFonts } from "@/lib/polices";
@@ -91,17 +92,16 @@ export default async function RootLayout({
   const requested = await headers();
   const nonce = requested.get(NONCE_HEADER) ?? undefined;
   const english = requested.get(LANGUAGE_HEADER) === "en";
-  const [me, levels, topics, articles] = await Promise.all([
+  const [me, levels, allTopics, articles] = await Promise.all([
     fetchMe().catch(nullOnError),
     fetchLevels().catch(() => []),
-    fetchTopics()
-      .then(chaptersOf)
-      .catch(() => []),
+    fetchTopics().catch(() => []),
     // Le menu ne propose les articles qu'une fois le premier publié (ou en brouillon pour l'équipe).
     fetchArticles()
       .then((list) => list.length > 0)
       .catch(() => false),
   ]);
+  const topics = chaptersOf(allTopics);
   const account: NavAccount | null = me && {
     username: me.username,
     avatar: me.avatar,
@@ -110,7 +110,10 @@ export default async function RootLayout({
     pendingQuestions: me.pending_questions,
     pendingReviews: me.pending_reviews,
     unreadNotifications: me.unread_notifications,
-    declaredLevel: me.declared_level,
+    levelName: levels.find((level) => level.code === me.declared_level)?.name ?? null,
+    bio: me.bio,
+    banner: bannerOf(me.banner, allTopics, me.favorite_topics, me.username),
+    badges: me.featured_badges,
     team: isTeam(me),
     reviewer: canReview(me),
     moderationPending: me.moderation_pending,

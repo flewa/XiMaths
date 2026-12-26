@@ -130,7 +130,8 @@ test("un membre choisit la bannière de son profil, que les autres voient", asyn
   expect(plaintes).toEqual([]);
 });
 
-test("sur téléphone, le compte s'ouvre en pastilles sans couvrir le haut du menu", async ({ page }) => {
+test("sur téléphone, le compte s'ouvre en une carte : profil, chiffres et pages", async ({ page }) => {
+  const plaintes = reproches(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await connecter(page, "yanis");
   await page.goto("/exercices");
@@ -138,16 +139,18 @@ test("sur téléphone, le compte s'ouvre en pastilles sans couvrir le haut du me
   const menu = page.getByRole("dialog", { name: "Menu" });
   const compte = menu.locator("summary", { hasText: "yanis" });
   await compte.click();
-  const reglages = menu.getByRole("link", { name: "Réglages" });
-  await expect(menu.getByRole("link", { name: /points?, niveau/ })).toHaveAttribute("href", "/progression");
+  await expect(menu.getByRole("link", { name: /^Niveau \d+ .*points? sur \d+/ })).toHaveAttribute("href", "/progression");
+  await expect(menu.getByRole("img", { name: /[Jj]ours? actif/ })).toBeVisible();
   await expect(menu.getByRole("button", { name: "Déconnexion" })).toBeVisible();
-  // « Démonstrations » se touche encore : les pastilles restent en bas.
-  await menu.getByRole("link", { name: "Démonstrations" }).click({ trial: true });
-  await compte.click();
+  // Toucher à côté referme la carte, pas le menu.
+  const reglages = menu.getByRole("link", { name: "Réglages" });
+  await page.mouse.click(150, 60);
   await expect(reglages).toBeHidden();
+  await expect(menu.getByRole("link", { name: "Démonstrations" })).toBeVisible();
   await compte.click();
   await reglages.click();
   await expect(page).toHaveURL(/\/reglages/);
+  expect(plaintes).toEqual([]);
 });
 
 test("l'équipe ouvre l'administration avec son mot de passe, puis un code reçu par email", async ({ page }) => {

@@ -8,7 +8,13 @@ import { keptCopy } from "@/lib/kept-copy";
 
 import { Icon } from "./Icon";
 
-export function LogoutButton({ className = "text-mute hover:text-ink" }: { className?: string }) {
+export function LogoutButton({
+  className = "text-mute hover:text-ink",
+  children = "Déconnexion",
+}: {
+  className?: string;
+  children?: React.ReactNode;
+}) {
   const router = useRouter();
   return (
     <button
@@ -20,7 +26,7 @@ export function LogoutButton({ className = "text-mute hover:text-ink" }: { class
         router.refresh();
       }}
     >
-      Déconnexion
+      {children}
     </button>
   );
 }

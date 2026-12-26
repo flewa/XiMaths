@@ -1,18 +1,17 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 
-import type { Avatar as AvatarData, Level, Topic } from "@/lib/api";
+import type { Avatar as AvatarData, Level, Progress, Topic } from "@/lib/api";
 import { LEVEL_TRACKS } from "@/lib/labels";
 import { chapterPath, levelPath } from "@/lib/seo-pages";
 import { languageOf } from "@/lib/site";
 
-import { LogoutButton } from "./AccountControls";
 import { Avatar } from "./Avatar";
 import { Icon, type IconName } from "./Icon";
-import { Pastille, Pastilles, pastilleClass } from "./Pastille";
 import { PopMenu } from "./PopMenu";
 import { SearchBox } from "./SearchBox";
 
@@ -27,7 +26,12 @@ export type NavAccount = {
   pendingQuestions: number;
   pendingReviews: number;
   unreadNotifications: number;
-  declaredLevel: string | null;
+  /** Son niveau d'études, en toutes lettres. */
+  levelName: string | null;
+  /** Son profil public, repris sur la carte du compte. */
+  bio: string;
+  banner: string;
+  badges: string[];
   /** Équipe de modération, et ce qui attend dans ses files. */
   team: boolean;
   /** Tiré au sort pour relire : sinon, l'entrée Relectures ne mènerait qu'à une page d'attente. */
@@ -250,42 +254,63 @@ function LevelGroup({ track, label, levels, pathname }: { track: string; label: 
   );
 }
 
-/** Compte, en bas de la barre. Un appui ouvre ses pages en pastilles, juste au-dessus : la barre
- * se prolonge, aucune boîte ne vient couvrir le menu. Un point corail signale une question de
- * compréhension en attente : elle a un délai. */
+// La carte et ses dessins ne pèsent sur aucune page tant qu'on ne l'ouvre pas.
+const CarteCompte = dynamic(() => import("./CarteCompte").then((module) => module.CarteCompte), { ssr: false });
+
+/** Compte, en bas de la barre : un appui ouvre sa carte juste au-dessus. Un point corail signale une
+ * question de compréhension en attente : elle a un délai. */
 function AccountFooter({ account }: { account: NavAccount }) {
-  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const [progress, setProgress] = useState<Progress | null>();
+  const asked = useRef(false);
   const waiting = account.pendingQuestions;
+  // Dès l'approche du pointeur ou du clavier : la carte s'ouvre avec ses chiffres.
+  const load = () => {
+    if (asked.current) return;
+    asked.current = true;
+    void import("./CarteCompte");
+    fetch("/api/progress", { credentials: "same-origin" })
+      .then((response) => (response.ok ? response.json() : null))
+      .catch(() => null)
+      .then(setProgress);
+  };
   return (
-    <PopMenu key={pathname} className="plain relative">
-      <summary className={`${row} min-h-11 text-ink-deep hover:bg-hover`}>
+    <PopMenu
+      className="plain relative"
+      onToggle={(event) => {
+        load();
+        setOpen(event.currentTarget.open);
+      }}
+    >
+      <summary
+        onPointerEnter={load}
+        onFocus={load}
+        className={`${row} relative z-20 min-h-12 text-ink-deep hover:bg-hover [details[open]>&]:bg-surface-card`}
+      >
         <span className="relative">
-          <Avatar avatar={account.avatar} size={30} />
+          <Avatar avatar={account.avatar} size={34} />
           {waiting > 0 && (
             <span className="absolute -right-1 -top-1 size-2.5 rounded-full bg-accent ring-2 ring-sidebar">
               <span className="sr-only">{waiting > 1 ? `, ${waiting} questions t'attendent` : ", une question t'attend"}</span>
             </span>
           )}
         </span>
-        <span className="truncate">{account.username}</span>
+        <span className="min-w-0 leading-tight">
+          <span className="block truncate font-semibold">{account.username}</span>
+          <span className="block truncate text-xs text-mute">
+            {account.points} point{account.points > 1 ? "s" : ""}, niveau {account.level}
+          </span>
+        </span>
         <Icon name="chevron" size={18} className="ml-auto rotate-180 text-mute transition-transform [details[open]>summary>&]:rotate-0" />
       </summary>
-      <div className="absolute -inset-x-3 bottom-full z-10 bg-sidebar px-3 pb-2 pt-2 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-10 before:bg-linear-to-t before:from-sidebar before:to-transparent">
-        <Pastilles className="lg:!gap-1.5 lg:[&>li>*]:!px-2.5">
-          <Pastille href="/progression" icon="chart">
-            {account.points} point{account.points > 1 ? "s" : ""}, niveau {account.level}
-          </Pastille>
-          <Pastille href={`/membres/${encodeURIComponent(account.username)}`}>Mon profil</Pastille>
-          <Pastille href="/reglages">Réglages</Pastille>
-          <Pastille href="/questions" count={waiting}>
-            Questions
-          </Pastille>
-          <Pastille href="/decisions">Décisions</Pastille>
-          <Pastille href="/signalements">Signalements</Pastille>
-          <li>
-            <LogoutButton className={`${pastilleClass} !text-body`} />
-          </li>
-        </Pastilles>
+      {/* Sur téléphone, le menu s'efface derrière la carte ; le toucher la referme. */}
+      <div
+        aria-hidden="true"
+        className="fixed inset-0 z-10 bg-black/60 lg:hidden"
+        onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")}
+      />
+      <div className="thin-scroll absolute -inset-x-1.5 bottom-full z-10 mb-2 max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain rounded-xl border border-hairline-strong bg-surface-soft shadow-2xl lg:right-auto lg:w-[21rem]">
+        {open && <CarteCompte account={account} progress={progress} />}
       </div>
     </PopMenu>
   );
@@ -465,7 +490,7 @@ export function SidebarContent({
       {/* Le compte reste visible en bas, sous le menu qui défile. */}
       <div className="mx-3 border-t border-hairline py-3 bas:py-1.5">
         {account ? (
-          <AccountFooter account={account} />
+          <AccountFooter key={pathname} account={account} />
         ) : (
           <Link
             href="/connexion"

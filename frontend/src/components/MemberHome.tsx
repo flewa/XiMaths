@@ -27,38 +27,9 @@ import { MathMarkdown } from "./MathMarkdown";
 import { MathText } from "./MathText";
 import { Progres } from "./Progres";
 import { SearchBox } from "./SearchBox";
-
-const DAY_LETTERS = ["L", "M", "M", "J", "V", "S", "D"];
-const DAY_NAMES = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"];
+import { WeekDays } from "./WeekDays";
 
 const bandTitle = "font-titre !text-xl leading-snug text-ink-deep";
-
-/** La semaine, une lettre par jour : sur un rond plein si le membre a travaillé, soulignée pour
- * aujourd'hui. */
-export function WeekDays({ days }: { days: Progress["days"] }) {
-  const today = days.findLastIndex((day) => !day.future);
-  const active = days.flatMap((day, index) => (day.active ? [DAY_NAMES[index]] : []));
-  return (
-    <span
-      role="img"
-      aria-label={active.length ? `Jours actifs : ${active.join(", ")}` : "Aucun jour actif cette semaine"}
-      data-vue=""
-      className="-ml-2 mt-3 flex max-w-[15.5rem] justify-between"
-    >
-      {days.map((day, index) => (
-        <span
-          key={day.date}
-          style={{ "--rang": active.indexOf(DAY_NAMES[index]) } as React.CSSProperties}
-          className={`grid size-8 place-items-center rounded-full text-sm font-semibold ${
-            day.active ? "jour-actif bg-ink-deep text-canvas" : index === today ? "text-ink-deep" : "text-mute"
-          } ${index === today ? "underline decoration-2 underline-offset-4" : ""}`}
-        >
-          {DAY_LETTERS[index]}
-        </span>
-      ))}
-    </span>
-  );
-}
 
 /** L'ouverture : la date, la recherche, et une seule chose à chercher, en grand à côté du dessin
  * de son chapitre. */
@@ -250,7 +221,7 @@ export function Today({ me, progress, challenge }: { me: Me; progress: Progress 
           <h2 id="semaine" className={bandTitle}>
             {plural(progress.active_days, "jour actif", "jours actifs")} sur {progress.goal_days}
           </h2>
-          <WeekDays days={progress.days} />
+          <WeekDays days={progress.days} className="-ml-2 mt-3 max-w-[15.5rem]" />
           <p className="mt-3 text-sm text-mute">
             {progress.vacation
               ? "Mode vacances : ta série est en pause."

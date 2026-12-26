@@ -11,6 +11,7 @@ import { VerifyEmailNotice } from "@/components/AccountControls";
 import { ApresPremiereCopie } from "@/components/ApresPremiereCopie";
 import { Avatar } from "@/components/Avatar";
 import { BadgeMedal } from "@/components/BadgeMedal";
+import { Cases } from "@/components/Cases";
 import { CopyPhotoList } from "@/components/CopyPhotos";
 import { Discussion } from "@/components/Discussion";
 import { ExerciseShare, ReadBeacon } from "@/components/ExerciseShare";
@@ -26,6 +27,7 @@ import { PageFigure } from "@/components/MathFigure";
 import { PrintSource } from "@/components/PrintSource";
 import { MathMarkdown } from "@/components/MathMarkdown";
 import { ModelCandidates, ModelConsent, ModelCopyPanel } from "@/components/ModelCopy";
+import { ProgressBar } from "@/components/ProgressBar";
 import { ReportButton } from "@/components/ReportButton";
 import { Tag } from "@/components/Tag";
 import { Trail } from "@/components/Texts";
@@ -478,21 +480,24 @@ function ExerciseStatsLine({ stats }: { stats: ExerciseStats }) {
       </p>
     );
   }
-  const share = (count: number) => <span className="text-mute"> ({Math.round((100 * count) / stats.readers)}&nbsp;%)</span>;
+  const share = Math.round((100 * stats.solvers) / stats.readers);
   return (
-    <Pastilles>
-      <Pastille>
-        {stats.readers} lecteur{stats.readers > 1 ? "s" : ""}
-      </Pastille>
-      <Pastille>
-        {stats.senders} {stats.senders > 1 ? "copies" : "copie"}
-        {share(stats.senders)}
-      </Pastille>
-      <Pastille>
-        {stats.solvers} réussite{stats.solvers > 1 ? "s" : ""}
-        {share(stats.solvers)}
-      </Pastille>
-    </Pastilles>
+    <div className="max-w-[30rem] divide-y divide-hairline rounded-xl bg-surface-soft">
+      <Cases
+        large
+        items={[
+          { value: stats.readers, label: stats.readers > 1 ? "lecteurs" : "lecteur" },
+          { value: stats.senders, label: stats.senders > 1 ? "copies" : "copie" },
+          { value: stats.solvers, label: stats.solvers > 1 ? "réussites" : "réussite" },
+        ]}
+      />
+      <div className="px-4 pb-4 pt-3 sm:px-5">
+        <p className="flex justify-between gap-4 text-sm text-body">
+          Réussi par <strong className="font-semibold text-ink-deep">{share}&nbsp;% des lecteurs</strong>
+        </p>
+        <ProgressBar accent done={stats.solvers} target={stats.readers} className="mt-2 !block !w-full" />
+      </div>
+    </div>
   );
 }
 
