@@ -126,6 +126,8 @@ export default async function MemberPage({ params, searchParams }: Props) {
   ].filter((tab): tab is { key: string; label: string; href: string } => Boolean(tab));
   const tab = tabs.find(({ key }) => key === onglet)?.key ?? "profil";
   const empty = !last && figures.length === 0 && favorites.length === 0;
+  const medals = badges.slice(0, MEDALS);
+  const others = badges.length - medals.length;
 
   return (
     <>
@@ -145,15 +147,17 @@ export default async function MemberPage({ params, searchParams }: Props) {
               <Link
                 href={`${path}?onglet=badges`}
                 scroll={false}
-                aria-label={`${badges.length > 1 ? `${badges.length} badges` : "1 badge"} : ${badges.map((badge) => badge.name).join(", ")}`}
-                className="mt-4 inline-flex items-center gap-1.5 rounded-xl border border-hairline px-2.5 py-1.5 hover:border-hairline-strong hover:bg-hover"
+                className="relative mt-4 inline-flex items-center gap-1.5 rounded-xl border border-hairline px-2.5 py-1.5 hover:border-hairline-strong hover:bg-hover"
               >
-                {badges.slice(0, MEDALS).map((badge) => (
-                  <span key={badge.slug} data-badge={badge.slug} title={badge.name}>
+                <span className="sr-only">
+                  {badges.length > 1 ? `${badges.length} badges` : "1 badge"} : {medals.map((badge) => badge.name).join(", ")}
+                </span>
+                {medals.map((badge) => (
+                  <span key={badge.slug} aria-hidden data-badge={badge.slug} title={badge.name}>
                     <BadgeMedal slug={badge.slug} size={40} />
                   </span>
                 ))}
-                {badges.length > MEDALS && <span className="px-1 text-sm text-mute">+{badges.length - MEDALS}</span>}
+                {others > 0 && <span className="px-1 text-sm text-mute">+{others}</span>}
               </Link>
             )}
           </div>

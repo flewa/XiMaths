@@ -14,5 +14,7 @@ $python manage.py import_course_notes >/dev/null
 $python manage.py shell -v 0 -c 'from courses.models import CourseNote; from django.utils import timezone; CourseNote.objects.update(published_at=timezone.now())'
 # Un exercice rangé dans un chapitre précis, comme en vrai : sa fiche le propose.
 $python manage.py shell -v 0 -c 'from catalog.models import Topic; from content.models import Exercise; Exercise.objects.get(title="Une série de Riemann").topics.add(Topic.objects.get(slug="series-numeriques"))'
+# Plus de badges que la page n'en montre : le « +2 » du profil passe aussi au contrôle d'accessibilité.
+$python manage.py shell -v 0 -c 'from accounts.models import User; from gamification.badges import BADGES_BY_SLUG; from gamification.models import UserBadge; camille = User.objects.get(username="camille"); [UserBadge.objects.get_or_create(user=camille, badge=slug) for slug in list(BADGES_BY_SLUG)[:7]]'
 # Les emails s'écrivent dans ce journal : les parcours y lisent le lien de confirmation.
 $python -u manage.py runserver --noreload 8000 2>&1 | tee ../frontend/e2e/api.log
