@@ -1,10 +1,9 @@
-/** Des chiffres dits en une phrase : « 12 points, 3 copies validées et 5 relectures rendues. »
- * `share` : une précision entre parenthèses, après le chiffre qu'elle éclaire. */
+/** Des chiffres dits en une phrase : « 12 points, 3 copies validées et 5 relectures rendues. » */
 export function Figures({
   items,
   className = "",
 }: {
-  items: { value: number; label: string; share?: string | null }[];
+  items: { value: number; label: string }[];
   className?: string;
 }) {
   if (items.length === 0) return null;
@@ -18,7 +17,6 @@ export function Figures({
             {item.label.split(" ")[0]}
           </span>
           {item.label.includes(" ") && ` ${item.label.split(" ").slice(1).join(" ")}`}
-          {item.share && <span className="text-mute"> ({item.share})</span>}
         </span>
       ))}
       .

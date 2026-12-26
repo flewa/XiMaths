@@ -11,7 +11,6 @@ import { VerifyEmailNotice } from "@/components/AccountControls";
 import { ApresPremiereCopie } from "@/components/ApresPremiereCopie";
 import { Avatar } from "@/components/Avatar";
 import { BadgeMedal } from "@/components/BadgeMedal";
-import { Figures } from "@/components/Figures";
 import { CopyPhotoList } from "@/components/CopyPhotos";
 import { Discussion } from "@/components/Discussion";
 import { ExerciseShare, ReadBeacon } from "@/components/ExerciseShare";
@@ -21,6 +20,7 @@ import { primaryButtonClass, secondaryButtonClass } from "@/components/Form";
 import { FirstCopy } from "@/components/FirstCopy";
 import { HideWhileVisible } from "@/components/HideWhileVisible";
 import { JsonLd, breadcrumb } from "@/components/JsonLd";
+import { Pastille, Pastilles, petitePastilleClass } from "@/components/Pastille";
 import { SideColumn } from "@/components/SideColumn";
 import { PageFigure } from "@/components/MathFigure";
 import { PrintSource } from "@/components/PrintSource";
@@ -219,9 +219,9 @@ export default async function ExercisePage({ params }: Props) {
           <dl className="flex flex-wrap items-center gap-x-4 gap-y-1 xl:block xl:space-y-5">
             <div>
               <dt className={fact}>Niveaux</dt>
-              <dd className="flex flex-wrap gap-x-3">
+              <dd className="flex flex-wrap gap-1.5 xl:mt-1.5">
                 {exercise.levels.map((code) => (
-                  <Link key={code} href={levelPath(code)} className="inline-flex min-h-7 items-center text-ink-deep hover:text-accent-text">
+                  <Link key={code} href={levelPath(code)} className={petitePastilleClass}>
                     {code}
                   </Link>
                 ))}
@@ -236,11 +236,11 @@ export default async function ExercisePage({ params }: Props) {
             {exercise.topics.length + exercise.notions.length > 0 && (
               <div>
                 <dt className={fact}>{exercise.topics.length + exercise.notions.length > 1 ? "Chapitres" : "Chapitre"}</dt>
-                <dd className="flex flex-wrap gap-x-3 xl:block">
+                <dd className="flex flex-wrap gap-1.5 xl:mt-1.5">
                   {[...exercise.topics, ...exercise.notions].map((name) => {
                     const topic = topics.find((item) => item.name === name);
                     return topic ? (
-                      <Link key={name} href={chapterPath(topic.slug)} className="flex min-h-7 items-center text-ink-deep hover:text-accent-text">
+                      <Link key={name} href={chapterPath(topic.slug)} className={petitePastilleClass}>
                         {name}
                       </Link>
                     ) : (
@@ -305,24 +305,18 @@ export default async function ExercisePage({ params }: Props) {
           <h2 id="cours" className={sectionTitle}>
             Revoir le cours
           </h2>
-          <ul>
+          <Pastilles>
             {lessons.map((note) => (
-              <li key={note.slug} className="py-1.5">
-                Cours&nbsp;:{" "}
-                <Link href={courseNotePath(note.slug)} className="lien">
-                  {insecables(note.title)}
-                </Link>
-              </li>
+              <Pastille key={note.slug} href={courseNotePath(note.slug)} icon="book" kind="Cours">
+                {insecables(note.title)}
+              </Pastille>
             ))}
             {theorems.map((proof) => (
-              <li key={proof.slug} className="py-1.5">
-                Démonstration&nbsp;:{" "}
-                <Link href={demonstrationPath(proof.slug)} className="lien">
-                  {insecables(proof.title)}
-                </Link>
-              </li>
+              <Pastille key={proof.slug} href={demonstrationPath(proof.slug)} icon="proof" kind="Démonstration">
+                {insecables(proof.title)}
+              </Pastille>
             ))}
-          </ul>
+          </Pastilles>
         </section>
       )}
 
@@ -484,13 +478,22 @@ function ExerciseStatsLine({ stats }: { stats: ExerciseStats }) {
       </p>
     );
   }
-  const share = (count: number) => `${Math.round((100 * count) / stats.readers)} %`;
-  const items = [
-    { value: stats.readers, label: stats.readers > 1 ? "personnes ont lu l'exercice" : "personne a lu l'exercice", share: null },
-    { value: stats.senders, label: stats.senders > 1 ? "ont envoyé une copie" : "a envoyé une copie", share: share(stats.senders) },
-    { value: stats.solvers, label: stats.solvers > 1 ? "l'ont réussi" : "l'a réussi", share: share(stats.solvers) },
-  ];
-  return <Figures items={items} />;
+  const share = (count: number) => <span className="text-mute"> ({Math.round((100 * count) / stats.readers)}&nbsp;%)</span>;
+  return (
+    <Pastilles>
+      <Pastille>
+        {stats.readers} lecteur{stats.readers > 1 ? "s" : ""}
+      </Pastille>
+      <Pastille>
+        {stats.senders} {stats.senders > 1 ? "copies" : "copie"}
+        {share(stats.senders)}
+      </Pastille>
+      <Pastille>
+        {stats.solvers} réussite{stats.solvers > 1 ? "s" : ""}
+        {share(stats.solvers)}
+      </Pastille>
+    </Pastilles>
+  );
 }
 
 function MySolutionCard({ solution, exerciseId }: { solution: MySolution; exerciseId: number }) {

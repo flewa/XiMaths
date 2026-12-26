@@ -130,6 +130,26 @@ test("un membre choisit la bannière de son profil, que les autres voient", asyn
   expect(plaintes).toEqual([]);
 });
 
+test("sur téléphone, le compte s'ouvre en pastilles sans couvrir le haut du menu", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await connecter(page, "yanis");
+  await page.goto("/exercices");
+  await page.getByRole("button", { name: /Menu/ }).click();
+  const menu = page.getByRole("dialog", { name: "Menu" });
+  const compte = menu.locator("summary", { hasText: "yanis" });
+  await compte.click();
+  const reglages = menu.getByRole("link", { name: "Réglages" });
+  await expect(menu.getByRole("link", { name: /points?, niveau/ })).toHaveAttribute("href", "/progression");
+  await expect(menu.getByRole("button", { name: "Déconnexion" })).toBeVisible();
+  // « Démonstrations » se touche encore : les pastilles restent en bas.
+  await menu.getByRole("link", { name: "Démonstrations" }).click({ trial: true });
+  await compte.click();
+  await expect(reglages).toBeHidden();
+  await compte.click();
+  await reglages.click();
+  await expect(page).toHaveURL(/\/reglages/);
+});
+
 test("l'équipe ouvre l'administration avec son mot de passe, puis un code reçu par email", async ({ page }) => {
   await connecter(page, "moderateur");
   await page.goto("/moderation");
