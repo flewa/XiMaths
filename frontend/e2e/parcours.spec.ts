@@ -153,6 +153,64 @@ test("sur téléphone, le compte s'ouvre en une carte : profil, chiffres et page
   expect(plaintes).toEqual([]);
 });
 
+test("d'une page à l'autre, la page seule bouge et les menus répondent pendant le mouvement", async ({ page }) => {
+  const plaintes = reproches(page);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await connecter(page, "yanis");
+  await page.goto("/exercices");
+  const images = () => page.evaluate(() => document.getAnimations().filter((a) => (a.effect as KeyframeEffect).pseudoElement?.includes("(page)")).length);
+  const menu = page.getByRole("navigation", { name: "Navigation principale" });
+  await menu.getByRole("link", { name: "Classements" }).click();
+  await expect.poll(images, { intervals: [10] }).toBeGreaterThan(0);
+  // Un second choix pendant le passage n'est pas perdu.
+  const cible = (await menu.getByRole("link", { name: "Cours" }).boundingBox())!;
+  await page.mouse.click(cible.x + 40, cible.y + cible.height / 2);
+  await expect(page).toHaveURL(/\/rappels$/);
+  await expect.poll(images).toBe(0);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  // Le retour du navigateur, puis la même page mise à jour : rien ne reste de travers.
+  await page.goBack();
+  await expect(page).toHaveURL(/\/classements$/);
+  await expect.poll(() => page.locator(".feuille").evaluate((feuille) => feuille.getAnimations().length)).toBe(0);
+  await expect(page.locator(".feuille")).toHaveCSS("scale", "none");
+  expect(plaintes).toEqual([]);
+});
+
+test("sur téléphone, la page pivote pour laisser voir le menu, puis revient de face", async ({ page }) => {
+  const plaintes = reproches(page);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await connecter(page, "yanis");
+  await page.goto("/exercices");
+  const plateau = page.locator(".plateau");
+  const bouton = page.getByRole("button", { name: /^Menu/ });
+  const tiroir = page.getByRole("dialog", { name: "Menu" });
+  await bouton.click();
+  await expect(plateau).toHaveCSS("transform", /^matrix3d/);
+  await expect(tiroir.getByText("yanis")).toBeInViewport({ ratio: 1 });
+  expect(await page.evaluate(() => [window.innerWidth, document.documentElement.scrollWidth])).toEqual([390, 390]);
+  await page.keyboard.press("Escape");
+  await expect(tiroir).toHaveCount(0);
+  await expect(plateau).toHaveCSS("transform", "none");
+  await expect(bouton).toBeFocused();
+
+  // Choisir une page dans le menu : elle revient de face, et le menu s'en va.
+  await bouton.click();
+  await tiroir.getByRole("link", { name: "Classements" }).click();
+  await expect(page).toHaveURL(/\/classements$/);
+  await expect(tiroir).toHaveCount(0);
+  await expect(plateau).toHaveCSS("transform", "none");
+
+  // Sans animations, le menu s'ouvre par-dessus la page.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await bouton.click();
+  await expect(tiroir).toBeVisible();
+  await expect(plateau).toHaveCSS("transform", "none");
+  await page.keyboard.press("Escape");
+  await expect(tiroir).toHaveCount(0);
+  expect(plaintes).toEqual([]);
+});
+
 test("l'équipe ouvre l'administration avec son mot de passe, puis un code reçu par email", async ({ page }) => {
   await connecter(page, "moderateur");
   await page.goto("/moderation");

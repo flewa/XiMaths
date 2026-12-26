@@ -7,6 +7,7 @@ import { VerifyBanner } from "@/components/AccountControls";
 import { AudienceTracker } from "@/components/Audience";
 import { BottomNav } from "@/components/BottomNav";
 import { EnVue } from "@/components/EnVue";
+import { Passage } from "@/components/Passage";
 import { SiteFooter } from "@/components/SiteFooter";
 import { Sidebar, type NavAccount } from "@/components/SidebarNav";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -138,18 +139,18 @@ export default async function RootLayout({
         {/* La barre latérale, puis la page ; l'accueil du visiteur n'a pas de barre. */}
         <div className="lg:has-[>.barre]:grid lg:has-[>.barre]:grid-cols-[var(--barre)_minmax(0,1fr)]">
           <Sidebar account={account} levels={levels} topics={topics} articles={articles} />
-          <div className="min-w-0">
+          <div className="plateau min-w-0">
             <SiteHeader account={account} levels={levels} topics={topics} articles={articles} />
             {me && !me.email_verified && <VerifyBanner email={me.email} />}
             {/* La largeur commune : voir .feuille dans globals.css. */}
-            <div className="feuille">
+            <Passage>
               {/* La colonne de lecture garde sa largeur ; une page qui contient .page-wide (une
                   liste, un tableau de bord) prend toute la largeur. */}
               <main id="contenu" tabIndex={-1} className="relative py-8 outline-none has-[.landing]:p-0 sm:py-14">
                 <div className="max-w-[48rem] has-[.page-wide]:max-w-none">{children}</div>
               </main>
               <SiteFooter levels={levels} topics={topics} articles={articles} toujours={toujours} />
-            </div>
+            </Passage>
           </div>
         </div>
         <Suivi />

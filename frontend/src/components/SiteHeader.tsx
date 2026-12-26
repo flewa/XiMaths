@@ -2,13 +2,18 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
+import { sansMouvement } from "@/lib/en-vue";
+import { sePose, seTourne } from "@/lib/profondeur";
 import { languageOf } from "@/lib/site";
 
 import { smallSecondaryButtonClass } from "./Form";
 import { Icon } from "./Icon";
 import { Brand, SidebarContent } from "./SidebarNav";
+
+const useAvantAffichage = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 /** L'en-tête : sous 1024 px, le nom du site et la barre latérale dans un tiroir. Au-delà, la barre
  * latérale suffit, sauf sur l'accueil du visiteur, où les rubriques sont posées sur la figure. */
@@ -17,31 +22,44 @@ export function SiteHeader(props: React.ComponentProps<typeof SidebarContent>) {
   const pathname = usePathname();
   const landing = !account && pathname === "/";
   const english = languageOf(pathname) === "en";
-  // Le tiroir reste ouvert sur la page où on l'a ouvert : changer de page le referme.
-  const [openedOn, setOpenedOn] = useState<string | null>(null);
-  const open = openedOn === pathname;
+  const [open, setOpen] = useState(false);
   const closeButton = useRef<HTMLButtonElement>(null);
   const openButton = useRef<HTMLButtonElement>(null);
-  const close = () => {
-    setOpenedOn(null);
-    openButton.current?.focus();
-  };
+  const drawer = useRef<HTMLDivElement>(null);
+  const veil = useRef<HTMLDivElement>(null);
+
+  // Le menu s'en va quand la page est revenue de face.
+  const close = useCallback(async () => {
+    if (veil.current && !sansMouvement()) await sePose(veil.current);
+    setOpen(false);
+  }, []);
+  const giveUp = () => close().then(() => openButton.current?.focus());
+
+  useAvantAffichage(() => {
+    if (open && !sansMouvement()) return seTourne(veil.current!, drawer.current!);
+  }, [open]);
+
+  // Changer de page le referme : la page choisie revient de face.
+  const shown = useRef(pathname);
+  useAvantAffichage(() => {
+    if (shown.current === pathname) return;
+    shown.current = pathname;
+    void close();
+  }, [pathname, close]);
 
   useEffect(() => {
     if (!open) return;
-    closeButton.current?.focus();
+    closeButton.current?.focus({ preventScroll: true });
     const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      setOpenedOn(null);
-      openButton.current?.focus();
+      if (event.key === "Escape") void close().then(() => openButton.current?.focus());
     };
     document.addEventListener("keydown", onKey);
-    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
     return () => {
       document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
+      document.documentElement.style.overflow = "";
     };
-  }, [open]);
+  }, [open, close]);
 
   return (
     <>
@@ -117,7 +135,11 @@ export function SiteHeader(props: React.ComponentProps<typeof SidebarContent>) {
               ref={openButton}
               type="button"
               aria-expanded={open}
-              onClick={() => setOpenedOn(pathname)}
+              onClick={() => {
+                setOpen(true);
+                // La carte du compte s'ouvre d'ici : prête avant qu'on la touche.
+                if (account) void import("./CarteCompte");
+              }}
               className={`inline-flex min-h-10 items-center gap-2 font-semibold text-ink ${landing ? "min-[75rem]:hidden" : ""}`}
             >
               <Icon name="menu" size={22} />
@@ -127,28 +149,37 @@ export function SiteHeader(props: React.ComponentProps<typeof SidebarContent>) {
         </div>
       </header>
 
-      {open && (
-        <>
-          <div aria-hidden="true" className="fixed inset-0 z-30 bg-black/60" onClick={close} />
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Menu"
-            className="fixed inset-y-0 left-0 z-40 w-[84%] max-w-80 bg-sidebar"
-          >
-            <button
-              ref={closeButton}
-              type="button"
-              aria-label={english ? "Close the menu" : "Fermer le menu"}
-              onClick={close}
-              className="absolute right-2 top-4 z-10 grid size-11 place-items-center rounded-md text-body hover:bg-hover hover:text-ink-deep"
+      {/* Hors de la page : elle pivote, et lui reste derrière (voir .plateau dans globals.css). */}
+      {open &&
+        createPortal(
+          <>
+            <div
+              ref={drawer}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Menu"
+              className="tiroir fixed inset-y-0 left-0 z-40 w-[84%] max-w-80 bg-sidebar"
+              // Un lien vers la page où l'on est déjà ne change pas de page : il referme aussi.
+              onClick={(event) => {
+                const link = (event.target as Element).closest("a");
+                if (link?.pathname === pathname && !event.metaKey && !event.ctrlKey) void close();
+              }}
             >
-              <Icon name="close" size={22} />
-            </button>
-            <SidebarContent {...props} />
-          </div>
-        </>
-      )}
+              <button
+                ref={closeButton}
+                type="button"
+                aria-label={english ? "Close the menu" : "Fermer le menu"}
+                onClick={giveUp}
+                className="absolute right-2 top-4 z-10 grid size-11 place-items-center rounded-md text-body hover:bg-hover hover:text-ink-deep"
+              >
+                <Icon name="close" size={22} />
+              </button>
+              <SidebarContent {...props} />
+            </div>
+            <div ref={veil} aria-hidden="true" className="voile fixed inset-0 z-30 bg-black/60" onClick={giveUp} />
+          </>,
+          document.body,
+        )}
     </>
   );
 }

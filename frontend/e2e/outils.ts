@@ -5,12 +5,21 @@ import { type Page, expect } from "@playwright/test";
 
 export const MOT_DE_PASSE = "demo-ximaths-2026";
 
+type Cookies = Awaited<ReturnType<ReturnType<Page["context"]>["cookies"]>>;
+const sessions = new Map<string, Cookies>();
+
+/** Le formulaire de connexion la première fois, puis la même session : le site n'accepte que dix
+ * connexions par minute depuis une adresse, et les parcours vont plus vite que ça. */
 export async function connecter(page: Page, pseudo: string) {
+  const ouverte = sessions.get(pseudo);
+  if (ouverte) return page.context().addCookies(ouverte);
   await page.goto("/connexion");
   await page.getByLabel("Pseudo ou email").fill(pseudo);
   await page.getByLabel("Mot de passe", { exact: true }).fill(MOT_DE_PASSE);
   await page.getByRole("button", { name: "Se connecter" }).click();
   await page.waitForURL((url) => url.pathname !== "/connexion");
+  const cookies = await page.context().cookies();
+  sessions.set(pseudo, cookies.filter(({ name }) => name === "sessionid" || name === "csrftoken"));
 }
 
 /** Le dernier lien envoyé par email, lu dans le journal de l'API de développement. */
