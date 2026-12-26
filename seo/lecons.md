@@ -3,6 +3,13 @@
 Ce que les passages ont appris, du plus récent au plus ancien. Deux ou trois lignes datées par
 passage ; on retire ce qui n'est plus vrai.
 
+- 2026-12-26 — Les pages par niveau sortent sur « maths mpsi », « cours math pcsi » : la requête
+  demande le cours autant que les exercices. Leur titre annonce maintenant les deux, dès que le
+  niveau a cinq résumés de cours. À juger fin janvier, avec les titres du même jour.
+- 2026-12-26 — Les pages « Réviser » et les outils citent les exercices par leur titre exact et
+  les textes par leur slug : un titre changé casse le test backend `test_the_revision_pages_only_cite_what_exists`.
+- 2026-12-26 — Sept pages neuves d'un coup (révision, outils) : ne rien ajouter du même genre avant
+  de voir si Google les indexe.
 - 2026-12-25 — Article `sommes-de-riemann`, pris dans la banque : aucune requête orpheline neuve, mais
   beaucoup de suggestions Google (« démonstration », « exercice corrigé »). La démonstration est
   exigible en MPSI pour f lipschitzienne. Pour gagner du temps, lancer en même temps les tests

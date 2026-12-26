@@ -134,6 +134,9 @@ Section « Titres à réécrire » : bien placés, mais moins de 60 % du taux de
   `french`, `levels`, `description`), sections `## Statement`, `## Idea`, `## Proof`,
   `## Remarks` pour une démonstration, conventions anglaises (`\pmod{n}`, `(a, b)`, point
   décimal).
+- Pages « Réviser » (`frontend/content/reviser/`) et outils (`frontend/content/outils/`) : en ligne
+  dès le déploiement. Elles citent les textes par leur slug (`@cours`) et les exercices par leur
+  titre exact (`@exercices`) ; les tests refusent un nom inconnu. Date de relecture : `relu`.
 - Aussi long que la preuve le demande, pas plus. Deux liens au moins vers d'autres pages du
   site (le chapitre d'exercices, les démonstrations voisines).
 - Pas de PDF pour un article (les PDF sont ceux des fiches et des démonstrations ; après la

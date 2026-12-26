@@ -18,11 +18,8 @@ routine raye ce qu'elle a traité et ajoute ce qu'elle découvre.
 ## Démonstrations qui manquent
 
 - ~~Théorème de la limite monotone et suites adjacentes (sup, L1)~~ : article `theoreme-de-la-limite-monotone` (21 décembre 2026)
-- Théorème de la bijection continue (sup, L1)
 - ~~Théorème de Darboux : une dérivée vérifie la propriété des valeurs intermédiaires (L1, L2)~~ : article `theoreme-de-darboux` (23 décembre 2026)
 - ~~Convergence des sommes de Riemann (sup, L1)~~ : article `sommes-de-riemann` (25 décembre 2026)
-- Formule de Leibniz pour la dérivée n-ième d'un produit (sup, L1)
-- Déterminant de Vandermonde (sup, L1)
 - Non-dénombrabilité de ℝ : l'argument diagonal de Cantor (L1, L2)
 - Théorème de Cantor-Bernstein (L1, L2)
 - Inégalités de Hölder et de Minkowski (L2, L3)
@@ -34,6 +31,15 @@ routine raye ce qu'elle a traité et ajoute ce qu'elle découvre.
 ## Déjà traités ailleurs : ne pas en faire une page
 
 - Intégrales de Wallis : dans la formule de Stirling.
+- Théorème de la bijection : article `theoreme-de-la-bijection` (décembre 2026), avec la rédaction
+  type, la dérivée de la réciproque et les suites de solutions d'équations.
+- Formule de Leibniz : article `formule-de-leibniz` (décembre 2026), avec les dérivées n-ièmes
+  usuelles, les dérivées d'arctan en 0 et la multiplicité des racines.
+- Déterminant de Vandermonde : article `determinant-de-vandermonde` (décembre 2026), avec
+  l'interpolation de Lagrange et le critère de nilpotence par les traces.
+- Partiels de L1, colles, écrits et oraux des concours, entrée en prépa : pages « Réviser »
+  (`frontend/content/reviser/`, décembre 2026). Les dates des écrits sont à refaire chaque année.
+- Calcul du PGCD et d'un déterminant : outils `/outils/pgcd` et `/outils/determinant`.
 - Théorème de Baire : article `theoreme-de-baire` (décembre 2026, requête orpheline).
 - Théorème de la limite monotone, suites adjacentes, limite monotone des fonctions : article
   `theoreme-de-la-limite-monotone` (décembre 2026), avec les suites adjacentes de e et la moyenne
