@@ -214,6 +214,9 @@
 @layer base {
   html {
     font-size: 106.25%;
+    /* Avec la même règle sur <body>, ce qui dépasse pendant un mouvement est coupé par la page
+     * elle-même : sinon, un téléphone dézoome pour le montrer. */
+    overflow-x: clip;
   }
 
   /* Sur un ordinateur portable, tout le site un cran plus petit : la fenêtre n'y a souvent que
@@ -1246,10 +1249,104 @@ select:not([multiple]) {
     --rapide: 160ms;
     --base: 240ms;
     --lent: 420ms;
+    /* Le mouvement d'une page, d'un menu, d'une carte : un ressort, parti vite et posé sans
+     * secousse. Le dernier dépasse un peu sa place avant d'y revenir. */
+    --bascule: 600ms;
+    --redresse: 760ms;
+    --ressort: var(--ease-out);
+    --ressort-menu: var(--ease-out);
+    --ressort-souple: var(--ease-out);
+  }
+
+  @supports (transition-timing-function: linear(0, 1)) {
+    :root {
+      --ressort: linear(0, 0.049, 0.16, 0.294, 0.427, 0.548, 0.652, 0.738, 0.806, 0.86, 0.9, 0.93, 0.952, 0.968, 0.979, 0.987, 0.992, 0.996, 0.998, 0.999, 1);
+      --ressort-menu: linear(0, 0.053, 0.176, 0.325, 0.474, 0.61, 0.724, 0.815, 0.884, 0.934, 0.969, 0.991, 1.005, 1.012, 1.015, 1.015, 1.014, 1.011, 1.008, 1.004, 1);
+      --ressort-souple: linear(0, 0.056, 0.188, 0.352, 0.519, 0.671, 0.797, 0.895, 0.966, 1.012, 1.039, 1.052, 1.054, 1.05, 1.042, 1.033, 1.024, 1.016, 1.01, 1.005, 1.001, 0.999, 0.998, 0.999, 1);
+    }
   }
 
   html {
     interpolate-size: allow-keywords;
+  }
+
+  /* D'une page à l'autre (Passage.tsx) : la page quittée vient vers nous et s'efface, la suivante
+   * monte du fond ; en revenant, l'inverse. Le navigateur n'en fait une image que de la page :
+   * l'en-tête, la barre latérale et les onglets répondent pendant le passage. */
+  :root {
+    view-transition-name: none;
+  }
+
+  ::view-transition {
+    pointer-events: none;
+  }
+
+  ::view-transition-group(page),
+  ::view-transition-old(page),
+  ::view-transition-new(page) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+
+  ::view-transition-old(page) {
+    inline-size: auto;
+    block-size: auto;
+  }
+
+  /* Le menu du téléphone (SiteHeader.tsx, lib/profondeur.ts) : derrière la page, qui pivote sur
+   * son bord gauche pour le laisser voir. La page, les onglets et le voile tournent ensemble. */
+  :is(.plateau, .onglets-bas, .voile)[data-menu] {
+    --coin: 1.35rem;
+    z-index: 42;
+    transition: transform 320ms var(--ressort);
+  }
+
+  .plateau[data-menu] {
+    position: relative;
+    z-index: 41;
+    background: var(--canvas);
+  }
+
+  .voile[data-menu] {
+    border-radius: var(--coin);
+    background: rgb(0 0 0 / 0.35);
+    box-shadow:
+      -1px 0 0 var(--hairline-strong),
+      -20px 0 50px rgb(0 0 0 / 0.28);
+    opacity: 0;
+    transition:
+      transform 320ms var(--ressort),
+      opacity 200ms linear;
+  }
+
+  .tiroir[data-menu] {
+    transform-origin: 100% 50%;
+    transform: translateX(-4rem) scale(0.9);
+    opacity: 0;
+    transition:
+      transform 320ms var(--ressort),
+      opacity 200ms linear;
+  }
+
+  :is(.plateau, .onglets-bas)[data-menu="ouvert"] {
+    transition: transform var(--bascule) var(--ressort-menu);
+  }
+
+  :is(.voile, .tiroir)[data-menu="ouvert"] {
+    opacity: 1;
+    transition:
+      transform var(--bascule) var(--ressort-menu),
+      opacity 220ms linear;
+  }
+
+  .tiroir[data-menu="ouvert"] {
+    transform: none;
+  }
+
+  @keyframes parait {
+    from {
+      opacity: 0;
+    }
   }
 
   /* Pour les petits signes seulement (badge, coche, logo) : repeindre un grand tracé à chaque image
@@ -1283,10 +1380,17 @@ select:not([multiple]) {
     }
   }
 
+  /* Un menu bascule depuis le bord de son bouton. */
   @keyframes ouvre {
     from {
       opacity: 0;
-      transform: translateY(var(--de, -0.4rem)) scale(0.985);
+      transform: perspective(50rem) rotateX(var(--penche, -22deg)) scale(0.94);
+    }
+  }
+
+  @keyframes redresse {
+    from {
+      transform: perspective(68rem) rotateX(70deg) scale(0.86);
     }
   }
 
@@ -1310,7 +1414,7 @@ select:not([multiple]) {
   }
 
   .confirmation[open] {
-    --de: 0.5rem;
+    --penche: 0deg;
     animation: ouvre var(--base) var(--ease-out);
   }
 
@@ -1495,8 +1599,20 @@ select:not([multiple]) {
   }
 
   details.plain[open] > .absolute.bottom-full {
-    --de: 0.4rem;
+    --penche: 22deg;
     transform-origin: bottom left;
+  }
+
+  /* La carte du compte était couchée sous le pseudo : elle se redresse. */
+  details.plain[open] > .carte-compte {
+    transform-origin: 50% 100%;
+    animation:
+      redresse var(--redresse) var(--ressort-souple),
+      parait 110ms linear;
+  }
+
+  details.plain[open] > .voile-carte {
+    animation: parait 220ms linear;
   }
 
   /* Pousser toute la page image par image va bien à un ordinateur. Au doigt, le contenu prend sa

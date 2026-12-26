@@ -6,7 +6,7 @@ import { BadgeMedal } from "@/components/BadgeMedal";
 import { Figures } from "@/components/Figures";
 import { largePrimaryButtonClass, smallSecondaryButtonClass } from "@/components/Form";
 import { MathText } from "@/components/MathText";
-import { WeekDays } from "@/components/MemberHome";
+import { WeekDays } from "@/components/WeekDays";
 import { ProgressBar } from "@/components/ProgressBar";
 import { DeleteGoalButton, GoalForm, VacationForm, WeeklyGoalForm } from "@/components/ProgressForms";
 import { SideColumn } from "@/components/SideColumn";
@@ -400,7 +400,7 @@ function Regularity({ progress }: { progress: Progress }) {
         Ta régularité
       </h2>
       <p className="mt-1 text-body">Semaine {weekRange(progress.days[0].date, progress.days[6].date)}</p>
-      <WeekDays days={progress.days} />
+      <WeekDays days={progress.days} className="-ml-2 mt-3 max-w-[15.5rem]" />
       <p className="mt-3 text-body">
         {plural(progress.active_days, "jour actif", "jours actifs")} sur {progress.goal_days}
         {progress.achieved ? (

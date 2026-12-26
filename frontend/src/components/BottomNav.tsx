@@ -60,7 +60,7 @@ export function BottomNav({ signedIn }: { signedIn: boolean }) {
   return (
     <nav
       aria-label="Navigation du bas"
-      className="print-hidden fixed inset-x-0 bottom-0 z-20 border-t border-hairline bg-canvas pb-[env(safe-area-inset-bottom)] lg:hidden"
+      className="onglets-bas print-hidden fixed inset-x-0 bottom-0 z-20 border-t border-hairline bg-canvas pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
       <ul className="flex justify-between px-1.5">
         {items.map((item) => {

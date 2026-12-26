@@ -1,15 +1,15 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 
-import type { Avatar as AvatarData, Level, Topic } from "@/lib/api";
+import type { Avatar as AvatarData, Level, Progress, Topic } from "@/lib/api";
 import { LEVEL_TRACKS } from "@/lib/labels";
 import { chapterPath, levelPath } from "@/lib/seo-pages";
 import { languageOf } from "@/lib/site";
 
-import { LogoutButton } from "./AccountControls";
 import { Avatar } from "./Avatar";
 import { Icon, type IconName } from "./Icon";
 import { PopMenu } from "./PopMenu";
@@ -26,7 +26,12 @@ export type NavAccount = {
   pendingQuestions: number;
   pendingReviews: number;
   unreadNotifications: number;
-  declaredLevel: string | null;
+  /** Son niveau d'études, en toutes lettres. */
+  levelName: string | null;
+  /** Son profil public, repris sur la carte du compte. */
+  bio: string;
+  banner: string;
+  badges: string[];
   /** Équipe de modération, et ce qui attend dans ses files. */
   team: boolean;
   /** Tiré au sort pour relire : sinon, l'entrée Relectures ne mènerait qu'à une page d'attente. */
@@ -249,59 +254,63 @@ function LevelGroup({ track, label, levels, pathname }: { track: string; label: 
   );
 }
 
-/** Compte, en bas de la barre : un menu qui s'ouvre vers le haut. Un point corail signale
- * une question de compréhension en attente : elle a un délai. */
+// La carte et ses dessins ne pèsent sur aucune page tant qu'on ne l'ouvre pas.
+const CarteCompte = dynamic(() => import("./CarteCompte").then((module) => module.CarteCompte), { ssr: false });
+
+/** Compte, en bas de la barre : un appui ouvre sa carte juste au-dessus. Un point corail signale une
+ * question de compréhension en attente : elle a un délai. */
 function AccountFooter({ account }: { account: NavAccount }) {
-  const pathname = usePathname();
-  const link = "flex min-h-9 items-center rounded-md px-3 text-body hover:bg-hover hover:text-ink-deep";
+  const [open, setOpen] = useState(false);
+  const [progress, setProgress] = useState<Progress | null>();
+  const asked = useRef(false);
   const waiting = account.pendingQuestions;
+  // Dès l'approche du pointeur ou du clavier : la carte s'ouvre avec ses chiffres.
+  const load = () => {
+    if (asked.current) return;
+    asked.current = true;
+    void import("./CarteCompte");
+    fetch("/api/progress", { credentials: "same-origin" })
+      .then((response) => (response.ok ? response.json() : null))
+      .catch(() => null)
+      .then(setProgress);
+  };
   return (
-    <PopMenu key={pathname} className="plain relative">
-      <summary className={`${row} min-h-11 text-ink-deep hover:bg-hover`}>
+    <PopMenu
+      className="plain relative"
+      onToggle={(event) => {
+        load();
+        setOpen(event.currentTarget.open);
+      }}
+    >
+      <summary
+        onPointerEnter={load}
+        onFocus={load}
+        className={`${row} relative z-20 min-h-12 text-ink-deep hover:bg-hover [details[open]>&]:bg-surface-card`}
+      >
         <span className="relative">
-          <Avatar avatar={account.avatar} size={30} />
+          <Avatar avatar={account.avatar} size={34} />
           {waiting > 0 && (
             <span className="absolute -right-1 -top-1 size-2.5 rounded-full bg-accent ring-2 ring-sidebar">
               <span className="sr-only">{waiting > 1 ? `, ${waiting} questions t'attendent` : ", une question t'attend"}</span>
             </span>
           )}
         </span>
-        <span className="truncate">{account.username}</span>
-        <Icon name="gear" size={18} className="ml-auto text-mute" />
+        <span className="min-w-0 leading-tight">
+          <span className="block truncate font-semibold">{account.username}</span>
+          <span className="block truncate text-xs text-mute">
+            {account.points} point{account.points > 1 ? "s" : ""}, niveau {account.level}
+          </span>
+        </span>
+        <Icon name="chevron" size={18} className="ml-auto rotate-180 text-mute transition-transform [details[open]>summary>&]:rotate-0" />
       </summary>
-      <div className="absolute inset-x-0 bottom-full z-10 mb-2 rounded-xl border border-hairline-strong bg-surface-card p-1.5">
-        <Link href="/progression" className="block rounded-md px-3 py-2 hover:bg-hover">
-          <span className="block tabular-nums text-ink-deep">{account.points} points</span>
-          <span className="block text-sm text-mute">Niveau {account.level}, ma progression</span>
-        </Link>
-        <div className="mt-1 border-t border-hairline pt-1">
-          <Link href={`/membres/${encodeURIComponent(account.username)}`} className={link}>
-            Mon profil
-          </Link>
-          <Link href="/reglages" className={link}>
-            Réglages
-          </Link>
-        </div>
-        <div className="mt-1 border-t border-hairline pt-1">
-          <p className="px-3 pb-0.5 pt-1.5 text-sm text-mute">Modération</p>
-          <Link href="/signalements" className={link}>
-            Mes signalements
-          </Link>
-          <Link href="/questions" className={link}>
-            Mes questions
-            {waiting > 0 && (
-              <span className="ml-auto rounded-full bg-accent px-1.5 text-xs font-semibold leading-5 text-accent-ink">
-                {waiting}
-              </span>
-            )}
-          </Link>
-          <Link href="/decisions" className={link}>
-            Mes décisions
-          </Link>
-        </div>
-        <div className="mt-1 border-t border-hairline pt-1">
-          <LogoutButton className={`${link} w-full text-left`} />
-        </div>
+      {/* Sur téléphone, le menu s'efface derrière la carte ; le toucher la referme. */}
+      <div
+        aria-hidden="true"
+        className="voile-carte fixed inset-0 z-10 bg-black/60 lg:hidden"
+        onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")}
+      />
+      <div className="carte-compte thin-scroll absolute -inset-x-1.5 bottom-full z-10 mb-2 max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain rounded-xl border border-hairline-strong bg-surface-soft shadow-2xl lg:right-auto lg:w-[21rem]">
+        {open && <CarteCompte account={account} progress={progress} />}
       </div>
     </PopMenu>
   );
@@ -481,7 +490,7 @@ export function SidebarContent({
       {/* Le compte reste visible en bas, sous le menu qui défile. */}
       <div className="mx-3 border-t border-hairline py-3 bas:py-1.5">
         {account ? (
-          <AccountFooter account={account} />
+          <AccountFooter key={pathname} account={account} />
         ) : (
           <Link
             href="/connexion"
