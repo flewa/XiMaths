@@ -4,8 +4,8 @@ programmes: L3
 ordre: 1
 notion: espaces-metriques
 statut: hors-programme
-titre_seo: Théorème de Baire : démonstration et applications
-description: Preuve du théorème de Baire par boules fermées emboîtées, contre-exemples sur chaque hypothèse, puis applications : ℝ non dénombrable, ℚ n'est pas un Gδ, ℝ[X].
+titre_seo: Théorème de Baire : preuve, applications, contre-exemples
+description: Dans un espace métrique complet, une intersection dénombrable d'ouverts denses est dense. La preuve, quatre applications et un contre-exemple par hypothèse.
 ---
 
 ## Énoncé

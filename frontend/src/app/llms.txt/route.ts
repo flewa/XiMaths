@@ -1,6 +1,7 @@
 import { fetchSitemap } from "@/lib/api";
 import { englishNotes, englishPath } from "@/lib/english-notes";
 import { pdfPath } from "@/lib/fiches-pdf";
+import { guidePath, guides, toolPath, tools } from "@/lib/guides";
 import { plural } from "@/lib/labels";
 import { chapterPath, levelPath } from "@/lib/seo-pages";
 import { SITE_DESCRIPTION, SITE_URL } from "@/lib/site";
@@ -34,6 +35,11 @@ export async function GET() {
     link("Pour les professeurs", "/professeurs", "donner des exercices en lien, imprimer les fiches, reprendre un énoncé"),
   ];
   lines.push(
+    "",
+    "## Réviser",
+    "",
+    ...guides().map((guide) => link(guide.title, guidePath(guide.slug), guide.levels.join(", "))),
+    ...tools().map((tool) => link(tool.title, toolPath(tool.slug), "outil de calcul exact, étapes écrites")),
     "",
     "## In English",
     "",

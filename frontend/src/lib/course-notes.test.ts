@@ -166,6 +166,13 @@ describe("programmes", () => {
     expect(forLevel(notes, "MP")).toEqual([notes[1]]); // « MP » ne prend pas « MPSI »
   });
 
+  it("donne à la MPI le cours de MP et à la PTSI celui de PCSI, dont elles partagent le programme", () => {
+    const shared = ["PCSI", "PTSI, L1", "MP, L2", "MPSI"].map((programs, index) => ({ slug: "abcd"[index], programs }));
+    expect(forLevel(shared, "PTSI").map((item) => item.slug)).toEqual(["a", "b"]);
+    expect(forLevel(shared, "PCSI").map((item) => item.slug)).toEqual(["a"]);
+    expect(forLevel(shared, "MPI").map((item) => item.slug)).toEqual(["c"]);
+  });
+
   it("garde les textes des notions demandées, dans leur ordre", () => {
     expect(aboutTopics(notes, ["reduction", "derivation"]).map((note) => note.slug)).toEqual(["b", "c", "a"]);
   });

@@ -3,6 +3,7 @@ import type { MetadataRoute } from "next";
 import { fetchSitemap } from "@/lib/api";
 import { englishNotes, englishPath, englishVersionOf, frenchPathOf } from "@/lib/english-notes";
 import { pdfPath } from "@/lib/fiches-pdf";
+import { guidePath, guides, toolPath, tools } from "@/lib/guides";
 import { chapterPath, levelPath } from "@/lib/seo-pages";
 import { SITE_URL } from "@/lib/site";
 
@@ -11,7 +12,7 @@ import { SITE_URL } from "@/lib/site";
 // après chaque mise à jour. Les robots le lisent quelques fois par jour : trois requêtes légères.
 export const dynamic = "force-dynamic";
 
-const PAGES = ["", "/exercices", "/chapitres", "/defi", "/classements", "/badges", "/exercice-de-la-semaine", "/professeurs", "/cgu", "/confidentialite", "/mentions-legales"];
+const PAGES = ["", "/exercices", "/chapitres", "/reviser", "/defi", "/classements", "/badges", "/exercice-de-la-semaine", "/professeurs", "/cgu", "/confidentialite", "/mentions-legales"];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Les pages anglaises sont des fichiers du site : elles n'attendent pas l'API. Chacune déclare
@@ -23,7 +24,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       alternates: { languages: { fr: `${SITE_URL}${frenchPathOf(note)}`, en: `${SITE_URL}${englishPath(note.slug)}` } },
     })),
   ];
-  const pages: MetadataRoute.Sitemap = [...PAGES.map((path) => ({ url: `${SITE_URL}${path}` })), ...english];
+  const pages: MetadataRoute.Sitemap = [
+    ...PAGES.map((path) => ({ url: `${SITE_URL}${path}` })),
+    // Pages de révision et outils : des fichiers du site, eux aussi, avec leur date de relecture.
+    ...guides().map((guide) => ({ url: `${SITE_URL}${guidePath(guide.slug)}`, lastModified: guide.updated })),
+    ...tools().map((tool) => ({ url: `${SITE_URL}${toolPath(tool.slug)}`, lastModified: tool.updated })),
+    ...english,
+  ];
   const translated = (path: string, slug: string) => {
     const en = englishVersionOf(slug);
     return en ? { alternates: { languages: { fr: `${SITE_URL}${path}`, en: `${SITE_URL}${en}` } } } : {};

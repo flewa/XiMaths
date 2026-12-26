@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { excerpt, latexToText, pageDescription, pageTitle } from "./seo";
+import { excerpt, exerciseTitles, latexToText, pageDescription, pageTitle } from "./seo";
 
 describe("excerpt", () => {
   it("drops Markdown markup and math delimiters", () => {
@@ -50,6 +50,19 @@ describe("pageTitle", () => {
     expect(pageTitle(`${long} et davantage encore`, "Une norme")).toBe("Une norme");
     const cut = pageTitle("mot ".repeat(40));
     expect((cut as { absolute: string }).absolute.length).toBeLessThanOrEqual(65);
+  });
+});
+
+describe("exerciseTitles", () => {
+  it("met la notion et le niveau après le nom, du plus complet au plus court", () => {
+    const titles = exerciseTitles("Intégrales de Wallis", "exercice de calcul intégral", "MPSI");
+    expect(titles[0]).toBe("Intégrales de Wallis : exercice de calcul intégral (MPSI)");
+    expect(titles.at(-1)).toBe("Intégrales de Wallis");
+  });
+  it("donne les deux noms d'un développement limité, qu'on cherche par ses initiales", () => {
+    const [title] = exerciseTitles("Développement limité de arcsin x à l'ordre 5", "exercice de développements limités", "MPSI");
+    expect(title).toBe("DL de arcsin x à l'ordre 5 : exercice de développement limité");
+    expect(pageTitle(title)).toEqual({ absolute: title });
   });
 });
 

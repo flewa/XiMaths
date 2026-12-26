@@ -55,7 +55,7 @@ import {
 import { aboutTopics, courseNotePath, demonstrationPath } from "@/lib/course-notes";
 import { SOLUTION_STATUS_LABELS, dateFormat } from "@/lib/labels";
 import { figureFor } from "@/lib/figures";
-import { excerpt, pageTitle } from "@/lib/seo";
+import { excerpt, exerciseTitles, pageTitle } from "@/lib/seo";
 import { chapterPath, levelPath, ofChapter } from "@/lib/seo-pages";
 import { SHARE_IMAGE, SITE_URL, authorData } from "@/lib/site";
 import { insecables } from "@/lib/typography";
@@ -118,15 +118,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const description = describe(exercise);
   // Un doublon fusionné reste lisible, mais l'adresse de référence est celle du canonique.
   const canonical = `/exercices/${exercise.merged_into ?? exercise.id}`;
-  // « Intégrales de Wallis : exercice de calcul intégral (MPSI) » : ce que l'élève tape.
-  const name = exercise.title_text;
-  const title = pageTitle(
-    `${name} : ${kindOf(exercise)} (${exercise.primary_level})`,
-    `${name} : ${kindOf(exercise)}`,
-    `${name} : exercice (${exercise.primary_level})`,
-    `${name} (${exercise.primary_level})`,
-    name,
-  );
+  const title = pageTitle(...exerciseTitles(exercise.title_text, kindOf(exercise), exercise.primary_level));
   return {
     title,
     description,

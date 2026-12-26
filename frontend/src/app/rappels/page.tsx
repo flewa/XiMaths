@@ -47,6 +47,11 @@ export default async function CourseNotesPage() {
             Toutes les fiches en PDF, à imprimer
           </Link>
         </p>
+        <p className="mt-2 xl:text-sm">
+          <Link href="/reviser" className="lien">
+            Réviser un partiel, une colle, un concours
+          </Link>
+        </p>
       </SideColumn>
       {review && drafts > 0 && (
         <DraftNotice>

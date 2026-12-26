@@ -252,7 +252,7 @@
     "pages": 2
   },
   "formule-du-binome-de-newton": {
-    "hash": "0df4cd780b5b65650a95fce42ed48645cc1a94221471caad2fc41184bb1ad090",
+    "hash": "7f72aa0815bd47946e13c7f3357259536a6f0264acbaa23f7ad1f081dc8c0593",
     "path": "/demonstrations/formule-du-binome-de-newton",
     "engine": "latex",
     "size": 10,
