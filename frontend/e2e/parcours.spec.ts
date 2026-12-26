@@ -142,6 +142,13 @@ test("sur téléphone, le compte s'ouvre en une carte : profil, chiffres et page
   await expect(menu.getByRole("link", { name: /^Niveau \d+ .*points? sur \d+/ })).toHaveAttribute("href", "/progression");
   await expect(menu.getByRole("img", { name: /[Jj]ours? actif/ })).toBeVisible();
   await expect(menu.getByRole("button", { name: "Déconnexion" })).toBeVisible();
+  // Elle tient en entier sur un téléphone peu haut, sans barre de défilement.
+  const carte = menu.locator(".carte-compte");
+  for (const [width, height] of [[384, 700], [384, 660], [360, 600]]) {
+    await page.setViewportSize({ width, height });
+    await expect.poll(() => carte.evaluate((boite) => boite.scrollHeight - boite.clientHeight), `${width} × ${height}`).toBe(0);
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
   // Toucher à côté referme la carte, pas le menu.
   const reglages = menu.getByRole("link", { name: "Réglages" });
   await page.mouse.click(150, 60);
@@ -188,6 +195,13 @@ test("sur téléphone, la page pivote pour laisser voir le menu, puis revient de
   await bouton.click();
   await expect(plateau).toHaveCSS("transform", /^matrix3d/);
   await expect(tiroir.getByText("yanis")).toBeInViewport({ ratio: 1 });
+  // Le bord de la page laisse un espace à côté du menu, sans le recouvrir.
+  const espace = () =>
+    page.evaluate(() => {
+      const bord = (selecteur: string) => document.querySelector(selecteur)!.getBoundingClientRect();
+      return Math.round(bord(".voile").left - bord(".tiroir").right);
+    });
+  await expect.poll(espace).toBe(16);
   expect(await page.evaluate(() => [window.innerWidth, document.documentElement.scrollWidth])).toEqual([390, 390]);
   await page.keyboard.press("Escape");
   await expect(tiroir).toHaveCount(0);

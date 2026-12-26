@@ -139,6 +139,9 @@
 /* Une fenêtre d'ordinateur peu haute : le menu se resserre pour tenir sans défiler. */
 @custom-variant bas (@media (min-width: 64rem) and (max-height: 43.75rem));
 
+/* Un petit téléphone : la carte du compte s'en tient à l'essentiel. */
+@custom-variant petit (@media (max-width: 63.9375rem) and (max-height: 42.5rem));
+
 /* Échelle de texte, la seule du site. Sur un ordinateur portable : 12 (compteurs, onglets du
  * téléphone), 14, 15, 16 (le corps), 19, 21 (titres de liste et h3), 28, 32 (h2), 40 (chiffres),
  * puis le titre de la page. Un cran de plus sur téléphone et sur grand écran. */
@@ -1312,7 +1315,7 @@ select:not([multiple]) {
     background: rgb(0 0 0 / 0.35);
     box-shadow:
       -1px 0 0 var(--hairline-strong),
-      -20px 0 50px rgb(0 0 0 / 0.28);
+      -6px 0 20px rgb(0 0 0 / 0.3);
     opacity: 0;
     transition:
       transform 320ms var(--ressort),
@@ -1320,6 +1323,8 @@ select:not([multiple]) {
   }
 
   .tiroir[data-menu] {
+    /* Le même fond jusque derrière la page. */
+    box-shadow: 50vw 0 0 var(--sidebar);
     transform-origin: 100% 50%;
     transform: translateX(-4rem) scale(0.9);
     opacity: 0;

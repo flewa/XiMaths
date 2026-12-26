@@ -309,7 +309,7 @@ function AccountFooter({ account }: { account: NavAccount }) {
         className="voile-carte fixed inset-0 z-10 bg-black/60 lg:hidden"
         onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")}
       />
-      <div className="carte-compte thin-scroll absolute -inset-x-1.5 bottom-full z-10 mb-2 max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain rounded-xl border border-hairline-strong bg-surface-soft shadow-2xl lg:right-auto lg:w-[21rem]">
+      <div className="carte-compte thin-scroll absolute -inset-x-1.5 bottom-full z-10 mb-2 max-h-[calc(100dvh-5.25rem)] overflow-y-auto max-lg:[scrollbar-width:none] overscroll-contain rounded-xl border border-hairline-strong bg-surface-soft shadow-2xl lg:right-auto lg:w-[21rem]">
         {open && <CarteCompte account={account} progress={progress} />}
       </div>
     </PopMenu>

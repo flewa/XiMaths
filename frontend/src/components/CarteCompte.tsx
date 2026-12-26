@@ -15,7 +15,7 @@ import type { NavAccount } from "./SidebarNav";
 import { WeekDays } from "./WeekDays";
 
 const tile =
-  "relative flex min-h-14 w-full flex-col items-center justify-center gap-1 rounded-lg bg-hover text-2xs text-body hover:bg-selected hover:text-ink-deep";
+  "relative flex min-h-14 petit:min-h-12 w-full flex-col items-center justify-center gap-1 rounded-lg bg-hover text-2xs text-body hover:bg-selected hover:text-ink-deep";
 
 function Tile({ href, icon, count = 0, children }: { href: string; icon: IconName; count?: number; children: string }) {
   return (
@@ -43,7 +43,8 @@ export function CarteCompte({ account, progress }: { account: NavAccount; progre
   return (
     <>
       <div className="relative">
-        <Banniere name={account.banner} className="h-24" />
+        {/* Sur téléphone, c'est elle qui cède la place qui manque : la carte tient sans défiler. */}
+        <Banniere name={account.banner} className="h-24 max-lg:h-[clamp(3.25rem,100dvh-37rem,6rem)]" />
         <Link
           href="/reglages#profil"
           aria-label="Personnaliser mon profil"
@@ -120,7 +121,7 @@ export function CarteCompte({ account, progress }: { account: NavAccount; progre
                   { value: progress?.streak, label: many(progress?.streak) ? "semaines d'affilée" : "semaine d'affilée" },
                 ]}
               />
-              <div className="min-h-11 px-2.5 py-2 bas:hidden">
+              <div className="min-h-11 px-2.5 py-2 bas:hidden petit:hidden">
                 {progress && <WeekDays days={progress.days} className="[&>span]:size-7" />}
               </div>
             </>
