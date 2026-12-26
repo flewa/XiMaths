@@ -62,7 +62,11 @@ export function SiteFooter({ levels, topics, articles, toujours }: { levels: Lev
           </ul>
         </div>
         <div>
-          <p className={heading}>Réviser</p>
+          <p className={heading}>
+            <Link href="/reviser" className="hover:text-accent-text">
+              Réviser
+            </Link>
+          </p>
           <ul className="mt-2">
             {[
               ["/rappels", "Cours"],

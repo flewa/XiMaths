@@ -21,6 +21,7 @@ import {
 } from "@/lib/api";
 import { articlePath, courseNotePath, demonstrationPath, newestFirst } from "@/lib/course-notes";
 import { figureFor } from "@/lib/figures";
+import { toolPath, tools } from "@/lib/guides";
 import { plural } from "@/lib/labels";
 import { pageDescription, pageTitle } from "@/lib/seo";
 import { chapterPath, levelPath, notionsOf, ofChapter, stock, topicIntro } from "@/lib/seo-pages";
@@ -102,6 +103,10 @@ export default async function ChapterPage({ params, searchParams }: Props) {
     fetchArticles(topic.slug).then(newestFirst),
   ]);
   const reached = levelsOf(exercises, levels);
+  // L'outil de calcul d'une notion se propose aussi sur la page de son chapitre.
+  const calculators = tools().filter(
+    (tool) => tool.topic === topic.slug || topics.some((item) => item.slug === tool.topic && item.parent === topic.slug),
+  );
   const trail: [string, string][] = [
     ["Accueil", "/"],
     ["Exercices", "/exercices"],
@@ -155,7 +160,7 @@ export default async function ChapterPage({ params, searchParams }: Props) {
         )}
       </section>
 
-      {courseNotes.length + proofs.length + articles.length > 0 && (
+      {courseNotes.length + proofs.length + articles.length + calculators.length > 0 && (
         <section aria-labelledby="reviser" className="mt-16">
           <h2 id="reviser">Revoir le cours</h2>
           <ChipRow label="Cours" count={courseNotes.length}>
@@ -179,6 +184,13 @@ export default async function ChapterPage({ params, searchParams }: Props) {
               <Link key={article.slug} href={articlePath(article.slug)} className={chipLinkClass}>
                 {insecables(article.title)}
                 {!article.published && <span className="ml-1 text-mute">brouillon</span>}
+              </Link>
+            ))}
+          </ChipRow>
+          <ChipRow label="Calculer" count={calculators.length}>
+            {calculators.map((tool) => (
+              <Link key={tool.slug} href={toolPath(tool.slug)} className={chipLinkClass}>
+                {insecables(tool.title)}
               </Link>
             ))}
           </ChipRow>

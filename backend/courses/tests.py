@@ -331,6 +331,29 @@ class RetiredNotesTests(TestCase):
         path = Path(settings.BASE_DIR).parent / "frontend" / "src" / "lib" / "retired-notes.json"
         self.assertEqual(json.loads(path.read_text(encoding="utf-8")), RETIRED)
 
+    def test_the_revision_pages_only_cite_what_exists(self):
+        """Pages de révision et outils du site (frontend/content/) : un texte ou un exercice mal
+        nommé disparaîtrait de la page sans rien dire."""
+        from django.conf import settings
+
+        from content.editorial import EXERCISES
+        from content.latex import plain_math
+
+        slugs = {source.slug for source in load_sources()}
+        titles = {plain_math(exercise["title"]) for exercise in EXERCISES}
+        content = Path(settings.BASE_DIR).parent / "frontend" / "content"
+        pages = [*(content / "reviser").glob("*.md"), *(content / "outils").glob("*.md")]
+        self.assertGreater(len(pages), 5)
+        for page in pages:
+            text = page.read_text(encoding="utf-8")
+            cited = [slug.strip() for line in re.findall(r"^@cours (.+)$", text, re.M) for slug in line.split(",")]
+            lists = re.findall(r"^@exercices\n((?:- .+\n?)+)", text, re.M)
+            exercises = [line[2:] for block in lists for line in block.splitlines()]
+            with self.subTest(page=page.name):
+                self.assertEqual(set(cited) - slugs, set())
+                self.assertEqual(set(exercises) - titles, set())
+                self.assertTrue(exercises)
+
     def test_the_import_deletes_a_retired_note(self):
         from io import StringIO
 

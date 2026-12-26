@@ -14,7 +14,7 @@ export function chapterPath(slug: string) {
 /** Ce que couvre chaque niveau, en une phrase : le texte qu'un moteur de recherche lit
  * en premier, et ce qu'un visiteur vérifie avant de chercher plus loin. */
 export const LEVEL_INTROS: Record<string, string> = {
-  L1: "Récurrence, applications, suites, limites, nombres complexes, premiers calculs d'algèbre linéaire : les bases de la première année de licence.",
+  L1: "Récurrence, nombres complexes, suites, limites, dérivation, arithmétique, puis développements limités, intégrales et algèbre linéaire : la première année de licence, chapitre par chapitre.",
   L2: "Séries numériques et entières, convergence uniforme, réduction des endomorphismes, intégrales généralisées : le cœur de la deuxième année.",
   L3: "Topologie des espaces métriques, intégration de Lebesgue, espaces de suites, intégrales à paramètre : les exercices de troisième année.",
   M1: "Analyse complexe, théorème des résidus, algèbre commutative, probabilités et lois des grands nombres : le niveau master 1.",
@@ -35,6 +35,25 @@ export const LEVEL_INTROS: Record<string, string> = {
   BL1: "Suites, étude de fonctions, intégrales, matrices, dénombrement et probabilités finies : les maths de première année de B/L (lettres et sciences sociales).",
   BL2: "Séries, intégrales généralisées, diagonalisation, lois discrètes et à densité, fonctions de deux variables : la deuxième année de B/L.",
 };
+
+/** En dessous, une filière a quelques formulaires mais pas de cours : sa page garde « Exercices ». */
+const MIN_LESSONS = 5;
+
+/** Le titre d'une page de niveau, à l'écran et dans Google. « Cours et exercices » seulement quand
+ * le cours y est vraiment : `lessons` compte les résumés de cours, sans les formulaires. */
+export function levelTitles(level: { code: string; name: string; track: string }, lessons: number) {
+  const what = lessons >= MIN_LESSONS ? "Cours et exercices" : "Exercices";
+  if (level.track === "universite") {
+    const heading = `${what} de maths en ${level.code} (${level.name})`;
+    // On cherche « maths L1 » bien plus que « maths en L1 ».
+    return lessons >= MIN_LESSONS
+      ? { heading, versions: [`Maths ${level.code} : cours et exercices de ${level.name.toLowerCase()}`] }
+      : { heading, versions: [heading, `${what} de maths en ${level.code}`] };
+  }
+  // « Prépa BCPST 1re année » → « Exercices de maths en BCPST 1re année ».
+  const heading = `${what} de maths en ${level.name.replace(/^Prépa /, "")}`;
+  return { heading, versions: [heading, `${what} de maths en ${level.code}`] };
+}
 
 /** Le nom d'un chapitre ou d'une notion précédé de « de » ou « d' ». Seule l'initiale
  * passe en minuscule : « séries de Fourier », « divisibilité, PGCD et Bézout ». */
@@ -141,7 +160,9 @@ export function notionsOf<T extends { parent: string | null; exercises: number; 
     .sort((a, b) => b.exercises - a.exercises || a.name.localeCompare(b.name, "fr"));
 }
 
-/** « 66 exercices avec indications. » : ce qu'une page de niveau ou de chapitre propose. */
-export function stock(exercises: unknown[]) {
-  return `${plural(exercises.length, "exercice")} avec indications.`;
+/** « 66 exercices avec indications. » ou « 27 résumés de cours et 128 exercices avec indications. » :
+ * ce qu'une page de niveau ou de chapitre propose. */
+export function stock(exercises: unknown[], lessons = 0) {
+  const practice = `${plural(exercises.length, "exercice")} avec indications.`;
+  return lessons >= MIN_LESSONS ? `${lessons} résumés de cours et ${practice}` : practice;
 }

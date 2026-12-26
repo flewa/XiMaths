@@ -134,9 +134,17 @@ export function programList(note: Pick<CourseNoteSummary, "programs">) {
     .filter(Boolean);
 }
 
+/** Deux filières au même cours de maths : le programme de MPI est celui de MP, et celui de PTSI
+ * reprend les chapitres de PCSI (programmes de 2021 et 2022). Leurs pages montrent les mêmes textes,
+ * que l'en-tête des fiches cite ou non la seconde filière. */
+const SAME_COURSE: Record<string, string> = { MPI: "MP", PTSI: "PCSI" };
+
 /** Les textes dont le programme couvre ce niveau (MPSI, L2…). */
 export function forLevel<T extends Pick<CourseNoteSummary, "programs">>(notes: T[], code: string) {
-  return notes.filter((note) => programList(note).includes(code));
+  return notes.filter((note) => {
+    const programs = programList(note);
+    return programs.includes(code) || programs.includes(SAME_COURSE[code]);
+  });
 }
 
 /** Notions traitées dans le cours d'une autre : les congruences sont dans la fiche d'arithmétique. */

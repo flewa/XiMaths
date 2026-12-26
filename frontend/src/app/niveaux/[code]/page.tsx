@@ -8,12 +8,13 @@ import { JsonLd, breadcrumb } from "@/components/JsonLd";
 import { PageFigure } from "@/components/MathFigure";
 import { SideColumn } from "@/components/SideColumn";
 import { Trail } from "@/components/Texts";
-import { fetchCourseNotes, fetchDemonstrations, fetchExercises, fetchLevels, fetchTopics, type Level } from "@/lib/api";
-import { courseNotePath, demonstrationPath, forLevel } from "@/lib/course-notes";
+import { type CourseNoteSummary, fetchCourseNotes, fetchDemonstrations, fetchExercises, fetchLevels, fetchTopics } from "@/lib/api";
+import { courseNotePath, demonstrationPath, forLevel, isFormulaSheet } from "@/lib/course-notes";
 import { figureFor } from "@/lib/figures";
+import { guidePath, guidesFor } from "@/lib/guides";
 import { plural } from "@/lib/labels";
 import { pageDescription, pageTitle } from "@/lib/seo";
-import { LEVEL_INTROS, chapterPath, levelPath, stock } from "@/lib/seo-pages";
+import { LEVEL_INTROS, chapterPath, levelPath, levelTitles, stock } from "@/lib/seo-pages";
 import { insecables } from "@/lib/typography";
 
 type Props = { params: Promise<{ code: string }>; searchParams?: Promise<{ voir?: string }> };
@@ -23,24 +24,32 @@ async function findLevel(slug: string) {
   return levels.find((level) => level.code.toLowerCase() === slug.toLowerCase()) ?? null;
 }
 
-/** « Exercices de maths en MPSI », « Exercices de maths en L1 (Licence 1) ». */
-function heading(level: Level) {
-  if (level.track === "universite") return `Exercices de maths en ${level.code} (${level.name})`;
-  // « Prépa BCPST 1re année » → « Exercices de maths en BCPST 1re année ».
-  return `Exercices de maths en ${level.name.replace(/^Prépa /, "")}`;
+/** Le cours d'un niveau : résumés, formulaires et démonstrations à son programme. */
+function courseOf(code: string, notes: CourseNoteSummary[], proofs: CourseNoteSummary[]) {
+  const sheets = forLevel(notes, code);
+  return {
+    lessons: sheets.filter((note) => !isFormulaSheet(note)),
+    formulas: sheets.filter(isFormulaSheet),
+    theorems: forLevel(proofs, code),
+  };
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { code } = await params;
   const level = await findLevel(code).catch(() => null);
   if (!level) return { title: "Niveau" };
-  const exercises = await fetchExercises(level.code).catch(() => []);
-  const description = pageDescription(`${stock(exercises)} ${LEVEL_INTROS[level.code] ?? ""}`.trim());
+  const [exercises, notes] = await Promise.all([
+    fetchExercises(level.code).catch(() => []),
+    fetchCourseNotes().catch(() => []),
+  ]);
+  const { lessons } = courseOf(level.code, notes, []);
+  const { heading, versions } = levelTitles(level, lessons.length);
+  const description = pageDescription(`${stock(exercises, lessons.length)} ${LEVEL_INTROS[level.code] ?? ""}`.trim());
   return {
-    title: pageTitle(heading(level), `Exercices de maths en ${level.code}`),
+    title: pageTitle(...versions),
     description,
     alternates: { canonical: levelPath(level.code) },
-    openGraph: { title: heading(level), description, url: levelPath(level.code) },
+    openGraph: { title: heading, description, url: levelPath(level.code) },
   };
 }
 
@@ -55,9 +64,9 @@ export default async function LevelPage({ params, searchParams }: Props) {
     fetchCourseNotes().catch(() => []),
     fetchDemonstrations().catch(() => []),
   ]);
-  // Le cours et les démonstrations au programme de ce niveau, pour réviser après la liste.
-  const lessons = forLevel(notes, level.code);
-  const theorems = forLevel(proofs, level.code);
+  const { lessons, formulas, theorems } = courseOf(level.code, notes, proofs);
+  const { heading } = levelTitles(level, lessons.length);
+  const guides = guidesFor(level.code);
   // Les chapitres présents à ce niveau, dans l'ordre du catalogue.
   const present = new Set(exercises.flatMap((exercise) => exercise.topics));
   const chapters = topics.filter((topic) => topic.parent === null && present.has(topic.name));
@@ -79,8 +88,19 @@ export default async function LevelPage({ params, searchParams }: Props) {
       <PageFigure name={figure} />
       <JsonLd data={breadcrumb([["Accueil", "/"], ["Exercices", "/exercices"], [level.name, levelPath(level.code)]])} />
       <Trail items={[{ href: "/exercices", label: "Exercices" }]} />
-      <h1>{heading(level)}</h1>
+      <h1>{insecables(heading)}</h1>
       <p className="mt-5 max-w-[58ch] text-lg text-body">{LEVEL_INTROS[level.code]}</p>
+      {guides.length > 0 && (
+        <ul className="mt-4">
+          {guides.map((guide) => (
+            <li key={guide.slug}>
+              <Link href={guidePath(guide.slug)} className="lien inline-flex min-h-8 items-center">
+                {insecables(guide.title)}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
 
       {chapters.length > 0 && (
         <SideColumn label="Par chapitre" className="max-xl:mt-5">
@@ -93,13 +113,16 @@ export default async function LevelPage({ params, searchParams }: Props) {
           </ChipRow>
         </SideColumn>
       )}
-      <ChipRow label="Par notion" count={notions.length}>
-        {notions.map((topic) => (
-          <Link key={topic.slug} href={chapterPath(topic.slug)} className={chipLinkClass}>
-            {topic.name}&nbsp;&nbsp;<span className="text-mute tabular-nums">{notionCount.get(topic.name)}</span>
-          </Link>
-        ))}
-      </ChipRow>
+
+      {/* Le cours d'abord : on cherche « cours de maths MPSI » autant que des exercices. */}
+      {lessons.length + formulas.length + theorems.length > 0 && (
+        <section aria-labelledby="cours" className="mt-10">
+          <h2 id="cours">Le cours de {level.code}</h2>
+          <NoteLinks label="Résumés de cours" notes={lessons} path={courseNotePath} />
+          <NoteLinks label="Formulaires" notes={formulas} path={courseNotePath} />
+          <NoteLinks label="Démonstrations" notes={theorems} path={demonstrationPath} />
+        </section>
+      )}
 
       <section aria-labelledby="liste" className="mt-12">
         <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
@@ -113,6 +136,13 @@ export default async function LevelPage({ params, searchParams }: Props) {
             </Link>
           </p>
         </div>
+        <ChipRow label="Par notion" count={notions.length} className="mb-6">
+          {notions.map((topic) => (
+            <Link key={topic.slug} href={chapterPath(topic.slug)} className={chipLinkClass}>
+              {topic.name}&nbsp;&nbsp;<span className="text-mute tabular-nums">{notionCount.get(topic.name)}</span>
+            </Link>
+          ))}
+        </ChipRow>
         {exercises.length === 0 ? (
           <p className="text-body">
             Aucun exercice à ce niveau pour l&apos;instant.{" "}
@@ -135,26 +165,18 @@ export default async function LevelPage({ params, searchParams }: Props) {
           recevoir l&apos;exercice de la semaine
         </Link>
       </p>
-
-      {lessons.length + theorems.length > 0 && (
-        <section aria-labelledby="reviser" className="mt-16">
-          <h2 id="reviser">Réviser le cours de {level.code}</h2>
-          <ChipRow label="Résumés de cours" count={lessons.length}>
-            {lessons.map((note) => (
-              <Link key={note.slug} href={courseNotePath(note.slug)} className={chipLinkClass}>
-                {insecables(note.title)}
-              </Link>
-            ))}
-          </ChipRow>
-          <ChipRow label="Démonstrations" count={theorems.length}>
-            {theorems.map((proof) => (
-              <Link key={proof.slug} href={demonstrationPath(proof.slug)} className={chipLinkClass}>
-                {insecables(proof.title)}
-              </Link>
-            ))}
-          </ChipRow>
-        </section>
-      )}
     </div>
+  );
+}
+
+function NoteLinks({ label, notes, path }: { label: string; notes: CourseNoteSummary[]; path: (slug: string) => string }) {
+  return (
+    <ChipRow label={label} count={notes.length}>
+      {notes.map((note) => (
+        <Link key={note.slug} href={path(note.slug)} className={chipLinkClass}>
+          {insecables(note.title)}
+        </Link>
+      ))}
+    </ChipRow>
   );
 }

@@ -26,6 +26,10 @@ const VISITEUR = [
   "/articles",
   "/professeurs",
   "/exercice-de-la-semaine",
+  "/reviser",
+  "/reviser/partiels-l1",
+  "/outils/pgcd",
+  "/outils/determinant?n=5",
   "/membres/camille",
 ];
 const MEMBRE = ["/", "/reglages", "/relectures", "/progression", "/notifications", "/exercices/nouveau", "/membres/camille", "/membres/camille?onglet=badges"];

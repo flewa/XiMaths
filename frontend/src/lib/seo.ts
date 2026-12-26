@@ -109,6 +109,15 @@ export function pageTitle(...versions: string[]): string | { absolute: string } 
   return { absolute: excerpt(versions.at(-1) ?? "", TITLE_LENGTH) };
 }
 
+/** Les titres possibles d'un exercice, du plus complet au plus court. « Intégrales de Wallis :
+ * exercice de calcul intégral (MPSI) » : ce que l'élève tape. Un développement limité se cherche
+ * surtout par ses initiales (« dl arcsin ») : les deux noms y sont. */
+export function exerciseTitles(name: string, kind: string, level: string) {
+  const short = name.replace(/^Développement limité (?=de |d')/, "DL ");
+  if (short !== name) return [`${short} : exercice de développement limité`, `${short} : exercice (${level})`, short];
+  return [`${name} : ${kind} (${level})`, `${name} : ${kind}`, `${name} : exercice (${level})`, `${name} (${level})`, name];
+}
+
 /** Le résumé d'une page, ramené à la longueur que Google affiche : des phrases entières quand
  * elles suffisent, sinon coupé à un mot. */
 export function pageDescription(text: string) {
