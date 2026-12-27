@@ -225,7 +225,12 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
           </p>
         )
       ) : (
-        <PagedExerciseList exercises={exercises} shown={shown} moreHref={(count) => browseHref(state, count)} />
+        <PagedExerciseList
+          exercises={exercises}
+          shown={shown}
+          moreHref={(count) => browseHref(state, count)}
+          showNew={sort !== SORTS[0]}
+        />
       )}
     </div>
   );

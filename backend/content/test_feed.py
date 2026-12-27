@@ -5,6 +5,8 @@ from datetime import timedelta
 
 from django.utils import timezone
 
+from catalog.models import Topic
+
 from .api import published_exercises
 from .feed import EXPLORATION, TO_SOLVE, TRENDING, build_feed, compute_scores
 from .models import Exercise, Solution, Vote
@@ -161,6 +163,20 @@ class FeedApiTests(FeedTestCase):
         self.assertEqual(self.listed(sort="recent"), [quiet.pk, popular.pk])
         self.assertEqual(self.listed(sort="popular"), [popular.pk, quiet.pk])
         self.assertEqual(self.listed(sort="unsolved"), [quiet.pk])
+
+    def test_the_newest_come_first_whatever_their_number(self):
+        Exercise.objects.all().delete()
+        # Créés dans l'ordre inverse de leur parution : le numéro ne peut pas tromper le test.
+        old, middle, new = (self.published(days_ago=days) for days in (30, 9, 1))
+        newest_first = [new.pk, middle.pk, old.pk]
+        topic = Topic.objects.create(name="Suites", slug="suites-recentes")
+        for exercise in (old, middle, new):
+            exercise.topics.add(topic)
+
+        self.assertEqual(self.listed(), newest_first)
+        self.assertEqual(self.listed(sort="recent", level="L1"), newest_first)
+        self.assertEqual(self.listed(topic="suites-recentes"), newest_first)
+        self.assertEqual(self.listed(sort="unsolved"), newest_first)
 
     def test_trending_favours_recent_activity_over_old_popularity(self):
         Exercise.objects.all().delete()

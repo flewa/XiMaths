@@ -17,9 +17,9 @@ type Tag = { label: string; className: string };
 /** Ce qui distingue l'exercice : en vogue, ou tout juste publié. Les autres raisons du fil
  * (« à résoudre », « à découvrir ») restent internes : l'élève voit l'état de l'exercice,
  * pas la mécanique qui l'a choisi. */
-function tagOf(exercise: ExerciseSummary | FeedItem): Tag | null {
+function tagOf(exercise: ExerciseSummary | FeedItem, showNew: boolean): Tag | null {
   if ("reason" in exercise && exercise.reason === "tendance") return { label: "Tendance", className: "font-semibold text-ink-deep" };
-  if (exercise.is_new) return { label: "Nouveau", className: "text-body" };
+  if (showNew && exercise.is_new) return { label: "Nouveau", className: "text-body" };
   return null;
 }
 
@@ -29,18 +29,21 @@ const SHOWN_LEVELS = 4;
 /** Liste d'exercices : le titre prend toute la largeur (les vrais titres portent souvent une
  * formule), la difficulté se compare d'une ligne à l'autre à droite, le reste suit dessous. Toute
  * la ligne mène à l'exercice ; le pseudo de l'auteur, à son profil. `showAuthor` à faux : la liste
- * d'un seul auteur (sur son profil). */
+ * d'un seul auteur (sur son profil). `showNew` à faux : la liste est déjà rangée par date, et
+ * « Nouveau » s'y répéterait à chaque ligne. */
 export function ExerciseList({
   exercises,
   showAuthor = true,
+  showNew = true,
 }: {
   exercises: (ExerciseSummary | FeedItem)[];
   showAuthor?: boolean;
+  showNew?: boolean;
 }) {
   return (
     <ul className="divide-y divide-hairline border-b border-hairline">
       {exercises.map((exercise) => {
-        const tag = tagOf(exercise);
+        const tag = tagOf(exercise, showNew);
         const more = exercise.levels.length - SHOWN_LEVELS;
         const author = showAuthor ? exercise.author_profile : null;
         const sent = solutionsLabel(exercise.submitted_solutions);
@@ -101,16 +104,18 @@ export function PagedExerciseList({
   shown,
   moreHref,
   showAuthor,
+  showNew,
 }: {
   exercises: (ExerciseSummary | FeedItem)[];
   shown: number;
   moreHref: (count: number) => string;
   showAuthor?: boolean;
+  showNew?: boolean;
 }) {
   const rest = exercises.length - shown;
   return (
     <>
-      <ExerciseList exercises={exercises.slice(0, shown)} showAuthor={showAuthor} />
+      <ExerciseList exercises={exercises.slice(0, shown)} showAuthor={showAuthor} showNew={showNew} />
       {rest > 0 && (
         <p className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2">
           <Link href={moreHref(shown + PAGE_STEP)} scroll={false} className={secondaryButtonClass}>
