@@ -7,6 +7,7 @@ import { useState } from "react";
 import type { AppNotification } from "@/lib/api";
 import { apiPost } from "@/lib/client-api";
 import { dateFormat, relativeTime } from "@/lib/labels";
+import { notificationLines } from "@/lib/notifications";
 
 import { smallSecondaryButtonClass } from "./Form";
 
@@ -50,17 +51,17 @@ export function NotificationList({ initial, now }: { initial: AppNotification[];
             </div>
           )}
           <ul className="mt-3 divide-y divide-hairline border-y border-hairline">
-            {group.items.map((item) => (
+            {notificationLines(group.items).map(({ items: [item, ...others], title, body }) => (
               <li key={item.id}>
                 <Link
                   href={item.url || "#"}
                   onClick={() => {
-                    if (!item.read) void apiPost(`/notifications/${item.id}/read`);
+                    if (!item.read) for (const { id } of [item, ...others]) void apiPost(`/notifications/${id}/read`);
                   }}
                   className="group grid gap-x-8 gap-y-0.5 py-4 sm:grid-cols-[minmax(0,1fr)_auto]"
                 >
                   <span className={`group-hover:text-accent-text ${item.read ? "text-ink" : "font-semibold text-ink-deep"}`}>
-                    {item.title}
+                    {title}
                   </span>
                   <time
                     dateTime={item.created_at}
@@ -69,7 +70,7 @@ export function NotificationList({ initial, now }: { initial: AppNotification[];
                   >
                     {relativeTime(item.created_at, now)}
                   </time>
-                  {item.body && <span className="max-w-[62ch] whitespace-pre-line text-body">{item.body}</span>}
+                  {body && <span className="max-w-[62ch] whitespace-pre-line text-body">{body}</span>}
                 </Link>
               </li>
             ))}

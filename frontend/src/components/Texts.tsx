@@ -36,9 +36,24 @@ export type TextRow = {
   action?: React.ReactNode;
 };
 
+/** « Fonctions usuelles », dans le chapitre « Fonctions usuelles » : une fois suffit. */
+function repeats(title: React.ReactNode, detail: string) {
+  return typeof title === "string" && title.toLowerCase().includes(detail.toLowerCase());
+}
+
 /** Une table des matières : titres en grand à gauche, chapitre et précision en colonnes. Avec une
- * action (le PDF d'une fiche), les deux tiennent sur une ligne à toutes les largeurs. */
-export function TextList({ rows, ordered = false }: { rows: TextRow[]; ordered?: boolean }) {
+ * action (le PDF d'une fiche), les deux tiennent sur une ligne à toutes les largeurs. Le chapitre
+ * n'est pas redit quand le titre le contient déjà ; quand c'est souvent le cas (`detailBelow`), il
+ * passe sous le titre, qui prend la place d'une colonne à moitié vide. */
+export function TextList({
+  rows,
+  ordered = false,
+  detailBelow = false,
+}: {
+  rows: TextRow[];
+  ordered?: boolean;
+  detailBelow?: boolean;
+}) {
   const List = ordered ? "ol" : "ul";
   const title = (row: TextRow) => (
     <Link
@@ -52,8 +67,9 @@ export function TextList({ rows, ordered = false }: { rows: TextRow[]; ordered?:
   return (
     <div className="@container mt-4">
       <List className="divide-y divide-hairline border-y border-hairline">
-        {rows.map((row) =>
-          row.action ? (
+        {rows.map((row) => {
+          const detail = row.detail && !repeats(row.title, row.detail) ? row.detail : null;
+          return row.action ? (
             <li key={row.key} className="group relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 py-3.5">
               <div>
                 {title(row)}
@@ -64,14 +80,18 @@ export function TextList({ rows, ordered = false }: { rows: TextRow[]; ordered?:
           ) : (
             <li
               key={row.key}
-              className="group relative py-3.5 @2xl:grid @2xl:grid-cols-[minmax(0,1fr)_12rem_9.5rem] @2xl:items-baseline @2xl:gap-x-6"
+              className={`group relative py-3.5 @2xl:grid @2xl:items-baseline @2xl:gap-x-6 ${
+                detailBelow ? "@2xl:grid-cols-[minmax(0,1fr)_9.5rem]" : "@2xl:grid-cols-[minmax(0,1fr)_12rem_9.5rem]"
+              }`}
             >
               {title(row)}
-              <span className="text-sm text-body">{row.detail}</span>
-              {row.note && <span className="text-sm text-mute @max-2xl:ml-3">{row.note}</span>}
+              {(detail || !detailBelow) && (
+                <span className={`text-sm text-body ${detailBelow ? "@2xl:row-start-2" : ""}`}>{detail}</span>
+              )}
+              {row.note && <span className={`text-sm text-mute ${detail ? "@max-2xl:ml-3" : ""}`}>{row.note}</span>}
             </li>
-          ),
-        )}
+          );
+        })}
       </List>
     </div>
   );

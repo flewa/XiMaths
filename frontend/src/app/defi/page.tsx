@@ -17,13 +17,15 @@ export const metadata: Metadata = {
   alternates: { canonical: "/defi" },
 };
 
+// Ce que l'introduction ne dit pas déjà. Le reste (minute de grâce, sorties d'onglet, prix d'une
+// indication) s'affiche pendant l'épreuve, au moment où il sert.
 const RULES = [
-  "Une seule tentative par défi, jusqu'à minuit. L'abandonner la consomme, sans autre pénalité.",
-  "Ton énoncé est tiré pour toi : les autres ont d'autres valeurs. Partager ta méthode est permis.",
-  "Tu écris sur papier. Au départ, scanne le QR code avec ton téléphone, puis prends tes pages en photo, 3 au plus, avant la fin du temps. Tu as une minute de plus pour l'envoi.",
-  "Ton cours est autorisé, l'IA est interdite. Les sorties d'onglet sont comptées, jamais pénalisées.",
-  "Le chrono continue si tu fermes l'onglet. Tu peux revenir, et les photos déjà arrivées sont rendues à la fin du temps.",
-  "Une copie validée rapporte de 20 à 50 points selon la difficulté, et jusqu'à 25 % de plus si tu es rapide. Chaque indication ouverte réduit ce bonus de 10 %.",
+  "Ton cours est autorisé, l'IA est interdite.",
+  "Le défi change à minuit. Abandonner consomme ta tentative.",
+  "Le chrono continue si tu fermes l'onglet.",
+  "Tu envoies 3 photos au plus, depuis ton téléphone.",
+  "Chacun a ses propres valeurs : tu peux partager ta méthode.",
+  "De 20 à 50 points, et jusqu'à 25 % de plus si tu es rapide. Ouvrir une indication réduit ce bonus.",
 ];
 
 /** Où en est le membre sur ce défi, et de quoi le reprendre ou le revoir. */

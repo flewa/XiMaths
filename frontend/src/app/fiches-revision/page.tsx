@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 
+import { Icon } from "@/components/Icon";
 import { JsonLd, breadcrumb } from "@/components/JsonLd";
-import { SideColumn, SideList } from "@/components/SideColumn";
+import { OpenAtAnchor } from "@/components/OpenAtAnchor";
 import { TextList } from "@/components/Texts";
 import { type CourseNoteSummary, fetchCourseNotes, fetchDemonstrations } from "@/lib/api";
 import { isFormulaSheet, notePath } from "@/lib/course-notes";
 import { pdfPath, sheetPreview } from "@/lib/fiches-pdf";
+import { plural } from "@/lib/labels";
 import { insecables } from "@/lib/typography";
 
 export const metadata: Metadata = {
@@ -70,42 +72,40 @@ export default async function RevisionSheetsPage() {
         Formulaires, résumés de cours et démonstrations, à télécharger et à imprimer. C&apos;est gratuit et sans
         inscription, partage-les avec ta classe.
       </p>
-      <SideColumn label="Sections" className="max-xl:mt-6">
-        <SideList
-          title="Sections"
-          items={groups.map((group) => ({
-            href: `#${group.id}`,
-            label: (
-              <>
-                {group.title} <span className="text-mute">({group.notes.length})</span>
-              </>
-            ),
-          }))}
-        />
-      </SideColumn>
       <p className="mt-4 max-w-[62ch] text-body">
         Chaque fiche renvoie, avec un QR code, à sa version en ligne et aux exercices du chapitre, que d&apos;autres
         étudiants corrigent.
       </p>
-      {groups.map((group) => (
-        <section key={group.id} id={group.id} aria-labelledby={`${group.id}-titre`} className="mt-14 scroll-mt-20">
-          <h2 id={`${group.id}-titre`}>{group.title}</h2>
-          <p className="mt-2 max-w-[62ch] text-body">{group.intro}</p>
-          {group.notes.every((note) => sheetPreview(note.slug)) ? (
-            <Sheets notes={group.notes} />
-          ) : (
-            <TextList
-              rows={group.notes.map((note) => ({
-                key: note.slug,
-                href: notePath(note),
-                title: note.title,
-                detail: note.programs,
-                action: <Pdf note={note} />,
-              }))}
-            />
-          )}
-        </section>
-      ))}
+      <OpenAtAnchor />
+      {/* La première partie ouverte montre à quoi ressemblent les fiches ; les autres se déplient. */}
+      <div className="mt-12 divide-y divide-hairline border-y border-hairline">
+        {groups.map((group, index) => (
+          <details key={group.id} id={group.id} open={index === 0} className="plain group scroll-mt-20">
+            <summary className="flex items-center gap-x-4 py-5">
+              <h2 className="grow !text-2xl group-hover:text-accent-text">
+                {group.title} <span className="font-sans text-base text-mute">{plural(group.notes.length, "fiche")}</span>
+              </h2>
+              <Icon name="chevron" size={20} className="shrink-0 text-mute transition-transform group-open:rotate-180" />
+            </summary>
+            <div className="pb-12">
+              <p className="max-w-[62ch] text-body">{group.intro}</p>
+              {group.notes.every((note) => sheetPreview(note.slug)) ? (
+                <Sheets notes={group.notes} />
+              ) : (
+                <TextList
+                  rows={group.notes.map((note) => ({
+                    key: note.slug,
+                    href: notePath(note),
+                    title: note.title,
+                    detail: note.programs,
+                    action: <Pdf note={note} />,
+                  }))}
+                />
+              )}
+            </div>
+          </details>
+        ))}
+      </div>
     </div>
   );
 }
@@ -130,7 +130,7 @@ function Sheets({ notes }: { notes: CourseNoteSummary[] }) {
       {notes.map((note) => (
         <li key={note.slug} className="flex flex-col">
           <Link href={notePath(note)} className="group block grow">
-            <Image {...sheetPreview(note.slug)!} alt="" sizes="(min-width: 1024px) 9rem, (min-width: 640px) 30vw, 45vw" className="fiche-apercu" />
+            <Image {...sheetPreview(note.slug)!} alt="" sizes="(min-width: 1024px) 12rem, (min-width: 640px) 30vw, 45vw" className="fiche-apercu" />
             <span className="font-titre mt-3 block text-pretty leading-snug group-hover:!text-accent-text">
               {insecables(note.title)}
             </span>

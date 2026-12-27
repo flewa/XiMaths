@@ -260,6 +260,23 @@ test("sur téléphone, la page pivote pour laisser voir le menu, puis revient de
   expect(plaintes).toEqual([]);
 });
 
+test("un lien vers une partie des fiches PDF la trouve dépliée", async ({ page }) => {
+  const plaintes = reproches(page);
+  const partie = page.locator("details#demonstrations");
+  await page.goto("/fiches-revision");
+  await expect(partie).not.toHaveAttribute("open");
+  // Depuis une autre page du site, puis à l'ouverture directe de l'adresse.
+  await page.goto("/demonstrations");
+  await page.locator('main a[href="/fiches-revision#demonstrations"]').click();
+  await expect(partie).toHaveAttribute("open");
+  await expect(partie.getByRole("heading", { name: /^Démonstrations/ })).toBeInViewport();
+  await page.goto("/cgu");
+  await page.goto("/fiches-revision#demonstrations");
+  await expect(partie).toHaveAttribute("open");
+  await expect(partie.getByRole("heading", { name: /^Démonstrations/ })).toBeInViewport();
+  expect(plaintes).toEqual([]);
+});
+
 test("l'équipe ouvre l'administration avec son mot de passe, puis un code reçu par email", async ({ page }) => {
   await connecter(page, "moderateur");
   await page.goto("/moderation");

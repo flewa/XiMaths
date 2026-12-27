@@ -67,6 +67,7 @@ export default async function CourseNotesPage() {
           </h2>
           <TextList
             ordered
+            detailBelow
             rows={ofCycle.map((note) => ({
               key: note.slug,
               href: courseNotePath(note.slug),
