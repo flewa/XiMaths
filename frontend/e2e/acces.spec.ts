@@ -31,6 +31,7 @@ const VISITEUR = [
   "/outils/pgcd",
   "/outils/determinant?n=5",
   "/membres/camille",
+  "/membres/moderateur",
 ];
 const MEMBRE = ["/", "/reglages", "/relectures", "/notifications", "/exercices/nouveau", "/membres/camille", "/membres/camille?vue=public", "/membres/camille?onglet=badges"];
 

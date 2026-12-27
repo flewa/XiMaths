@@ -11,6 +11,7 @@ import { primaryButtonClass } from "@/components/Form";
 import { Icon } from "@/components/Icon";
 import { Banniere, FigureCrop } from "@/components/MathFigure";
 import { MathText } from "@/components/MathText";
+import { PastilleRole } from "@/components/PastilleRole";
 import { Progres } from "@/components/Progres";
 import { Progression } from "@/components/Progression";
 import { ShareProfile } from "@/components/ShareProfile";
@@ -151,7 +152,15 @@ export default async function MemberPage({ params, searchParams }: Props) {
         </div>
         <div className={`${mine ? "mt-3 sm:mt-5" : "mt-5"} flex flex-wrap items-end justify-between gap-x-6 gap-y-5 sm:px-6`}>
           <div className="min-w-0">
-            <h1 className="break-words">{member.username}</h1>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+              <h1 className="min-w-0 break-words">{member.username}</h1>
+              {member.moderator && (
+                // Un pseudo a rarement des jambages : le milieu de ses lettres est sous celui de la ligne.
+                <span className="mt-1 inline-flex sm:mt-2">
+                  <PastilleRole />
+                </span>
+              )}
+            </div>
             <p className="mt-1.5 text-body">
               {member.declared_level_name ? `${member.declared_level_name}, membre` : "Membre"} depuis {monthYear(member.joined)}
             </p>

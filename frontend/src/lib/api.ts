@@ -389,6 +389,8 @@ export type Member = {
   declared_level: string | null;
   declared_level_name: string | null;
   trust_level: string;
+  /** Membre de l'équipe de modération : le profil l'annonce à côté du pseudo. */
+  moderator: boolean;
   joined: string;
   bio: string;
   avatar: Avatar;

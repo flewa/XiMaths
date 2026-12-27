@@ -749,6 +749,23 @@ header.site > .cadre,
   color: var(--teinte, var(--body));
 }
 
+/* Le rôle d'un membre de l'équipe : pleine, pour se voir à côté du pseudo. Vert, comme les
+ * modérateurs d'autres sites ; le corail reste aux liens et aux actions. */
+.pastille-role {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.1875rem 0.625rem 0.1875rem 0.4375rem;
+  border-radius: 999px;
+  background: var(--craie-arithmetique);
+  color: var(--canvas);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
 /* Une ligne de liste : le signe de son chapitre à gauche, qui commence les lignes comme la clé
  * commence une portée ; sous la souris, le titre prend la même craie. */
 .ligne-signee {

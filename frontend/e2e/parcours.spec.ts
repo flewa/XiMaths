@@ -195,6 +195,28 @@ test("sur téléphone, le compte s'ouvre en une carte : profil, chiffres et page
   expect(plaintes).toEqual([]);
 });
 
+test("un modérateur est annoncé sur son profil et dans sa carte, qui tient toujours sans défiler", async ({ page, browser }) => {
+  const visiteur = await browser.newPage();
+  await visiteur.goto("/membres/moderateur");
+  await expect(visiteur.getByRole("main").getByText("Modérateur", { exact: true })).toBeVisible();
+  await visiteur.goto("/membres/yanis");
+  await expect(visiteur.getByRole("heading", { name: "yanis", level: 1 })).toBeVisible();
+  await expect(visiteur.getByText("Modérateur", { exact: true })).toHaveCount(0);
+  await visiteur.close();
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await connecter(page, "moderateur");
+  await page.goto("/exercices");
+  await page.getByRole("button", { name: /Menu/ }).click();
+  await page.getByRole("dialog", { name: "Menu" }).locator("summary", { hasText: "moderateur" }).click();
+  const carte = page.getByRole("dialog", { name: "Menu" }).locator(".carte-compte");
+  await expect(carte.getByText("Modérateur", { exact: true })).toBeVisible();
+  for (const [width, height] of [[384, 700], [384, 660], [360, 600]]) {
+    await page.setViewportSize({ width, height });
+    await expect.poll(() => carte.evaluate((boite) => boite.scrollHeight - boite.clientHeight), `${width} × ${height}`).toBe(0);
+  }
+});
+
 test("d'une page à l'autre, la page seule bouge et les menus répondent pendant le mouvement", async ({ page }) => {
   const plaintes = reproches(page);
   await page.emulateMedia({ reducedMotion: "no-preference" });

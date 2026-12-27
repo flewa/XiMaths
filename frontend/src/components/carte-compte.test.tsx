@@ -46,4 +46,11 @@ describe("la carte du compte", () => {
     expect(screen.getByRole("link", { name: "Réglages" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Déconnexion" })).toBeTruthy();
   });
+
+  it("annonce un modérateur, et seulement lui", () => {
+    const { rerender } = render(<CarteCompte account={account} progress={null} />);
+    expect(screen.queryByText("Modérateur")).toBeNull();
+    rerender(<CarteCompte account={{ ...account, team: true, levelName: null }} progress={null} />);
+    expect(screen.getByText("Modérateur")).toBeTruthy();
+  });
 });
