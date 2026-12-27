@@ -4,6 +4,8 @@ badges et chapitres favoris. Rien de tout cela n'est obligatoire."""
 import hashlib
 import re
 
+from .permissions import is_moderator
+
 # Couleurs proposées (noms, traduits en teintes par le site) : lisibles en sombre et en clair.
 AVATAR_COLORS = ["corail", "ambre", "jade", "ciel", "lavande", "rose", "menthe", "sable"]
 # Symboles proposés pour l'avatar ; sans symbole, l'initiale du pseudo.
@@ -45,6 +47,16 @@ def is_editorial(user):
 def trust_label(user):
     """Niveau affiché à l'équipe ; le compte de la rédaction n'en a pas : il publie pour le site."""
     return "Rédaction" if is_editorial(user) else user.get_trust_level_display()
+
+
+def team_role(user):
+    """Rôle annoncé sur le profil public ; vide pour les autres membres, pour un compte sanctionné, et
+    pour celui de la rédaction : il publie, il ne modère pas."""
+    if user.status != user.Status.ACTIVE or is_editorial(user):
+        return ""
+    if user.is_staff:
+        return "administrateur"
+    return "moderateur" if is_moderator(user) else ""
 
 
 def profile_problems(

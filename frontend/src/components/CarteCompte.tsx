@@ -11,6 +11,7 @@ import { BadgeMedal } from "./BadgeMedal";
 import { Bilan } from "./Bilan";
 import { Icon, type IconName } from "./Icon";
 import { Banniere } from "./MathFigure";
+import { PastilleRole } from "./PastilleRole";
 import type { NavAccount } from "./SidebarNav";
 
 const tile =
@@ -67,7 +68,12 @@ export function CarteCompte({ account, progress }: { account: NavAccount; progre
       <div className="mt-2.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-3.5">
         <div className="min-w-0">
           <p className="font-titre break-words text-2xl leading-tight text-ink-deep">{account.username}</p>
-          {account.levelName && <p className="text-sm text-mute">{account.levelName}</p>}
+          {(account.levelName || account.team) && (
+            <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-mute">
+              {account.levelName}
+              {account.team && <PastilleRole role={account.staff ? "administrateur" : "moderateur"} className="text-sm" />}
+            </p>
+          )}
         </div>
         {account.badges.length > 0 && (
           <Link

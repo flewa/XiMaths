@@ -46,4 +46,15 @@ describe("la carte du compte", () => {
     expect(screen.getByRole("link", { name: "Réglages" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Déconnexion" })).toBeTruthy();
   });
+
+  it("annonce le rôle dans l'équipe, et rien pour les autres membres", () => {
+    const { rerender } = render(<CarteCompte account={account} progress={null} />);
+    expect(document.querySelector(".pastille-role")).toBeNull();
+    rerender(<CarteCompte account={{ ...account, team: true, levelName: null }} progress={null} />);
+    expect(screen.getByText("Modérateur")).toBeTruthy();
+    // Un administrateur modère aussi : son rôle le plus haut.
+    rerender(<CarteCompte account={{ ...account, team: true, staff: true }} progress={null} />);
+    expect(screen.getByText("Administrateur")).toBeTruthy();
+    expect(screen.queryByText("Modérateur")).toBeNull();
+  });
 });

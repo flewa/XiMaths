@@ -749,6 +749,27 @@ header.site > .cadre,
   color: var(--teinte, var(--body));
 }
 
+/* Le rôle d'un membre de l'équipe, à côté de son pseudo et de la même écriture. Un aplat, pour ne pas
+ * passer pour un chapitre (.etiquette-craie, un simple trait). */
+.pastille-role {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.35em;
+  padding: 0.05em 0.75em 0.15em 0.55em;
+  border-radius: 1em;
+  background: var(--craie-arithmetique);
+  color: var(--canvas);
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+/* Un vrai rouge, loin du corail des liens : au moins 4,7:1 sous le texte clair. */
+.pastille-role[data-role="administrateur"] {
+  background: var(--danger);
+  color: #fff8ec;
+}
+
 /* Une ligne de liste : le signe de son chapitre à gauche, qui commence les lignes comme la clé
  * commence une portée ; sous la souris, le titre prend la même craie. */
 .ligne-signee {
