@@ -136,7 +136,7 @@ export default async function LevelPage({ params, searchParams }: Props) {
             </Link>
           </p>
         </div>
-        <ChipRow label="Par notion" count={notions.length} className="mb-6">
+        <ChipRow label="Par notion" count={notions.length} className="mb-6" fold>
           {notions.map((topic) => (
             <Link key={topic.slug} href={chapterPath(topic.slug)} className={chipLinkClass}>
               {topic.name}&nbsp;&nbsp;<span className="text-mute tabular-nums">{notionCount.get(topic.name)}</span>
@@ -171,7 +171,7 @@ export default async function LevelPage({ params, searchParams }: Props) {
 
 function NoteLinks({ label, notes, path }: { label: string; notes: CourseNoteSummary[]; path: (slug: string) => string }) {
   return (
-    <ChipRow label={label} count={notes.length}>
+    <ChipRow label={label} count={notes.length} fold>
       {notes.map((note) => (
         <Link key={note.slug} href={path(note.slug)} className={chipLinkClass}>
           {insecables(note.title)}

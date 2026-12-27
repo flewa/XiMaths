@@ -21,7 +21,7 @@ import { primaryButtonClass, secondaryButtonClass } from "@/components/Form";
 import { FirstCopy } from "@/components/FirstCopy";
 import { HideWhileVisible } from "@/components/HideWhileVisible";
 import { JsonLd, breadcrumb } from "@/components/JsonLd";
-import { Pastille, Pastilles, petitePastilleClass } from "@/components/Pastille";
+import { Pastille, Pastilles } from "@/components/Pastille";
 import { SideColumn } from "@/components/SideColumn";
 import { PageFigure } from "@/components/MathFigure";
 import { PrintSource } from "@/components/PrintSource";
@@ -59,6 +59,7 @@ import { SOLUTION_STATUS_LABELS, dateFormat } from "@/lib/labels";
 import { figureFor } from "@/lib/figures";
 import { excerpt, exerciseTitles, pageTitle } from "@/lib/seo";
 import { chapterPath, levelPath, ofChapter } from "@/lib/seo-pages";
+import { chapitreDe } from "@/lib/signes";
 import { SHARE_IMAGE, SITE_URL, authorData } from "@/lib/site";
 import { insecables } from "@/lib/typography";
 import { MathText } from "@/components/MathText";
@@ -223,7 +224,7 @@ export default async function ExercisePage({ params }: Props) {
               <dt className={fact}>Niveaux</dt>
               <dd className="flex flex-wrap gap-1.5 xl:mt-1.5">
                 {exercise.levels.map((code) => (
-                  <Link key={code} href={levelPath(code)} className={petitePastilleClass}>
+                  <Link key={code} href={levelPath(code)} className="etiquette hover:bg-hover hover:text-ink-deep">
                     {code}
                   </Link>
                 ))}
@@ -242,7 +243,12 @@ export default async function ExercisePage({ params }: Props) {
                   {[...exercise.topics, ...exercise.notions].map((name) => {
                     const topic = topics.find((item) => item.name === name);
                     return topic ? (
-                      <Link key={name} href={chapterPath(topic.slug)} className={petitePastilleClass}>
+                      <Link
+                        key={name}
+                        href={chapterPath(topic.slug)}
+                        data-craie={chapitreDe(topics, topic.slug) ?? undefined}
+                        className="etiquette etiquette-craie hover:bg-hover"
+                      >
                         {name}
                       </Link>
                     ) : (

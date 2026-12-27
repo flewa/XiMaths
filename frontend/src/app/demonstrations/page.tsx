@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { PageFigure } from "@/components/MathFigure";
 import { SideColumn, SideList } from "@/components/SideColumn";
 import { DraftNotice, TextList } from "@/components/Texts";
-import { fetchDemonstrations, fetchMe, nullOnError } from "@/lib/api";
-import { PROOF_STATUS, demonstrationPath, proofSections } from "@/lib/course-notes";
+import { fetchDemonstrations, fetchMe, fetchTopics, nullOnError } from "@/lib/api";
+import { PROOF_STATUS, demonstrationPath, programList, proofSections } from "@/lib/course-notes";
+import { chapitreDe } from "@/lib/signes";
 
 export const metadata: Metadata = {
   title: "Démonstrations de théorèmes, niveau MP et L2",
@@ -15,7 +17,7 @@ export const metadata: Metadata = {
 };
 
 export default async function DemonstrationsPage() {
-  const [proofs, me] = await Promise.all([fetchDemonstrations(), fetchMe().catch(nullOnError)]);
+  const [proofs, me, topics] = await Promise.all([fetchDemonstrations(), fetchMe().catch(nullOnError), fetchTopics()]);
   // Rien de publié, et pas de l'équipe : la page n'existe pas encore pour ce visiteur.
   if (proofs.length === 0) notFound();
   const review = me?.is_staff ?? false;
@@ -25,6 +27,7 @@ export default async function DemonstrationsPage() {
 
   return (
     <div className="page-wide">
+      <PageFigure name="algebre-lineaire" />
       <h1>Démonstrations</h1>
       <p className="mt-5 max-w-[58ch] text-lg text-body">
         Les démonstrations complètes des grands théorèmes de deuxième année (MP, MPI) et de L2, étape par étape,
@@ -65,7 +68,9 @@ export default async function DemonstrationsPage() {
               href: demonstrationPath(proof.slug),
               title: proof.title,
               detail: proof.topic_name,
-              note: proof.status === "preuve-hors-programme" ? PROOF_STATUS[proof.status].short : proof.programs,
+              chapitre: chapitreDe(topics, proof.topic),
+              levels:
+                proof.status === "preuve-hors-programme" ? [PROOF_STATUS[proof.status].short] : programList(proof),
               draft: review && !proof.published,
             }))}
           />

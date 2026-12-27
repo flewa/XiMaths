@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 
 import { chipLinkClass } from "@/components/ChipRow";
 import { JsonLd, breadcrumb } from "@/components/JsonLd";
+import { FigureCrop } from "@/components/MathFigure";
+import { Signe } from "@/components/Signe";
 import { fetchTopics } from "@/lib/api";
-import { figureOf } from "@/lib/figures";
 import { plural } from "@/lib/labels";
 import { chapterPath, notionsOf, topicIntro } from "@/lib/seo-pages";
+import { chapitreDe } from "@/lib/signes";
 import { SHARE_IMAGE } from "@/lib/site";
 import { insecables } from "@/lib/typography";
 
@@ -45,26 +46,24 @@ export default async function ChaptersPage() {
         <div className="mt-14 space-y-16 lg:space-y-20">
           {chapters.map((chapter) => {
             const notions = notionsOf(topics, chapter.slug);
-            const figure = figureOf(chapter.slug);
+            const chapitre = chapitreDe(topics, chapter.slug);
             return (
-              <section key={chapter.slug} className="grid gap-x-12 gap-y-5 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] lg:items-center">
-                {figure && (
+              <section
+                key={chapter.slug}
+                data-craie={chapitre ?? undefined}
+                className="grid gap-x-12 gap-y-5 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] lg:items-center"
+              >
+                {chapitre && (
                   <Link href={chapterPath(chapter.slug)} tabIndex={-1} aria-hidden="true" className="group block">
-                    <span className="figure-maths block h-52 overflow-hidden rounded-2xl bg-canvas sm:h-64">
-                      <Image
-                        src={figure.src}
-                        width={figure.width}
-                        height={figure.height}
-                        alt=""
-                        sizes="(min-width: 1024px) 24rem, 100vw"
-                        className="size-full object-cover"
-                      />
+                    <span className="relative block h-52 overflow-hidden rounded-2xl sm:h-64">
+                      <FigureCrop name={chapitre} whole sizes="(min-width: 1024px) 24rem, 100vw" />
                     </span>
                   </Link>
                 )}
                 <div className="lg:col-start-2">
                   <h2 className="flex flex-wrap items-baseline justify-between gap-x-6">
-                    <Link href={chapterPath(chapter.slug)} className="hover:text-accent-text">
+                    <Link href={chapterPath(chapter.slug)} className="flex items-center gap-x-3 hover:text-(--teinte)">
+                      {chapitre && <Signe chapitre={chapitre} className="size-[1.2em]" />}
                       {chapter.name}
                     </Link>
                     <span className="font-sans text-base tracking-normal text-mute">{plural(chapter.exercises, "exercice")}</span>

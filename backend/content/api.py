@@ -243,6 +243,12 @@ class FeedItemOut(ExerciseSummary):
     reason_label: str
 
 
+def newest_first(exercises):
+    """Du plus récent au plus ancien. À écrire en toutes lettres : Django oublie l'ordre du modèle
+    dès que la requête regroupe des lignes, ce que font les compteurs de `published_exercises`."""
+    return exercises.order_by("-published_at", "-created_at", "-pk")
+
+
 def at_level(exercises, level):
     """Exercices du niveau, principal ou secondaire ; tous si `level` est vide."""
     if not level:
@@ -279,12 +285,12 @@ def list_exercises(
     if q and q.strip():
         exercises = matching(exercises, q)
     if sort == "unsolved":
-        return exercises.filter(submitted_solutions=0)
+        return newest_first(exercises.filter(submitted_solutions=0))
     if sort in ("popular", "trending"):
         exercises = list(exercises)
         scores = compute_scores(exercises)
         return sorted(exercises, key=lambda e: (-getattr(scores[e.pk], sort), -e.published_at.timestamp()))
-    return exercises
+    return newest_first(exercises)
 
 
 @router.get("/feed", response=list[FeedItemOut])

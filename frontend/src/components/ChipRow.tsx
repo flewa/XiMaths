@@ -7,17 +7,20 @@ const INLINE_LIMIT = 6;
 
 /** Des liens précédés de leur libellé (« Par notion »). Peu nombreux, ils se suivent sur une
  * ligne ; nombreux, ils se rangent en colonnes, comme un index. Sur téléphone, une liste longue
- * se replie derrière un bouton qui donne leur nombre. Les deux versions coexistent dans la
- * page, une seule est affichée. */
+ * se replie derrière un bouton qui donne leur nombre, et sur ordinateur aussi avec `fold`, quand
+ * elle précède ce qu'on vient chercher. Sinon les deux versions coexistent dans la page, une
+ * seule est affichée. */
 export function ChipRow({
   label,
   count,
   className = "mt-5",
+  fold = false,
   children,
 }: {
   label: string;
   count: number;
   className?: string;
+  fold?: boolean;
   children: React.ReactNode;
 }) {
   if (count === 0) return null;
@@ -41,8 +44,8 @@ export function ChipRow({
   if (count <= PHONE_LIMIT) return <div className={className}>{row}</div>;
   return (
     <div className={className}>
-      <div className="max-sm:hidden">{row}</div>
-      <details className="plain group sm:hidden">
+      {!fold && <div className="max-sm:hidden">{row}</div>}
+      <details className={`plain group ${fold ? "" : "sm:hidden"}`}>
         <summary className="flex min-h-11 items-center gap-2 font-semibold text-ink-deep">
           {label} ({count})
           <Icon name="chevron" size={18} className="transition-transform group-open:rotate-180" />

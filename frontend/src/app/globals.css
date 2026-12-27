@@ -5,6 +5,10 @@
  * - Un fond presque noir, et tout le reste à la craie : textes, boutons, dessins.
  * - Le corail désigne, il ne décore pas : dans un dessin, l'élément dont parle la légende ; dans
  *   une page, ce qui attend l'élève (une copie à relire, un délai, une notification).
+ * - Chaque chapitre a son signe et sa craie de couleur (lib/signes.ts), partout les mêmes : le
+ *   signe en tête de ligne, le nom en pastille, le dessin de ses pages. La couleur dit toujours
+ *   le chapitre, jamais autre chose ; le nom est écrit à côté, on ne compte pas sur elle seule.
+ *   L'accueil des visiteurs garde ses dessins au corail, que leurs légendes désignent.
  * - Titres dans la police des formules, avec ses accents (New Computer Modern) ; texte en
  *   Hanken Grotesk. Voir src/fonts.
  * - Les images sont des objets mathématiques calculés, un par chapitre (scripts/figures.py,
@@ -51,6 +55,14 @@
   --planche: #0a0a0a;
   /* Ce qu'on fonce les craies de couleur : rien sur le noir, la moitié sur le blanc. */
   --encre-craie: 0%;
+  /* La craie de chaque chapitre : au moins 7,8:1 sur le fond, 5,6:1 sur le thème clair. */
+  --craie-analyse: #7daafd;
+  --craie-algebre: #efcf53;
+  --craie-algebre-lineaire: #4ed3e1;
+  --craie-topologie: #c292ec;
+  --craie-probabilites: #f789b1;
+  --craie-arithmetique: #7bd77f;
+  --craie-geometrie: #f0a45e;
   --success: #8fd6a5;
   --warning: #f1c46f;
   --danger: #cb3d30;
@@ -89,6 +101,13 @@
   --action-ink: #ffffff;
   --planche: #faf9f7;
   --encre-craie: 52%;
+  --craie-analyse: #285cc2;
+  --craie-algebre: #756205;
+  --craie-algebre-lineaire: #016f82;
+  --craie-topologie: #803cb0;
+  --craie-probabilites: #b02666;
+  --craie-arithmetique: #27762f;
+  --craie-geometrie: #944f04;
   --success: #1f7441;
   --warning: #855200;
   --danger: #b3221a;
@@ -128,6 +147,13 @@
     --action-ink: #ffffff;
     --planche: #faf9f7;
     --encre-craie: 52%;
+    --craie-analyse: #285cc2;
+    --craie-algebre: #756205;
+    --craie-algebre-lineaire: #016f82;
+    --craie-topologie: #803cb0;
+    --craie-probabilites: #b02666;
+    --craie-arithmetique: #27762f;
+    --craie-geometrie: #944f04;
     --success: #1f7441;
     --warning: #855200;
     --danger: #b3221a;
@@ -499,6 +525,54 @@ header.site > .cadre,
   }
 }
 
+/* Le dessin d'un chapitre prend sa craie : l'image à la craie blanche est teintée, le trait qui se
+ * trace dessus garde la couleur pleine. Le fond ne change pas, noir ou blanc. */
+:root .figure-maths[data-craie] {
+  --corail: var(--teinte);
+}
+
+.figure-maths > .teinte {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  background: #000;
+  mix-blend-mode: screen;
+}
+
+.figure-maths > .teinte::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--teinte);
+  mix-blend-mode: multiply;
+}
+
+/* Un morceau de dessin a son corail dans l'image : il passe d'abord en gris clair. */
+.figure-maths > .teinte-trait img {
+  --gris: 1;
+  filter: grayscale(1) brightness(1.5);
+}
+
+:root[data-theme="light"] .figure-maths > .teinte {
+  background: #fff;
+  mix-blend-mode: multiply;
+}
+
+:root[data-theme="light"] .figure-maths > .teinte::after {
+  mix-blend-mode: screen;
+}
+
+@media (prefers-color-scheme: light) {
+  :root[data-theme="system"] .figure-maths > .teinte {
+    background: #fff;
+    mix-blend-mode: multiply;
+  }
+
+  :root[data-theme="system"] .figure-maths > .teinte::after {
+    mix-blend-mode: screen;
+  }
+}
+
 /* Le corail d'un dessin, en tracés (MathFigure.tsx) : la même boîte que l'image, recadrée comme
  * elle (object-fit: cover, object-position). --r : son rapport largeur sur hauteur. */
 .figure-page,
@@ -620,6 +694,118 @@ header.site > .cadre,
     opacity: 1;
     mask-image: none;
   }
+}
+
+/* La craie d'un chapitre (lib/signes.ts), pour l'élément qui la porte et ce qu'il contient. */
+[data-craie="analyse"] {
+  --teinte: var(--craie-analyse);
+}
+
+[data-craie="algebre"] {
+  --teinte: var(--craie-algebre);
+}
+
+[data-craie="algebre-lineaire"] {
+  --teinte: var(--craie-algebre-lineaire);
+}
+
+[data-craie="topologie"] {
+  --teinte: var(--craie-topologie);
+}
+
+[data-craie="probabilites"] {
+  --teinte: var(--craie-probabilites);
+}
+
+[data-craie="arithmetique"] {
+  --teinte: var(--craie-arithmetique);
+}
+
+[data-craie="geometrie"] {
+  --teinte: var(--craie-geometrie);
+}
+
+.signe {
+  overflow: visible;
+  fill: var(--teinte);
+}
+
+/* Une étiquette ronde : le chapitre à sa craie, les niveaux en gris. Le rayon vaut la moitié d'une
+ * ligne : un nom qui passe à la deuxième garde des coins ronds. */
+.etiquette {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.625rem;
+  padding: 0.1rem 0.65rem;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 0.8125rem;
+  color: var(--body);
+  font-size: 0.8125rem;
+  line-height: 1.25;
+}
+
+.etiquette-craie {
+  border-color: color-mix(in oklab, var(--teinte, var(--stone)) 48%, transparent);
+  color: var(--teinte, var(--body));
+}
+
+/* Une ligne de liste : le signe de son chapitre à gauche, qui commence les lignes comme la clé
+ * commence une portée ; sous la souris, le titre prend la même craie. */
+.ligne-signee {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  column-gap: 1rem;
+  row-gap: 0.5rem;
+  align-items: center;
+  padding-block: 1.1rem;
+}
+
+.ligne-signee > .signe {
+  grid-row: span 2;
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
+.ligne-signee > :not(.signe) {
+  grid-column: 2;
+}
+
+@media (min-width: 40rem) {
+  .ligne-signee {
+    grid-template-columns: 3rem minmax(0, 1fr);
+    column-gap: 1.5rem;
+  }
+
+  .ligne-signee > .signe {
+    width: 3rem;
+    height: 3rem;
+  }
+}
+
+/* Le temps du défi (Cadran.tsx). */
+.cadran line {
+  stroke: var(--stone);
+}
+
+.cadran .prise {
+  stroke: var(--teinte, var(--accent));
+}
+
+.cadran .secteur {
+  fill: color-mix(in oklab, var(--teinte, var(--accent)) 16%, transparent);
+}
+
+.cadran .pivot {
+  fill: var(--teinte, var(--accent));
+}
+
+.cadran text {
+  fill: var(--ink-deep);
+  font-size: 40px;
+}
+
+.ligne:hover .titre-ligne {
+  color: var(--teinte, var(--accent-text));
 }
 
 /* Les titres en grand de l'accueil : une formule n'y écarte pas les lignes. */

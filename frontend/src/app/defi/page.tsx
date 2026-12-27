@@ -1,14 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { Cadran } from "@/components/Cadran";
 import { Difficulty } from "@/components/ExerciseMeta";
 import { VerifyEmailNotice } from "@/components/AccountControls";
 import { primaryButtonClass } from "@/components/Form";
+import { PageFigure } from "@/components/MathFigure";
 import { SideColumn } from "@/components/SideColumn";
+import { Signe } from "@/components/Signe";
 import { ChallengeStart } from "@/components/Training";
-import { type DailyChallenge, type Me, fetchDailyChallenges, fetchMe } from "@/lib/api";
+import { type DailyChallenge, type Me, type Topic, fetchDailyChallenges, fetchMe, fetchTopics } from "@/lib/api";
 import { MathText } from "@/components/MathText";
+import { figureFor } from "@/lib/figures";
 import { plural } from "@/lib/labels";
+import { chapitreParmi } from "@/lib/signes";
 
 export const metadata: Metadata = {
   title: "Défi du jour",
@@ -17,13 +22,15 @@ export const metadata: Metadata = {
   alternates: { canonical: "/defi" },
 };
 
+// Ce que l'introduction ne dit pas déjà. Le reste (minute de grâce, sorties d'onglet, prix d'une
+// indication) s'affiche pendant l'épreuve, au moment où il sert.
 const RULES = [
-  "Une seule tentative par défi, jusqu'à minuit. L'abandonner la consomme, sans autre pénalité.",
-  "Ton énoncé est tiré pour toi : les autres ont d'autres valeurs. Partager ta méthode est permis.",
-  "Tu écris sur papier. Au départ, scanne le QR code avec ton téléphone, puis prends tes pages en photo, 3 au plus, avant la fin du temps. Tu as une minute de plus pour l'envoi.",
-  "Ton cours est autorisé, l'IA est interdite. Les sorties d'onglet sont comptées, jamais pénalisées.",
-  "Le chrono continue si tu fermes l'onglet. Tu peux revenir, et les photos déjà arrivées sont rendues à la fin du temps.",
-  "Une copie validée rapporte de 20 à 50 points selon la difficulté, et jusqu'à 25 % de plus si tu es rapide. Chaque indication ouverte réduit ce bonus de 10 %.",
+  "Ton cours est autorisé, l'IA est interdite.",
+  "Le défi change à minuit. Abandonner consomme ta tentative.",
+  "Le chrono continue si tu fermes l'onglet.",
+  "Tu envoies 3 photos au plus, depuis ton téléphone.",
+  "Chacun a ses propres valeurs : tu peux partager ta méthode.",
+  "De 20 à 50 points, et jusqu'à 25 % de plus si tu es rapide. Ouvrir une indication réduit ce bonus.",
 ];
 
 /** Où en est le membre sur ce défi, et de quoi le reprendre ou le revoir. */
@@ -46,23 +53,31 @@ function Attempt({ attempt }: { attempt: NonNullable<DailyChallenge["attempt"]> 
   );
 }
 
+type Row = { challenge: DailyChallenge; me: Me | null; topics: Topic[] };
+
 function facts(challenge: DailyChallenge) {
   return `${challenge.minutes} minutes, jusqu'à ${challenge.points_max} points, ${plural(challenge.hint_count, "indication")}`;
 }
 
-/** Le défi de ton année, ou le premier de la liste pour un visiteur : celui qu'on propose de relever. */
-function MainChallenge({ challenge, me }: { challenge: DailyChallenge; me: Me | null }) {
+/** Le défi de ton année, ou le premier de la liste pour un visiteur : celui qu'on propose de
+ * relever. Son temps est sur un cadran, à côté du titre ou, sur téléphone, au-dessus. */
+function MainChallenge({ challenge, me, topics }: Row) {
   return (
-    <section aria-labelledby="mon-defi" className="panneau mt-10">
-      <p className="font-semibold text-body">{groupName(challenge)}</p>
-      <h2 id="mon-defi" className="mt-2 !text-2xl">
+    <section
+      aria-labelledby="mon-defi"
+      data-craie={chapitreParmi(topics, challenge.topics) ?? undefined}
+      className="panneau mt-10 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 sm:gap-x-10 sm:*:col-start-1"
+    >
+      <p className="font-semibold text-(--teinte)">{groupName(challenge)}</p>
+      <Cadran minutes={challenge.minutes} className="w-28 sm:!col-start-2 sm:row-span-4 sm:row-start-1 sm:w-48" />
+      <h2 id="mon-defi" className="mt-3 !text-2xl max-sm:col-span-2 sm:mt-2 sm:!text-[2.1rem]">
         <MathText>{challenge.exercise_title}</MathText>
       </h2>
-      <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-body">
+      <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-body max-sm:col-span-2">
         <Difficulty value={challenge.difficulty} />
         {facts(challenge)}
       </p>
-      <div className="mt-6">
+      <div className="mt-6 max-sm:col-span-2">
         {challenge.attempt ? (
           <Attempt attempt={challenge.attempt} />
         ) : !me ? (
@@ -89,9 +104,14 @@ function groupName(challenge: DailyChallenge) {
   return challenge.group_label.replace(" · ", ", ");
 }
 
-function OtherChallenge({ challenge, me }: { challenge: DailyChallenge; me: Me | null }) {
+function OtherChallenge({ challenge, me, topics }: Row) {
+  const chapitre = chapitreParmi(topics, challenge.topics);
   return (
-    <li className="grid gap-x-8 gap-y-3 py-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+    <li
+      data-craie={chapitre ?? undefined}
+      className="grid grid-cols-[2.25rem_minmax(0,1fr)] items-center gap-x-4 gap-y-3 py-5 *:last:max-sm:col-start-2 sm:grid-cols-[3rem_minmax(0,1fr)_auto] sm:gap-x-6"
+    >
+      {chapitre ? <Signe chapitre={chapitre} className="size-9 sm:size-12" /> : <span />}
       <div>
         <p className="text-sm text-mute">{groupName(challenge)}</p>
         <h3 className="mt-0.5 !text-xl">
@@ -112,7 +132,7 @@ function OtherChallenge({ challenge, me }: { challenge: DailyChallenge; me: Me |
 }
 
 export default async function ChallengePage() {
-  const [me, challenges] = await Promise.all([fetchMe(), fetchDailyChallenges()]);
+  const [me, challenges, topics] = await Promise.all([fetchMe(), fetchDailyChallenges(), fetchTopics()]);
   // Le groupe de ton niveau déclaré d'abord : c'est le défi de tes pairs.
   const mine = (challenge: DailyChallenge) =>
     Boolean(me?.declared_level && challenge.group_levels.includes(me.declared_level));
@@ -122,6 +142,7 @@ export default async function ChallengePage() {
 
   return (
     <>
+      {main && <PageFigure name={figureFor(topics, main.topics)} />}
       <h1>Défi du jour</h1>
       <p className="mt-5 max-w-[58ch] text-lg text-body">
         Un exercice par année d&apos;études, 30 minutes, une seule tentative. Tu écris ta copie à la main et tu la
@@ -129,7 +150,7 @@ export default async function ChallengePage() {
       </p>
 
       {main ? (
-        <MainChallenge challenge={main} me={me} />
+        <MainChallenge challenge={main} me={me} topics={topics} />
       ) : (
         <p className="mt-10 text-lg text-body">Pas de défi ouvert pour l&apos;instant. Le prochain ouvre à minuit.</p>
       )}
@@ -154,7 +175,7 @@ export default async function ChallengePage() {
           </p>
           <ul className="mt-4 divide-y divide-hairline border-y border-hairline">
             {others.map((challenge) => (
-              <OtherChallenge key={challenge.id} challenge={challenge} me={me} />
+              <OtherChallenge key={challenge.id} challenge={challenge} me={me} topics={topics} />
             ))}
           </ul>
         </section>

@@ -3,7 +3,9 @@ import type { Metadata } from "next";
 import { JsonLd, breadcrumb } from "@/components/JsonLd";
 import { PageFigure } from "@/components/MathFigure";
 import { TextList } from "@/components/Texts";
+import { fetchTopics } from "@/lib/api";
 import { guidePath, guides, toolPath, tools } from "@/lib/guides";
+import { chapitreDe } from "@/lib/signes";
 
 export const metadata: Metadata = {
   title: "Réviser les maths : partiels, colles, concours",
@@ -13,7 +15,8 @@ export const metadata: Metadata = {
 };
 
 /** L'entrée des révisions : une page par échéance de l'année, les fiches, les outils de calcul. */
-export default function RevisionIndexPage() {
+export default async function RevisionIndexPage() {
+  const topics = await fetchTopics();
   return (
     <div>
       <PageFigure name="accueil" />
@@ -38,7 +41,15 @@ export default function RevisionIndexPage() {
 
       <section aria-labelledby="outils" className="mt-16">
         <h2 id="outils">Vérifier un calcul</h2>
-        <TextList rows={tools().map((tool) => ({ key: tool.slug, href: toolPath(tool.slug), title: tool.title, detail: tool.levels.join(", ") }))} />
+        <TextList
+          rows={tools().map((tool) => ({
+            key: tool.slug,
+            href: toolPath(tool.slug),
+            title: tool.title,
+            chapitre: chapitreDe(topics, tool.topic),
+            levels: tool.levels,
+          }))}
+        />
       </section>
     </div>
   );
