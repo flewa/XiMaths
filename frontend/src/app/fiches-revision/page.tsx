@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { Icon } from "@/components/Icon";
 import { JsonLd, breadcrumb } from "@/components/JsonLd";
+import { PageFigure } from "@/components/MathFigure";
 import { OpenAtAnchor } from "@/components/OpenAtAnchor";
 import { TextList } from "@/components/Texts";
 import { type CourseNoteSummary, fetchCourseNotes, fetchDemonstrations } from "@/lib/api";
@@ -67,6 +68,7 @@ export default async function RevisionSheetsPage() {
           ["Fiches de révision en PDF", "/fiches-revision"],
         ])}
       />
+      <PageFigure name="geometrie" />
       <h1>Fiches de révision en PDF</h1>
       <p className="mt-5 max-w-[58ch] text-lg text-body">
         Formulaires, résumés de cours et démonstrations, à télécharger et à imprimer. C&apos;est gratuit et sans

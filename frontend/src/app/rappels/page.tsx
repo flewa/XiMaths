@@ -3,10 +3,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { SideColumn, SideList } from "@/components/SideColumn";
+import { PageFigure } from "@/components/MathFigure";
 import { MathMarkdown } from "@/components/MathMarkdown";
 import { DraftNotice, TextList } from "@/components/Texts";
-import { fetchCourseNotes, fetchMe, nullOnError } from "@/lib/api";
-import { CONVENTIONS, CYCLES, courseNotePath, frenchSpacing } from "@/lib/course-notes";
+import { fetchCourseNotes, fetchMe, fetchTopics, nullOnError } from "@/lib/api";
+import { CONVENTIONS, CYCLES, courseNotePath, frenchSpacing, programList } from "@/lib/course-notes";
+import { chapitreDe } from "@/lib/signes";
 
 export const metadata: Metadata = {
   title: "Résumés de cours de maths : prépa et licence",
@@ -16,7 +18,7 @@ export const metadata: Metadata = {
 };
 
 export default async function CourseNotesPage() {
-  const [notes, me] = await Promise.all([fetchCourseNotes(), fetchMe().catch(nullOnError)]);
+  const [notes, me, topics] = await Promise.all([fetchCourseNotes(), fetchMe().catch(nullOnError), fetchTopics()]);
   // Rien de publié, et pas de l'équipe : la page n'existe pas encore pour ce visiteur.
   if (notes.length === 0) notFound();
   // L'équipe voit l'état de chaque fiche, brouillons compris.
@@ -31,6 +33,7 @@ export default async function CourseNotesPage() {
 
   return (
     <div className="page-wide">
+      <PageFigure name="fonctions" />
       <h1>Cours</h1>
       <p className="mt-5 max-w-[58ch] text-lg text-body">
         Le programme de prépa scientifique et de licence, chapitre par chapitre : définitions, théorèmes avec leurs
@@ -67,13 +70,13 @@ export default async function CourseNotesPage() {
           </h2>
           <TextList
             ordered
-            detailBelow
             rows={ofCycle.map((note) => ({
               key: note.slug,
               href: courseNotePath(note.slug),
               title: note.title,
               detail: note.topic_name,
-              note: note.programs,
+              chapitre: chapitreDe(topics, note.topic),
+              levels: programList(note),
               draft: review && !note.published,
             }))}
           />

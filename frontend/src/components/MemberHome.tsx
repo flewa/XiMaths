@@ -311,7 +311,7 @@ export function ChapterLights({ username, skills }: { username: string; skills: 
                 className="chapitre-dessin h-44 lg:h-56"
                 style={{ "--part": `${litPart(skill)}%` } as React.CSSProperties}
               >
-                <FigureCrop name={skill.slug} whole sizes="40rem" className="eteint" />
+                <FigureCrop name={skill.slug} whole gris sizes="40rem" className="eteint" />
                 {skill.solved > 0 && <FigureCrop name={skill.slug} whole sizes="40rem" className="allume" />}
               </span>
               <span className="font-titre mt-3 block text-lg leading-tight text-ink-deep group-hover:text-accent-text">

@@ -5,13 +5,16 @@ import { Difficulty } from "@/components/ExerciseMeta";
 import { PAGE_STEP, PagedExerciseList, shownCount } from "@/components/ExerciseList";
 import { FilterChip, Tabs } from "@/components/FilterChip";
 import { ActiveFilter, type Filter, FilterColumn, FilterMenus } from "@/components/Filters";
+import { PageFigure } from "@/components/MathFigure";
 import { SideColumn } from "@/components/SideColumn";
 import { NoResult } from "@/components/NoResult";
 import { SearchBox } from "@/components/SearchBox";
 import { type ExerciseSort, fetchExercises, fetchLevels, fetchTopics } from "@/lib/api";
 import { facetCounts, filterExercises, readDifficulty } from "@/lib/catalog";
+import { figureFor } from "@/lib/figures";
 import { DIFFICULTIES, LEVEL_TRACKS, plural } from "@/lib/labels";
 import { chaptersOf, levelPath, notionsOf } from "@/lib/seo-pages";
+import { chapitreDe } from "@/lib/signes";
 
 type Search = { niveau?: string; chapitre?: string; difficulte?: string; tri?: string; q?: string; voir?: string };
 
@@ -91,6 +94,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
             {
               key: chapter.slug,
               label: chapter.name,
+              chapitre: chapitreDe(topics, chapter.slug),
               count: counts.topics.get(chapter.name) ?? 0,
               active: state.chapitre === chapter.slug,
               // Un second clic retire le filtre.
@@ -157,6 +161,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
 
   return (
     <div className="page-wide">
+      <PageFigure name={(state.chapitre && figureFor(topics, [state.chapitre])) || "topologie"} />
       <h1>Exercices</h1>
       <SearchBox
         id="recherche-catalogue"

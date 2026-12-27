@@ -1,6 +1,7 @@
 import Image from "next/image";
 
 import { type Figure, bannerFocus, figureCrop, figureFocus, figureLarge, figureOf } from "@/lib/figures";
+import { type Chapitre, chapitreDuDessin } from "@/lib/signes";
 import { TRACES } from "@/lib/traces";
 
 import { Corail } from "./Corail";
@@ -44,6 +45,12 @@ export function Trace({ name, figure, position }: { name: string; figure: Figure
   );
 }
 
+/** Le dessin d'un chapitre, à sa craie ; celui de l'accueil, tel quel. `trait` : l'image contient
+ * déjà son trait de corail. */
+function Teinte({ chapitre, trait = false, children }: { chapitre: Chapitre | null; trait?: boolean; children: React.ReactNode }) {
+  return chapitre ? <span className={`teinte ${trait ? "teinte-trait" : ""}`}>{children}</span> : children;
+}
+
 /** La figure d'un chapitre à côté du titre d'une page (voir .figure-page). Elle accompagne le
  * titre sans rien apprendre de plus : les lecteurs d'écran l'ignorent. Son corail se trace à
  * l'arrivée. `large` : pour l'accueil, plus grande. `whole` : entière, à droite d'un formulaire. */
@@ -58,17 +65,24 @@ export function PageFigure({
 }) {
   const figure = name ? figureOf(name) : null;
   if (!name || !figure) return null;
+  const chapitre = chapitreDuDessin(name);
   return (
-    <div aria-hidden="true" className={`figure-maths figure-page print-hidden bg-canvas ${large ? "figure-page-grande" : ""} ${whole ? "figure-page-entiere" : ""}`}>
-      <Image
-        src={figure.craie}
-        width={figure.width}
-        height={figure.height}
-        alt=""
-        sizes={large || whole ? "(min-width: 768px) 60vw, 130vw" : "(min-width: 768px) 40vw, 100vw"}
-        loading="eager"
-        style={{ objectPosition: figureLarge(name) }}
-      />
+    <div
+      aria-hidden="true"
+      data-craie={chapitre ?? undefined}
+      className={`figure-maths figure-page print-hidden bg-canvas ${large ? "figure-page-grande" : ""} ${whole ? "figure-page-entiere" : ""}`}
+    >
+      <Teinte chapitre={chapitre}>
+        <Image
+          src={figure.craie}
+          width={figure.width}
+          height={figure.height}
+          alt=""
+          sizes={large || whole ? "(min-width: 768px) 60vw, 130vw" : "(min-width: 768px) 40vw, 100vw"}
+          loading="eager"
+          style={{ objectPosition: figureLarge(name) }}
+        />
+      </Teinte>
       <Trace name={name} figure={figure} position={figureLarge(name)} />
     </div>
   );
@@ -79,51 +93,67 @@ export function PageFigure({
 export function Banniere({ name, className = "" }: { name: string; className?: string }) {
   const figure = figureOf(name);
   if (!figure) return null;
+  const chapitre = chapitreDuDessin(name);
   return (
-    <div aria-hidden="true" className={`figure-maths figure-tracee print-hidden bg-planche ${className}`}>
-      <Image
-        src={figure.craie}
-        width={figure.width}
-        height={figure.height}
-        alt=""
-        sizes="(min-width: 40rem) 48rem, 100vw"
-        loading="eager"
-        className="size-full object-cover"
-        style={{ objectPosition: bannerFocus(name) }}
-      />
+    <div
+      aria-hidden="true"
+      data-craie={chapitre ?? undefined}
+      className={`figure-maths figure-tracee print-hidden bg-planche ${className}`}
+    >
+      <Teinte chapitre={chapitre}>
+        <Image
+          src={figure.craie}
+          width={figure.width}
+          height={figure.height}
+          alt=""
+          sizes="(min-width: 40rem) 48rem, 100vw"
+          loading="eager"
+          className="size-full object-cover"
+          style={{ objectPosition: bannerFocus(name) }}
+        />
+      </Teinte>
       <Trace name={name} figure={figure} position={bannerFocus(name)} />
     </div>
   );
 }
 
 /** Un morceau de la figure d'un chapitre, qui remplit son parent. `crop` : le numéro du
- * morceau ; `whole` : sans agrandir. */
+ * morceau ; `whole` : sans agrandir ; `gris` : sans la craie du chapitre. */
 export function FigureCrop({
   name,
   crop = 0,
   whole = false,
+  gris = false,
   sizes,
   className = "",
 }: {
   name: string;
   crop?: number;
   whole?: boolean;
+  gris?: boolean;
   sizes: string;
   className?: string;
 }) {
   const figure = figureOf(name);
   if (!figure) return null;
+  const chapitre = gris ? null : chapitreDuDessin(name);
   return (
-    <span aria-hidden="true" className={`figure-maths absolute inset-0 block overflow-hidden ${className}`}>
-      <Image
-        src={figure.src}
-        width={figure.width}
-        height={figure.height}
-        alt=""
-        sizes={sizes}
-        className="size-full object-cover"
-        style={whole ? { objectPosition: figureFocus(name) } : figureCrop(name, crop)}
-      />
+    <span
+      aria-hidden="true"
+      data-craie={chapitre ?? undefined}
+      className={`figure-maths absolute inset-0 block overflow-hidden ${className}`}
+    >
+      <Teinte chapitre={chapitre} trait>
+        <Image
+          src={figure.src}
+          width={figure.width}
+          height={figure.height}
+          alt=""
+          sizes={sizes}
+          className="size-full object-cover"
+          style={whole ? { objectPosition: figureFocus(name) } : figureCrop(name, crop)}
+        />
+      </Teinte>
     </span>
   );
 }

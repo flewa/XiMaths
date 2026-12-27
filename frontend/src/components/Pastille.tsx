@@ -2,10 +2,6 @@ import Link from "next/link";
 
 import { Icon, type IconName } from "./Icon";
 
-/** Pour les niveaux et les chapitres, plusieurs sur une ligne de téléphone. */
-export const petitePastilleClass =
-  "inline-flex min-h-7 items-center rounded-[0.875rem] bg-selected px-2.5 text-sm text-ink-deep hover:bg-surface-dark-elevated";
-
 /** Des pastilles côte à côte, qui passent à la ligne. */
 export function Pastilles({ children }: { children: React.ReactNode }) {
   return <ul className="flex flex-wrap gap-2">{children}</ul>;

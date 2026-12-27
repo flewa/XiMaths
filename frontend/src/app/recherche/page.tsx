@@ -6,10 +6,11 @@ import { secondaryButtonClass } from "@/components/Form";
 import { NoResult } from "@/components/NoResult";
 import { SearchBox } from "@/components/SearchBox";
 import { TextList } from "@/components/Texts";
-import { fetchExercises, fetchTopics, searchTexts, type CourseNoteSummary } from "@/lib/api";
-import { notePath } from "@/lib/course-notes";
+import { fetchExercises, fetchTopics, searchTexts, type CourseNoteSummary, type Topic } from "@/lib/api";
+import { notePath, programList } from "@/lib/course-notes";
 import { plural } from "@/lib/labels";
 import { chapterPath } from "@/lib/seo-pages";
+import { chapitreDe } from "@/lib/signes";
 import { closest } from "@/lib/suggest";
 
 type Search = { q?: string };
@@ -64,13 +65,13 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
       {groups.map(({ kind, title, texts: found }) => (
         <section key={kind} aria-labelledby={`resultats-${kind}`} className="mt-12">
           <h2 id={`resultats-${kind}`}>{title}</h2>
-          <TextList rows={found.slice(0, SHOWN_TEXTS).map(row)} />
+          <TextList rows={found.slice(0, SHOWN_TEXTS).map((text) => row(text, topics))} />
           {found.length > SHOWN_TEXTS && (
             <details className="mt-3">
               <summary className="py-1.5 font-semibold text-ink-deep">
                 Voir les {found.length - SHOWN_TEXTS} autres
               </summary>
-              <TextList rows={found.slice(SHOWN_TEXTS).map(row)} />
+              <TextList rows={found.slice(SHOWN_TEXTS).map((text) => row(text, topics))} />
             </details>
           )}
         </section>
@@ -95,6 +96,13 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   );
 }
 
-function row(text: CourseNoteSummary) {
-  return { key: text.slug, href: notePath(text), title: text.title, detail: text.topic_name, note: text.programs };
+function row(text: CourseNoteSummary, topics: Topic[]) {
+  return {
+    key: text.slug,
+    href: notePath(text),
+    title: text.title,
+    detail: text.topic_name,
+    chapitre: chapitreDe(topics, text.topic),
+    levels: programList(text),
+  };
 }

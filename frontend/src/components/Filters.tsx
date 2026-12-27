@@ -1,7 +1,10 @@
 import Link from "next/link";
 
+import type { Chapitre } from "@/lib/signes";
+
 import { Icon } from "./Icon";
 import { PopMenu } from "./PopMenu";
+import { Signe } from "./Signe";
 
 export type FilterOption = {
   key: string;
@@ -11,6 +14,8 @@ export type FilterOption = {
   count?: number;
   active: boolean;
   title?: string;
+  /** Le chapitre de ce choix : son signe, à sa craie, devant le nom. */
+  chapitre?: Chapitre | null;
   /** Sous le choix précédent : une notion sous son chapitre. */
   nested?: boolean;
 };
@@ -33,7 +38,10 @@ const NOFOLLOW = "nofollow";
 function Option({ option }: { option: FilterOption }) {
   const inner = (
     <>
-      <span className="min-w-0">{option.label}</span>
+      <span data-craie={option.chapitre ?? undefined} className={`min-w-0 ${option.chapitre ? "flex items-baseline gap-2.5" : ""}`}>
+        {option.chapitre && <Signe chapitre={option.chapitre} className="size-[1.15rem] self-center" />}
+        {option.label}
+      </span>
       {option.count !== undefined && (
         <span className={`shrink-0 tabular-nums ${option.active ? "" : "text-mute"}`}>
           {option.count}
@@ -42,7 +50,7 @@ function Option({ option }: { option: FilterOption }) {
       )}
     </>
   );
-  const row = `flex items-baseline justify-between gap-3 rounded-champ px-2.5 py-1.5 leading-snug ${option.nested ? "pl-6" : ""}`;
+  const row = `flex items-baseline justify-between gap-3 rounded-champ px-2.5 py-1.5 leading-snug ${option.nested ? "pl-[2.4rem]" : ""}`;
   if (option.count === 0 && !option.active) return <span className={`${row} text-mute`}>{inner}</span>;
   return (
     <Link

@@ -7,6 +7,7 @@ import { PagedExerciseList, shownCount } from "@/components/ExerciseList";
 import { JsonLd, breadcrumb } from "@/components/JsonLd";
 import { PageFigure } from "@/components/MathFigure";
 import { SideColumn } from "@/components/SideColumn";
+import { Signe } from "@/components/Signe";
 import { Trail } from "@/components/Texts";
 import {
   type ExerciseSummary,
@@ -25,6 +26,7 @@ import { toolPath, tools } from "@/lib/guides";
 import { plural } from "@/lib/labels";
 import { pageDescription, pageTitle } from "@/lib/seo";
 import { chapterPath, levelPath, notionsOf, ofChapter, stock, topicIntro } from "@/lib/seo-pages";
+import { chapitreDe } from "@/lib/signes";
 import { insecables } from "@/lib/typography";
 
 type Props = { params: Promise<{ slug: string }>; searchParams?: Promise<{ voir?: string }> };
@@ -103,6 +105,7 @@ export default async function ChapterPage({ params, searchParams }: Props) {
     fetchArticles(topic.slug).then(newestFirst),
   ]);
   const reached = levelsOf(exercises, levels);
+  const chapitre = chapitreDe(topics, topic.slug);
   // L'outil de calcul d'une notion se propose aussi sur la page de son chapitre.
   const calculators = tools().filter(
     (tool) => tool.topic === topic.slug || topics.some((item) => item.slug === tool.topic && item.parent === topic.slug),
@@ -124,7 +127,10 @@ export default async function ChapterPage({ params, searchParams }: Props) {
           ...(parent ? [{ href: chapterPath(parent.slug), label: parent.name }] : []),
         ]}
       />
-      <h1>Exercices {ofChapter(topic.name)}</h1>
+      <h1 data-craie={chapitre ?? undefined} className="flex items-center gap-x-4 sm:gap-x-5">
+        {chapitre && <Signe chapitre={chapitre} className="size-[1.25em]" />}
+        <span>Exercices {ofChapter(topic.name)}</span>
+      </h1>
       <p className="mt-5 max-w-[58ch] text-lg text-body">{insecables(topicIntro(topic.slug))}</p>
 
       {/* Un chapitre s'ouvre sur ses notions, comme un sommaire ; une notion garde ses
@@ -156,6 +162,7 @@ export default async function ChapterPage({ params, searchParams }: Props) {
             exercises={exercises}
             shown={shown}
             moreHref={(count) => `${chapterPath(topic.slug)}?voir=${count}`}
+            within={parent?.name ?? topic.name}
           />
         )}
       </section>
