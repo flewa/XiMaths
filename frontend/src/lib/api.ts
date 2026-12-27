@@ -383,14 +383,16 @@ export type BadgeInfo = {
   awarded_at: string | null;
 };
 
+export type TeamRole = "moderateur" | "administrateur";
+
 export type Member = {
   username: string;
   is_me: boolean;
   declared_level: string | null;
   declared_level_name: string | null;
   trust_level: string;
-  /** Membre de l'équipe de modération : le profil l'annonce à côté du pseudo. */
-  moderator: boolean;
+  /** Rôle dans l'équipe, annoncé à côté du pseudo ; vide pour les autres membres. */
+  role: TeamRole | "";
   joined: string;
   bio: string;
   avatar: Avatar;

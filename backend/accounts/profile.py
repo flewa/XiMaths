@@ -49,10 +49,14 @@ def trust_label(user):
     return "Rédaction" if is_editorial(user) else user.get_trust_level_display()
 
 
-def shows_moderator(user):
-    """Le profil public annonce un modérateur (un administrateur modère aussi). Pas un compte
-    sanctionné, ni celui de la rédaction : il publie, il ne modère pas."""
-    return is_moderator(user) and user.status == user.Status.ACTIVE and not is_editorial(user)
+def team_role(user):
+    """Rôle annoncé sur le profil public ; vide pour les autres membres, pour un compte sanctionné, et
+    pour celui de la rédaction : il publie, il ne modère pas."""
+    if user.status != user.Status.ACTIVE or is_editorial(user):
+        return ""
+    if user.is_staff:
+        return "administrateur"
+    return "moderateur" if is_moderator(user) else ""
 
 
 def profile_problems(

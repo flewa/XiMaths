@@ -95,25 +95,25 @@ class MemberPageTests(ContentTestCase):
         author = self.client.get("/api/members/auteur").json()
         self.assertEqual([exercise["id"] for exercise in author["recent_exercises"]], [self.exercise.pk])
 
-    def test_the_member_page_announces_the_moderators(self):
-        def announced(name):
-            return self.client.get(f"/api/members/{name}").json()["moderator"]
+    def test_the_member_page_announces_the_role_in_the_team(self):
+        def role(name):
+            return self.client.get(f"/api/members/{name}").json()["role"]
 
         make_user("expert", trust=User.TrustLevel.EXPERT)
         named = make_user("modo", trust=User.TrustLevel.MODERATOR)
         make_user("admin", is_staff=True)
         # Le compte de la rédaction publie les exercices du site : il ne modère pas.
         make_user(EDITORIAL_USERNAME, is_staff=True)
-        self.assertFalse(announced("lea"))
-        self.assertFalse(announced("expert"))
-        self.assertTrue(announced("modo"))
-        self.assertTrue(announced("admin"))
-        self.assertFalse(announced(EDITORIAL_USERNAME))
+        self.assertEqual(role("lea"), "")
+        self.assertEqual(role("expert"), "")
+        self.assertEqual(role("modo"), "moderateur")
+        self.assertEqual(role("admin"), "administrateur")
+        self.assertEqual(role(EDITORIAL_USERNAME), "")
 
         # Sanctionné, il n'est plus présenté comme modérateur.
         named.status = User.Status.SUSPENDED
         named.save(update_fields=["status"])
-        self.assertFalse(announced("modo"))
+        self.assertEqual(role("modo"), "")
 
     def test_leaderboard_entries_carry_the_avatar_and_showcase(self):
         self.student.avatar_symbol = "π"

@@ -12,7 +12,7 @@ from ninja.errors import HttpError
 from ninja.security import django_auth
 from pydantic import Field
 
-from accounts.profile import avatar_of, shows_moderator
+from accounts.profile import avatar_of, team_role
 from accounts.schemas import AvatarOut, BadgeRefOut, featured_refs
 from catalog.models import Level, Topic
 from content.api import ExerciseSummary, published_exercises
@@ -93,8 +93,8 @@ class MemberOut(Schema):
     declared_level: str | None
     declared_level_name: str | None
     trust_level: str
-    # Membre de l'équipe de modération : le profil l'annonce à côté du pseudo.
-    moderator: bool
+    # Rôle dans l'équipe, annoncé à côté du pseudo ; vide pour les autres membres.
+    role: Literal["", "moderateur", "administrateur"]
     joined: date
     bio: str
     avatar: AvatarOut
@@ -228,7 +228,7 @@ def member(request, username: str):
         "declared_level": user.declared_level.code if user.declared_level else None,
         "declared_level_name": user.declared_level.name if user.declared_level else None,
         "trust_level": User.TrustLevel(user.trust_level).label,
-        "moderator": shows_moderator(user),
+        "role": team_role(user),
         "joined": user.date_joined.date(),
         "bio": user.bio,
         "avatar": avatar_of(user),

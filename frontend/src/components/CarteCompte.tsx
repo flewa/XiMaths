@@ -71,7 +71,7 @@ export function CarteCompte({ account, progress }: { account: NavAccount; progre
           {(account.levelName || account.team) && (
             <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-mute">
               {account.levelName}
-              {account.team && <PastilleRole />}
+              {account.team && <PastilleRole role={account.staff ? "administrateur" : "moderateur"} className="text-sm" />}
             </p>
           )}
         </div>

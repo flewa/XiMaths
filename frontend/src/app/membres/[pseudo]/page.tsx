@@ -154,12 +154,8 @@ export default async function MemberPage({ params, searchParams }: Props) {
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
               <h1 className="min-w-0 break-words">{member.username}</h1>
-              {member.moderator && (
-                // Un pseudo a rarement des jambages : le milieu de ses lettres est sous celui de la ligne.
-                <span className="mt-1 inline-flex sm:mt-2">
-                  <PastilleRole />
-                </span>
-              )}
+              {/* Le milieu des lettres d'un pseudo est un peu sous celui de sa ligne. */}
+              {member.role && <PastilleRole role={member.role} className="mt-1 sm:mt-2" />}
             </div>
             <p className="mt-1.5 text-body">
               {member.declared_level_name ? `${member.declared_level_name}, membre` : "Membre"} depuis {monthYear(member.joined)}
