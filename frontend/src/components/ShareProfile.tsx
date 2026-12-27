@@ -33,7 +33,7 @@ export function ShareProfile({ username, className = "" }: { username: string; c
         onClick={share}
         aria-label={copied ? "Lien copié" : "Partager mon profil"}
         title="Partager mon profil"
-        className={`inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-hairline-strong px-3 text-sm font-semibold text-ink-deep hover:bg-hover ${className}`}
+        className={`inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-bouton border border-hairline-strong px-3 text-sm font-semibold text-ink-deep hover:bg-hover ${className}`}
       >
         {copied ? <Icon name="check" size={18} className="coche" /> : <Icon name="share" size={18} />}
         {copied && <span className={className && "max-sm:sr-only"}>Lien copié</span>}

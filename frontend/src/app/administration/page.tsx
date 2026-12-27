@@ -335,7 +335,7 @@ function Toolbar({
 
 function Pager({ view, page, pages, ...params }: { view: View; statut: string; q: string; tri?: string; sens?: Direction; page: number; pages: number }) {
   if (pages <= 1) return null;
-  const link = "rounded-lg border border-hairline-strong px-3 py-1.5 text-ink-deep hover:bg-hover";
+  const link = "rounded-bouton border border-hairline-strong px-3 py-1.5 text-ink-deep hover:bg-hover";
   return (
     <nav aria-label="Pages" className="mt-6 flex items-center gap-3 text-sm">
       {page > 1 && (

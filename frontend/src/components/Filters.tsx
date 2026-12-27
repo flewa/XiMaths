@@ -42,7 +42,7 @@ function Option({ option }: { option: FilterOption }) {
       )}
     </>
   );
-  const row = `flex items-baseline justify-between gap-3 rounded-md px-2.5 py-1.5 leading-snug ${option.nested ? "pl-6" : ""}`;
+  const row = `flex items-baseline justify-between gap-3 rounded-champ px-2.5 py-1.5 leading-snug ${option.nested ? "pl-6" : ""}`;
   if (option.count === 0 && !option.active) return <span className={`${row} text-mute`}>{inner}</span>;
   return (
     <Link
@@ -98,7 +98,7 @@ export function FilterMenus({ filters, className = "" }: { filters: Filter[]; cl
       {filters.map((filter) => (
         <PopMenu key={`${filter.id} ${filter.clearHref} ${typeof filter.current}`} name="filtres" className="plain sm:relative">
           <summary
-            className={`flex min-h-11 items-center gap-1 rounded-lg border px-3 font-semibold max-sm:text-sm sm:gap-1.5 sm:px-3.5 ${
+            className={`flex min-h-11 items-center gap-1 rounded-bouton border px-3 font-semibold max-sm:text-sm sm:gap-1.5 sm:px-3.5 ${
               filter.current
                 ? "border-ink bg-selected text-ink-deep"
                 : "border-hairline-strong text-ink-deep hover:border-ink hover:bg-hover"
@@ -108,13 +108,13 @@ export function FilterMenus({ filters, className = "" }: { filters: Filter[]; cl
             <Icon name="chevron" size={18} />
           </summary>
           {/* Sur téléphone, le menu prend la largeur de la page plutôt que de dépasser. */}
-          <div className="thin-scroll absolute inset-x-0 top-full z-20 mt-1.5 max-h-[26rem] overflow-y-auto rounded-xl border border-hairline-strong bg-surface-soft p-2 sm:right-auto sm:w-72">
+          <div className="thin-scroll absolute inset-x-0 top-full z-20 mt-1.5 max-h-[26rem] overflow-y-auto rounded-[0.875rem] border border-hairline-strong bg-surface-soft p-2 sm:right-auto sm:w-72">
             {filter.current && (
               <Link
                 href={filter.clearHref}
                 rel={NOFOLLOW}
                 scroll={false}
-                className="mb-1.5 flex items-center gap-2 rounded-md px-2.5 py-1.5 font-semibold text-ink-deep hover:bg-hover"
+                className="mb-1.5 flex items-center gap-2 rounded-champ px-2.5 py-1.5 font-semibold text-ink-deep hover:bg-hover"
               >
                 <Icon name="close" size={16} />
                 Retirer ce filtre
@@ -135,7 +135,7 @@ export function ActiveFilter({ href, children }: { href: string; children: React
       href={href}
       rel={NOFOLLOW}
       scroll={false}
-      className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-selected pl-3 pr-2 text-sm font-semibold text-ink-deep hover:text-accent-text"
+      className="inline-flex min-h-9 items-center gap-1.5 rounded-bouton bg-selected pl-3 pr-2 text-sm font-semibold text-ink-deep hover:text-accent-text"
     >
       <span className="sr-only">Retirer le filtre </span>
       {children}

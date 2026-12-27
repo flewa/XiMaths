@@ -159,7 +159,7 @@ export default async function MemberPage({ params, searchParams }: Props) {
               <Link
                 href={tabPath("badges")}
                 scroll={false}
-                className={`relative mt-4 inline-flex items-center gap-1.5 rounded-xl border border-hairline px-2.5 py-1.5 max-[22.5rem]:gap-1 hover:border-hairline-strong hover:bg-hover ${mine ? "max-sm:hidden" : ""}`}
+                className={`relative mt-4 inline-flex items-center gap-1.5 rounded-bouton border border-hairline px-2.5 py-1.5 max-[22.5rem]:gap-1 hover:border-hairline-strong hover:bg-hover ${mine ? "max-sm:hidden" : ""}`}
               >
                 <span className="sr-only">
                   {badges.length > 1 ? `${badges.length} badges` : "1 badge"} : {medals.map((badge) => badge.name).join(", ")}

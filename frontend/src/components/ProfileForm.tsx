@@ -19,9 +19,9 @@ const TOPICS_MAX = 3;
 
 const legend = "mb-2 font-medium";
 const notionSelect =
-  "max-w-full rounded-lg border border-hairline bg-surface-soft px-3 py-1.5 text-ink outline-none focus:border-accent";
+  "max-w-full rounded-champ border border-hairline bg-surface-soft px-3 py-1.5 text-ink outline-none focus:border-accent";
 const choice =
-  "cursor-pointer rounded-lg ring-offset-2 ring-offset-canvas has-[:checked]:ring-2 has-[:checked]:ring-ink has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent";
+  "cursor-pointer rounded-champ ring-offset-2 ring-offset-canvas has-[:checked]:ring-2 has-[:checked]:ring-ink has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-accent";
 
 /** Le profil public : avatar, bannière, présentation, vitrine de badges, chapitres favoris. */
 export function ProfileForm({
@@ -97,7 +97,7 @@ export function ProfileForm({
               />
               <span
                 aria-hidden="true"
-                className="grid size-9 place-items-center rounded-sm font-math text-lg leading-none"
+                className="grid size-9 place-items-center rounded-champ font-math text-lg leading-none"
                 style={chalk(AVATAR_TINTS[name])}
               >
                 {symbol || initial}
@@ -121,7 +121,7 @@ export function ProfileForm({
                 onChange={() => setSymbol(value)}
                 className="sr-only"
               />
-              <span className="grid size-9 place-items-center rounded-sm bg-surface-card font-titre text-lg text-ink">
+              <span className="grid size-9 place-items-center rounded-champ bg-surface-card font-titre text-lg text-ink">
                 {value || initial}
               </span>
               {!value && <span className="sr-only">Ton initiale</span>}
@@ -144,7 +144,7 @@ export function ProfileForm({
                 className="sr-only"
               />
               <span
-                className="relative isolate block h-16 overflow-hidden rounded-lg bg-planche ring-offset-2 ring-offset-canvas group-has-checked:ring-2 group-has-checked:ring-ink group-has-focus-visible:ring-2 group-has-focus-visible:ring-accent"
+                className="relative isolate block h-16 overflow-hidden rounded-champ bg-planche ring-offset-2 ring-offset-canvas group-has-checked:ring-2 group-has-checked:ring-ink group-has-focus-visible:ring-2 group-has-focus-visible:ring-accent"
               >
                 <FigureCrop name={value || bannerOf("", topics, favorites, me.username)} whole sizes="15rem" />
               </span>
@@ -189,7 +189,7 @@ export function ProfileForm({
                   aria-pressed={on}
                   disabled={full}
                   onClick={() => setFeatured(toggle(featured, badge.slug, FEATURED_MAX))}
-                  className={`flex w-24 flex-col items-center gap-1.5 rounded-xl border p-2 text-xs ${
+                  className={`flex w-24 flex-col items-center gap-1.5 rounded-bouton border p-2 text-xs ${
                     on ? "border-ink bg-selected text-ink-deep" : "border-hairline text-mute hover:text-ink"
                   } disabled:opacity-40`}
                 >

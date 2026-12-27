@@ -15,7 +15,7 @@ export function Outline({ items }: { items: { id: string; title: string }[] }) {
         <p className="font-semibold text-ink-deep">Sommaire</p>
         <OutlineList items={items.map(({ id, title }) => ({ id, label: <MathText>{title}</MathText> }))} />
       </div>
-      <details className="plain group rounded-lg border border-hairline-strong xl:hidden">
+      <details className="plain group rounded-bouton border border-hairline-strong xl:hidden">
         <summary className="flex min-h-12 items-center justify-between gap-3 px-4 font-semibold text-ink-deep">
           Sommaire
           <Icon name="chevron" size={18} className="transition-transform group-open:rotate-180" />

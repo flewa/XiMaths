@@ -132,7 +132,7 @@ export default async function RootLayout({
         {toujours && <script nonce={nonce} dangerouslySetInnerHTML={{ __html: SCRIPT_MOUVEMENT }} />}
         <a
           href="#contenu"
-          className="sr-only z-50 rounded-md bg-accent px-4 py-2 font-semibold text-accent-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-3"
+          className="sr-only z-50 rounded-bouton bg-accent px-4 py-2 font-semibold text-accent-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-3"
         >
           {english ? "Skip to content" : "Aller au contenu"}
         </a>

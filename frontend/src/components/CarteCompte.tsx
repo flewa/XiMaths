@@ -14,7 +14,7 @@ import { Banniere } from "./MathFigure";
 import type { NavAccount } from "./SidebarNav";
 
 const tile =
-  "relative flex min-h-14 petit:min-h-12 w-full flex-col items-center justify-center gap-1 rounded-lg bg-hover text-2xs text-body hover:bg-selected hover:text-ink-deep";
+  "relative flex min-h-14 petit:min-h-12 w-full flex-col items-center justify-center gap-1 rounded-champ bg-hover text-2xs text-body hover:bg-selected hover:text-ink-deep";
 
 function Tile({ href, icon, count = 0, children }: { href: string; icon: IconName; count?: number; children: string }) {
   return (
@@ -72,7 +72,7 @@ export function CarteCompte({ account, progress }: { account: NavAccount; progre
         {account.badges.length > 0 && (
           <Link
             href={`${profile}?onglet=badges`}
-            className="flex items-center gap-1 rounded-lg bg-hover px-1.5 py-1 hover:bg-selected"
+            className="flex items-center gap-1 rounded-champ bg-hover px-1.5 py-1 hover:bg-selected"
           >
             <span className="sr-only">Mes badges</span>
             {account.badges.map((slug) => (

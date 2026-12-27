@@ -145,7 +145,7 @@ function itemsFor(account: NavAccount | null, articles: boolean): Item[] {
   return items;
 }
 
-const row = "flex min-h-9 bas:min-h-8 items-center gap-3 rounded-md px-2.5";
+const row = "flex min-h-9 bas:min-h-8 items-center gap-3 rounded-champ px-2.5";
 
 /** Nom court d'un niveau dans le menu : « Licence 1 », « MPSI », « BCPST », « ECG ». L'année
  * est donnée par l'intertitre de la filière, l'étiquette de code ferait doublon. */
@@ -427,7 +427,7 @@ export function SidebarContent({
           visiteur, là où la page n'a pas déjà le sien. */}
         <Link
           href={account ? "/exercices/nouveau" : "/inscription"}
-          className={`mb-5 mt-3 flex min-h-11 items-center justify-center bas:mb-3 bas:mt-2 bas:min-h-9 gap-2 rounded-lg font-semibold ${
+          className={`mb-5 mt-3 flex min-h-11 items-center justify-center bas:mb-3 bas:mt-2 bas:min-h-9 gap-2 rounded-bouton font-semibold ${
             account || HAS_OWN_ACTION.test(pathname)
               ? "border border-hairline-strong text-ink-deep hover:bg-hover"
               : "bg-action text-action-ink hover:bg-action-hover"
