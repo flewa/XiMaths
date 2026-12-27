@@ -114,7 +114,7 @@ export function SiteHeader(props: React.ComponentProps<typeof SidebarContent>) {
                   <Link
                     href="/recherche"
                     aria-label="Chercher sur le site"
-                    className="grid size-11 place-items-center rounded-md text-ink hover:text-ink-deep max-sm:hidden"
+                    className="grid size-11 place-items-center rounded-bouton text-ink hover:text-ink-deep max-sm:hidden"
                   >
                     <Icon name="search" size={20} />
                   </Link>
@@ -170,7 +170,7 @@ export function SiteHeader(props: React.ComponentProps<typeof SidebarContent>) {
                 type="button"
                 aria-label={english ? "Close the menu" : "Fermer le menu"}
                 onClick={giveUp}
-                className="absolute right-2 top-4 z-10 grid size-11 place-items-center rounded-md text-body hover:bg-hover hover:text-ink-deep"
+                className="absolute right-2 top-4 z-10 grid size-11 place-items-center rounded-bouton text-body hover:bg-hover hover:text-ink-deep"
               >
                 <Icon name="close" size={22} />
               </button>

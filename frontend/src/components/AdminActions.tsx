@@ -70,7 +70,7 @@ export function SolutionDecision({ id, status }: { id: number; status: SolutionS
         <fieldset className="space-y-1.5">
           <legend className="sr-only">Décision</legend>
           {options.map((option) => (
-            <label key={option.value} className="flex min-h-10 cursor-pointer items-start gap-2.5 rounded-lg px-1 py-1.5 text-sm hover:bg-hover">
+            <label key={option.value} className="flex min-h-10 cursor-pointer items-start gap-2.5 rounded-champ px-1 py-1.5 text-sm hover:bg-hover">
               <input type="radio" name={`decision-${id}`} value={option.value} checked={decision === option.value} onChange={() => setDecision(option.value)} className="mt-px size-5 shrink-0" />
               <span>
                 <span className="font-medium text-ink">{option.label}</span>
@@ -114,7 +114,7 @@ type BulkResult = { done: number; failed: { id: number; title: string; error: st
  * la liste reste rendue par le serveur. */
 export function BulkCheckbox({ formId, id, label }: { formId: string; id: number; label: string }) {
   return (
-    <label className="grid size-8 shrink-0 cursor-pointer place-items-center rounded-md hover:bg-hover">
+    <label className="grid size-8 shrink-0 cursor-pointer place-items-center rounded-champ hover:bg-hover">
       <input type="checkbox" form={formId} name="ids" value={id} className="size-[18px]" />
       <span className="sr-only">Sélectionner : {label}</span>
     </label>
@@ -472,7 +472,7 @@ export function MemberAdmin({
             de nouveau les conditions.
           </legend>
           {ROLES.filter((option) => canMakeAdmin || option.value !== "administrateur").map((option) => (
-            <label key={option.value} className="flex min-h-10 cursor-pointer items-start gap-2.5 rounded-lg px-1 py-1.5 text-sm hover:bg-hover">
+            <label key={option.value} className="flex min-h-10 cursor-pointer items-start gap-2.5 rounded-champ px-1 py-1.5 text-sm hover:bg-hover">
               <input
                 type="radio"
                 name="role"
@@ -545,7 +545,7 @@ export function MemberAdmin({
           type="button"
           disabled={removal.pending || confirm.trim() !== username || !deleteReason.trim()}
           onClick={() => removal.run(() => apiPost(`${base}/delete`, { confirm: confirm.trim(), reason: deleteReason }), "Compte supprimé.", () => router.push("/administration?vue=membres"))}
-          className="inline-flex min-h-10 items-center justify-center rounded-lg bg-danger px-4 py-1.5 text-sm font-semibold text-white hover:brightness-110 disabled:bg-surface-card disabled:text-ash"
+          className="inline-flex min-h-10 items-center justify-center rounded-bouton bg-danger px-4 py-1.5 text-sm font-semibold text-white hover:brightness-110 disabled:bg-surface-card disabled:text-ash"
         >
           Supprimer définitivement
         </button>

@@ -24,7 +24,7 @@ export function SearchBox({
     <form
       action={action}
       role="search"
-      className={`flex items-center gap-2.5 rounded-lg border border-hairline-strong bg-surface-soft px-3.5 text-mute focus-within:border-accent focus-within:ring-3 focus-within:ring-accent/20 ${className}`}
+      className={`flex items-center gap-2.5 rounded-bouton border border-hairline-strong bg-surface-soft px-3.5 text-mute focus-within:border-accent focus-within:ring-3 focus-within:ring-accent/20 ${className}`}
     >
       <Icon name="search" size={18} />
       {Object.entries(keep).map(([name, value]) => value && <input key={name} type="hidden" name={name} value={value} />)}

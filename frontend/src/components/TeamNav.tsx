@@ -9,7 +9,7 @@ export type TeamTab = "apercu" | "signalements" | "messages" | "appels" | "copie
 
 export type TeamCounts = { reports: number; messages: number; appeals: number };
 
-const chip = "inline-flex shrink-0 items-center rounded-lg px-3 font-medium";
+const chip = "inline-flex shrink-0 items-center rounded-bouton px-3 font-medium";
 const chipActive = "bg-selected text-ink-deep";
 const chipIdle = "text-mute hover:bg-hover hover:text-ink";
 
@@ -51,20 +51,20 @@ export function TeamHeader({ staff, counts, active }: { staff: boolean; counts: 
       {/* Sur téléphone, huit onglets prenaient trois lignes : un menu qui affiche l'onglet ouvert.
           Sur grand écran, ils tiennent sur une ligne. */}
       <details className="plain group relative mt-6 sm:hidden">
-        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-lg border border-hairline px-4 text-sm font-medium text-ink [&::-webkit-details-marker]:hidden">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-bouton border border-hairline px-4 text-sm font-medium text-ink [&::-webkit-details-marker]:hidden">
           <span>
             {current?.label ?? "Sections"}
             {waiting > 0 && <span className="ml-2 text-xs font-semibold text-accent-text">{waiting} en attente</span>}
           </span>
           <Icon name="chevron" size={16} className="text-mute transition-transform group-open:rotate-180" />
         </summary>
-        <ul className="mt-1.5 rounded-lg border border-hairline bg-surface-soft p-1.5">
+        <ul className="mt-1.5 rounded-[0.875rem] border border-hairline bg-surface-soft p-1.5">
           {tabs.map((tab) => (
             <li key={tab.value}>
               <Link
                 href={tab.href}
                 aria-current={tab.value === active ? "page" : undefined}
-                className={`flex min-h-10 items-center justify-between rounded-md px-3 text-sm ${tab.value === active ? chipActive : chipIdle}`}
+                className={`flex min-h-10 items-center justify-between rounded-champ px-3 text-sm ${tab.value === active ? chipActive : chipIdle}`}
               >
                 {tab.label}
                 {tab.count > 0 && (

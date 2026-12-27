@@ -130,7 +130,7 @@ export function MathEditor({
   }
 
   return (
-    <div className="rounded-sm border border-hairline bg-surface-soft transition-colors focus-within:border-hairline-strong focus-within:bg-canvas">
+    <div className="rounded-champ border border-hairline bg-surface-soft transition-colors focus-within:border-hairline-strong focus-within:bg-canvas">
       <div role="group" aria-label="Symboles LaTeX" className="flex flex-wrap gap-0.5 border-b border-hairline p-1">
         {SNIPPETS.map((snippet) => (
           <button
@@ -140,7 +140,7 @@ export function MathEditor({
             // Garde la sélection de l'éditeur pendant le clic.
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => insert(snippet)}
-            className="min-w-8 rounded-sm px-1.5 py-0.5 text-sm text-body hover:bg-surface-card hover:text-ink"
+            className="min-w-8 rounded-lg px-1.5 py-0.5 text-sm text-body hover:bg-surface-card hover:text-ink"
           >
             {snippet.label}
             <span className="sr-only"> {snippet.title}</span>

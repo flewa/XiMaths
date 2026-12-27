@@ -3,13 +3,13 @@ import { cloneElement, isValidElement } from "react";
 import { Icon } from "./Icon";
 
 export const inputClass =
-  "w-full rounded-lg border border-hairline-strong bg-surface-soft px-3.5 py-2.5 text-ink outline-none placeholder:text-mute focus:border-accent focus:ring-3 focus:ring-accent/20 aria-invalid:border-danger-text";
+  "w-full rounded-champ border border-hairline-strong bg-surface-soft px-3.5 py-2.5 text-ink outline-none placeholder:text-mute focus:border-accent focus:ring-3 focus:ring-accent/20 aria-invalid:border-danger-text";
 
 // Trois tailles de bouton sur tout le site : petit, moyen (par défaut) et grand (l'action unique
 // d'un écran d'accueil). Plein, couleur de craie : ce que l'élève vient faire. Encadré : le reste.
 // Tous s'enfoncent un peu sous le doigt.
 const button =
-  "inline-flex items-center justify-center gap-2 rounded-lg text-center font-semibold leading-tight transition-[scale,background-color,border-color] duration-150 active:not-disabled:scale-[0.965] active:not-disabled:duration-75";
+  "inline-flex items-center justify-center gap-2 rounded-bouton text-center font-semibold leading-tight transition-[scale,background-color,border-color] duration-150 active:not-disabled:scale-[0.965] active:not-disabled:duration-75";
 const small = "min-h-9 px-3 py-1 text-sm";
 const medium = "min-h-11 px-5 py-2 text-base";
 const large = "min-h-13 px-7 py-2.5 text-lg";
@@ -28,7 +28,7 @@ export const dangerButtonClass = `${button} ${medium} bg-danger text-white hover
 /** Une valeur à choisir parmi d'autres (un niveau, un chapitre) : case à cocher ou bouton
  * `aria-pressed`, partout la même forme. */
 export const choiceClass =
-  "inline-flex min-h-9 cursor-pointer items-center rounded-lg border border-hairline-strong px-3 text-sm text-body hover:text-ink-deep has-checked:border-ink has-checked:bg-selected has-checked:text-ink-deep aria-pressed:border-ink aria-pressed:bg-selected aria-pressed:text-ink-deep disabled:opacity-40 has-focus-visible:outline-2 has-focus-visible:outline-accent has-focus-visible:outline";
+  "inline-flex min-h-9 cursor-pointer items-center rounded-bouton border border-hairline-strong px-3.5 text-sm text-body hover:text-ink-deep has-checked:border-ink has-checked:bg-selected has-checked:text-ink-deep aria-pressed:border-ink aria-pressed:bg-selected aria-pressed:text-ink-deep disabled:opacity-40 has-focus-visible:outline-2 has-focus-visible:outline-accent has-focus-visible:outline";
 
 /** La même, en case à cocher : toute la surface se clique. */
 export function ChoiceChip({

@@ -32,7 +32,7 @@ const VISITEUR = [
   "/outils/determinant?n=5",
   "/membres/camille",
 ];
-const MEMBRE = ["/", "/reglages", "/relectures", "/progression", "/notifications", "/exercices/nouveau", "/membres/camille", "/membres/camille?onglet=badges"];
+const MEMBRE = ["/", "/reglages", "/relectures", "/notifications", "/exercices/nouveau", "/membres/camille", "/membres/camille?vue=public", "/membres/camille?onglet=badges"];
 
 async function verifier(page: Page, adresse: string) {
   const reponse = await page.goto(adresse);

@@ -69,7 +69,7 @@ export default async function RankingsPage({ searchParams }: { searchParams: Pro
   // À deux ou trois, un classement n'en est pas un : on dit où il en est, sans podium.
   const starting = !pantheon && !pastWeek && board.total > 0 && board.total < MIN_RANKED;
   const [podium, rest] = [board.top.slice(0, 3), board.top.slice(3)];
-  const step = "grid size-10 place-items-center rounded-lg text-body hover:bg-hover hover:text-ink-deep";
+  const step = "grid size-10 place-items-center rounded-bouton text-body hover:bg-hover hover:text-ink-deep";
 
   return (
     <>

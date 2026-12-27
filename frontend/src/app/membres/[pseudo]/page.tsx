@@ -8,9 +8,11 @@ import { Difficulty } from "@/components/ExerciseMeta";
 import { ExerciseList } from "@/components/ExerciseList";
 import { FilterChip, Tabs } from "@/components/FilterChip";
 import { primaryButtonClass } from "@/components/Form";
+import { Icon } from "@/components/Icon";
 import { Banniere, FigureCrop } from "@/components/MathFigure";
 import { MathText } from "@/components/MathText";
 import { Progres } from "@/components/Progres";
+import { Progression } from "@/components/Progression";
 import { ShareProfile } from "@/components/ShareProfile";
 import {
   type EarnedBadge,
@@ -25,10 +27,10 @@ import {
   nullOnError,
 } from "@/lib/api";
 import { bannerOf, figureFor } from "@/lib/figures";
-import { monthYear } from "@/lib/labels";
+import { monthYear, profilePath } from "@/lib/labels";
 import { chapterPath } from "@/lib/seo-pages";
 
-type Props = { params: Promise<{ pseudo: string }>; searchParams: Promise<{ onglet?: string }> };
+type Props = { params: Promise<{ pseudo: string }>; searchParams: Promise<{ onglet?: string; vue?: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { pseudo } = await params;
@@ -38,6 +40,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 const card = "rounded-xl bg-surface-soft p-4 sm:p-5";
 const cardTitle = "text-sm text-mute";
+// Sur téléphone, les deux gestes de son propre profil sont des ronds posés sur la bannière.
+const round =
+  "max-sm:min-h-10 max-sm:min-w-10 max-sm:size-10 max-sm:rounded-full max-sm:border-0 max-sm:bg-surface-soft/90 max-sm:p-0 max-sm:text-ink-deep max-sm:hover:bg-surface-dark-elevated";
 // Combien de sceaux tiennent sous le pseudo, sur un petit téléphone.
 const MEDALS = 5;
 
@@ -101,7 +106,7 @@ function BadgeGrid({ badges, featured }: { badges: EarnedBadge[]; featured: Set<
 }
 
 export default async function MemberPage({ params, searchParams }: Props) {
-  const [{ pseudo }, { onglet }] = await Promise.all([params, searchParams]);
+  const [{ pseudo }, { onglet, vue }] = await Promise.all([params, searchParams]);
   const [member, catalog, topics, me] = await Promise.all([
     fetchMember(decodeURIComponent(pseudo)),
     fetchBadges(),
@@ -117,27 +122,34 @@ export default async function MemberPage({ params, searchParams }: Props) {
   // Les badges mis en avant d'abord, puis les autres.
   const featured = new Set(member.featured_badges.map((badge) => badge.slug));
   const badges = [...member.badges].sort((a, b) => Number(featured.has(b.slug)) - Number(featured.has(a.slug)));
-  const path = `/membres/${encodeURIComponent(member.username)}`;
-  // Chez les autres, un onglet vide n'apprend rien ; chez soi, il dit comment le remplir.
+  const path = profilePath(member.username);
+  // Chez soi, l'aperçu montre son profil tel que les autres le voient.
+  const preview = member.is_me && vue === "public";
+  const mine = member.is_me && !preview ? me : null;
+  const tabPath = (key: string) => `${path}?${preview ? "vue=public&" : ""}onglet=${key}`;
+  // Chez soi, la progression d'abord : elle est privée. Chez les autres, un onglet vide n'apprend
+  // rien ; chez soi, il dit comment le remplir.
   const tabs = [
-    { key: "profil", label: "Profil", href: path },
-    (last || member.is_me) && { key: "exercices", label: "Exercices", href: `${path}?onglet=exercices` },
-    (badges.length > 0 || member.is_me) && { key: "badges", label: "Badges", href: `${path}?onglet=badges` },
+    mine
+      ? { key: "progression", label: "Progression", href: path }
+      : { key: "apercu", label: "Aperçu", href: preview ? `${path}?vue=public` : path },
+    (last || mine) && { key: "exercices", label: "Exercices", href: tabPath("exercices") },
+    (badges.length > 0 || mine) && { key: "badges", label: "Badges", href: tabPath("badges") },
   ].filter((tab): tab is { key: string; label: string; href: string } => Boolean(tab));
-  const tab = tabs.find(({ key }) => key === onglet)?.key ?? "profil";
+  const tab = tabs.find(({ key }) => key === onglet)?.key ?? tabs[0].key;
   const empty = !last && figures.length === 0 && favorites.length === 0;
   const medals = badges.slice(0, MEDALS);
   const others = badges.length - medals.length;
 
   return (
     <>
-      <header>
-        <Banniere name={banner} className="-mx-(--bord) -mt-8 h-44 sm:mx-0 sm:mt-0 sm:h-52 sm:rounded-xl" />
+      <header className="relative">
+        <Banniere name={banner} className={`-mx-(--bord) -mt-8 sm:mx-0 ${mine ? "h-32" : "h-44"} sm:mt-0 sm:h-52 sm:rounded-xl`} />
         <div className="relative -mt-11 flex items-start gap-4 sm:-mt-14 sm:gap-5 sm:px-6">
           <Avatar avatar={member.avatar} size={112} className="ring-6 ring-canvas max-sm:[--avatar:88px]" />
           {member.bio && <p className="pensee mt-15 sm:mt-18">{member.bio}</p>}
         </div>
-        <div className="mt-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-5 sm:px-6">
+        <div className={`${mine ? "mt-3 sm:mt-5" : "mt-5"} flex flex-wrap items-end justify-between gap-x-6 gap-y-5 sm:px-6`}>
           <div className="min-w-0">
             <h1 className="break-words">{member.username}</h1>
             <p className="mt-1.5 text-body">
@@ -145,9 +157,9 @@ export default async function MemberPage({ params, searchParams }: Props) {
             </p>
             {badges.length > 0 && (
               <Link
-                href={`${path}?onglet=badges`}
+                href={tabPath("badges")}
                 scroll={false}
-                className="relative mt-4 inline-flex items-center gap-1.5 rounded-xl border border-hairline px-2.5 py-1.5 hover:border-hairline-strong hover:bg-hover"
+                className={`relative mt-4 inline-flex items-center gap-1.5 rounded-bouton border border-hairline px-2.5 py-1.5 max-[22.5rem]:gap-1 hover:border-hairline-strong hover:bg-hover ${mine ? "max-sm:hidden" : ""}`}
               >
                 <span className="sr-only">
                   {badges.length > 1 ? `${badges.length} badges` : "1 badge"} : {medals.map((badge) => badge.name).join(", ")}
@@ -161,16 +173,25 @@ export default async function MemberPage({ params, searchParams }: Props) {
               </Link>
             )}
           </div>
-          {member.is_me && (
-            <div className="flex gap-2.5 max-sm:w-full">
-              <Link href="/reglages#profil" className={`${primaryButtonClass} max-sm:flex-1`}>
-                Personnaliser
+          {mine && (
+            <div className="flex gap-2.5 max-sm:absolute max-sm:right-0 max-sm:top-2.5 max-sm:flex-row-reverse max-sm:gap-2">
+              <Link href="/reglages#profil" title="Personnaliser mon profil" className={`${primaryButtonClass} ${round}`}>
+                <Icon name="pencil" size={18} className="sm:hidden" />
+                <span className="max-sm:sr-only">Personnaliser</span>
               </Link>
-              <ShareProfile username={member.username} />
+              <ShareProfile username={member.username} className={round} />
             </div>
           )}
         </div>
-        {isTeam(me) && (
+        {preview && (
+          <p className="mt-4 text-body sm:px-6">
+            Voici ce que les autres voient.{" "}
+            <Link href={path} className="lien">
+              Revenir à mon profil
+            </Link>
+          </p>
+        )}
+        {isTeam(me) && !preview && (
           <p className="mt-4 sm:px-6">
             <Link href={`/moderation/membres/${encodeURIComponent(member.username)}`} className="lien">
               Fiche de modération
@@ -180,7 +201,7 @@ export default async function MemberPage({ params, searchParams }: Props) {
       </header>
 
       {tabs.length > 1 && (
-        <Tabs label={`Profil de ${member.username}`} className="mt-8 sm:px-6">
+        <Tabs label={`Profil de ${member.username}`} className={`${mine ? "garde-cote mt-5 max-sm:gap-5 max-[23.5rem]:gap-3.5 sm:mt-8" : "mt-8"} sm:px-6`}>
           {tabs.map(({ key, label, href }) => (
             <FilterChip key={key} href={href} label={label} active={key === tab} />
           ))}
@@ -194,8 +215,9 @@ export default async function MemberPage({ params, searchParams }: Props) {
         />
       )}
 
-      <div className="mt-6 sm:px-6">
-        {tab === "profil" && (
+      <div className={`${mine ? "mt-4" : "mt-6"} sm:mt-6 sm:px-6`}>
+        {tab === "progression" && mine && <Progression me={mine} topics={topics} />}
+        {tab === "apercu" && (
           <div className="space-y-4">
             {(last || figures.length > 0) && (
               <div className={`grid gap-4 ${last && figures.length > 0 ? "sm:grid-cols-[1.25fr_1fr]" : ""}`}>
@@ -228,7 +250,7 @@ export default async function MemberPage({ params, searchParams }: Props) {
                             sizes="(min-width: 40rem) 30rem, 90vw"
                           />
                         </span>
-                        <span className="tuile-texte font-titre text-lg leading-tight text-ink-deep group-hover:text-accent-text">
+                        <span className="tuile-texte font-titre text-lg leading-tight hyphens-auto break-words text-ink-deep max-sm:text-base group-hover:text-accent-text">
                           {topic.name}
                         </span>
                       </Link>
@@ -237,22 +259,7 @@ export default async function MemberPage({ params, searchParams }: Props) {
                 </ul>
               </section>
             )}
-            {/* Un profil tout neuf : la suite, plutôt qu'une page vide. */}
-            {member.is_me && badges.length === 0 && figures.length === 0 && (
-              <section aria-labelledby="debut" className={card}>
-                <h2 id="debut">Ton profil se remplira avec tes copies</h2>
-                <p className="mt-2 max-w-[56ch] text-body">
-                  Envoie une première copie. Tes points, tes badges et les exercices que tu publies s&apos;afficheront
-                  ici.
-                </p>
-                <p className="mt-5">
-                  <Link href="/progression" className="lien inline-flex min-h-9 items-center">
-                    Voir par où commencer
-                  </Link>
-                </p>
-              </section>
-            )}
-            {empty && !member.is_me && <p className="text-body">Pas encore d&apos;exercice publié ni de copie validée.</p>}
+            {empty && <p className="text-body">Pas encore d&apos;exercice publié ni de copie validée.</p>}
             <p className="pt-2 text-sm text-mute">
               Les copies restent privées : seul leur nombre apparaît ici.
               {member.points === null && " Ce membre ne montre pas ses points dans les classements."}
@@ -291,7 +298,7 @@ export default async function MemberPage({ params, searchParams }: Props) {
             )}
             <p className="mt-7">
               <Link href="/badges" className="lien">
-                {member.is_me
+                {mine
                   ? `Les ${catalog.length} badges et leurs critères`
                   : `${badges.length} sur ${catalog.length}, voir les critères`}
               </Link>

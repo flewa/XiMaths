@@ -121,3 +121,6 @@ export function weekRange(start: string, end: string) {
 
 /** Le classement de la semaine s'ouvre à ce nombre de participants : à deux, ce n'en est pas un. */
 export const MIN_RANKED = 5;
+
+/** La page d'un membre. La sienne s'ouvre sur sa progression, que les autres ne voient pas. */
+export const profilePath = (username: string) => `/membres/${encodeURIComponent(username)}`;

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { profilePath } from "@/lib/labels";
 import { languageOf } from "@/lib/site";
 
 import { Icon, type IconName } from "./Icon";
@@ -28,19 +29,22 @@ const RANKINGS: Item = {
 };
 
 // Au centre, ce qu'on vient faire : résoudre. Publier reste dans le menu et sur « Exercices ».
-const SIGNED_IN: Item[] = [
-  FEED,
-  BROWSE,
-  CHALLENGE,
-  RANKINGS,
-  {
-    href: "/progression",
-    icon: "user",
-    label: "Ma progression",
-    short: "Progression",
-    match: (path) => ["/progression", "/reglages", "/membres", "/notifications"].some((prefix) => path.startsWith(prefix)),
-  },
-];
+const signedIn = (username: string): Item[] => {
+  const profile = profilePath(username);
+  return [
+    FEED,
+    BROWSE,
+    CHALLENGE,
+    RANKINGS,
+    {
+      href: profile,
+      icon: "user",
+      label: "Mon profil",
+      short: "Profil",
+      match: (path) => path === profile || ["/reglages", "/notifications"].some((prefix) => path.startsWith(prefix)),
+    },
+  ];
+};
 
 // La connexion et l'inscription restent dans la barre du haut et l'accueil.
 const VISITOR: Item[] = [FEED, BROWSE, CHALLENGE, RANKINGS];
@@ -49,14 +53,14 @@ const VISITOR: Item[] = [FEED, BROWSE, CHALLENGE, RANKINGS];
 const HIDDEN_ON = [/\/chrono$/, /^\/entrainement\//];
 
 /** Barre d'onglets en bas d'écran, sous 1024 px : à portée du pouce. */
-export function BottomNav({ signedIn }: { signedIn: boolean }) {
+export function BottomNav({ username }: { username: string | null }) {
   const pathname = usePathname();
   if (HIDDEN_ON.some((pattern) => pattern.test(pathname))) return null;
   // L'accueil du visiteur tient en une action : pas d'onglets.
-  if (!signedIn && pathname === "/") return null;
+  if (!username && pathname === "/") return null;
   // Les pages anglaises ont leur menu, en anglais.
   if (languageOf(pathname) === "en") return null;
-  const items = signedIn ? SIGNED_IN : VISITOR;
+  const items = username ? signedIn(username) : VISITOR;
   return (
     <nav
       aria-label="Navigation du bas"

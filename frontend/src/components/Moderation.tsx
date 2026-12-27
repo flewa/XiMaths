@@ -26,7 +26,7 @@ export const SANCTIONS: { value: SanctionKind; label: string }[] = [
 ];
 
 const presetClass =
-  "rounded-lg border border-hairline-strong px-3 py-1.5 text-left text-sm text-body hover:bg-hover hover:text-ink-deep";
+  "rounded-champ border border-hairline-strong px-3 py-1.5 text-left text-sm text-body hover:bg-hover hover:text-ink-deep";
 
 function useAction() {
   const router = useRouter();
@@ -93,7 +93,7 @@ export function ClaimControl({ claimKey, claim, since }: { claimKey: string; cla
     router.refresh();
   }
   const take = (takeOver: boolean) => act(() => apiPost("/moderation/claims", { key: claimKey, take_over: takeOver }));
-  const small = "inline-flex min-h-8 items-center rounded-lg px-3 text-sm font-medium";
+  const small = "inline-flex min-h-8 items-center rounded-bouton px-3 text-sm font-medium";
   return (
     <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
       {!claim ? (

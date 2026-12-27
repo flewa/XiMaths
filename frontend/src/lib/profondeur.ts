@@ -26,6 +26,16 @@ function note(etat?: "ouvert" | "ferme") {
 
 const PERSPECTIVE = 1100;
 const FACE = { cote: 0, fond: 0, angle: 0 };
+const TOURNEE = { fond: -170, angle: -24 };
+// Entre le menu et le bord de la page.
+const ECART = 16;
+
+/** De combien pousser la page pour que son bord gauche se voie à `bord` : reculée, elle paraît
+ * plus petite et se rapproche du milieu de l'écran. */
+export function pousse(bord: number, largeur: number) {
+  const milieu = largeur / 2;
+  return milieu + ((bord - milieu) * (PERSPECTIVE - TOURNEE.fond)) / PERSPECTIVE;
+}
 
 /** Pose la page, les onglets du bas et le voile qui les couvre dans un même plan, tourné autour du
  * bord gauche de l'écran. */
@@ -48,7 +58,7 @@ function place(voile: HTMLElement, { cote, fond, angle }: typeof FACE) {
 /** Le menu du téléphone s'ouvre : la page pivote sur son bord gauche et le laisse voir derrière
  * elle. Renvoie de quoi tout remettre en place. */
 export function seTourne(voile: HTMLElement, tiroir: HTMLElement) {
-  const ouvre = () => place(voile, { cote: tiroir.offsetWidth * 1.05, fond: -170, angle: -24 });
+  const ouvre = () => place(voile, { ...TOURNEE, cote: pousse(tiroir.offsetWidth + ECART, voile.offsetWidth) });
   note("ferme");
   place(voile, FACE);
   // Le point de départ est calculé avant l'arrivée : le navigateur va de l'un à l'autre.

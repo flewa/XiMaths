@@ -16,7 +16,7 @@ import { courseNotePath } from "@/lib/course-notes";
 import { sheetPreview } from "@/lib/fiches-pdf";
 import { figureFor } from "@/lib/figures";
 import { type ChallengeState, litPart } from "@/lib/home";
-import { ordinal, plural } from "@/lib/labels";
+import { ordinal, plural, profilePath } from "@/lib/labels";
 import { chapterPath } from "@/lib/seo-pages";
 
 import { Avatar } from "./Avatar";
@@ -201,7 +201,7 @@ function actionsFor(me: Me, progress: Progress | null, challenge: DailyChallenge
   const waiting = progress?.summary.in_review ?? 0;
   if (waiting > 0) {
     actions.push({
-      href: "/progression",
+      href: `${profilePath(me.username)}#copies`,
       label: `${plural(waiting, "copie")} en relecture`,
       detail: "Trois étudiants les lisent",
     });
