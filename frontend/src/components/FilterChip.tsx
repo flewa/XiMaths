@@ -5,7 +5,8 @@ import { useEffect, useRef } from "react";
 
 /** Barre d'onglets, dont le trait glisse de l'un à l'autre. Filet sous la barre, défilement
  * horizontal quand elle déborde.
- * L'onglet actif est ramené dans la vue, et un fondu à droite signale la suite sur mobile. */
+ * L'onglet actif est ramené dans la vue ; sur mobile, un fondu à droite signale les onglets qui
+ * dépassent. */
 export function Tabs({
   label,
   className = "",
@@ -29,6 +30,7 @@ export function Tabs({
       // Posé d'abord sans glisser : c'est l'attribut qui donne sa transition au trait.
       bar.getBoundingClientRect();
       container.dataset.glisse = "";
+      container.toggleAttribute("data-suite", container.scrollWidth > container.clientWidth);
     };
     // Au premier rendu, puis quand la police arrive ou que la fenêtre change.
     const observer = new ResizeObserver(place);
@@ -48,7 +50,7 @@ export function Tabs({
     <nav
       ref={strip}
       aria-label={label}
-      className={`relative flex gap-6 overflow-x-auto border-b border-hairline-strong [scrollbar-width:none] max-md:[mask-image:linear-gradient(to_right,#000_88%,transparent)] ${className}`}
+      className={`relative flex gap-6 overflow-x-auto border-b border-hairline-strong [scrollbar-width:none] max-md:data-suite:[mask-image:linear-gradient(to_right,#000_88%,transparent)] ${className}`}
     >
       {children}
       <span ref={line} aria-hidden="true" className="onglet-trait" />

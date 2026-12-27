@@ -130,6 +130,41 @@ test("un membre choisit la bannière de son profil, que les autres voient", asyn
   expect(plaintes).toEqual([]);
 });
 
+test("la progression est le premier onglet de son profil, et personne d'autre ne la voit", async ({ page, browser }) => {
+  const plaintes = reproches(page);
+  await connecter(page, "yanis");
+  // L'ancienne adresse, encore dans les emails et les notifications.
+  await page.goto("/progression");
+  await expect(page).toHaveURL(/\/membres\/yanis$/);
+  const onglets = page.getByRole("navigation", { name: "Profil de yanis" });
+  await expect(onglets.getByRole("link", { name: "Progression" })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("heading", { name: "Ta régularité" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Mes objectifs" })).toBeVisible();
+  // Son profil tel que les autres le voient, puis le retour.
+  await page.getByRole("link", { name: "Voir mon profil comme les autres" }).click();
+  await expect(page.getByText("Voici ce que les autres voient.")).toBeVisible();
+  await expect(onglets.getByRole("link", { name: "Progression" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Personnaliser" })).toHaveCount(0);
+  await page.getByRole("link", { name: "Revenir à mon profil" }).click();
+  await expect(page.getByRole("heading", { name: "Mes objectifs" })).toBeVisible();
+
+  // Le profil d'un autre membre n'a pas cet onglet, même en écrivant son adresse.
+  await page.goto("/membres/camille?onglet=progression");
+  const autre = page.getByRole("navigation", { name: "Profil de camille" });
+  await expect(autre.getByRole("link", { name: "Aperçu" })).toHaveAttribute("aria-current", "page");
+  await expect(autre.getByRole("link", { name: "Progression" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Mes copies" })).toHaveCount(0);
+
+  const visiteur = await browser.newPage();
+  await visiteur.goto("/membres/yanis?onglet=progression");
+  await expect(visiteur.getByRole("heading", { level: 1, name: "yanis" })).toBeVisible();
+  await expect(visiteur.getByText("Mes objectifs")).toHaveCount(0);
+  await visiteur.goto("/progression");
+  await expect(visiteur).toHaveURL(/\/connexion\?suivant=/);
+  await visiteur.close();
+  expect(plaintes).toEqual([]);
+});
+
 test("sur téléphone, le compte s'ouvre en une carte : profil, chiffres et pages", async ({ page }) => {
   const plaintes = reproches(page);
   await page.setViewportSize({ width: 390, height: 844 });
@@ -139,7 +174,7 @@ test("sur téléphone, le compte s'ouvre en une carte : profil, chiffres et page
   const menu = page.getByRole("dialog", { name: "Menu" });
   const compte = menu.locator("summary", { hasText: "yanis" });
   await compte.click();
-  await expect(menu.getByRole("link", { name: /^Niveau \d+ .*points? sur \d+/ })).toHaveAttribute("href", "/progression");
+  await expect(menu.getByRole("link", { name: /^Niveau \d+ .*points? sur \d+/ })).toHaveAttribute("href", "/membres/yanis");
   await expect(menu.getByRole("img", { name: /[Jj]ours? actif/ })).toBeVisible();
   await expect(menu.getByRole("button", { name: "Déconnexion" })).toBeVisible();
   // Elle tient en entier sur un téléphone peu haut, sans barre de défilement.

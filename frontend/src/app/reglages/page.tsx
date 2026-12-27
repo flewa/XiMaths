@@ -18,6 +18,7 @@ import {
 import { fetchBadges, fetchLevels, fetchMe, fetchProfileOptions, fetchPushKey, fetchTopics } from "@/lib/api";
 import { TOUJOURS } from "@/lib/mouvement";
 import { DEFAULT_THEME, MOUVEMENT_COOKIE, THEME_COOKIE, type Theme } from "@/lib/site";
+import { profilePath } from "@/lib/labels";
 
 export const metadata: Metadata = { title: "Réglages", robots: { index: false } };
 
@@ -71,7 +72,7 @@ export default async function SettingsPage() {
         <h2>Profil public</h2>
         <p className="mt-2 text-body">
           Ce que les autres voient sur{" "}
-          <a href={`/membres/${encodeURIComponent(me.username)}`} className="lien">
+          <a href={`${profilePath(me.username)}?vue=public`} className="lien">
             ton profil
           </a>{" "}
           et dans les classements.

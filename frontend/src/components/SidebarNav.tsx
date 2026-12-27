@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 
 import type { Avatar as AvatarData, Level, Progress, Topic } from "@/lib/api";
-import { LEVEL_TRACKS } from "@/lib/labels";
+import { LEVEL_TRACKS, profilePath } from "@/lib/labels";
 import { chapterPath, levelPath } from "@/lib/seo-pages";
 import { languageOf } from "@/lib/site";
 
@@ -139,12 +139,8 @@ function itemsFor(account: NavAccount | null, articles: boolean): Item[] {
     match: (path) => path.startsWith("/classements"),
   });
   if (account) {
-    items.push({
-      href: "/progression",
-      icon: "chart",
-      label: "Progression",
-      match: (path) => path.startsWith("/progression"),
-    });
+    const profile = profilePath(account.username);
+    items.push({ href: profile, icon: "user", label: "Profil", match: (path) => path === profile });
   }
   return items;
 }
@@ -309,7 +305,14 @@ function AccountFooter({ account }: { account: NavAccount }) {
         className="voile-carte fixed inset-0 z-10 bg-black/60 lg:hidden"
         onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")}
       />
-      <div className="carte-compte thin-scroll absolute -inset-x-1.5 bottom-full z-10 mb-2 max-h-[calc(100dvh-5.25rem)] overflow-y-auto max-lg:[scrollbar-width:none] overscroll-contain rounded-xl border border-hairline-strong bg-surface-soft shadow-2xl lg:right-auto lg:w-[21rem]">
+      <div
+        // Un lien vers la page où l'on est déjà ne change pas de page : il referme aussi la carte.
+        onClick={(event) => {
+          if ((event.target as Element).closest("a")?.pathname === location.pathname)
+            event.currentTarget.closest("details")?.removeAttribute("open");
+        }}
+        className="carte-compte thin-scroll absolute -inset-x-1.5 bottom-full z-10 mb-2 max-h-[calc(100dvh-5.25rem)] overflow-y-auto max-lg:[scrollbar-width:none] overscroll-contain rounded-xl border border-hairline-strong bg-surface-soft shadow-2xl lg:right-auto lg:w-[21rem]"
+      >
         {open && <CarteCompte account={account} progress={progress} />}
       </div>
     </PopMenu>

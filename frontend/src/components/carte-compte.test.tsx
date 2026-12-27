@@ -32,7 +32,7 @@ const progress = {
 describe("la carte du compte", () => {
   it("dit où l'on en est, au singulier comme au pluriel", () => {
     render(<CarteCompte account={account} progress={progress} />);
-    expect(screen.getByRole("link", { name: /Niveau 2\s*78 points sur 80/ }).getAttribute("href")).toBe("/progression");
+    expect(screen.getByRole("link", { name: /Niveau 2\s*78 points sur 80/ }).getAttribute("href")).toBe("/membres/camille");
     expect(screen.getByText("exercice réussi")).toBeTruthy();
     expect(screen.getByText("relectures rendues")).toBeTruthy();
     expect(screen.getByText("semaine d'affilée")).toBeTruthy();

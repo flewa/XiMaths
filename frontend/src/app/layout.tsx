@@ -155,7 +155,7 @@ export default async function RootLayout({
         </div>
         <Suivi />
         <EnVue />
-        <BottomNav signedIn={me !== null} />
+        <BottomNav username={me?.username ?? null} />
         {audience && (
           <AudienceTracker
             websiteId={audience}

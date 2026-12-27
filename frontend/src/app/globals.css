@@ -384,7 +384,7 @@
   /* La colonne tient au plus dans la hauteur de l'écran : la page en fait au moins autant (moins
    * l'espace déjà laissé avant le pied de page), sinon la colonne le couvrirait quand la page est
    * courte : peu de résultats, pas de défi ouvert. */
-  main:has(.a-cote) {
+  main:has(.a-cote, .garde-cote) {
     min-height: calc(100vh - 5rem);
     padding-right: calc(17rem + clamp(2.5rem, 4vw, 4.5rem));
   }
