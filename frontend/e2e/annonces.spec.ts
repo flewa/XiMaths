@@ -83,3 +83,15 @@ test("un compte créé est compté une fois, par email comme avec Google", async
   await expect.poll(() => demandes.length).toBe(9);
   expect(await inscriptions(page)).toBe(0);
 });
+
+test("le numéro du clic sur l'annonce survit à un changement de page avant la réponse", async ({ page }) => {
+  await openai(page);
+  await page.goto("/?oppref=clic-annonce");
+  await page.getByRole("link", { name: "Voir les exercices" }).first().click();
+  await page.waitForURL((url) => url.pathname === "/exercices" && !url.search);
+  expect((await page.context().cookies()).map(({ name }) => name)).not.toContain("__oppref");
+  await bandeau(page).getByRole("button", { name: "Accepter" }).click();
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { appels?: unknown[][] }).appels?.find(([nom]) => nom === "init")?.[1]))
+    .toMatchObject({ oppref: "clic-annonce" });
+});
