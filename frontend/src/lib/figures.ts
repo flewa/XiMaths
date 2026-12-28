@@ -1,13 +1,16 @@
 import type { Topic } from "./api";
+import { DESSINS_DES_NOTIONS } from "./figures-notions";
 
 /** `craie` : la même image sans son corail, sous le corail qui se trace (voir lib/traces.ts). */
 export type Figure = { src: string; craie: string; width: number; height: number; caption: string };
 
-/** Les figures calculées par scripts/figures.py, une par chapitre et quatre de plus pour l'analyse,
- * qui a le plus de pages (voir NOTIONS), et leur légende (les formules entre $…$). Les légendes disent ce que l'image montre : les garder d'accord avec le script.
+/** Les figures calculées par scripts/figures.py, une par chapitre et quatre de plus pour l'analyse, et
+ * leur légende (les formules entre $…$) ; puis celles des notions (lib/figures-notions.ts). Les légendes
+ * disent ce que l'image montre : les garder d'accord avec le script.
  * `fichier` : le nom des images si ce n'est pas celui du chapitre. Un nouveau dessin prend un nouveau
  * nom : sous l'ancien, les navigateurs garderaient l'ancienne image quelques heures. */
 const FIGURES: Record<string, Omit<Figure, "src" | "craie"> & { fichier?: string }> = {
+  ...DESSINS_DES_NOTIONS,
   accueil: {
     width: 2200,
     height: 1900,
@@ -87,29 +90,25 @@ export const FIGURE_NAMES: Record<string, string> = {
   integrales: "Spirale d'Euler",
 };
 
-/** Les notions qui ont leur propre figure ; les autres prennent celle de leur chapitre. */
+/** Les notions dont le dessin de chapitre parle déjà ; toutes les autres ont le leur. */
 const NOTIONS: Record<string, string> = {
+  "equations-differentielles": "analyse",
   "suites-numeriques": "suites",
-  "nombres-reels": "suites",
-  "limites-continuite": "fonctions",
-  derivation: "fonctions",
-  "fonctions-usuelles": "fonctions",
   "developpements-limites": "fonctions",
-  "series-entieres": "fonctions",
-  "series-numeriques": "series",
-  "suites-series-fonctions": "series",
   "series-de-fourier": "series",
-  "analyse-fonctionnelle": "series",
   "calcul-integral": "integrales",
-  "integrales-generalisees": "integrales",
-  "integrales-a-parametre": "integrales",
-  "integration-lebesgue": "integrales",
+  polynomes: "algebre",
+  reduction: "algebre-lineaire",
+  "espaces-metriques": "topologie",
+  "variables-a-densite": "probabilites",
+  congruences: "arithmetique",
+  "courbes-coniques": "geometrie",
 };
 
 export function figureOf(name: string): Figure | null {
   if (!(name in FIGURES)) return null;
-  const { fichier = name, ...figure } = FIGURES[name];
-  return { src: `/planches/${fichier}.webp`, craie: `/planches/${fichier}-craie.webp`, ...figure };
+  const { fichier = name, width, height, caption } = FIGURES[name];
+  return { src: `/planches/${fichier}.webp`, craie: `/planches/${fichier}-craie.webp`, width, height, caption };
 }
 
 /** Les beaux morceaux de chaque figure : position en %, puis agrandissement. Une tuile prise au
@@ -129,9 +128,13 @@ const CROPS: Record<string, [x: number, y: number, zoom: number][]> = {
   integrales: [[74, 24, 1.7], [50, 50, 1.4], [26, 78, 1.8]],
 };
 
+function cropsOf(name: string) {
+  return CROPS[name] ?? DESSINS_DES_NOTIONS[name]?.crops ?? [[50, 50, 1]];
+}
+
 /** Le style qui cadre la figure `name` sur son morceau numéro `index`. */
 export function figureCrop(name: string, index = 0) {
-  const crops = CROPS[name] ?? [[50, 50, 1]];
+  const crops = cropsOf(name);
   const [x, y, zoom] = crops[index % crops.length];
   const point = `${x}% ${y}%`;
   return { objectPosition: point, transformOrigin: point, transform: `scale(${zoom})` };
@@ -154,12 +157,12 @@ const LARGE: Record<string, string> = {
 };
 
 export function figureLarge(name: string) {
-  return LARGE[name] ?? "50% 50%";
+  return LARGE[name] ?? DESSINS_DES_NOTIONS[name]?.large ?? "50% 50%";
 }
 
 /** Le point fort de la figure, pour la cadrer dans une vignette étroite. */
 export function figureFocus(name: string) {
-  const [x, y] = CROPS[name]?.[0] ?? [50, 50];
+  const [x, y] = cropsOf(name)[0];
   return `${x}% ${y}%`;
 }
 
@@ -167,8 +170,8 @@ export function figureFocus(name: string) {
  * notions s'il y en a une, sinon celle de son chapitre. */
 export function figureFor(topics: Topic[], names: string[]): string | null {
   const found = names.flatMap((name) => topics.find((item) => item.name === name || item.slug === name) ?? []);
-  const notion = found.find((topic) => topic.slug in NOTIONS);
-  if (notion) return NOTIONS[notion.slug];
+  const notion = found.map(({ slug }) => (slug in DESSINS_DES_NOTIONS ? slug : NOTIONS[slug])).find(Boolean);
+  if (notion) return notion;
   const chapters = found.map((topic) => topic.parent ?? topic.slug);
   return chapters.find((chapter) => chapter in FIGURES) ?? null;
 }
@@ -183,7 +186,7 @@ export function bannerFocus(name: string) {
  * tiré du pseudo, toujours le même. */
 export function bannerOf(chosen: string, topics: Topic[], favorites: string[], username: string): string {
   if (chosen in FIGURES) return chosen;
-  const names = Object.keys(FIGURES);
+  const names = Object.keys(FIGURE_NAMES);
   const seed = [...username.toLowerCase()].reduce((sum, letter) => sum + letter.charCodeAt(0), 0);
   return figureFor(topics, favorites) ?? names[seed % names.length];
 }

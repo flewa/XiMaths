@@ -425,6 +425,8 @@ export type AuthorReview = {
 export type MySolution = {
   id: number;
   body: string;
+  /** Défi du jour : l'énoncé reçu, avec ses propres valeurs ; vide pour une copie libre. */
+  variant_statement: string;
   photos: CopyPhoto[];
   ai_usage: AiUsage;
   status: SolutionStatus;
@@ -451,11 +453,19 @@ export type ModelCopy = {
   opened: boolean;
   /** L'ouvrir privera de points une prochaine copie sur cet exercice. */
   costs_points: boolean;
+  /** Copie d'un défi du jour : l'énoncé reçu par son auteur ; vide sinon, et avant l'ouverture. */
+  variant_statement: string;
   photos: CopyPhoto[];
 };
 
 /** Pour l'équipe : une copie validée dont l'auteur accepte qu'elle serve de modèle. */
-export type ModelCandidate = { id: number; photos: CopyPhoto[]; validated_at: string | null; is_model: boolean };
+export type ModelCandidate = {
+  id: number;
+  variant_statement: string;
+  photos: CopyPhoto[];
+  validated_at: string | null;
+  is_model: boolean;
+};
 
 export type ReviewTask = {
   id: number;
@@ -468,11 +478,17 @@ export type ReviewTask = {
   exercise_id: number;
   exercise_title: string;
   exercise_statement: string;
+  /** Défi du jour : cet énoncé a les valeurs tirées pour l'auteur, pas celles du titre. */
+  challenge: boolean;
   primary_level: string;
+  /** Noms des chapitres et des notions, mêlés. */
+  topics: string[];
   solution_body: string;
   solution_photos: CopyPhoto[];
   /** Réponse attendue (en défi, pour les valeurs tirées) ; vide s'il n'y en a pas. */
   expected_answer: string;
+  /** La même, écrite en maths ; vide si elle ne se lit pas. */
+  expected_latex: string;
   ai_usage: AiUsage;
 };
 
@@ -648,6 +664,33 @@ export async function fetchMySolutions(exerciseId: number) {
   return (await get<MySolution[]>(`/exercises/${exerciseId}/my-solutions`)) ?? [];
 }
 
+export type ReviewDone = {
+  id: number;
+  exercise_id: number;
+  exercise_title: string;
+  primary_level: string;
+  topics: string[];
+  verdict: AuthorReview["verdict"];
+  submitted_at: string;
+  /** Le groupe a jugé comme lui ; null tant que la copie attend d'autres relecteurs. */
+  agreed: boolean | null;
+};
+
+/** Ce que j'ai fait comme relecteur. */
+export type Reviewer = {
+  done: number;
+  /** Relectures de copies déjà jugées, et celles où le groupe a jugé comme moi. */
+  judged: number;
+  agreed: number;
+  points: number;
+  recent: ReviewDone[];
+};
+
+/** null si le visiteur n'est pas connecté. */
+export function fetchReviewer() {
+  return get<Reviewer>("/reviews/mine");
+}
+
 export async function fetchReviewTasks() {
   return (await get<ReviewTask[]>("/reviews")) ?? [];
 }
@@ -699,6 +742,7 @@ export type OpenSolution = {
   exercise_id: number;
   exercise_title: string;
   primary_level: string;
+  topics: string[];
   published_at: string | null;
   /** Heures passées en relecture, depuis l'envoi ou la dernière révision. */
   waiting_hours: number;
@@ -1046,6 +1090,8 @@ export type PanelSolution = {
   reviews: PanelReview[];
   /** Points que la copie a rapportés à son auteur, annulations déduites. */
   points: number;
+  /** Défi du jour : l'énoncé reçu par l'auteur, avec ses propres valeurs ; vide sinon. */
+  variant_statement: string;
   photos: CopyPhoto[];
   is_model: boolean;
   after_model: boolean;

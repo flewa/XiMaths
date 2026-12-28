@@ -1,4 +1,5 @@
 """Les figures du site : un objet mathématique par chapitre, calculé, jamais dessiné à la main.
+Celles des notions sont dans figures_notions.py.
 
     python scripts/figures.py [nom ...]     (numpy, pycairo, pillow ; moins d'une minute par figure)
 

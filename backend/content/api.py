@@ -7,7 +7,7 @@ from datetime import datetime, timedelta
 from typing import Literal
 
 from django.db import IntegrityError, transaction
-from django.db.models import Count, F, Q
+from django.db.models import Count, F, Q, Sum
 from django.http import FileResponse
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -32,6 +32,8 @@ from duplicates.services import (
     publish_checked,
     variants_of,
 )
+from gamification.models import PointTransaction
+from training.answers import answer_latex
 
 from . import photos
 from .feed import FEED_LABELS, build_feed, compute_scores, record_impressions
@@ -442,6 +444,8 @@ class AuthorReviewOut(Schema):
 class MySolutionOut(Schema):
     id: int
     body: str
+    # Défi du jour : l'énoncé reçu, avec ses propres valeurs ; vide pour une copie libre.
+    variant_statement: str
     photos: list[PhotoOut]
     ai_usage: str
     status: str
@@ -497,6 +501,10 @@ def expected_answer_of(solution):
     return solution.exercise.final_answer
 
 
+def topic_names(exercise):
+    return [topic.name for topic in exercise.topics.all()]
+
+
 class ReviewTaskOut(Schema):
     """Relecture à faire. L'auteur de la solution n'est pas montré : relecture anonyme."""
 
@@ -510,10 +518,16 @@ class ReviewTaskOut(Schema):
     exercise_id: int
     exercise_title: str
     exercise_statement: str
+    # Défi du jour : cet énoncé a les valeurs tirées pour l'auteur, pas celles du titre.
+    challenge: bool
     primary_level: str
+    # Chapitres et notions, mêlés : le signe et le dessin de la copie.
+    topics: list[str]
     solution_body: str
     solution_photos: list[PhotoOut]
     expected_answer: str
+    # La même, écrite en maths ; vide si elle ne se lit pas.
+    expected_latex: str
     ai_usage: str
 
     @staticmethod
@@ -529,6 +543,10 @@ class ReviewTaskOut(Schema):
         return expected_answer_of(obj.solution)
 
     @staticmethod
+    def resolve_expected_latex(obj):
+        return answer_latex(expected_answer_of(obj.solution))
+
+    @staticmethod
     def resolve_solution_photos(obj):
         return photos.described(obj.solution)
 
@@ -540,6 +558,14 @@ class ReviewTaskOut(Schema):
     def resolve_exercise_statement(obj):
         # En défi, le relecteur juge sur l'énoncé tiré pour l'auteur.
         return obj.solution.variant_statement or obj.solution.exercise.statement
+
+    @staticmethod
+    def resolve_challenge(obj):
+        return bool(obj.solution.variant_statement)
+
+    @staticmethod
+    def resolve_topics(obj):
+        return topic_names(obj.solution.exercise)
 
     @staticmethod
     def resolve_primary_level(obj):
@@ -908,9 +934,76 @@ def pending_reviews(request):
             solution__status=Solution.Status.UNDER_REVIEW,
         )
         .select_related("solution__exercise__primary_level")
-        .prefetch_related("solution__photos")
+        .prefetch_related("solution__photos", "solution__exercise__topics")
         .order_by("assigned_at")
     )
+
+
+class ReviewDoneOut(Schema):
+    id: int
+    exercise_id: int
+    exercise_title: str
+    primary_level: str
+    topics: list[str]
+    verdict: str
+    submitted_at: datetime
+    # Le groupe a jugé comme lui ; null tant que la copie attend d'autres relecteurs.
+    agreed: bool | None
+
+    @staticmethod
+    def resolve_exercise_id(obj):
+        return obj.solution.exercise_id
+
+    @staticmethod
+    def resolve_exercise_title(obj):
+        return obj.solution.exercise.title
+
+    @staticmethod
+    def resolve_primary_level(obj):
+        return obj.solution.exercise.primary_level.code
+
+    @staticmethod
+    def resolve_topics(obj):
+        return topic_names(obj.solution.exercise)
+
+    @staticmethod
+    def resolve_agreed(obj):
+        return obj.agrees_with_consensus
+
+
+class ReviewerOut(Schema):
+    """Ce que le membre a fait comme relecteur. Pour lui seul."""
+
+    done: int
+    # Relectures de copies déjà jugées, et celles où le groupe a jugé comme lui.
+    judged: int
+    agreed: int
+    points: int
+    recent: list[ReviewDoneOut]
+
+
+RECENT_REVIEWS = 20
+
+
+@router.get("/reviews/mine", response=ReviewerOut, auth=django_auth)
+def my_reviews(request):
+    reviews = Review.objects.filter(reviewer=request.auth).exclude(submitted_at=None)
+    # Une annulation porte l'écriture qu'elle annule : elle se retire des points gagnés.
+    earned = PointTransaction.objects.filter(
+        Q(reason=PointTransaction.Reason.REVIEW_AGREED) | Q(reverses__reason=PointTransaction.Reason.REVIEW_AGREED),
+        user=request.auth,
+    )
+    return {
+        **reviews.aggregate(
+            done=Count("pk"),
+            judged=Count("pk", filter=Q(agrees_with_consensus__isnull=False)),
+            agreed=Count("pk", filter=Q(agrees_with_consensus=True)),
+        ),
+        "points": earned.aggregate(total=Sum("amount"))["total"] or 0,
+        "recent": reviews.select_related("solution__exercise__primary_level")
+        .prefetch_related("solution__exercise__topics")
+        .order_by("-submitted_at")[:RECENT_REVIEWS],
+    }
 
 
 @router.post("/reviews/{int:review_id}", response=ReviewResult, auth=django_auth)
@@ -943,6 +1036,7 @@ class OpenSolutionOut(Schema):
     exercise_id: int
     exercise_title: str
     primary_level: str
+    topics: list[str]
     published_at: datetime | None
     # En relecture depuis (envoi, ou dernière révision), en heures ; et ses relectures.
     waiting_hours: int
@@ -978,6 +1072,7 @@ def open_for_review(request):
         .exclude(author_id__in=linked_ids(user))
         .exclude(reviews__reviewer=user)
         .select_related("exercise__primary_level")
+        .prefetch_related("exercise__topics")
         .order_by("updated_at")[: OPEN_FOR_TEAM if is_moderator(user) else OPEN_FOR_REVIEWERS]
     )
     now = timezone.now()
@@ -990,6 +1085,7 @@ def open_for_review(request):
                 "exercise_id": solution.exercise_id,
                 "exercise_title": solution.exercise.title,
                 "primary_level": solution.exercise.primary_level.code,
+                "topics": topic_names(solution.exercise),
                 "published_at": solution.published_at,
                 "waiting_hours": int((now - solution.updated_at).total_seconds() // 3600),
                 "reviews_done": done,

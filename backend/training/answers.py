@@ -6,6 +6,7 @@ avant toute analyse par SymPy, qui évalue du Python.
 """
 
 import re
+from functools import lru_cache
 
 from sympy import (
     E,
@@ -19,13 +20,16 @@ from sympy import (
     Symbol,
     cos,
     exp,
+    latex,
     log,
+    nan,
     oo,
     pi,
     simplify,
     sin,
     sqrt,
     tan,
+    zoo,
 )
 from sympy.parsing.sympy_parser import (
     convert_xor,
@@ -127,3 +131,49 @@ def check_answer(given, expected):
         return bool(simplify(answer - target) == 0)
     except Exception:
         return None
+
+
+# Au-delà, un nombre ou une formule se lit mieux comme l'auteur l'a écrit.
+MAX_DIGITS = 9
+MAX_LATEX = 160
+
+
+def _tidy(node):
+    """Calcule ce qui n'est que des fractions et des entiers, sans toucher au reste : « (4 + 1)^2 »
+    devient 25, « (1 + sqrt(5))/2 » garde la forme et l'ordre choisis par l'auteur."""
+    if not node.args:
+        return node
+    args = [_tidy(arg) for arg in node.args]
+    if not isinstance(node, (Add, Mul, Pow)):
+        return node.func(*args, evaluate=False)
+    if isinstance(node, Pow):
+        value = Pow(*args) if all(arg.is_Rational for arg in args) else None
+        short = value is not None and (not value.is_Rational or len(str(value)) <= MAX_DIGITS)
+        return value if short else Pow(*args, evaluate=False)
+    args = [part for arg in args for part in (arg.args if isinstance(arg, type(node)) else [arg])]
+    numbers = [arg for arg in args if arg.is_Rational]
+    total = type(node)(*numbers)
+    rest = [arg for arg in args if not arg.is_Rational]
+    if not rest:
+        return total
+    if numbers and total != type(node).identity:
+        # Un facteur se lit devant ; un terme reste à la place du premier nombre.
+        rest.insert(0 if isinstance(node, Mul) else args.index(numbers[0]), total)
+    return rest[0] if len(rest) == 1 else type(node)(*rest, evaluate=False)
+
+
+@lru_cache(maxsize=512)
+def answer_latex(text):
+    """La réponse écrite en maths : « -1/((4) + 1)^2 » donne -1/25, en fraction. Vide si elle ne se
+    lit pas : il reste alors le texte d'origine."""
+    expression = _parse(text)
+    if expression is None:
+        return ""
+    try:
+        tidied = _tidy(expression)
+        if tidied.has(zoo, nan):
+            return ""
+        written = latex(tidied, ln_notation=True, decimal_separator="comma", order="none")
+    except Exception:
+        return ""
+    return written if len(written) <= MAX_LATEX else ""

@@ -3,6 +3,7 @@ from datetime import timedelta
 from django.core.exceptions import PermissionDenied
 from django.utils import timezone
 
+from catalog.models import Topic
 from config.errors import RuleError
 from notifications.models import Notification
 
@@ -247,3 +248,46 @@ class TeamTests(ReviewFlowTestCase):
         self.assertEqual(self.client.get("/api/panel/overview").json()["late"], 1)
         [item] = self.client.get("/api/panel/solutions?status=late").json()["items"]
         self.assertTrue(item["short_staffed"])
+
+
+class ReviewerTests(ReviewFlowTestCase):
+    """Le tableau de bord du relecteur : ses relectures, ses avis confirmés, ses points."""
+
+    def test_a_reviewer_reads_their_own_reviews_only(self):
+        solution = self.publish()
+        first, second, third = self.assigned(solution)
+        submit_review(first, Verdict.CORRECT, feedback="Juste.")
+
+        self.client.force_login(first.reviewer)
+        mine = self.client.get("/api/reviews/mine").json()
+        self.assertEqual((mine["done"], mine["judged"], mine["agreed"], mine["points"]), (1, 0, 0, 0))
+        [done] = mine["recent"]
+        self.assertEqual((done["verdict"], done["agreed"]), ("correcte", None))
+        # Relecture anonyme : rien sur l'auteur ni sur les autres relecteurs.
+        self.assertNotIn(solution.author.username, str(mine))
+
+        submit_review(second, Verdict.CORRECT, feedback="Juste.")
+        submit_review(third, Verdict.INCORRECT, feedback="Fausse.")
+        solution.refresh_from_db()
+        mine = self.client.get("/api/reviews/mine").json()
+        self.assertEqual((mine["judged"], mine["agreed"]), (1, 1))
+        self.assertEqual(mine["points"], 2)
+        self.assertTrue(mine["recent"][0]["agreed"])
+
+        self.client.force_login(third.reviewer)
+        mine = self.client.get("/api/reviews/mine").json()
+        self.assertEqual((mine["judged"], mine["agreed"], mine["points"]), (1, 0, 0))
+
+    def test_a_review_comes_with_its_topics(self):
+        solution = self.publish()
+        solution.exercise.topics.add(Topic.objects.get(slug="analyse"))
+        first = self.assigned(solution)[0]
+        self.client.force_login(first.reviewer)
+        [task] = self.client.get("/api/reviews").json()
+        self.assertIn("Analyse", task["topics"])
+        submit_review(first, Verdict.CORRECT, feedback="Juste.")
+        [done] = self.client.get("/api/reviews/mine").json()["recent"]
+        self.assertEqual(done["topics"], task["topics"])
+
+    def test_visitors_have_no_reviews(self):
+        self.assertEqual(self.client.get("/api/reviews/mine").status_code, 401)

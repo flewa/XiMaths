@@ -54,22 +54,30 @@ export const dateFormat = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long" }
 
 // À l'heure de Paris : la page est rendue par un serveur réglé sur UTC.
 const deadlineFormat = new Intl.DateTimeFormat("fr-FR", {
-  weekday: "long",
   day: "numeric",
-  month: "long",
+  month: "short",
   hour: "numeric",
   minute: "2-digit",
   timeZone: "Europe/Paris",
 });
 
 /** Échéance lisible, après « à rendre » : « dans 5 h » quand elle approche, sinon « avant
- * jeudi 14 novembre à 18:05 » ; null une fois passée. */
+ * 14 nov., 18:05 » ; null une fois passée. */
 export function dueLabel(iso: string, now = new Date()) {
   const hours = Math.floor((new Date(iso).getTime() - now.getTime()) / 3_600_000);
   if (hours < 0) return null;
   if (hours < 1) return "dans moins d'une heure";
   if (hours < 24) return `dans ${hours} h`;
-  return `avant ${deadlineFormat.format(new Date(iso))}`;
+  return `avant ${deadlineFormat.format(new Date(iso)).replaceAll(" ", "\u00a0")}`;
+}
+
+/** Le temps qui reste, en court : « 2 j 23 h », « 5 h », « moins d'une heure » ; null une fois passé. */
+export function timeLeft(iso: string, now: Date) {
+  const hours = Math.floor((new Date(iso).getTime() - now.getTime()) / 3_600_000);
+  if (hours < 0) return null;
+  if (hours < 1) return "moins d'une heure";
+  if (hours < 24) return `${hours}\u00a0h`;
+  return [`${Math.floor(hours / 24)}\u00a0j`, hours % 24 > 0 && `${hours % 24}\u00a0h`].filter(Boolean).join(" ");
 }
 
 /** Une décimale, à la française : « 2,4 ». */

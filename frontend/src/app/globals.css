@@ -770,6 +770,798 @@ header.site > .cadre,
   color: #fff8ec;
 }
 
+/* Le verdict d'une copie (Verdict.tsx) : une marque de correcteur et un mot, à sa couleur. */
+.verdict[data-verdict] {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  color: var(--teinte-verdict);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.verdict[data-verdict] svg {
+  align-self: center;
+  stroke-width: 2.2;
+}
+
+.verdict[data-verdict="correcte"] {
+  --teinte-verdict: var(--success);
+}
+
+.verdict[data-verdict="lacunes"] {
+  --teinte-verdict: var(--warning);
+}
+
+.verdict[data-verdict="incorrecte"] {
+  --teinte-verdict: var(--danger-text);
+}
+
+/* Une affirmation à juger (QuestionsVraiFaux.tsx) : la réponse à droite, sur sa propre colonne, ou
+ * dessous sur un téléphone ; la raison prend toute la largeur. */
+.vrai-faux {
+  display: grid;
+  gap: 0.75rem 2rem;
+  padding-block: 1rem;
+}
+
+@media (min-width: 40rem) {
+  .vrai-faux {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+
+  .vrai-faux-raison {
+    grid-column: 1 / -1;
+  }
+}
+
+.vrai-faux-raison:empty {
+  display: none;
+}
+
+.vrai-faux button[aria-disabled="true"] {
+  cursor: default;
+}
+
+.vrai-faux button[aria-disabled="true"][aria-pressed="false"] {
+  color: var(--mute);
+}
+
+.vrai-faux button[data-juste] {
+  border-color: var(--teinte-reponse);
+  background-color: color-mix(in oklab, var(--teinte-reponse) 14%, transparent);
+  color: var(--teinte-reponse);
+}
+
+.vrai-faux button[data-juste="true"] {
+  --teinte-reponse: var(--success);
+}
+
+.vrai-faux button[data-juste="false"] {
+  --teinte-reponse: var(--danger-text);
+}
+
+/* Les trois verdicts à choisir : toute la ligne se touche, et celle qu'on choisit prend sa couleur. */
+.choix-verdict {
+  position: relative;
+  display: grid;
+  margin-inline: -0.75rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: var(--radius-bouton);
+  transition: background-color 150ms var(--ease-out);
+}
+
+/* Ce que le verdict veut dire : dessous, aligné sur le mot ; à côté dès qu'il y a la place. */
+.choix-verdict > :last-child {
+  margin-left: calc(17px + 0.45rem);
+}
+
+@media (min-width: 40rem) {
+  .choix-verdict {
+    grid-template-columns: 12.25rem minmax(0, 1fr);
+    align-items: center;
+    column-gap: 0.5rem;
+  }
+
+  .choix-verdict > :last-child {
+    margin-left: 0;
+  }
+}
+
+/* Le bouton radio, invisible, couvre la ligne : c'est lui qu'on touche, au doigt comme au lecteur d'écran. */
+.choix-verdict input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+}
+
+.choix-verdict .verdict {
+  transition: color 150ms var(--ease-out);
+}
+
+.choix-verdict:not(:has(:checked)) .verdict {
+  color: var(--ink-deep);
+}
+
+.choix-verdict:not(:has(:checked)) .verdict svg {
+  color: var(--mute);
+}
+
+@media (hover: hover) {
+  .choix-verdict:hover {
+    background: var(--hover);
+  }
+}
+
+.choix-verdict:has([value="correcte"]:checked) {
+  background: color-mix(in oklab, var(--success) 14%, var(--canvas));
+}
+
+.choix-verdict:has([value="lacunes"]:checked) {
+  background: color-mix(in oklab, var(--warning) 14%, var(--canvas));
+}
+
+.choix-verdict:has([value="incorrecte"]:checked) {
+  background: color-mix(in oklab, var(--danger-text) 14%, var(--canvas));
+}
+
+.choix-verdict:has(:checked) > :last-child {
+  color: var(--body);
+}
+
+.choix-verdict:has(:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Un commentaire et son bouton d'envoi, d'un seul tenant. */
+.redaction {
+  margin-top: 0.5rem;
+  border-radius: 0.75rem;
+  background: var(--surface-soft);
+  box-shadow: inset 0 0 0 1px var(--hairline-strong);
+}
+
+.redaction:focus-within {
+  box-shadow:
+    inset 0 0 0 1px var(--accent),
+    0 0 0 3px color-mix(in oklab, var(--accent) 20%, transparent);
+}
+
+.redaction textarea {
+  display: block;
+  width: 100%;
+  min-height: 6.5rem;
+  max-height: 20rem;
+  padding: 0.9rem 1.1rem 0.25rem;
+  background: none;
+  color: var(--ink);
+  outline: none;
+  resize: none;
+  field-sizing: content;
+}
+
+.redaction > p {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem 0.6rem 0.6rem 1.1rem;
+  color: var(--mute);
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+
+.redaction button {
+  flex: none;
+  font-size: 0.9375rem;
+}
+
+/* ---------------------------------------------------------------- le poste de correction
+ * La table du correcteur : pas de cases ni de traits, la copie est la seule feuille. Au téléphone, tout
+ * se suit : le cadran, la file en une rangée de vignettes, l'énoncé, la copie, la correction. Dès 1024 px, le
+ * poste prend l'écran entier : chaque zone défile chez elle, et la copie reste devant soi pendant qu'on
+ * écrit. Dès 1280 px, la file passe à gauche. */
+.poste {
+  position: relative;
+  isolation: isolate;
+}
+
+/* Le dessin du chapitre, qui s'efface sur ses bords. */
+.poste-dessin {
+  position: absolute;
+  z-index: -1;
+  top: -4rem;
+  right: calc(-1 * var(--bord));
+  left: calc(-1 * var(--bord));
+  height: 17rem;
+  overflow: hidden;
+  background: var(--canvas);
+  opacity: 0.3;
+  pointer-events: none;
+  mask-image: linear-gradient(to right, transparent, #000 40%), linear-gradient(to top, transparent, #000 45%);
+  mask-composite: intersect;
+}
+
+/* Au téléphone, le cadran est posé dessus : il reste devant. */
+@media (max-width: 63.99rem) {
+  .poste:has(.cadran-72) .poste-dessin {
+    opacity: 0.17;
+  }
+}
+
+.poste-file {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 1rem;
+}
+
+.poste-file > nav,
+.poste-pied {
+  grid-column: 1 / -1;
+}
+
+.poste-pied {
+  font-size: 0.875rem;
+}
+
+.poste-pied > * {
+  margin-top: 0.25rem;
+  font-size: inherit;
+}
+
+.poste-vide {
+  padding-block: 0.75rem;
+  color: var(--body);
+}
+
+/* Les 72 heures d'une relecture (Poste.tsx). */
+.cadran-72 {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 7.5rem;
+}
+
+.cadran-72[data-presse],
+.perle[data-presse] {
+  --teinte: var(--accent-text);
+}
+
+.cadran-72 svg {
+  grid-area: 1 / 1;
+  width: 100%;
+  overflow: visible;
+}
+
+.cadran-72 :is(.tour, line) {
+  fill: none;
+  stroke: var(--hairline-strong);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.cadran-72 .part {
+  fill: none;
+  stroke: color-mix(in oklab, var(--teinte, var(--accent)) 17%, transparent);
+  stroke-width: 74;
+  transform: rotate(-90deg);
+  transform-origin: 100px 100px;
+  transition: stroke-dasharray 520ms var(--ease-out);
+}
+
+.cadran-72 .aiguille {
+  stroke: var(--teinte, var(--accent));
+  stroke-width: 2.5;
+  transform-origin: 100px 100px;
+  transition: rotate 520ms var(--ease-out);
+}
+
+.perle {
+  fill: var(--teinte, var(--stone));
+  stroke: var(--canvas);
+  stroke-width: 3;
+  cursor: pointer;
+}
+
+.perle-lue {
+  stroke: var(--ink-deep);
+  stroke-width: 2.5;
+}
+
+.cadran-72 p {
+  display: grid;
+  grid-area: 1 / 1;
+  justify-items: center;
+  color: var(--ink-deep);
+  line-height: 1.1;
+  pointer-events: none;
+}
+
+.cadran-72 strong {
+  font-family: var(--font-titre-face), KaTeX_Main, Georgia, serif;
+  font-size: 1.1875rem;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.cadran-72 p > span {
+  display: none;
+  margin-top: 0.3rem;
+  color: var(--body);
+  font-size: 0.75rem;
+}
+
+/* Un chapitre à sa craie, en vignette ; sans craie, un nombre. */
+.vignette {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  aspect-ratio: 1;
+  border-radius: 0.5rem;
+  background: color-mix(in oklab, var(--teinte, var(--stone)) 18%, var(--canvas));
+  color: var(--ink-deep);
+}
+
+.vignette .signe {
+  width: 52%;
+}
+
+/* La file : une rangée de vignettes qu'on fait glisser, puis une colonne. */
+.poste-rangee {
+  position: relative;
+  display: flex;
+  gap: 0.25rem;
+  margin-inline: calc(-1 * var(--bord));
+  padding: 1rem var(--bord) 0.25rem calc(var(--bord) - 0.6rem);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.poste-rangee > ul {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.poste-ligne {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 0.45rem;
+  width: 4.75rem;
+  height: 100%;
+  padding: 0.35rem 0.15rem;
+  color: var(--mute);
+  font-size: 0.75rem;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.poste-ligne .vignette {
+  width: 3.25rem;
+  font-size: 1.25rem;
+  outline: 2px solid transparent;
+  outline-offset: 3px;
+}
+
+.poste-ligne[aria-current] {
+  color: var(--ink-deep);
+}
+
+.poste-ligne[aria-current] .vignette {
+  outline-color: var(--teinte, var(--ink-deep));
+}
+
+/* En rangée, la vignette et le temps suffisent : le titre s'affiche dessous une fois la copie ouverte. */
+@media (max-width: 47.99rem) {
+  .poste-nom:not(.poste-nom-liste),
+  .poste-detail {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .poste-file nav[data-seule] .poste-rangee {
+    display: none;
+  }
+}
+
+.poste-vue {
+  margin-top: 1.25rem;
+}
+
+.poste-titre {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.poste-titre > h2 {
+  font-size: 1.625rem;
+  line-height: 1.2;
+}
+
+.poste-enonce {
+  padding-block: 1rem 1.25rem;
+}
+
+.poste-copie {
+  position: relative;
+  margin-inline: calc(0.5rem - var(--bord));
+}
+
+.poste-table {
+  overflow: hidden;
+  border-radius: 0.625rem;
+}
+
+.poste-zoom {
+  display: none;
+}
+
+.poste-marge {
+  display: grid;
+  align-content: start;
+  gap: 1.5rem;
+  padding-top: 1.5rem;
+}
+
+/* Une liste de copies : les mêmes vignettes que la file, en plus grand. */
+.poste-liste > ul {
+  margin-top: 1.5rem;
+}
+
+.poste-liste li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem 1rem;
+  padding-block: 0.9rem;
+}
+
+.poste-liste li > :last-child {
+  grid-column: 2;
+  justify-self: start;
+}
+
+.poste-liste .vignette {
+  align-self: start;
+}
+
+.poste-liste h3 {
+  font-size: 1.1875rem;
+  line-height: 1.3;
+}
+
+.poste-liste li p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.9rem;
+  margin-top: 0.5rem;
+  color: var(--body);
+  font-size: 0.875rem;
+}
+
+@media (min-width: 40rem) {
+  .poste-liste li {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: 1.25rem;
+  }
+
+  .poste-liste li > :last-child {
+    grid-column: 3;
+  }
+
+  .poste-liste .vignette {
+    align-self: center;
+    width: 3.25rem;
+  }
+}
+
+/* Assez de place pour écrire les titres dans la file. */
+@media (min-width: 48rem) {
+  .poste-ligne {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: center;
+    justify-items: start;
+    column-gap: 0.75rem;
+    row-gap: 0.1rem;
+    width: 15rem;
+    padding: 0.45rem 0.6rem;
+    border-radius: 0.75rem;
+    font-size: 0.8125rem;
+    text-align: left;
+  }
+
+  .poste-ligne .vignette {
+    grid-row: span 2;
+    width: 2.625rem;
+    font-size: 1.0625rem;
+    outline: 0;
+  }
+
+  /* Seul sur sa ligne, le nom se centre sur la vignette. */
+  .poste-nom:last-child {
+    grid-row: span 2;
+    align-self: center;
+  }
+
+  .poste-nom {
+    display: -webkit-box;
+    align-self: end;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+    color: var(--ink-deep);
+    font-size: 0.9375rem;
+    line-height: 1.35;
+  }
+
+  .poste-ligne:hover {
+    background: var(--hover);
+  }
+
+  .poste-ligne[aria-current] {
+    background: var(--selected);
+  }
+}
+
+@media (min-width: 64rem) {
+  .feuille:has(.poste) {
+    max-width: none;
+    padding: 0;
+  }
+
+  .feuille:has(.poste) > main {
+    padding: 0;
+  }
+
+  /* Le poste remplit l'écran : le pied de page reste au bas de toutes les autres pages. */
+  .feuille:has(.poste) > footer {
+    display: none;
+  }
+
+  .poste {
+    --bord: 1.75rem;
+    --file: 16rem;
+    --marge: 21rem;
+    display: grid;
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+    height: 100dvh;
+    min-height: 36rem;
+  }
+
+  .poste-dessin {
+    top: 0;
+    right: 0;
+    left: auto;
+    width: 50%;
+    height: 15rem;
+    opacity: 1;
+    mask-image: linear-gradient(to right, transparent, #000 50%), linear-gradient(to top, transparent 32%, #000 78%);
+  }
+
+  .poste-file {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: 1.5rem;
+    padding: 0.75rem var(--bord) 0;
+  }
+
+  .poste-file h1 {
+    font-size: 1.625rem;
+  }
+
+  .poste-file > nav,
+  .poste-pied {
+    grid-column: auto;
+  }
+
+  .poste-file .cadran-72 {
+    display: none;
+  }
+
+  .poste-rangee {
+    margin: 0;
+    padding: 0.25rem 0;
+  }
+
+  .poste-pied {
+    align-self: center;
+    max-width: 18rem;
+  }
+
+  .poste-vue {
+    min-height: 0;
+    margin: 0;
+  }
+
+  .poste-correction {
+    display: grid;
+    grid-template: 7rem auto minmax(0, 1fr) / minmax(0, 1fr) var(--marge);
+    column-gap: 2rem;
+    height: 100%;
+    padding-inline: var(--bord);
+  }
+
+  .poste-titre {
+    align-content: center;
+    gap: 0.6rem;
+  }
+
+  .poste-titre > h2 {
+    font-size: 1.875rem;
+  }
+
+  .poste-correction > .poste-titre {
+    grid-column: 1 / -1;
+  }
+
+  .poste-copie {
+    grid-area: 2 / 1 / 4;
+    margin: 0 0 1.5rem;
+  }
+
+  .poste-table {
+    height: 100%;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+
+  /* En bas, de quoi faire passer la dernière ligne au-dessus du zoom. */
+  .poste-table > div {
+    width: calc(100% * var(--zoom, 1));
+    padding-bottom: 4rem;
+  }
+
+  .poste-zoom {
+    position: absolute;
+    bottom: 1rem;
+    left: 50%;
+    display: flex;
+    align-items: center;
+    padding: 0.2rem;
+    border-radius: var(--radius-bouton);
+    background: var(--surface-card);
+    box-shadow: 0 4px 16px rgb(0 0 0 / 0.32);
+    translate: -50% 0;
+  }
+
+  .poste-enonce {
+    grid-area: 2 / 2;
+    max-height: 36dvh;
+    overflow-y: auto;
+    padding-block: 0 1rem;
+  }
+
+  .poste-enonce > .my-3 {
+    margin-block: 0;
+  }
+
+  .poste-marge {
+    grid-area: 3 / 2;
+    gap: 1.25rem;
+    margin-inline: -0.75rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0.25rem 0.75rem 1.5rem;
+    scrollbar-width: none;
+  }
+
+  .poste-marge textarea {
+    min-height: 5rem;
+    max-height: 14rem;
+  }
+
+  .poste-liste {
+    height: 100%;
+    overflow-y: auto;
+    padding-inline: var(--bord);
+  }
+
+  .poste-liste > .poste-titre {
+    min-height: 8.5rem;
+  }
+
+  .poste-liste > ul {
+    max-width: 60rem;
+    margin-top: 0.5rem;
+    padding-bottom: 2rem;
+  }
+}
+
+@media (min-width: 80rem) {
+  .poste {
+    grid-template: minmax(0, 1fr) / var(--file) minmax(0, 1fr);
+  }
+
+  .poste-file {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 1.75rem 0.5rem 1rem 1rem;
+    overflow: hidden auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--hairline-strong) transparent;
+  }
+
+  .poste-file > header {
+    padding: 0 0.6rem 1rem;
+  }
+
+  .poste-file .cadran-72 {
+    display: grid;
+    flex: none;
+    align-self: center;
+    width: min(11rem, 24dvh);
+    margin-block: 0.25rem 0.9rem;
+  }
+
+  .cadran-72 strong {
+    font-size: 1.625rem;
+  }
+
+  .cadran-72 p > span {
+    display: block;
+  }
+
+  .poste-rangee,
+  .poste-rangee > ul {
+    display: block;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .poste-rangee > ul + ul {
+    margin-top: 1rem;
+  }
+
+  .poste-ligne {
+    width: 100%;
+    height: auto;
+  }
+
+  .poste-nom {
+    -webkit-line-clamp: 2;
+    line-height: 1.25;
+  }
+
+  .poste-pied {
+    max-width: none;
+    margin-top: auto;
+    padding: 1rem 0.6rem 0;
+    align-self: stretch;
+  }
+}
+
+@media (min-width: 100rem) {
+  .poste {
+    --bord: 2.5rem;
+    --file: 18rem;
+    --marge: 25rem;
+  }
+
+  .poste-correction {
+    grid-template-columns: minmax(0, 60rem) var(--marge);
+    justify-content: center;
+    column-gap: 3rem;
+  }
+
+  .poste-file .cadran-72 {
+    width: 13rem;
+  }
+}
+
 /* Une ligne de liste : le signe de son chapitre à gauche, qui commence les lignes comme la clé
  * commence une portée ; sous la souris, le titre prend la même craie. */
 .ligne-signee {

@@ -55,7 +55,7 @@ class ModelCopyTests(ContentTestCase):
 
     def test_the_model_copy_unlocks_once_a_copy_is_sent(self):
         self.choose()
-        self.assertEqual(self.state(), {"exists": True, "can_open": False, "opened": False, "costs_points": False, "photos": []})
+        self.assertEqual(self.state(), {"exists": True, "can_open": False, "opened": False, "costs_points": False, "variant_statement": "", "photos": []})
         self.assertFalse(self.state(self.other)["can_open"])
         self.assertEqual(self.post(self.other, f"/exercises/{self.exercise.pk}/model-copy/open").status_code, 403)
         self.assertFalse(photos.can_view(self.other, self.copy))

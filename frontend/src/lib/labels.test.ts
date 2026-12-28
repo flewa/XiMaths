@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { oneDecimal, ordinal, plural, relativeTime, weekRange } from "./labels";
+import { dueLabel, oneDecimal, ordinal, plural, relativeTime, timeLeft, weekRange } from "./labels";
 
 describe("ordinal", () => {
   it("writes 1er then 2e, 3e…", () => {
@@ -40,5 +40,24 @@ describe("relativeTime", () => {
     expect(relativeTime("2026-10-27T10:00:00Z", now)).toBe("hier");
     expect(relativeTime("2026-10-24T12:00:00Z", now)).toBe("il y a 4 jours");
     expect(relativeTime("2026-10-01T12:00:00Z", now)).toBe("1 octobre 2026");
+  });
+});
+
+describe("dueLabel et timeLeft", () => {
+  const now = new Date("2026-11-11T17:05:00Z");
+  const after = (hours: number) => new Date(now.getTime() + hours * 3_600_000).toISOString();
+
+  it("disent le temps qui reste, en court dans la file, avec la date près du bouton", () => {
+    expect([71, 48, 5.5, 0.4, -1].map((hours) => timeLeft(after(hours), now))).toEqual([
+      "2\u00a0j 23\u00a0h",
+      "2\u00a0j",
+      "5\u00a0h",
+      "moins d'une heure",
+      null,
+    ]);
+    // À l'heure de Paris, d'un seul tenant.
+    expect(dueLabel(after(72), now)).toMatch(/^avant 14\u00a0nov\.,?\u00a0(à\u00a0)?18:05$/);
+    expect(dueLabel(after(5.5), now)).toBe("dans 5 h");
+    expect(dueLabel(after(-1), now)).toBeNull();
   });
 });

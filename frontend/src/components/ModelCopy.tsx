@@ -8,6 +8,7 @@ import { apiPost } from "@/lib/client-api";
 import { dateFormat } from "@/lib/labels";
 
 import { CopyPhotoList } from "./CopyPhotos";
+import { EnonceDefi } from "./EnonceDefi";
 import { Checkbox, FormMessage, primaryButtonClass, secondaryButtonClass } from "./Form";
 
 /** Ce que dit la case d'accord, à l'envoi d'une copie comme après. */
@@ -37,6 +38,7 @@ export function ModelCopyPanel({ exerciseId, initial }: { exerciseId: number; in
           Une copie validée, choisie par l&apos;équipe avec l&apos;accord de son auteur. Elle n&apos;est pas un corrigé
           officiel : d&apos;autres rédactions sont justes.
         </p>
+        <EnonceDefi statement={state.variant_statement} />
         <CopyPhotoList photos={state.photos} />
       </>
     );
@@ -144,6 +146,7 @@ export function ModelCandidates({ initial }: { initial: ModelCandidate[] }) {
                 {candidate.is_model ? "Retirer" : "Choisir comme modèle"}
               </button>
             </div>
+            <EnonceDefi statement={candidate.variant_statement} />
             <CopyPhotoList photos={candidate.photos} compact />
           </li>
         ))}

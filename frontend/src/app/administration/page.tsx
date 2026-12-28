@@ -5,6 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import { BulkActions, BulkCheckbox, SolutionDecision } from "@/components/AdminActions";
 import { VolunteerButton } from "@/components/ContributionForms";
 import { CopyPhotoList } from "@/components/CopyPhotos";
+import { EnonceDefi } from "@/components/EnonceDefi";
 import { inputClass, secondaryButtonClass } from "@/components/Form";
 import { MathText } from "@/components/MathText";
 import { Tag } from "@/components/Tag";
@@ -435,6 +436,7 @@ function SolutionRow({ solution, me }: { solution: PanelSolution; me: string }) 
           <summary className="inline-flex min-h-8 items-center text-sm text-mute hover:text-ink">
             Relectures : {solution.reviews_done} sur {solution.reviews_expected}, voir la copie
           </summary>
+          <EnonceDefi statement={solution.variant_statement} />
           <CopyPhotoList photos={solution.photos} compact />
           {solution.reviews.length === 0 ? (
             <p className="mt-2 text-sm text-mute">Aucun relecteur n&apos;a encore été trouvé pour cette copie.</p>

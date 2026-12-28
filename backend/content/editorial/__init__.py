@@ -9,6 +9,7 @@ doublons qu'un exercice proposé sur le site.
 
 from .filieres import with_filieres
 from .lot1 import EXERCISES as LOT1
+from .lot10 import EXERCISES as LOT10
 from .lot2 import EXERCISES as LOT2
 from .lot3 import EXERCISES as LOT3
 from .lot4 import EXERCISES as LOT4
@@ -23,4 +24,6 @@ from .lot9 import EXERCISES as LOT9
 # Les lots 6, 7 et 8 (prépa première année, deuxième année, L3) donnent leurs niveaux
 # eux-mêmes, filières comprises.
 # Le lot 9 complète la géométrie, l'arithmétique, les exercices difficiles et le master.
-EXERCISES = with_filieres(LOT1 + LOT2 + LOT3 + LOT5) + LOT4 + LOT6 + LOT7 + LOT8 + LOT9
+# Le lot 10 couvre les points du programme de première année qui n'avaient aucun exercice. Il est
+# publié en commençant par la fin : les listes montrent le plus récent d'abord, donc le plus facile.
+EXERCISES = with_filieres(LOT1 + LOT2 + LOT3 + LOT5) + LOT4 + LOT6 + LOT7 + LOT8 + LOT9 + LOT10[::-1]

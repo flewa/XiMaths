@@ -1,15 +1,16 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-import type { AiUsage, DecisionType } from "@/lib/api";
+import type { AiUsage, AuthorReview, DecisionType, SolutionStatus } from "@/lib/api";
 import { apiPost } from "@/lib/client-api";
-import { AI_USAGE_OPTIONS, SOLUTION_STATUS_LABELS } from "@/lib/labels";
+import { AI_USAGE_OPTIONS } from "@/lib/labels";
 
 import { CopyPhotoPicker, type PickedPhotos } from "./CopyPhotoPicker";
-import { Checkbox, Field, FormMessage, SubmitButton, inputClass, secondaryButtonClass, smallSecondaryButtonClass } from "./Form";
+import { Checkbox, Field, FormMessage, SubmitButton, inputClass, primaryButtonClass, secondaryButtonClass, smallSecondaryButtonClass } from "./Form";
 import { MODEL_CONSENT_LABEL } from "./ModelCopy";
+import { Verdict } from "./Verdict";
 
 // Une solution est la copie manuscrite, en photos : rien ne se tape.
 const NO_PHOTOS: PickedPhotos = { token: null, count: 0 };
@@ -92,79 +93,140 @@ export function SolutionForm({ exerciseId }: { exerciseId: number }) {
   );
 }
 
-const VERDICTS = [
-  { value: "correcte", label: "Correcte", help: "La preuve est complète et juste." },
+const VERDICTS: { value: AuthorReview["verdict"]; label: string; help: string; advice: string }[] = [
+  {
+    value: "correcte",
+    label: "Correcte",
+    help: "Complète et juste",
+    advice: "Dis ce qui est bien mené, ou ce qui pourrait être plus court.",
+  },
   {
     value: "lacunes",
     label: "Correcte avec lacunes",
-    help: "L'idée est juste, mais une étape manque de justification.",
+    help: "Une étape à justifier",
+    advice: "Cite l'étape à justifier, et ce qu'il faut y ajouter.",
   },
-  { value: "incorrecte", label: "Incorrecte", help: "Une erreur invalide le raisonnement." },
+  {
+    value: "incorrecte",
+    label: "Incorrecte",
+    help: "Une erreur l'invalide",
+    advice: "Cite la ligne de la première erreur, et dis pourquoi elle est fausse.",
+  },
 ];
 
-export function ReviewForm({ reviewId }: { reviewId: number }) {
+const AFTER_REVIEW: Record<SolutionStatus, string> = {
+  under_review: "La copie attend encore d'autres relecteurs.",
+  validated: "La copie est validée.",
+  needs_work: "La copie est à reprendre par son auteur.",
+  hidden: "La copie est masquée.",
+};
+
+/** La correction d'une copie : un verdict, un commentaire. `more` : d'autres copies attendent ;
+ * `due` : jusqu'à quand la rendre. */
+export function ReviewForm({ reviewId, more = false, due }: { reviewId: number; more?: boolean; due?: string }) {
   // Aucun verdict d'avance : un relecteur pressé validerait sans l'avoir choisi.
-  const [verdict, setVerdict] = useState<string | null>(null);
+  const [verdict, setVerdict] = useState<AuthorReview["verdict"] | null>(null);
   const [feedback, setFeedback] = useState("");
-  const [result, setResult] = useState<{ error?: string; success?: string }>({});
+  const [error, setError] = useState<string | null>(null);
+  const [status, setStatus] = useState<SolutionStatus | null>(null);
   const [pending, setPending] = useState(false);
+  const chosen = VERDICTS.find((option) => option.value === verdict);
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!verdict) return setResult({ error: "Choisis un verdict : correcte, avec lacunes ou incorrecte." });
+    if (!verdict) return setError("Choisis un verdict : correcte, avec lacunes ou incorrecte.");
     setPending(true);
-    const response = await apiPost<{ solution_status: keyof typeof SOLUTION_STATUS_LABELS }>(
-      `/reviews/${reviewId}`,
-      { verdict, feedback },
-    );
+    setError(null);
+    const response = await apiPost<{ solution_status: SolutionStatus }>(`/reviews/${reviewId}`, { verdict, feedback });
     setPending(false);
-    if (!response.ok) return setResult({ error: response.error });
-    // Pas de router.refresh() : la relecture quitterait la liste avec ce message.
-    setResult({
-      success: `Merci ! Statut de la solution : ${SOLUTION_STATUS_LABELS[response.data.solution_status].toLowerCase()}.`,
-    });
+    if (!response.ok) return setError(response.error);
+    // Pas de router.refresh() ici : la copie quitterait la liste avec ce message.
+    setStatus(response.data.solution_status);
   }
 
-  if (result.success) return <FormMessage success={result.success} />;
+  if (status && chosen) {
+    return (
+      <ReviewSent more={more}>
+        <Verdict value={chosen.value}>{chosen.label}</Verdict>
+        <p className="mt-3 whitespace-pre-line text-ink">{feedback}</p>
+        <p className="mt-4 text-sm text-mute">{AFTER_REVIEW[status]}</p>
+      </ReviewSent>
+    );
+  }
   return (
-    <form onSubmit={onSubmit} className="space-y-4">
-      <fieldset className="space-y-2">
+    <form onSubmit={onSubmit} className="space-y-6">
+      <fieldset>
         <legend className="font-semibold text-ink-deep">Ton verdict</legend>
-        {VERDICTS.map((option) => (
-          <label key={option.value} className="flex gap-2">
-            <input
-              type="radio"
-              name={`verdict-${reviewId}`}
-              value={option.value}
-              checked={verdict === option.value}
-              onChange={() => setVerdict(option.value)}
-              required
-              className="shrink-0"
-            />
-            <span>
-              {option.label} <span className="block text-sm text-body">{option.help}</span>
-            </span>
-          </label>
-        ))}
+        <div className="mt-1.5 space-y-0.5">
+          {VERDICTS.map((option) => (
+            <label key={option.value} className="choix-verdict">
+              <input
+                type="radio"
+                name={`verdict-${reviewId}`}
+                value={option.value}
+                checked={verdict === option.value}
+                onChange={() => setVerdict(option.value)}
+                required
+              />
+              <Verdict value={option.value}>{option.label}</Verdict>{" "}
+              <span className="text-sm text-mute lg:text-xs">{option.help}</span>
+            </label>
+          ))}
+        </div>
       </fieldset>
-      <Field
-        label="Ton commentaire pour l'auteur"
-        htmlFor={`feedback-${reviewId}`}
-        hint="Ce qui est juste, ce qui manque, ce qui est faux. L'auteur le lit dès que tu l'envoies : aucune solution n'étant publique, c'est la seule correction qu'il recevra. Reste factuel et bienveillant."
-      >
-        <textarea
-          id={`feedback-${reviewId}`}
-          required
-          rows={3}
-          maxLength={5000}
-          value={feedback}
-          onChange={(event) => setFeedback(event.target.value)}
-          className={inputClass}
-        />
-      </Field>
-      <FormMessage error={result.error} />
-      <SubmitButton pending={pending}>Envoyer ma relecture</SubmitButton>
+      <div>
+        <label htmlFor={`feedback-${reviewId}`} className="font-semibold text-ink-deep">
+          Ton commentaire pour l&apos;auteur
+        </label>
+        {/* Le champ et son bouton d'un seul tenant, comme on écrit un message. */}
+        <div className="redaction">
+          <textarea
+            id={`feedback-${reviewId}`}
+            aria-describedby={`feedback-${reviewId}-aide`}
+            required
+            rows={4}
+            maxLength={5000}
+            value={feedback}
+            onChange={(event) => setFeedback(event.target.value)}
+          />
+          <p>
+            <span>{due}</span>
+            <SubmitButton pending={pending}>Envoyer ma relecture</SubmitButton>
+          </p>
+        </div>
+        <FormMessage error={error} />
+        <p id={`feedback-${reviewId}-aide`} className="mt-2.5 text-sm text-mute lg:text-xs">
+          {chosen?.advice ?? "Ce qui est juste, ce qui manque, ce qui est faux."} C&apos;est la seule correction qu&apos;il
+          recevra.
+        </p>
+      </div>
     </form>
+  );
+}
+
+/** Ce que l'auteur vient de recevoir, à la place du formulaire ; puis la copie suivante. */
+function ReviewSent({ more, children }: { more: boolean; children: React.ReactNode }) {
+  const router = useRouter();
+  const ref = useRef<HTMLDivElement>(null);
+  // Le bouton d'envoi a disparu avec le formulaire : le clavier et le lecteur d'écran repartent d'ici.
+  useEffect(() => ref.current?.focus(), []);
+  return (
+    <div ref={ref} tabIndex={-1} role="status" className="scroll-mt-24 outline-none">
+      <p className="mb-4 text-lg text-ink-deep">Merci, l&apos;auteur a reçu ta correction.</p>
+      {children}
+      {more && (
+        <button
+          type="button"
+          onClick={() => {
+            router.refresh();
+            window.scrollTo(0, 0);
+          }}
+          className={`mt-6 ${primaryButtonClass}`}
+        >
+          Copie suivante
+        </button>
+      )}
+    </div>
   );
 }
 

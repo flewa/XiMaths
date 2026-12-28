@@ -914,7 +914,7 @@ EXERCISES = [
         "final_answer": "-3",
         "difficulty": 2,
         "primary_level": "PC",
-        "levels": ["L2", "MP", "PC", "PSI", "PT"],
+        "levels": ["L2", "MP", "PC", "PSI", "PT", "MPSI", "MP2I"],
         "topics": ["analyse", "fonctions-plusieurs-variables"],
     },
     # ------------------------------------------------------------------ PSI
@@ -974,7 +974,7 @@ EXERCISES = [
         "final_answer": "500",
         "difficulty": 2,
         "primary_level": "PSI",
-        "levels": ["L2", "MP", "PC", "PSI", "PT"],
+        "levels": ["L2", "MP", "PC", "PSI", "PT", "MPSI", "MP2I"],
         "topics": ["probabilites", "theoremes-limites"],
     },
     {

@@ -496,6 +496,13 @@
     "size": 10,
     "pages": 2
   },
+  "statistique-descriptive": {
+    "hash": "557b6858d5a7e208f2b66de839ec7f5c80298fe87ba95420e7250df1ff913d65",
+    "path": "/rappels/statistique-descriptive",
+    "engine": "latex",
+    "size": 10,
+    "pages": 2
+  },
   "statistiques": {
     "hash": "329321a2ba07ea88d686f8f210879b0d1943ad84d90aae4d57b987250bb3c874",
     "path": "/rappels/statistiques",

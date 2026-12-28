@@ -64,16 +64,17 @@ test("un visiteur cherche un exercice, photographie sa copie, s'inscrit, et troi
     const autre = await contexte.newPage();
     await connecter(autre, relecteur);
     await autre.goto("/relectures");
-    const carte = autre.locator("article, li, section").filter({ hasText: "Irrationalité de √2" }).last();
-    if (await carte.count()) {
-      const lienCopie = autre.getByRole("link", { name: /Irrationalité de √2/ }).first();
-      if (await lienCopie.count()) await lienCopie.click();
-      await autre.getByRole("radio", { name: /^Correcte La preuve/ }).first().check();
+    const file = autre.getByRole("navigation", { name: "Copies à relire" });
+    // La file va de la plus urgente à la plus récente : la copie du visiteur est la dernière.
+    const copie = file.getByRole("button", { name: /Irrationalité de √2/ }).last();
+    if (await copie.count()) {
+      await copie.click();
+      await expect(autre.getByRole("heading", { level: 2, name: /Irrationalité de √2/ })).toBeVisible();
+      await autre.getByRole("radio", { name: /^Correcte Complète et juste/ }).check();
       await autre
-        .getByLabel("Ton commentaire pour l'auteur")
-        .first()
+        .getByRole("textbox", { name: "Ton commentaire pour l'auteur" })
         .fill("La preuve est complète : la parité de p puis de q est bien utilisée, et la contradiction est claire.");
-      await autre.getByRole("button", { name: "Envoyer ma relecture" }).first().click();
+      await autre.getByRole("button", { name: "Envoyer ma relecture" }).click();
       await expect(autre.getByText(/Merci/).first()).toBeVisible();
       avis += 1;
     }
