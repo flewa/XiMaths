@@ -14,6 +14,7 @@ import { BadgeMedal } from "@/components/BadgeMedal";
 import { Cases } from "@/components/Cases";
 import { CopyPhotoList } from "@/components/CopyPhotos";
 import { Discussion } from "@/components/Discussion";
+import { EnonceDefi } from "@/components/EnonceDefi";
 import { ExerciseShare, ReadBeacon } from "@/components/ExerciseShare";
 import { Difficulty, License } from "@/components/ExerciseMeta";
 import { ExerciseList } from "@/components/ExerciseList";
@@ -518,6 +519,7 @@ function MySolutionCard({ solution, exerciseId }: { solution: MySolution; exerci
           </span>
         )}
       </p>
+      <EnonceDefi statement={solution.variant_statement} mine />
       <details className="mt-2">
         <summary className="py-1.5 font-semibold text-ink-deep">Relire ma solution</summary>
         <CopyPhotoList photos={solution.photos} compact />

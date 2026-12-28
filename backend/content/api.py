@@ -442,6 +442,8 @@ class AuthorReviewOut(Schema):
 class MySolutionOut(Schema):
     id: int
     body: str
+    # Défi du jour : l'énoncé reçu, avec ses propres valeurs ; vide pour une copie libre.
+    variant_statement: str
     photos: list[PhotoOut]
     ai_usage: str
     status: str
@@ -510,6 +512,8 @@ class ReviewTaskOut(Schema):
     exercise_id: int
     exercise_title: str
     exercise_statement: str
+    # Défi du jour : cet énoncé a les valeurs tirées pour l'auteur, pas celles du titre.
+    challenge: bool
     primary_level: str
     solution_body: str
     solution_photos: list[PhotoOut]
@@ -540,6 +544,10 @@ class ReviewTaskOut(Schema):
     def resolve_exercise_statement(obj):
         # En défi, le relecteur juge sur l'énoncé tiré pour l'auteur.
         return obj.solution.variant_statement or obj.solution.exercise.statement
+
+    @staticmethod
+    def resolve_challenge(obj):
+        return bool(obj.solution.variant_statement)
 
     @staticmethod
     def resolve_primary_level(obj):

@@ -210,6 +210,8 @@ class PanelSolutionOut(Schema):
     reviews: list[PanelReviewOut]
     # Points que cette copie a rapportés à son auteur, annulations déduites.
     points: int
+    # Défi du jour : l'énoncé reçu par l'auteur, avec ses propres valeurs ; vide sinon.
+    variant_statement: str
     photos: list[PhotoOut]
     is_model: bool
     after_model: bool
@@ -309,6 +311,7 @@ def solutions(request, status: SolutionFilter = "", q: str = "", page: int = 1):
                     for review in current
                 ],
                 "points": points,
+                "variant_statement": solution.variant_statement,
                 "photos": photos.described(solution),
                 "is_model": solution.model_at is not None and solution.model_consent and solution.status == Status.VALIDATED,
                 "after_model": solution.after_model,

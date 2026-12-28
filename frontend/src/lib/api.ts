@@ -425,6 +425,8 @@ export type AuthorReview = {
 export type MySolution = {
   id: number;
   body: string;
+  /** Défi du jour : l'énoncé reçu, avec ses propres valeurs ; vide pour une copie libre. */
+  variant_statement: string;
   photos: CopyPhoto[];
   ai_usage: AiUsage;
   status: SolutionStatus;
@@ -451,11 +453,19 @@ export type ModelCopy = {
   opened: boolean;
   /** L'ouvrir privera de points une prochaine copie sur cet exercice. */
   costs_points: boolean;
+  /** Copie d'un défi du jour : l'énoncé reçu par son auteur ; vide sinon, et avant l'ouverture. */
+  variant_statement: string;
   photos: CopyPhoto[];
 };
 
 /** Pour l'équipe : une copie validée dont l'auteur accepte qu'elle serve de modèle. */
-export type ModelCandidate = { id: number; photos: CopyPhoto[]; validated_at: string | null; is_model: boolean };
+export type ModelCandidate = {
+  id: number;
+  variant_statement: string;
+  photos: CopyPhoto[];
+  validated_at: string | null;
+  is_model: boolean;
+};
 
 export type ReviewTask = {
   id: number;
@@ -468,6 +478,8 @@ export type ReviewTask = {
   exercise_id: number;
   exercise_title: string;
   exercise_statement: string;
+  /** Défi du jour : cet énoncé a les valeurs tirées pour l'auteur, pas celles du titre. */
+  challenge: boolean;
   primary_level: string;
   solution_body: string;
   solution_photos: CopyPhoto[];
@@ -1046,6 +1058,8 @@ export type PanelSolution = {
   reviews: PanelReview[];
   /** Points que la copie a rapportés à son auteur, annulations déduites. */
   points: number;
+  /** Défi du jour : l'énoncé reçu par l'auteur, avec ses propres valeurs ; vide sinon. */
+  variant_statement: string;
   photos: CopyPhoto[];
   is_model: boolean;
   after_model: boolean;

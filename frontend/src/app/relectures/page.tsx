@@ -6,6 +6,7 @@ import { ReviewForm, VolunteerButton } from "@/components/ContributionForms";
 import { ReportButton } from "@/components/ReportButton";
 import { primaryButtonClass } from "@/components/Form";
 import { CopyPhotoList, ExpectedAnswer } from "@/components/CopyPhotos";
+import { EnonceDefi } from "@/components/EnonceDefi";
 import { MathMarkdown } from "@/components/MathMarkdown";
 import { Tag } from "@/components/Tag";
 import { canReview, fetchMe, fetchOpenSolutions, fetchReviewTasks } from "@/lib/api";
@@ -110,7 +111,11 @@ export default async function ReviewsPage() {
                   </summary>
                   <div className="pb-8">
                     <div className="text-lg">
-                      <MathMarkdown>{task.exercise_statement}</MathMarkdown>
+                      {task.challenge ? (
+                        <EnonceDefi statement={task.exercise_statement} />
+                      ) : (
+                        <MathMarkdown>{task.exercise_statement}</MathMarkdown>
+                      )}
                     </div>
                     <p className="mt-3">
                       <Link href={`/exercices/${task.exercise_id}`} className="lien text-sm">

@@ -245,6 +245,28 @@ class ChallengeApiTests(ChallengeTestCase):
 
         self.assertEqual(task["expected_answer"], f"({session.parameters['b']})")
         self.assertEqual(len(task["solution_photos"]), 1)
+        self.assertEqual((task["challenge"], task["exercise_statement"]), (True, session.solution.variant_statement))
+
+    def test_the_drawn_statement_follows_the_copy_everywhere_it_is_shown(self):
+        solution = self.submitted().solution
+        drawn = solution.variant_statement
+        self.assertNotEqual(drawn, self.exercise.statement)
+        # Son auteur, sur la page de l'exercice.
+        [mine] = self.client.get(f"/api/exercises/{self.exercise.pk}/my-solutions").json()
+        self.assertEqual(mine["variant_statement"], drawn)
+        # L'équipe : l'administration, et le choix de la copie modèle.
+        Solution.objects.filter(pk=solution.pk).update(
+            status=Solution.Status.VALIDATED, validated_at=self.now, model_consent=True, model_at=self.now
+        )
+        self.client.force_login(make_user("equipe", is_staff=True))
+        [row] = self.client.get("/api/panel/solutions").json()["items"]
+        self.assertEqual(row["variant_statement"], drawn)
+        [candidate] = self.client.get(f"/api/exercises/{self.exercise.pk}/model-candidates").json()
+        self.assertEqual(candidate["variant_statement"], drawn)
+        # La copie modèle : avec les photos, donc seulement une fois ouverte.
+        model = f"/api/exercises/{self.exercise.pk}/model-copy"
+        self.assertEqual(self.client.get(model).json()["variant_statement"], "")
+        self.assertEqual(self.client.post(f"{model}/open").json()["variant_statement"], drawn)
 
     def test_challenge_solutions_stay_private_even_after_the_window_closes(self):
         session = self.submitted()

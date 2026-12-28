@@ -28,11 +28,14 @@ class ModelCopyOut(Schema):
     opened: bool
     # Ouvrir la copie modèle privera de points une prochaine copie : faux pour qui a déjà une copie validée.
     costs_points: bool
+    # Copie d'un défi du jour : l'énoncé reçu par son auteur, montré avec les photos.
+    variant_statement: str
     photos: list[PhotoOut]
 
 
 class CandidateOut(Schema):
     id: int
+    variant_statement: str
     photos: list[PhotoOut]
     validated_at: datetime | None
     is_model: bool
@@ -63,6 +66,7 @@ def describe(exercise, user):
         "can_open": can_open,
         "opened": opened,
         "costs_points": bool(can_open and not opened and not validated and exercise.author_id != user.pk),
+        "variant_statement": model.variant_statement if opened else "",
         "photos": photos.described(model) if opened else [],
     }
 
@@ -100,6 +104,7 @@ def candidates(request, exercise_id: int):
     return [
         {
             "id": solution.pk,
+            "variant_statement": solution.variant_statement,
             "photos": photos.described(solution),
             "validated_at": solution.validated_at,
             "is_model": solution.model_at is not None,
