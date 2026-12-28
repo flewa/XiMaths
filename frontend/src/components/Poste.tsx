@@ -118,7 +118,7 @@ const CRANS = [100, 140, 190, 250];
 /** La copie, et de quoi l'agrandir. Au téléphone, on agrandit avec deux doigts : pas de bouton. */
 export function Loupe({ children }: { children: React.ReactNode }) {
   const [cran, setCran] = useState(0);
-  const bouton = "grid size-9 place-items-center rounded-full text-ink-deep hover:bg-hover disabled:opacity-40 disabled:hover:bg-transparent";
+  const bouton = "grid size-9 place-items-center rounded-[7px] text-ink-deep hover:bg-hover disabled:opacity-40 disabled:hover:bg-transparent";
   return (
     <div className="poste-copie">
       <div className="poste-table">

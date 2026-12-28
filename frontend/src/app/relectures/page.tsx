@@ -57,10 +57,10 @@ const VERDICT_LABELS: Record<ReviewDone["verdict"], string> = {
   incorrecte: "Incorrecte",
 };
 
-/** Le chapitre d'une copie, à sa craie : son signe dans un rond, sinon son niveau. */
-function Rond({ chapitre, level }: { chapitre: Chapitre | null; level: string }) {
+/** Le chapitre d'une copie, à sa craie : son signe en vignette, sinon son niveau. */
+function Vignette({ chapitre, level }: { chapitre: Chapitre | null; level: string }) {
   return (
-    <span aria-hidden="true" data-craie={chapitre ?? undefined} className="rond">
+    <span aria-hidden="true" data-craie={chapitre ?? undefined} className="vignette">
       {chapitre ? <Signe chapitre={chapitre} /> : level}
     </span>
   );
@@ -73,7 +73,7 @@ function QueueRow({ task, chapitre, now }: { task: ReviewTask; chapitre: Chapitr
   const late = hours !== null && hours < 0;
   return (
     <>
-      <Rond chapitre={chapitre} level={task.primary_level} />
+      <Vignette chapitre={chapitre} level={task.primary_level} />
       <span className="poste-nom font-titre">
         <MathText>{task.exercise_title}</MathText>
       </span>
@@ -89,7 +89,7 @@ function QueueRow({ task, chapitre, now }: { task: ReviewTask; chapitre: Chapitr
 function ListRow({ label, count, note, alert = false }: { label: string; count: number; note?: string; alert?: boolean }) {
   return (
     <>
-      <span className="rond font-titre">{count}</span>
+      <span className="vignette font-titre">{count}</span>
       <span className="poste-nom poste-nom-liste">{label}</span>
       {note && <span className={`poste-note poste-detail ${alert ? "font-semibold text-accent-text" : ""}`}>{note}</span>}
     </>
@@ -164,7 +164,7 @@ function OpenList({ open, team, topics }: { open: OpenSolution[]; team: boolean;
       <ul>
         {open.map((item) => (
           <li key={item.solution_id}>
-            <Rond chapitre={chapitreParmi(topics, item.topics)} level={item.primary_level} />
+            <Vignette chapitre={chapitreParmi(topics, item.topics)} level={item.primary_level} />
             <div>
               <h3>
                 <MathText>{item.exercise_title}</MathText>
@@ -202,7 +202,7 @@ function DoneList({ reviewer: { done, judged, agreed, recent }, topics }: { revi
       <ul>
         {recent.map((review) => (
           <li key={review.id}>
-            <Rond chapitre={chapitreParmi(topics, review.topics)} level={review.primary_level} />
+            <Vignette chapitre={chapitreParmi(topics, review.topics)} level={review.primary_level} />
             <div>
               <h3>
                 <Link href={`/exercices/${review.exercise_id}`} className="hover:text-accent-text">

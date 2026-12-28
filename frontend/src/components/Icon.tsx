@@ -59,6 +59,8 @@ const PATHS = {
     </>
   ),
   check: <path pathLength={1} d="m5 10.5 3.25 3.25L15 7" />,
+  // À peu près juste : une copie correcte, avec des lacunes.
+  presque: <path d="M4.5 8c1.8-2 3.6-2 5.5-.75S13.7 8.5 15.5 6.5M4.5 13.25c1.8-2 3.6-2 5.5-.75s3.7 1.25 5.5-.75" />,
   search: (
     <>
       <circle cx="9" cy="9" r="5.5" />

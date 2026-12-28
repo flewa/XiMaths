@@ -770,56 +770,58 @@ header.site > .cadre,
   color: #fff8ec;
 }
 
-/* Le verdict d'une copie, entouré au stylo (Verdict.tsx). */
-.verdict {
-  --trait: var(--ink);
-  position: relative;
-  display: inline-block;
-  padding: 0.3em 0.95em 0.42em;
-  color: var(--trait);
-  font-family: var(--font-titre-face), KaTeX_Main, Georgia, serif;
-  font-size: 1.125rem;
-  line-height: 1.3;
-  white-space: nowrap;
+/* Le verdict d'une copie (Verdict.tsx) : une marque de correcteur et un mot, à sa couleur. */
+.verdict[data-verdict] {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  color: var(--teinte-verdict);
+  font-weight: 600;
+  line-height: 1.4;
 }
 
-.verdict svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  fill: none;
-  stroke: var(--trait);
-  stroke-width: 2;
-  stroke-linecap: round;
-  pointer-events: none;
-}
-
-.verdict path {
-  vector-effect: non-scaling-stroke;
+.verdict[data-verdict] svg {
+  align-self: center;
+  stroke-width: 2.2;
 }
 
 .verdict[data-verdict="correcte"] {
-  --trait: var(--success);
+  --teinte-verdict: var(--success);
 }
 
 .verdict[data-verdict="lacunes"] {
-  --trait: var(--warning);
+  --teinte-verdict: var(--warning);
 }
 
 .verdict[data-verdict="incorrecte"] {
-  --trait: var(--danger-text);
+  --teinte-verdict: var(--danger-text);
 }
 
-/* Les trois verdicts à choisir : toute la ligne se touche, et le stylo entoure celui qu'on choisit. Le
- * tour est déjà là, au crayon, pour dire qu'on peut entourer. */
+/* Les trois verdicts à choisir : toute la ligne se touche, et celle qu'on choisit prend sa couleur. */
 .choix-verdict {
   position: relative;
   display: grid;
-  grid-template-columns: 12rem minmax(0, 1fr);
-  align-items: center;
-  column-gap: 0.5rem;
+  margin-inline: -0.75rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: var(--radius-bouton);
+  transition: background-color 150ms var(--ease-out);
+}
+
+/* Ce que le verdict veut dire : dessous, aligné sur le mot ; à côté dès qu'il y a la place. */
+.choix-verdict > :last-child {
+  margin-left: calc(17px + 0.45rem);
+}
+
+@media (min-width: 40rem) {
+  .choix-verdict {
+    grid-template-columns: 12.25rem minmax(0, 1fr);
+    align-items: center;
+    column-gap: 0.5rem;
+  }
+
+  .choix-verdict > :last-child {
+    margin-left: 0;
+  }
 }
 
 /* Le bouton radio, invisible, couvre la ligne : c'est lui qu'on touche, au doigt comme au lecteur d'écran. */
@@ -834,9 +836,6 @@ header.site > .cadre,
 }
 
 .choix-verdict .verdict {
-  justify-self: start;
-  margin-left: -0.35rem;
-  font-size: 1.0625rem;
   transition: color 150ms var(--ease-out);
 }
 
@@ -845,44 +844,40 @@ header.site > .cadre,
 }
 
 .choix-verdict:not(:has(:checked)) .verdict svg {
-  stroke: var(--hairline-strong);
-  stroke-width: 1.25;
+  color: var(--mute);
 }
 
 @media (hover: hover) {
-  .choix-verdict:not(:has(:checked)):hover .verdict svg {
-    stroke: var(--mute);
+  .choix-verdict:hover {
+    background: var(--hover);
   }
+}
+
+.choix-verdict:has([value="correcte"]:checked) {
+  background: color-mix(in oklab, var(--success) 14%, var(--canvas));
+}
+
+.choix-verdict:has([value="lacunes"]:checked) {
+  background: color-mix(in oklab, var(--warning) 14%, var(--canvas));
+}
+
+.choix-verdict:has([value="incorrecte"]:checked) {
+  background: color-mix(in oklab, var(--danger-text) 14%, var(--canvas));
+}
+
+.choix-verdict:has(:checked) > :last-child {
+  color: var(--body);
 }
 
 .choix-verdict:has(:focus-visible) {
-  border-radius: 1.25rem;
   outline: 2px solid var(--accent);
   outline-offset: 2px;
-}
-
-@media screen and (prefers-reduced-motion: no-preference) {
-  .choix-verdict:has(:checked) .verdict path {
-    animation: entoure 460ms var(--ease-out);
-  }
-}
-
-@keyframes entoure {
-  from {
-    stroke-dasharray: 520px;
-    stroke-dashoffset: 520px;
-  }
-
-  to {
-    stroke-dasharray: 520px;
-    stroke-dashoffset: 0;
-  }
 }
 
 /* Un commentaire et son bouton d'envoi, d'un seul tenant. */
 .redaction {
   margin-top: 0.5rem;
-  border-radius: 1.25rem;
+  border-radius: 0.75rem;
   background: var(--surface-soft);
   box-shadow: inset 0 0 0 1px var(--hairline-strong);
 }
@@ -924,7 +919,7 @@ header.site > .cadre,
 
 /* ---------------------------------------------------------------- le poste de correction
  * La table du correcteur : pas de cases ni de traits, la copie est la seule feuille. Au téléphone, tout
- * se suit : le cadran, la file en une rangée de ronds, l'énoncé, la copie, la correction. Dès 1024 px, le
+ * se suit : le cadran, la file en une rangée de vignettes, l'énoncé, la copie, la correction. Dès 1024 px, le
  * poste prend l'écran entier : chaque zone défile chez elle, et la copie reste devant soi pendant qu'on
  * écrit. Dès 1280 px, la file passe à gauche. */
 .poste {
@@ -1058,23 +1053,23 @@ header.site > .cadre,
   font-size: 0.75rem;
 }
 
-/* Un chapitre à sa craie, dans un rond ; sans craie, un nombre. */
-.rond {
+/* Un chapitre à sa craie, en vignette ; sans craie, un nombre. */
+.vignette {
   display: grid;
   flex: none;
   place-items: center;
   width: 2.75rem;
   aspect-ratio: 1;
-  border-radius: 50%;
+  border-radius: 0.5rem;
   background: color-mix(in oklab, var(--teinte, var(--stone)) 18%, var(--canvas));
   color: var(--ink-deep);
 }
 
-.rond .signe {
+.vignette .signe {
   width: 52%;
 }
 
-/* La file : une rangée de ronds qu'on fait glisser, puis une colonne. */
+/* La file : une rangée de vignettes qu'on fait glisser, puis une colonne. */
 .poste-rangee {
   position: relative;
   display: flex;
@@ -1104,7 +1099,7 @@ header.site > .cadre,
   text-align: center;
 }
 
-.poste-ligne .rond {
+.poste-ligne .vignette {
   width: 3.25rem;
   font-size: 1.25rem;
   outline: 2px solid transparent;
@@ -1115,11 +1110,11 @@ header.site > .cadre,
   color: var(--ink-deep);
 }
 
-.poste-ligne[aria-current] .rond {
+.poste-ligne[aria-current] .vignette {
   outline-color: var(--teinte, var(--ink-deep));
 }
 
-/* En rangée, le rond et le temps suffisent : le titre s'affiche dessous une fois la copie ouverte. */
+/* En rangée, la vignette et le temps suffisent : le titre s'affiche dessous une fois la copie ouverte. */
 @media (max-width: 47.99rem) {
   .poste-nom:not(.poste-nom-liste),
   .poste-detail {
@@ -1160,7 +1155,7 @@ header.site > .cadre,
 
 .poste-table {
   overflow: hidden;
-  border-radius: 1.25rem;
+  border-radius: 0.625rem;
 }
 
 .poste-zoom {
@@ -1174,7 +1169,7 @@ header.site > .cadre,
   padding-top: 1.5rem;
 }
 
-/* Une liste de copies : les mêmes ronds que la file, en plus grand. */
+/* Une liste de copies : les mêmes vignettes que la file, en plus grand. */
 .poste-liste > ul {
   margin-top: 1.5rem;
 }
@@ -1192,7 +1187,7 @@ header.site > .cadre,
   justify-self: start;
 }
 
-.poste-liste .rond {
+.poste-liste .vignette {
   align-self: start;
 }
 
@@ -1221,7 +1216,7 @@ header.site > .cadre,
     grid-column: 3;
   }
 
-  .poste-liste .rond {
+  .poste-liste .vignette {
     align-self: center;
     width: 3.25rem;
   }
@@ -1237,19 +1232,19 @@ header.site > .cadre,
     row-gap: 0.1rem;
     width: 15rem;
     padding: 0.45rem 0.6rem;
-    border-radius: 1.75rem;
+    border-radius: 0.75rem;
     font-size: 0.8125rem;
     text-align: left;
   }
 
-  .poste-ligne .rond {
+  .poste-ligne .vignette {
     grid-row: span 2;
     width: 2.625rem;
     font-size: 1.0625rem;
     outline: 0;
   }
 
-  /* Seul sur sa ligne, le nom se centre sur le rond. */
+  /* Seul sur sa ligne, le nom se centre sur la vignette. */
   .poste-nom:last-child {
     grid-row: span 2;
     align-self: center;
@@ -1390,7 +1385,7 @@ header.site > .cadre,
     display: flex;
     align-items: center;
     padding: 0.2rem;
-    border-radius: 2rem;
+    border-radius: var(--radius-bouton);
     background: var(--surface-card);
     box-shadow: 0 4px 16px rgb(0 0 0 / 0.32);
     translate: -50% 0;

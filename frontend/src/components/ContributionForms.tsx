@@ -156,8 +156,8 @@ export function ReviewForm({ reviewId, more = false, due }: { reviewId: number; 
   return (
     <form onSubmit={onSubmit} className="space-y-6">
       <fieldset>
-        <legend className="font-semibold text-ink-deep">Entoure ton verdict</legend>
-        <div className="mt-2.5 space-y-1">
+        <legend className="font-semibold text-ink-deep">Ton verdict</legend>
+        <div className="mt-1.5 space-y-0.5">
           {VERDICTS.map((option) => (
             <label key={option.value} className="choix-verdict">
               <input
@@ -169,7 +169,7 @@ export function ReviewForm({ reviewId, more = false, due }: { reviewId: number; 
                 required
               />
               <Verdict value={option.value}>{option.label}</Verdict>{" "}
-              <span className="text-xs text-mute sm:text-sm lg:text-xs">{option.help}</span>
+              <span className="text-sm text-mute lg:text-xs">{option.help}</span>
             </label>
           ))}
         </div>

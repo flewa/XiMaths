@@ -9,7 +9,7 @@ const SIZES = {
   compact: { list: "my-3 flex flex-wrap gap-2", page: "w-fit rounded-lg border", image: "h-28 w-auto" },
   normal: { list: "my-3 space-y-3", page: "w-fit rounded-lg border", image: "h-auto w-full max-w-[640px]" },
   // Toute la place : la copie qu'on corrige.
-  grande: { list: "space-y-3", page: "rounded-[1.25rem]", image: "h-auto w-full" },
+  grande: { list: "space-y-3", page: "rounded-[0.625rem]", image: "h-auto w-full" },
 };
 
 /** Pages d'une copie manuscrite, dans l'ordre. Chaque page s'ouvre en grand dans un
