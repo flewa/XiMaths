@@ -501,6 +501,10 @@ def expected_answer_of(solution):
     return solution.exercise.final_answer
 
 
+def topic_names(exercise):
+    return [topic.name for topic in exercise.topics.all()]
+
+
 class ReviewTaskOut(Schema):
     """Relecture à faire. L'auteur de la solution n'est pas montré : relecture anonyme."""
 
@@ -517,6 +521,8 @@ class ReviewTaskOut(Schema):
     # Défi du jour : cet énoncé a les valeurs tirées pour l'auteur, pas celles du titre.
     challenge: bool
     primary_level: str
+    # Chapitres et notions, mêlés : le signe et le dessin de la copie.
+    topics: list[str]
     solution_body: str
     solution_photos: list[PhotoOut]
     expected_answer: str
@@ -556,6 +562,10 @@ class ReviewTaskOut(Schema):
     @staticmethod
     def resolve_challenge(obj):
         return bool(obj.solution.variant_statement)
+
+    @staticmethod
+    def resolve_topics(obj):
+        return topic_names(obj.solution.exercise)
 
     @staticmethod
     def resolve_primary_level(obj):
@@ -924,7 +934,7 @@ def pending_reviews(request):
             solution__status=Solution.Status.UNDER_REVIEW,
         )
         .select_related("solution__exercise__primary_level")
-        .prefetch_related("solution__photos")
+        .prefetch_related("solution__photos", "solution__exercise__topics")
         .order_by("assigned_at")
     )
 
@@ -934,6 +944,7 @@ class ReviewDoneOut(Schema):
     exercise_id: int
     exercise_title: str
     primary_level: str
+    topics: list[str]
     verdict: str
     submitted_at: datetime
     # Le groupe a jugé comme lui ; null tant que la copie attend d'autres relecteurs.
@@ -950,6 +961,10 @@ class ReviewDoneOut(Schema):
     @staticmethod
     def resolve_primary_level(obj):
         return obj.solution.exercise.primary_level.code
+
+    @staticmethod
+    def resolve_topics(obj):
+        return topic_names(obj.solution.exercise)
 
     @staticmethod
     def resolve_agreed(obj):
@@ -985,7 +1000,9 @@ def my_reviews(request):
             agreed=Count("pk", filter=Q(agrees_with_consensus=True)),
         ),
         "points": earned.aggregate(total=Sum("amount"))["total"] or 0,
-        "recent": reviews.select_related("solution__exercise__primary_level").order_by("-submitted_at")[:RECENT_REVIEWS],
+        "recent": reviews.select_related("solution__exercise__primary_level")
+        .prefetch_related("solution__exercise__topics")
+        .order_by("-submitted_at")[:RECENT_REVIEWS],
     }
 
 
@@ -1019,6 +1036,7 @@ class OpenSolutionOut(Schema):
     exercise_id: int
     exercise_title: str
     primary_level: str
+    topics: list[str]
     published_at: datetime | None
     # En relecture depuis (envoi, ou dernière révision), en heures ; et ses relectures.
     waiting_hours: int
@@ -1054,6 +1072,7 @@ def open_for_review(request):
         .exclude(author_id__in=linked_ids(user))
         .exclude(reviews__reviewer=user)
         .select_related("exercise__primary_level")
+        .prefetch_related("exercise__topics")
         .order_by("updated_at")[: OPEN_FOR_TEAM if is_moderator(user) else OPEN_FOR_REVIEWERS]
     )
     now = timezone.now()
@@ -1066,6 +1085,7 @@ def open_for_review(request):
                 "exercise_id": solution.exercise_id,
                 "exercise_title": solution.exercise.title,
                 "primary_level": solution.exercise.primary_level.code,
+                "topics": topic_names(solution.exercise),
                 "published_at": solution.published_at,
                 "waiting_hours": int((now - solution.updated_at).total_seconds() // 3600),
                 "reviews_done": done,

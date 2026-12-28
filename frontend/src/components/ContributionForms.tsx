@@ -154,10 +154,10 @@ export function ReviewForm({ reviewId, more = false, due }: { reviewId: number; 
     );
   }
   return (
-    <form onSubmit={onSubmit} className="space-y-5">
+    <form onSubmit={onSubmit} className="space-y-6">
       <fieldset>
-        <legend className="font-semibold text-ink-deep">Encadre ton verdict</legend>
-        <div className="mt-2 divide-y divide-hairline border-y border-hairline">
+        <legend className="font-semibold text-ink-deep">Entoure ton verdict</legend>
+        <div className="mt-2.5 space-y-1">
           {VERDICTS.map((option) => (
             <label key={option.value} className="choix-verdict">
               <input
@@ -174,26 +174,30 @@ export function ReviewForm({ reviewId, more = false, due }: { reviewId: number; 
           ))}
         </div>
       </fieldset>
-      <Field
-        label="Ton commentaire pour l'auteur"
-        htmlFor={`feedback-${reviewId}`}
-        hint={`${chosen?.advice ?? "Ce qui est juste, ce qui manque, ce qui est faux."} C'est la seule correction qu'il recevra.`}
-      >
-        <textarea
-          id={`feedback-${reviewId}`}
-          required
-          rows={4}
-          maxLength={5000}
-          value={feedback}
-          onChange={(event) => setFeedback(event.target.value)}
-          className={inputClass}
-        />
-      </Field>
-      <div className="poste-envoi">
+      <div>
+        <label htmlFor={`feedback-${reviewId}`} className="font-semibold text-ink-deep">
+          Ton commentaire pour l&apos;auteur
+        </label>
+        {/* Le champ et son bouton d'un seul tenant, comme on écrit un message. */}
+        <div className="redaction">
+          <textarea
+            id={`feedback-${reviewId}`}
+            aria-describedby={`feedback-${reviewId}-aide`}
+            required
+            rows={4}
+            maxLength={5000}
+            value={feedback}
+            onChange={(event) => setFeedback(event.target.value)}
+          />
+          <p>
+            <span>{due}</span>
+            <SubmitButton pending={pending}>Envoyer ma relecture</SubmitButton>
+          </p>
+        </div>
         <FormMessage error={error} />
-        <p className="flex items-center gap-3.5">
-          <SubmitButton pending={pending}>Envoyer ma relecture</SubmitButton>
-          {due && <span className="min-w-0 max-w-[11rem] flex-1 text-xs leading-snug text-mute">{due}</span>}
+        <p id={`feedback-${reviewId}-aide`} className="mt-2.5 text-sm text-mute lg:text-xs">
+          {chosen?.advice ?? "Ce qui est juste, ce qui manque, ce qui est faux."} C&apos;est la seule correction qu&apos;il
+          recevra.
         </p>
       </div>
     </form>

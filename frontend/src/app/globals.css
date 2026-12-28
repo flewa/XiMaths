@@ -770,39 +770,56 @@ header.site > .cadre,
   color: #fff8ec;
 }
 
-/* Le verdict d'une copie, encadré comme un résultat. */
-.encadre {
+/* Le verdict d'une copie, entouré au stylo (Verdict.tsx). */
+.verdict {
   --trait: var(--ink);
+  position: relative;
   display: inline-block;
-  padding: 0.1em 0.5em 0.2em;
-  border: 1.5px solid var(--trait);
+  padding: 0.3em 0.95em 0.42em;
   color: var(--trait);
   font-family: var(--font-titre-face), KaTeX_Main, Georgia, serif;
   font-size: 1.125rem;
   line-height: 1.3;
+  white-space: nowrap;
 }
 
-.encadre[data-verdict="correcte"] {
+.verdict svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: var(--trait);
+  stroke-width: 2;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.verdict path {
+  vector-effect: non-scaling-stroke;
+}
+
+.verdict[data-verdict="correcte"] {
   --trait: var(--success);
 }
 
-.encadre[data-verdict="lacunes"] {
+.verdict[data-verdict="lacunes"] {
   --trait: var(--warning);
 }
 
-.encadre[data-verdict="incorrecte"] {
+.verdict[data-verdict="incorrecte"] {
   --trait: var(--danger-text);
 }
 
-/* Les trois verdicts à choisir : toute la ligne se touche, et le verdict choisi s'encadre. Le cadre
- * déborde à gauche, pour que les mots restent alignés sur ce qui les entoure. */
+/* Les trois verdicts à choisir : toute la ligne se touche, et le stylo entoure celui qu'on choisit. Le
+ * tour est déjà là, au crayon, pour dire qu'on peut entourer. */
 .choix-verdict {
   position: relative;
   display: grid;
-  grid-template-columns: 10.75rem minmax(0, 1fr);
-  align-items: baseline;
+  grid-template-columns: 12rem minmax(0, 1fr);
+  align-items: center;
   column-gap: 0.5rem;
-  padding-block: 0.45rem;
 }
 
 /* Le bouton radio, invisible, couvre la ligne : c'est lui qu'on touche, au doigt comme au lecteur d'écran. */
@@ -816,243 +833,445 @@ header.site > .cadre,
   opacity: 0;
 }
 
-.choix-verdict .encadre {
+.choix-verdict .verdict {
   justify-self: start;
+  margin-left: -0.35rem;
   font-size: 1.0625rem;
-  margin-left: calc(-0.5em - 1.5px);
-  transition:
-    color 150ms var(--ease-out),
-    border-color 150ms var(--ease-out);
+  transition: color 150ms var(--ease-out);
 }
 
-.choix-verdict:not(:has(:checked)) .encadre {
-  border-color: transparent;
+.choix-verdict:not(:has(:checked)) .verdict {
   color: var(--ink-deep);
 }
 
+.choix-verdict:not(:has(:checked)) .verdict svg {
+  stroke: var(--hairline-strong);
+  stroke-width: 1.25;
+}
+
 @media (hover: hover) {
-  .choix-verdict:not(:has(:checked)):hover .encadre {
-    border-color: var(--stone);
+  .choix-verdict:not(:has(:checked)):hover .verdict svg {
+    stroke: var(--mute);
   }
 }
 
 .choix-verdict:has(:focus-visible) {
+  border-radius: 1.25rem;
   outline: 2px solid var(--accent);
-  outline-offset: 3px;
+  outline-offset: 2px;
 }
 
-/* ---------------------------------------------------------------- le poste de correction
- * Au téléphone, tout se suit : les chiffres, la file en une rangée, l'énoncé, la copie, sa marge. Dès
- * 1024 px, le poste prend l'écran entier : chaque zone défile chez elle, et la copie reste devant soi
- * pendant qu'on écrit. Dès 1280 px, la file passe à gauche. */
-.poste {
-  margin-inline: calc(-1 * var(--bord));
-}
-
-.poste-tete > h1,
-.poste-regles {
-  padding-inline: var(--bord);
-}
-
-.poste-tete dl {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-top: 1.25rem;
-  border-block: 1px solid var(--hairline);
-}
-
-.poste-tete dl > div {
-  display: flex;
-  flex-direction: column-reverse;
-  justify-content: flex-end;
-  gap: 0.3rem;
-  padding: 0.75rem 0.75rem 0.7rem;
-}
-
-.poste-tete dl > div:first-child {
-  padding-left: var(--bord);
-}
-
-/* Au téléphone, les trois premiers suffisent. */
-@media (max-width: 63.99rem) {
-  .poste-tete dl > div:nth-child(n + 4) {
-    display: none;
+@media screen and (prefers-reduced-motion: no-preference) {
+  .choix-verdict:has(:checked) .verdict path {
+    animation: entoure 460ms var(--ease-out);
   }
 }
 
-.poste-tete dl > div + div {
-  border-left: 1px solid var(--hairline);
+@keyframes entoure {
+  from {
+    stroke-dasharray: 520px;
+    stroke-dashoffset: 520px;
+  }
+
+  to {
+    stroke-dasharray: 520px;
+    stroke-dashoffset: 0;
+  }
 }
 
-.poste-tete dt {
+/* Un commentaire et son bouton d'envoi, d'un seul tenant. */
+.redaction {
+  margin-top: 0.5rem;
+  border-radius: 1.25rem;
+  background: var(--surface-soft);
+  box-shadow: inset 0 0 0 1px var(--hairline-strong);
+}
+
+.redaction:focus-within {
+  box-shadow:
+    inset 0 0 0 1px var(--accent),
+    0 0 0 3px color-mix(in oklab, var(--accent) 20%, transparent);
+}
+
+.redaction textarea {
+  display: block;
+  width: 100%;
+  min-height: 6.5rem;
+  max-height: 20rem;
+  padding: 0.9rem 1.1rem 0.25rem;
+  background: none;
+  color: var(--ink);
+  outline: none;
+  resize: none;
+  field-sizing: content;
+}
+
+.redaction > p {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem 0.6rem 0.6rem 1.1rem;
   color: var(--mute);
   font-size: 0.75rem;
-  line-height: 1.25;
+  line-height: 1.35;
 }
 
-.poste-tete dd {
-  font-family: var(--font-titre-face), KaTeX_Main, Georgia, serif;
-  font-size: 1.5rem;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+.redaction button {
+  flex: none;
+  font-size: 0.9375rem;
 }
 
-.poste-regles {
-  padding-block: 0.5rem;
+/* ---------------------------------------------------------------- le poste de correction
+ * La table du correcteur : pas de cases ni de traits, la copie est la seule feuille. Au téléphone, tout
+ * se suit : le cadran, la file en une rangée de ronds, l'énoncé, la copie, la correction. Dès 1024 px, le
+ * poste prend l'écran entier : chaque zone défile chez elle, et la copie reste devant soi pendant qu'on
+ * écrit. Dès 1280 px, la file passe à gauche. */
+.poste {
+  position: relative;
+  isolation: isolate;
+}
+
+/* Le dessin du chapitre, qui s'efface sur ses bords. */
+.poste-dessin {
+  position: absolute;
+  z-index: -1;
+  top: -4rem;
+  right: calc(-1 * var(--bord));
+  left: calc(-1 * var(--bord));
+  height: 17rem;
+  overflow: hidden;
+  background: var(--canvas);
+  opacity: 0.3;
+  pointer-events: none;
+  mask-image: linear-gradient(to right, transparent, #000 40%), linear-gradient(to top, transparent, #000 45%);
+  mask-composite: intersect;
+}
+
+/* Au téléphone, le cadran est posé dessus : il reste devant. */
+@media (max-width: 63.99rem) {
+  .poste:has(.cadran-72) .poste-dessin {
+    opacity: 0.17;
+  }
+}
+
+.poste-file {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 1rem;
+}
+
+.poste-file > nav,
+.poste-pied {
+  grid-column: 1 / -1;
+}
+
+.poste-pied {
   font-size: 0.875rem;
 }
 
-.poste-regles > * {
-  margin-top: 0;
+.poste-pied > * {
+  margin-top: 0.25rem;
   font-size: inherit;
 }
 
 .poste-vide {
-  padding: 1rem var(--bord);
+  padding-block: 0.75rem;
   color: var(--body);
 }
 
-/* La file : une rangée qu'on fait glisser, puis une colonne. */
+/* Les 72 heures d'une relecture (Poste.tsx). */
+.cadran-72 {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 7.5rem;
+}
+
+.cadran-72[data-presse],
+.perle[data-presse] {
+  --teinte: var(--accent-text);
+}
+
+.cadran-72 svg {
+  grid-area: 1 / 1;
+  width: 100%;
+  overflow: visible;
+}
+
+.cadran-72 :is(.tour, line) {
+  fill: none;
+  stroke: var(--hairline-strong);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.cadran-72 .part {
+  fill: none;
+  stroke: color-mix(in oklab, var(--teinte, var(--accent)) 17%, transparent);
+  stroke-width: 74;
+  transform: rotate(-90deg);
+  transform-origin: 100px 100px;
+  transition: stroke-dasharray 520ms var(--ease-out);
+}
+
+.cadran-72 .aiguille {
+  stroke: var(--teinte, var(--accent));
+  stroke-width: 2.5;
+  transform-origin: 100px 100px;
+  transition: rotate 520ms var(--ease-out);
+}
+
+.perle {
+  fill: var(--teinte, var(--stone));
+  stroke: var(--canvas);
+  stroke-width: 3;
+  cursor: pointer;
+}
+
+.perle-lue {
+  stroke: var(--ink-deep);
+  stroke-width: 2.5;
+}
+
+.cadran-72 p {
+  display: grid;
+  grid-area: 1 / 1;
+  justify-items: center;
+  color: var(--ink-deep);
+  line-height: 1.1;
+  pointer-events: none;
+}
+
+.cadran-72 strong {
+  font-family: var(--font-titre-face), KaTeX_Main, Georgia, serif;
+  font-size: 1.1875rem;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.cadran-72 p > span {
+  display: none;
+  margin-top: 0.3rem;
+  color: var(--body);
+  font-size: 0.75rem;
+}
+
+/* Un chapitre à sa craie, dans un rond ; sans craie, un nombre. */
+.rond {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--teinte, var(--stone)) 18%, var(--canvas));
+  color: var(--ink-deep);
+}
+
+.rond .signe {
+  width: 52%;
+}
+
+/* La file : une rangée de ronds qu'on fait glisser, puis une colonne. */
 .poste-rangee {
+  position: relative;
   display: flex;
+  gap: 0.25rem;
+  margin-inline: calc(-1 * var(--bord));
+  padding: 1rem var(--bord) 0.25rem calc(var(--bord) - 0.6rem);
   overflow-x: auto;
-  border-block: 1px solid var(--hairline);
   scrollbar-width: none;
 }
 
 .poste-rangee > ul {
   display: flex;
-}
-
-.poste-rangee > :first-child > :first-child > .poste-ligne {
-  padding-left: var(--bord);
+  gap: 0.25rem;
 }
 
 .poste-ligne {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  width: 11.5rem;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 0.45rem;
+  width: 4.75rem;
   height: 100%;
-  padding: 0.75rem 1rem 0.8rem;
-  border-right: 1px solid var(--hairline);
-  color: var(--body);
-  line-height: 1.35;
-  text-align: left;
+  padding: 0.35rem 0.15rem;
+  color: var(--mute);
+  font-size: 0.75rem;
+  line-height: 1.25;
+  text-align: center;
 }
 
-.poste-ligne:hover {
-  background: var(--hover);
+.poste-ligne .rond {
+  width: 3.25rem;
+  font-size: 1.25rem;
+  outline: 2px solid transparent;
+  outline-offset: 3px;
 }
 
 .poste-ligne[aria-current] {
-  background: var(--surface-soft);
-  box-shadow: inset 0 -2px var(--ink-deep);
+  color: var(--ink-deep);
 }
 
-/* Le temps qui reste : une mesure discrète, sauf quand il presse. */
-.poste-ligne .barre-pleine:not(.bg-accent) {
-  background: var(--mute);
+.poste-ligne[aria-current] .rond {
+  outline-color: var(--teinte, var(--ink-deep));
 }
 
-.poste-ligne:focus-visible {
-  outline-offset: -3px;
+/* En rangée, le rond et le temps suffisent : le titre s'affiche dessous une fois la copie ouverte. */
+@media (max-width: 47.99rem) {
+  .poste-nom:not(.poste-nom-liste),
+  .poste-detail {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .poste-file nav[data-seule] .poste-rangee {
+    display: none;
+  }
 }
 
-.poste-outils {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  padding: 1.25rem var(--bord) 0;
+.poste-vue {
+  margin-top: 1.25rem;
+}
+
+.poste-titre {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.poste-titre > h2 {
+  font-size: 1.625rem;
+  line-height: 1.2;
 }
 
 .poste-enonce {
-  padding: 0.75rem var(--bord) 1.25rem;
+  padding-block: 1rem 1.25rem;
 }
 
-/* Les photos débordent déjà d'elles-mêmes jusqu'au bord de l'écran. */
-.poste-table > div {
-  padding-inline: var(--bord);
+.poste-copie {
+  position: relative;
+  margin-inline: calc(0.5rem - var(--bord));
+}
+
+.poste-table {
+  overflow: hidden;
+  border-radius: 1.25rem;
+}
+
+.poste-zoom {
+  display: none;
 }
 
 .poste-marge {
   display: grid;
   align-content: start;
   gap: 1.5rem;
-  padding: 1.5rem var(--bord) 0;
+  padding-top: 1.5rem;
 }
 
-.poste-tableau {
-  padding: 1.5rem var(--bord) 0;
+/* Une liste de copies : les mêmes ronds que la file, en plus grand. */
+.poste-liste > ul {
+  margin-top: 1.5rem;
+}
+
+.poste-liste li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem 1rem;
+  padding-block: 0.9rem;
+}
+
+.poste-liste li > :last-child {
+  grid-column: 2;
+  justify-self: start;
+}
+
+.poste-liste .rond {
+  align-self: start;
+}
+
+.poste-liste h3 {
+  font-size: 1.1875rem;
+  line-height: 1.3;
+}
+
+.poste-liste li p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.9rem;
+  margin-top: 0.5rem;
   color: var(--body);
+  font-size: 0.875rem;
 }
 
-.poste-tableau table {
-  width: 100%;
-  margin-top: 1.25rem;
-  border-collapse: collapse;
-  text-align: left;
+@media (min-width: 40rem) {
+  .poste-liste li {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: 1.25rem;
+  }
+
+  .poste-liste li > :last-child {
+    grid-column: 3;
+  }
+
+  .poste-liste .rond {
+    align-self: center;
+    width: 3.25rem;
+  }
 }
 
-.poste-tableau th {
-  padding: 0 1.25rem 0.5rem 0;
-  color: var(--mute);
-  font-size: 0.8125rem;
-  font-weight: 400;
-}
-
-.poste-tableau td {
-  padding: 0.7rem 1.25rem 0.7rem 0;
-}
-
-.poste-tableau tr {
-  border-bottom: 1px solid var(--hairline);
-}
-
-.poste-tableau :is(th, td):last-child {
-  padding-right: 0;
-  text-align: right;
-}
-
-/* Au téléphone, une ligne du tableau devient deux lignes de texte. */
-@media (max-width: 47.99rem) {
-  .poste-tableau :is(table, tbody) {
-    display: block;
+/* Assez de place pour écrire les titres dans la file. */
+@media (min-width: 48rem) {
+  .poste-ligne {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: center;
+    justify-items: start;
+    column-gap: 0.75rem;
+    row-gap: 0.1rem;
+    width: 15rem;
+    padding: 0.45rem 0.6rem;
+    border-radius: 1.75rem;
+    font-size: 0.8125rem;
+    text-align: left;
   }
 
-  .poste-tableau thead {
-    display: none;
+  .poste-ligne .rond {
+    grid-row: span 2;
+    width: 2.625rem;
+    font-size: 1.0625rem;
+    outline: 0;
   }
 
-  .poste-tableau tr {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.3rem 1rem;
-    padding-block: 0.9rem;
+  /* Seul sur sa ligne, le nom se centre sur le rond. */
+  .poste-nom:last-child {
+    grid-row: span 2;
+    align-self: center;
   }
 
-  .poste-tableau tbody tr:first-child {
-    border-top: 1px solid var(--hairline);
+  .poste-nom {
+    display: -webkit-box;
+    align-self: end;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+    color: var(--ink-deep);
+    font-size: 0.9375rem;
+    line-height: 1.35;
   }
 
-  .poste-tableau td {
-    padding: 0;
-    font-size: 0.875rem;
+  .poste-ligne:hover {
+    background: var(--hover);
   }
 
-  .poste-tableau td:first-child {
-    width: 100%;
-    font-size: 1.125rem;
-  }
-
-  .poste-tableau td:has(button) {
-    margin-left: auto;
-  }
-
-  .poste-file[data-seule] .poste-rangee {
-    display: none;
+  .poste-ligne[aria-current] {
+    background: var(--selected);
   }
 }
 
@@ -1072,86 +1291,116 @@ header.site > .cadre,
   }
 
   .poste {
-    --bord: 1.25rem;
-    --file: 15.5rem;
-    --marge: 22rem;
+    --bord: 1.75rem;
+    --file: 16rem;
+    --marge: 21rem;
     display: grid;
-    grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) auto;
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
     height: 100dvh;
     min-height: 36rem;
-    margin: 0;
   }
 
-  .poste-tete {
-    display: flex;
-    align-items: stretch;
+  .poste-dessin {
+    top: 0;
+    right: 0;
+    left: auto;
+    width: 50%;
+    height: 15rem;
+    opacity: 1;
+    mask-image: linear-gradient(to right, transparent, #000 50%), linear-gradient(to top, transparent 32%, #000 78%);
   }
 
-  .poste-regles {
-    align-self: center;
-    max-width: 24rem;
+  .poste-file {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: 1.5rem;
+    padding: 0.75rem var(--bord) 0;
   }
 
-  .poste :is(.poste-file, .poste-vue) {
-    grid-column: 1 / -1;
-  }
-
-  .poste-tete > h1 {
-    align-self: center;
-    width: var(--file);
+  .poste-file h1 {
     font-size: 1.625rem;
   }
 
-  .poste-tete dl {
-    display: flex;
-    flex: 1;
-    margin: 0;
-    border: 0;
+  .poste-file > nav,
+  .poste-pied {
+    grid-column: auto;
   }
 
-  .poste-tete dl > div {
-    flex: 1;
-    padding: 0.9rem 1rem 0.85rem 1.25rem;
-    border-left: 1px solid var(--hairline);
+  .poste-file .cadran-72 {
+    display: none;
+  }
+
+  .poste-rangee {
+    margin: 0;
+    padding: 0.25rem 0;
+  }
+
+  .poste-pied {
+    align-self: center;
+    max-width: 18rem;
   }
 
   .poste-vue {
     min-height: 0;
+    margin: 0;
   }
 
   .poste-correction {
     display: grid;
-    grid-template: 3.25rem auto minmax(0, 1fr) / minmax(0, 1fr) var(--marge);
+    grid-template: 7rem auto minmax(0, 1fr) / minmax(0, 1fr) var(--marge);
+    column-gap: 2rem;
     height: 100%;
+    padding-inline: var(--bord);
   }
 
-  .poste-outils {
-    grid-area: 1 / 1;
-    padding: 0 0.75rem 0 var(--bord);
-    border-bottom: 1px solid var(--hairline);
+  .poste-titre {
+    align-content: center;
+    gap: 0.6rem;
   }
 
-  /* La table de travail : plus sombre que le reste, la copie est la seule chose claire. */
-  .poste-table {
+  .poste-titre > h2 {
+    font-size: 1.875rem;
+  }
+
+  .poste-correction > .poste-titre {
+    grid-column: 1 / -1;
+  }
+
+  .poste-copie {
     grid-area: 2 / 1 / 4;
+    margin: 0 0 1.5rem;
+  }
+
+  .poste-table {
+    height: 100%;
     overflow: auto;
     overscroll-behavior: contain;
-    background: var(--planche);
+    scrollbar-width: none;
   }
 
+  /* En bas, de quoi faire passer la dernière ligne au-dessus du zoom. */
   .poste-table > div {
-    width: calc(min(100%, 54rem) * var(--zoom, 1));
-    margin-inline: auto;
-    padding: 1.25rem;
+    width: calc(100% * var(--zoom, 1));
+    padding-bottom: 4rem;
+  }
+
+  .poste-zoom {
+    position: absolute;
+    bottom: 1rem;
+    left: 50%;
+    display: flex;
+    align-items: center;
+    padding: 0.2rem;
+    border-radius: 2rem;
+    background: var(--surface-card);
+    box-shadow: 0 4px 16px rgb(0 0 0 / 0.32);
+    translate: -50% 0;
   }
 
   .poste-enonce {
-    grid-area: 1 / 2 / 3;
-    max-height: 38dvh;
+    grid-area: 2 / 2;
+    max-height: 36dvh;
     overflow-y: auto;
-    padding-block: 0.8rem;
-    border-bottom: 1px solid var(--hairline);
-    border-left: 1px solid var(--hairline);
+    padding-block: 0 1rem;
   }
 
   .poste-enonce > .my-3 {
@@ -1160,106 +1409,116 @@ header.site > .cadre,
 
   .poste-marge {
     grid-area: 3 / 2;
-    gap: 1.1rem;
+    gap: 1.25rem;
+    margin-inline: -0.75rem;
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding-block: 1rem;
-    border-left: 1px solid var(--hairline);
+    padding: 0.25rem 0.75rem 1.5rem;
+    scrollbar-width: none;
   }
 
-  /* Trois lignes au départ, puis le champ grandit avec ce qu'on écrit. */
   .poste-marge textarea {
-    height: auto;
-    min-height: 5.6rem;
-    max-height: 16rem;
-    field-sizing: content;
+    min-height: 5rem;
+    max-height: 14rem;
   }
 
-  .poste-marge [id$="-aide"] {
-    font-size: 0.75rem;
-  }
-
-  /* Toujours sous la main, même quand le commentaire s'allonge. */
-  .poste-envoi {
-    position: sticky;
-    bottom: -1rem;
-    margin-inline: calc(-1 * var(--bord));
-    padding: 0.75rem var(--bord);
-    background: var(--canvas);
-  }
-
-  .poste-tableau {
+  .poste-liste {
     height: 100%;
     overflow-y: auto;
-    padding: 1.5rem 2rem 2rem;
+    padding-inline: var(--bord);
+  }
+
+  .poste-liste > .poste-titre {
+    min-height: 8.5rem;
+  }
+
+  .poste-liste > ul {
+    max-width: 60rem;
+    margin-top: 0.5rem;
+    padding-bottom: 2rem;
   }
 }
 
 @media (min-width: 80rem) {
   .poste {
-    grid-template: auto minmax(0, 1fr) auto / var(--file) minmax(0, 1fr);
+    grid-template: minmax(0, 1fr) / var(--file) minmax(0, 1fr);
   }
 
-  .poste-tete {
-    grid-column: 1 / -1;
-    border-bottom: 1px solid var(--hairline);
-  }
-
-  .poste .poste-file {
-    grid-area: 2 / 1;
+  .poste-file {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 1.75rem 0.5rem 1rem 1rem;
     overflow: hidden auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--hairline-strong) transparent;
   }
 
-  .poste-rangee {
+  .poste-file > header {
+    padding: 0 0.6rem 1rem;
+  }
+
+  .poste-file .cadran-72 {
+    display: grid;
+    flex: none;
+    align-self: center;
+    width: min(11rem, 24dvh);
+    margin-block: 0.25rem 0.9rem;
+  }
+
+  .cadran-72 strong {
+    font-size: 1.625rem;
+  }
+
+  .cadran-72 p > span {
     display: block;
-    overflow: visible;
-    border: 0;
   }
 
+  .poste-rangee,
   .poste-rangee > ul {
     display: block;
-  }
-
-  .poste-file .poste-vide,
-  .poste-rangee > ul + ul {
-    border-bottom: 1px solid var(--hairline);
+    padding: 0;
+    overflow: visible;
   }
 
   .poste-rangee > ul + ul {
-    border-top: 1px solid var(--hairline);
-    border-bottom: 0;
+    margin-top: 1rem;
   }
 
   .poste-ligne {
     width: 100%;
     height: auto;
-    padding: 0.75rem var(--bord) 0.8rem;
-    border: 0;
   }
 
-  .poste-ligne[aria-current] {
-    box-shadow: inset 2px 0 var(--ink-deep);
+  .poste-nom {
+    -webkit-line-clamp: 2;
+    line-height: 1.25;
   }
 
-  .poste-regles {
-    grid-area: 3 / 1;
-    align-self: end;
+  .poste-pied {
     max-width: none;
-    max-height: 45dvh;
-    overflow-y: auto;
-    border-top: 1px solid var(--hairline);
-  }
-
-  .poste .poste-vue {
-    grid-area: 2 / 2 / 4;
-    border-left: 1px solid var(--hairline);
+    margin-top: auto;
+    padding: 1rem 0.6rem 0;
+    align-self: stretch;
   }
 }
 
 @media (min-width: 100rem) {
   .poste {
+    --bord: 2.5rem;
     --file: 18rem;
-    --marge: 26rem;
+    --marge: 25rem;
+  }
+
+  .poste-correction {
+    grid-template-columns: minmax(0, 60rem) var(--marge);
+    justify-content: center;
+    column-gap: 3rem;
+  }
+
+  .poste-file .cadran-72 {
+    width: 13rem;
   }
 }
 

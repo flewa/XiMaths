@@ -6,25 +6,32 @@ import { ReviewForm, VolunteerButton } from "@/components/ContributionForms";
 import { CopyPhotoList, ExpectedAnswer } from "@/components/CopyPhotos";
 import { EnonceDefi } from "@/components/EnonceDefi";
 import { primaryButtonClass } from "@/components/Form";
+import { Banniere, PageFigure } from "@/components/MathFigure";
 import { MathMarkdown } from "@/components/MathMarkdown";
 import { MathText } from "@/components/MathText";
 import { PageIntro } from "@/components/PageIntro";
 import { Loupe, Poste, type Vue } from "@/components/Poste";
-import { ProgressBar } from "@/components/ProgressBar";
 import { ReportButton } from "@/components/ReportButton";
+import { PastilleChapitre, Signe } from "@/components/Signe";
 import { Tag } from "@/components/Tag";
 import { Verdict } from "@/components/Verdict";
 import {
   type OpenSolution,
   type ReviewDone,
   type ReviewTask,
+  type Reviewer,
+  type Topic,
   canReview,
   fetchMe,
   fetchOpenSolutions,
   fetchReviewTasks,
   fetchReviewer,
+  fetchTopics,
 } from "@/lib/api";
+import { figureFor } from "@/lib/figures";
 import { AI_USAGE_BADGES, dateFormat, dueLabel, plural, timeLeft } from "@/lib/labels";
+import { PRESSE } from "@/lib/relectures";
+import { type Chapitre, chapitreParmi } from "@/lib/signes";
 
 export const metadata: Metadata = { title: "Relectures", robots: { index: false } };
 
@@ -33,10 +40,6 @@ const EXPERT_TRUST_LEVEL = 3;
 const MODERATOR_TRUST_LEVEL = 4;
 // Au-delà, une copie attend trop : l'équipe est prévenue.
 const LATE_HOURS = 72;
-// Le temps donné pour rendre une relecture.
-const REVIEW_HOURS = 72;
-// Moins de 12 heures avant l'échéance : elle s'affiche en corail.
-const SOON_HOURS = 12;
 
 const hoursLeft = (iso: string, now: Date) => (new Date(iso).getTime() - now.getTime()) / 3_600_000;
 
@@ -46,8 +49,6 @@ function waiting(hours: number) {
   return plural(Math.floor(hours / 24), "jour");
 }
 
-type Figure = { value: string | number; label: string; alert?: boolean };
-
 const isLate = (item: OpenSolution) => item.waiting_hours >= LATE_HOURS || item.short_staffed;
 
 const VERDICT_LABELS: Record<ReviewDone["verdict"], string> = {
@@ -56,71 +57,77 @@ const VERDICT_LABELS: Record<ReviewDone["verdict"], string> = {
   incorrecte: "Incorrecte",
 };
 
-/** Une copie dans la file : son titre, son niveau, le temps qu'il reste et ce qu'il en reste sur 72 h. */
-function QueueRow({ task, now }: { task: ReviewTask; now: Date }) {
-  const hours = task.due_at ? hoursLeft(task.due_at, now) : null;
-  const soon = hours !== null && hours < SOON_HOURS;
+/** Le chapitre d'une copie, à sa craie : son signe dans un rond, sinon son niveau. */
+function Rond({ chapitre, level }: { chapitre: Chapitre | null; level: string }) {
   return (
-    <>
-      <span className="font-titre line-clamp-2 text-ink-deep">
-        <MathText>{task.exercise_title}</MathText>
-      </span>
-      <span className="mt-auto flex items-baseline justify-between gap-3 pt-1 text-xs text-mute">
-        {task.primary_level}
-        <span className={`tabular-nums ${soon ? "font-semibold text-accent-text" : ""}`}>
-          {task.due_at ? (timeLeft(task.due_at, now) ?? "échéance passée") : "sans échéance"}
-        </span>
-      </span>
-      {hours !== null && (
-        <ProgressBar done={Math.max(0, hours)} target={REVIEW_HOURS} accent={soon} className="mt-1.5 !block !h-0.5 !w-full" />
-      )}
-    </>
-  );
-}
-
-/** Une liste dans la file : son nom et combien elle compte de lignes. */
-function ListRow({ label, count }: { label: string; count: number }) {
-  return (
-    <span className="flex items-baseline justify-between gap-3">
-      <span className="text-ink-deep">{label}</span>
-      <span className="text-sm text-mute tabular-nums">{count}</span>
+    <span aria-hidden="true" data-craie={chapitre ?? undefined} className="rond">
+      {chapitre ? <Signe chapitre={chapitre} /> : level}
     </span>
   );
 }
 
-/** La copie sur sa table ; à côté, l'énoncé, le résultat attendu, le verdict et le commentaire. */
-function Correction({ task, more, now }: { task: ReviewTask; more: boolean; now: Date }) {
+/** Une copie dans la file : son chapitre, son titre, et le temps qu'il reste. */
+function QueueRow({ task, chapitre, now }: { task: ReviewTask; chapitre: Chapitre | null; now: Date }) {
+  const hours = task.due_at ? hoursLeft(task.due_at, now) : null;
+  const presse = hours !== null && hours < PRESSE;
+  const late = hours !== null && hours < 0;
+  return (
+    <>
+      <Rond chapitre={chapitre} level={task.primary_level} />
+      <span className="poste-nom font-titre">
+        <MathText>{task.exercise_title}</MathText>
+      </span>
+      <span className={`poste-note ${presse ? "font-semibold text-accent-text" : ""}`}>
+        <span className="poste-detail">{task.primary_level}, {task.due_at && !late ? "reste " : ""}</span>
+        {task.due_at ? (timeLeft(task.due_at, now) ?? "échéance passée") : "sans échéance"}
+      </span>
+    </>
+  );
+}
+
+/** Une liste dans la file : combien elle compte de lignes, son nom, et ce qu'il faut en savoir. */
+function ListRow({ label, count, note, alert = false }: { label: string; count: number; note?: string; alert?: boolean }) {
+  return (
+    <>
+      <span className="rond font-titre">{count}</span>
+      <span className="poste-nom poste-nom-liste">{label}</span>
+      {note && <span className={`poste-note poste-detail ${alert ? "font-semibold text-accent-text" : ""}`}>{note}</span>}
+    </>
+  );
+}
+
+/** La copie ; à côté, l'énoncé, le résultat attendu, le verdict et le commentaire. */
+function Correction({ task, chapitre, more, now }: { task: ReviewTask; chapitre: Topic | null; more: boolean; now: Date }) {
   const aiBadge = AI_USAGE_BADGES[task.ai_usage];
   const due = task.due_at && dueLabel(task.due_at, now);
+  const pages = task.solution_photos.length;
   return (
     <section aria-labelledby={`copie-${task.id}`} className="poste-correction">
-      <Loupe
-        pages={task.solution_photos.length}
-        enonce={
-          <>
-            {task.challenge ? (
-              <EnonceDefi statement={task.exercise_statement} />
-            ) : (
-              <div className="text-ink-deep">
-                <p className="text-sm text-mute">Énoncé</p>
-                <MathMarkdown>{task.exercise_statement}</MathMarkdown>
-              </div>
-            )}
-            <Link href={`/exercices/${task.exercise_id}`} className="lien mt-2 inline-block text-sm">
-              Voir la page de l&apos;exercice
-            </Link>
-          </>
-        }
-        titre={
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 lg:flex-nowrap">
-            <h2 id={`copie-${task.id}`} className="!text-xl leading-snug lg:min-w-0 lg:truncate lg:!text-lg">
-              <MathText>{task.exercise_title}</MathText>
-            </h2>
-            <span className="etiquette shrink-0">{task.primary_level}</span>
-            {aiBadge && <Tag>{aiBadge}</Tag>}
+      <header className="poste-titre">
+        <h2 id={`copie-${task.id}`}>
+          <MathText>{task.exercise_title}</MathText>
+        </h2>
+        <p className="flex flex-wrap items-center gap-2 text-sm text-mute">
+          {chapitre && <PastilleChapitre>{chapitre.name}</PastilleChapitre>}
+          <span className="etiquette">{task.primary_level}</span>
+          {pages > 1 && <span className="etiquette">{pages} pages</span>}
+          {aiBadge && <Tag>{aiBadge}</Tag>}
+        </p>
+      </header>
+      <div className="poste-enonce">
+        {task.challenge ? (
+          <EnonceDefi statement={task.exercise_statement} />
+        ) : (
+          <div className="text-ink-deep">
+            <p className="text-sm text-mute">Énoncé</p>
+            <MathMarkdown>{task.exercise_statement}</MathMarkdown>
           </div>
-        }
-      >
+        )}
+        <Link href={`/exercices/${task.exercise_id}`} className="lien mt-1.5 inline-block text-sm">
+          Voir la page de l&apos;exercice
+        </Link>
+      </div>
+      <Loupe>
         <CopyPhotoList photos={task.solution_photos} large />
         {task.solution_body && (
           <div className="p-5">
@@ -143,112 +150,97 @@ function Correction({ task, more, now }: { task: ReviewTask; more: boolean; now:
 }
 
 /** Les copies que personne n'a fini de relire, les plus anciennes d'abord. */
-function OpenTable({ open, team }: { open: OpenSolution[]; team: boolean }) {
+function OpenList({ open, team, topics }: { open: OpenSolution[]; team: boolean; topics: Topic[] }) {
   return (
-    <section aria-labelledby="ouvertes" className="poste-tableau">
-      <h2 id="ouvertes">{team ? "Copies en attente" : "Relire une copie de plus"}</h2>
-      <p className="mt-1.5 max-w-[62ch] text-body">
-        {team
-          ? "Les plus anciennes d'abord. Ta relecture décide seule si la copie est validée ou à reprendre."
-          : "Ces copies attendent leurs relecteurs. Ta relecture s'ajoute aux trois qui sont tirées au sort."}
-      </p>
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">Exercice</th>
-            <th scope="col">Niveau</th>
-            <th scope="col">Relectures</th>
-            <th scope="col">Attend depuis</th>
-            <th scope="col">
-              <span className="sr-only">Relire</span>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {open.map((item) => (
-            <tr key={item.solution_id}>
-              <td className="font-titre text-lg leading-snug text-ink-deep">
+    <section aria-labelledby="ouvertes" className="poste-liste">
+      <header className="poste-titre">
+        <h2 id="ouvertes">{team ? "Copies en attente" : "Relire une copie de plus"}</h2>
+        <p className="max-w-[43ch] text-body">
+          {team
+            ? "Les plus anciennes d'abord. Ta relecture décide seule si la copie est validée ou à reprendre."
+            : "Ces copies attendent leurs relecteurs. Ta relecture s'ajoute aux trois qui sont tirées au sort."}
+        </p>
+      </header>
+      <ul>
+        {open.map((item) => (
+          <li key={item.solution_id}>
+            <Rond chapitre={chapitreParmi(topics, item.topics)} level={item.primary_level} />
+            <div>
+              <h3>
                 <MathText>{item.exercise_title}</MathText>
-              </td>
-              <td>{item.primary_level}</td>
-              <td className="tabular-nums">
-                {item.reviews_done} <span className="md:hidden">{item.reviews_done > 1 ? "relectures" : "relecture"}</span> sur{" "}
-                {item.reviews_expected}
-                {item.short_staffed && <span className="block text-sm text-accent-text">Il manque des relecteurs</span>}
-              </td>
-              <td className={isLate(item) ? "font-semibold text-accent-text" : ""}>
-                <span className="md:hidden">depuis </span>
-                {waiting(item.waiting_hours)}
-              </td>
-              <td>
-                <VolunteerButton solutionId={item.solution_id} label={team ? "Corriger" : "Je relis"} />
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+              </h3>
+              <p>
+                <span className="etiquette">{item.primary_level}</span>
+                <span>
+                  {item.reviews_done} avis sur {item.reviews_expected}
+                </span>
+                <span className={isLate(item) ? "font-semibold text-accent-text" : ""}>
+                  {item.short_staffed ? "il manque des relecteurs" : `attend depuis ${waiting(item.waiting_hours)}`}
+                </span>
+              </p>
+            </div>
+            <VolunteerButton solutionId={item.solution_id} label={team ? "Corriger" : "Je relis"} />
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
 
 /** Mes dernières relectures, et ce que le groupe en a pensé. */
-function DoneTable({ recent, done }: { recent: ReviewDone[]; done: number }) {
+function DoneList({ reviewer: { done, judged, agreed, recent }, topics }: { reviewer: Reviewer; topics: Topic[] }) {
   return (
-    <section aria-labelledby="rendues" className="poste-tableau">
-      <h2 id="rendues">Relectures rendues</h2>
-      <p className="mt-1.5 max-w-[62ch] text-body">
-        Un avis confirmé, c&apos;est quand le groupe a jugé la copie comme toi : il rapporte des points.
-        {done > recent.length && ` Voici les ${recent.length} dernières.`}
-      </p>
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">Exercice</th>
-            <th scope="col">Niveau</th>
-            <th scope="col">Ton verdict</th>
-            <th scope="col">Le groupe</th>
-            <th scope="col">Rendue le</th>
-          </tr>
-        </thead>
-        <tbody>
-          {recent.map((review) => (
-            <tr key={review.id}>
-              <td className="font-titre text-lg leading-snug">
-                <Link href={`/exercices/${review.exercise_id}`} className="text-ink-deep hover:text-accent-text">
+    <section aria-labelledby="rendues" className="poste-liste">
+      <header className="poste-titre">
+        <h2 id="rendues">Relectures rendues</h2>
+        <p className="max-w-[43ch] text-body">
+          Un avis confirmé, c&apos;est quand le groupe a jugé la copie comme toi : il rapporte des points.
+          {judged > 0 && ` Tu en as ${agreed} sur ${plural(judged, "copie jugée", "copies jugées")}.`}
+          {done > recent.length && ` Voici les ${recent.length} dernières.`}
+        </p>
+      </header>
+      <ul>
+        {recent.map((review) => (
+          <li key={review.id}>
+            <Rond chapitre={chapitreParmi(topics, review.topics)} level={review.primary_level} />
+            <div>
+              <h3>
+                <Link href={`/exercices/${review.exercise_id}`} className="hover:text-accent-text">
                   <MathText>{review.exercise_title}</MathText>
                 </Link>
-              </td>
-              <td>{review.primary_level}</td>
-              <td>
-                <Verdict value={review.verdict}>{VERDICT_LABELS[review.verdict]}</Verdict>
-              </td>
-              <td>
-                {review.agreed === null ? (
-                  <span className="text-mute">Pas encore jugée</span>
-                ) : review.agreed ? (
-                  "Avis confirmé"
-                ) : (
-                  "Avis différent"
-                )}
-              </td>
-              <td>
-                <span className="md:hidden">Rendue le </span>
-                {dateFormat.format(new Date(review.submitted_at))}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+              </h3>
+              <p>
+                <span className="etiquette">{review.primary_level}</span>
+                <span className={review.agreed ? "text-ink-deep" : ""}>
+                  {review.agreed === null ? "pas encore jugée" : review.agreed ? "avis confirmé" : "avis différent"}
+                </span>
+                <span>le {dateFormat.format(new Date(review.submitted_at))}</span>
+              </p>
+            </div>
+            <Verdict value={review.verdict}>{VERDICT_LABELS[review.verdict]}</Verdict>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
 
+function Rules() {
+  return (
+    <PageIntro id="relectures">
+      L&apos;auteur reste anonyme, et tu ne vois pas les autres verdicts avant d&apos;avoir rendu le tien. Reste factuel
+      et bienveillant. Sans réponse sous 72 heures, la copie passe à quelqu&apos;un d&apos;autre, sans pénalité.
+    </PageIntro>
+  );
+}
+
 export default async function ReviewsPage() {
-  const [me, tasks, open, reviewer] = await Promise.all([
+  const [me, tasks, open, reviewer, topics] = await Promise.all([
     fetchMe(),
     fetchReviewTasks(),
     fetchOpenSolutions(),
     fetchReviewer(),
+    fetchTopics(),
   ]);
   if (!me) redirect("/connexion?suivant=/relectures");
   // Tout le monde relit, à condition d'avoir le niveau : il suffit de l'indiquer.
@@ -281,38 +273,55 @@ export default async function ReviewsPage() {
   const now = new Date();
   // La plus urgente d'abord ; les relectures spontanées, sans échéance, à la fin.
   const queue = [...tasks].sort((a, b) => (a.due_at ?? "9").localeCompare(b.due_at ?? "9"));
-  const next = queue[0]?.due_at ?? null;
   const late = open.filter((item) => item.waiting_hours >= LATE_HOURS).length;
   const { done = 0, judged = 0, agreed = 0, points = 0, recent = [] } = reviewer ?? {};
-
-  const figures: (Figure | false | null)[] = [
-    (queue.length > 0 || !team) && { value: queue.length, label: queue.length > 1 ? "copies à relire" : "copie à relire" },
-    next !== null && {
-      value: timeLeft(next, now) ?? "Passée",
-      label: "prochaine échéance",
-      alert: hoursLeft(next, now) < SOON_HOURS,
-    },
-    team && { value: open.length, label: open.length > 1 ? "copies en attente" : "copie en attente" },
-    team && { value: late, label: "depuis plus de 3 jours", alert: late > 0 },
-    { value: done, label: done > 1 ? "relectures rendues" : "relecture rendue" },
-    !team && judged > 0 && { value: `${agreed} sur ${judged}`, label: agreed > 1 ? "avis confirmés" : "avis confirmé" },
-    points > 0 && { value: points, label: points > 1 ? "points gagnés" : "point gagné" },
-  ];
+  const experts = (team || me.trust_level >= EXPERT_TRUST_LEVEL) && (
+    <p>
+      <Link href="/evaluations" className="lien">
+        Réponses à évaluer
+      </Link>
+    </p>
+  );
+  // Le dessin en haut à droite : celui du chapitre de la copie ouverte.
+  const dessin = (names: string[]) => <Banniere name={figureFor(topics, names) ?? "accueil"} className="poste-dessin" />;
 
   const vues: Vue[] = [
-    ...queue.map((task) => ({
-      id: `${task.id}`,
-      copie: true,
-      ligne: <QueueRow task={task} now={now} />,
-      contenu: <Correction task={task} more={queue.length > 1} now={now} />,
-    })),
+    ...queue.map((task) => {
+      const chapitre = chapitreParmi(topics, task.topics);
+      return {
+        id: `${task.id}`,
+        craie: chapitre,
+        copie: {
+          heures: task.due_at ? hoursLeft(task.due_at, now) : null,
+          temps: task.due_at ? (timeLeft(task.due_at, now) ?? "Passée") : "",
+        },
+        ligne: <QueueRow task={task} chapitre={chapitre} now={now} />,
+        dessin: dessin(task.topics),
+        contenu: (
+          <Correction
+            task={task}
+            chapitre={topics.find(({ slug }) => slug === chapitre) ?? null}
+            more={queue.length > 1}
+            now={now}
+          />
+        ),
+      };
+    }),
     ...(open.length > 0
       ? [
           {
             id: "attente",
-            copie: false,
-            ligne: <ListRow label={team ? "Copies en attente" : "Relire une copie de plus"} count={open.length} />,
-            contenu: <OpenTable open={open} team={team} />,
+            craie: null,
+            ligne: (
+              <ListRow
+                label={team ? "Copies en attente" : "Relire une copie de plus"}
+                count={open.length}
+                note={team && late > 0 ? `${late} depuis plus de 3 jours` : undefined}
+                alert
+              />
+            ),
+            dessin: dessin(open[0].topics),
+            contenu: <OpenList open={open} team={team} topics={topics} />,
           },
         ]
       : []),
@@ -320,46 +329,50 @@ export default async function ReviewsPage() {
       ? [
           {
             id: "rendues",
-            copie: false,
-            ligne: <ListRow label="Relectures rendues" count={done} />,
-            contenu: <DoneTable recent={recent} done={done} />,
+            craie: null,
+            ligne: (
+              <ListRow
+                label="Relectures rendues"
+                count={done}
+                note={points > 0 ? `${plural(points, "point")} ${points > 1 ? "gagnés" : "gagné"}` : undefined}
+              />
+            ),
+            dessin: dessin(recent[0].topics),
+            contenu: <DoneList reviewer={{ done, judged, agreed, points, recent }} topics={topics} />,
           },
         ]
       : []),
   ];
 
-  return (
-    <div className="poste page-wide">
-      <header className="poste-tete">
+  if (vues.length === 0) {
+    return (
+      <>
+        <PageFigure name="accueil" />
         <h1>Relectures</h1>
-        <dl>
-          {figures.filter((figure) => figure !== null && figure !== false).map(({ value, label, alert }) => (
-            <div key={label}>
-              <dt>{label}</dt>
-              <dd className={alert ? "text-accent-text" : "text-ink-deep"}>{value}</dd>
-            </div>
-          ))}
-        </dl>
-      </header>
-      <div className="poste-regles">
-        <PageIntro id="relectures">
-          L&apos;auteur reste anonyme, et tu ne vois pas les autres verdicts avant d&apos;avoir rendu le tien. Reste
-          factuel et bienveillant. Sans réponse sous 72 heures, la copie passe à quelqu&apos;un d&apos;autre, sans
-          pénalité.
-        </PageIntro>
-        {(team || me.trust_level >= EXPERT_TRUST_LEVEL) && (
-          <p>
-            <Link href="/evaluations" className="lien">
-              Réponses à évaluer
-            </Link>
-          </p>
-        )}
-      </div>
-      {vues.length > 0 ? (
-        <Poste vues={vues} vide={team ? null : "Rien à relire. Une notification t'annoncera la prochaine copie."} />
-      ) : (
-        <p className="poste-vide">Aucune copie à relire pour toi en ce moment. Une notification t&apos;annoncera la prochaine.</p>
-      )}
-    </div>
+        <p className="mt-5 max-w-[48ch] text-lg text-body">
+          Aucune copie à relire pour toi en ce moment. Une notification t&apos;annoncera la prochaine.
+        </p>
+        <Rules />
+        {experts}
+      </>
+    );
+  }
+  return (
+    <Poste
+      vues={vues}
+      vide={team ? null : "Rien à relire. Une notification t'annoncera la prochaine copie."}
+      tete={
+        <>
+          <h1>Relectures</h1>
+          {queue.length > 0 && <p className="mt-1 text-mute">{plural(queue.length, "copie")} à relire</p>}
+        </>
+      }
+      pied={
+        <>
+          <Rules />
+          {experts}
+        </>
+      }
+    />
   );
 }

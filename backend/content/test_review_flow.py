@@ -3,6 +3,7 @@ from datetime import timedelta
 from django.core.exceptions import PermissionDenied
 from django.utils import timezone
 
+from catalog.models import Topic
 from config.errors import RuleError
 from notifications.models import Notification
 
@@ -276,6 +277,17 @@ class ReviewerTests(ReviewFlowTestCase):
         self.client.force_login(third.reviewer)
         mine = self.client.get("/api/reviews/mine").json()
         self.assertEqual((mine["judged"], mine["agreed"], mine["points"]), (1, 0, 0))
+
+    def test_a_review_comes_with_its_topics(self):
+        solution = self.publish()
+        solution.exercise.topics.add(Topic.objects.get(slug="analyse"))
+        first = self.assigned(solution)[0]
+        self.client.force_login(first.reviewer)
+        [task] = self.client.get("/api/reviews").json()
+        self.assertIn("Analyse", task["topics"])
+        submit_review(first, Verdict.CORRECT, feedback="Juste.")
+        [done] = self.client.get("/api/reviews/mine").json()["recent"]
+        self.assertEqual(done["topics"], task["topics"])
 
     def test_visitors_have_no_reviews(self):
         self.assertEqual(self.client.get("/api/reviews/mine").status_code, 401)

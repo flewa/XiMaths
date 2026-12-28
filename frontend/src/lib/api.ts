@@ -481,6 +481,8 @@ export type ReviewTask = {
   /** Défi du jour : cet énoncé a les valeurs tirées pour l'auteur, pas celles du titre. */
   challenge: boolean;
   primary_level: string;
+  /** Noms des chapitres et des notions, mêlés. */
+  topics: string[];
   solution_body: string;
   solution_photos: CopyPhoto[];
   /** Réponse attendue (en défi, pour les valeurs tirées) ; vide s'il n'y en a pas. */
@@ -667,6 +669,7 @@ export type ReviewDone = {
   exercise_id: number;
   exercise_title: string;
   primary_level: string;
+  topics: string[];
   verdict: AuthorReview["verdict"];
   submitted_at: string;
   /** Le groupe a jugé comme lui ; null tant que la copie attend d'autres relecteurs. */
@@ -739,6 +742,7 @@ export type OpenSolution = {
   exercise_id: number;
   exercise_title: string;
   primary_level: string;
+  topics: string[];
   published_at: string | null;
   /** Heures passées en relecture, depuis l'envoi ou la dernière révision. */
   waiting_hours: number;
