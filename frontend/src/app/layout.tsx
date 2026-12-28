@@ -4,6 +4,7 @@ import localFont from "next/font/local";
 import "katex/dist/katex.min.css";
 
 import { VerifyBanner } from "@/components/AccountControls";
+import { Annonces } from "@/components/Annonces";
 import { AudienceTracker } from "@/components/Audience";
 import { BottomNav } from "@/components/BottomNav";
 import { EnVue } from "@/components/EnVue";
@@ -12,6 +13,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { Sidebar, type NavAccount } from "@/components/SidebarNav";
 import { SiteHeader } from "@/components/SiteHeader";
 import { Suivi } from "@/components/Suivi";
+import { ACCORD_COOKIE, lireAccord } from "@/lib/annonces";
 import { canReview, fetchArticles, fetchLevels, fetchMe, fetchTopics, isTeam, nullOnError } from "@/lib/api";
 import { bannerOf } from "@/lib/figures";
 import { chaptersOf } from "@/lib/seo-pages";
@@ -123,6 +125,9 @@ export default async function RootLayout({
   // Site déclaré dans Umami (deploy/statistiques.sh), lu au démarrage du serveur : sans lui,
   // aucune mesure d'audience.
   const audience = process.env.UMAMI_WEBSITE_ID;
+  // Pixel d'OpenAI Ads, lu au démarrage lui aussi : sans lui, ni pixel ni question.
+  const pixel = process.env.OPENAI_ADS_PIXEL_ID;
+  const accord = lireAccord((await cookies()).get(ACCORD_COOKIE)?.value);
   return (
     <html lang={english ? "en" : "fr"} data-theme={theme} data-mouvement={toujours ? TOUJOURS : undefined}>
       {/* Sous 1024 px, la barre d'onglets du bas recouvrirait la fin de la page : on lui fait de la place. */}
@@ -156,6 +161,7 @@ export default async function RootLayout({
         <Suivi />
         <EnVue />
         <BottomNav username={me?.username ?? null} />
+        {pixel && <Annonces pixelId={pixel} accord={accord} />}
         {audience && (
           <AudienceTracker
             websiteId={audience}

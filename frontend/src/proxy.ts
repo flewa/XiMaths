@@ -1,19 +1,22 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+import { SOURCES_PIXEL } from "@/lib/annonces";
 import { LANGUAGE_HEADER, NONCE_HEADER, languageOf } from "@/lib/site";
 
-/** Ce que le navigateur a le droit de charger : le site lui-même, rien d'autre. Un script glissé
+/** Ce que le navigateur a le droit de charger : le site lui-même, et le pixel
+ * d'OpenAI Ads s'il est déclaré. Un script glissé
  * dans une page ne porte pas le numéro tiré à chaque visite, et ne s'exécute pas. Les styles
  * restent libres : KaTeX place chaque morceau de formule par un attribut `style`. */
 function policy(nonce: string) {
   const dev = process.env.NODE_ENV === "development";
+  const pixel = process.env.OPENAI_ADS_PIXEL_ID ? SOURCES_PIXEL : null;
   return [
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' blob: data:",
+    `img-src 'self' blob: data:${pixel ? ` ${pixel.img}` : ""}`,
     "font-src 'self' data:",
-    `connect-src 'self'${dev ? " ws:" : ""}`,
+    `connect-src 'self'${dev ? " ws:" : ""}${pixel ? ` ${pixel.connect}` : ""}`,
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

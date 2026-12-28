@@ -5,7 +5,7 @@ cd "$(dirname "$0")/../../backend"
 dossier=$(mktemp -d)
 trap 'rm -rf "$dossier"' EXIT
 export DATABASE_URL="sqlite:///$dossier/e2e.sqlite3" MEDIA_ROOT="$dossier/media" FRONTEND_URL=http://localhost:3010
-export CSRF_TRUSTED_ORIGINS=http://localhost:3010
+export CSRF_TRUSTED_ORIGINS=http://localhost:3010,http://localhost:3011
 python=.venv/bin/python
 [ -x "$python" ] || python="uv run python"
 $python manage.py migrate -v 0
