@@ -3,6 +3,10 @@
 Ce que les passages ont appris, du plus récent au plus ancien. Deux ou trois lignes datées par
 passage ; on retire ce qui n'est plus vrai.
 
+- 2026-12-28 — Article `critere-d-eisenstein` : sujet de la banque, vu une fois dans le relevé (« critère
+  d'eisenstein », 81e place, sans page dédiée). Le programme MP/MPI 2021 écarte l'étude des irréductibles
+  de K[X] hors de ℝ et ℂ : hors programme. « companion matrix » reste à 13 impressions, 7e place, sur
+  l'exercice 259 : la page Cayley-Hamilton n'a pas été refaite.
 - 2026-12-26 — Les pages par niveau sortent sur « maths mpsi », « cours math pcsi » : la requête
   demande le cours autant que les exercices. Leur titre annonce maintenant les deux, dès que le
   niveau a cinq résumés de cours. À juger fin janvier, avec les titres du même jour.

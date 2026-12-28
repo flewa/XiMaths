@@ -39,4 +39,4 @@ Hence $2$ divides both $p$ and $q$, which contradicts the fact that $\dfrac{p}{q
 - The same method shows that $\sqrt[3]{2}$, $\sqrt{3}$ or $\log_{10} 2$ are irrational; for $\log_{10} 2 = \dfrac{p}{q}$ we would get $10^p = 2^q$, which is impossible since $5$ divides the left-hand side and not the right-hand side.
 - There are "many more" irrational numbers than rational ones: $\Q$ is countable, $\R \setminus \Q$ is not, and both are dense in $\R$.
 
-See also: [e and π are irrational: proofs](/en/irrationality-of-e-and-pi-proof) and [Bézout's identity and Euclid's lemma: proofs](/en/bezout-identity-and-euclid-lemma-proof).
+See also: [e and π are irrational: proofs](/en/irrationality-of-e-and-pi-proof), [Bézout's identity and Euclid's lemma: proofs](/en/bezout-identity-and-euclid-lemma-proof) and [Eisenstein's criterion](/en/eisenstein-criterion-proof), which proves that $\sqrt[n]{p}$ is irrational for every prime $p$ and every $n \geq 2$.

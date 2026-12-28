@@ -110,3 +110,5 @@ The decomposition is used to compute antiderivatives of rational functions and $
 - Believing that a real polynomial of degree $n$ has $n$ real roots: $X^2 + 1$ has none.
 - Confusing "$P$ has $n$ distinct roots" and "$P$ has $n$ roots counted with multiplicity".
 - Confusing the polynomial $P$ and the function $x \mapsto P(x)$ in an argument about degree or formal differentiation: over $\K = \R$ or $\C$, each determines the other, but the definitions are different.
+
+See also: [Eisenstein's criterion: proof and examples](/en/eisenstein-criterion-proof), for irreducibility over $\Q$.

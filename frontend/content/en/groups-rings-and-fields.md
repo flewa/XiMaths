@@ -70,3 +70,5 @@ $\Z/n\Z$ is a field if and only if $n$ is prime; it is written $\mathbb{F}_p$. I
 - A subring is not an ideal: $\Z$ is a subring of $\Q$, but the only ideal of $\Q$ containing $1$ is $\Q$.
 - The "no root" criterion only works in degree $2$ or $3$: $(X^2 + 1)^2$ has no real root but is reducible over $\R$.
 - $(\Z/n\Z)^\times$ is not always cyclic: $(\Z/8\Z)^\times$ is not.
+
+See also: [Eisenstein's criterion: proof and examples](/en/eisenstein-criterion-proof).
