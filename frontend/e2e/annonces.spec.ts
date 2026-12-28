@@ -57,3 +57,29 @@ test("avec accord, le pixel se charge ; on peut changer d'avis", async ({ page }
   // La CSP laisse passer le pixel.
   expect(plaintes).toEqual([]);
 });
+
+/** Les inscriptions signalées au pixel depuis l'ouverture de la page. */
+const inscriptions = (page: Page) =>
+  page.evaluate(() => (window as unknown as { appels: unknown[][] }).appels.filter(([, nom]) => nom === "registration_completed").length);
+
+test("un compte créé est compté une fois, par email comme avec Google", async ({ page, context }) => {
+  await context.addCookies([{ name: "annonces", value: "oui", url: "http://localhost:3011" }]);
+  const demandes = await openai(page);
+  await page.goto("/inscription");
+  await expect.poll(() => demandes.length).toBe(3);
+  await page.getByLabel("Pseudo").fill("annonce");
+  await page.getByLabel("Email").fill("annonce@exemple.fr");
+  await page.getByLabel("Mot de passe", { exact: true }).fill("tangente-hyperbolique-26");
+  await page.getByRole("button", { name: "Créer mon compte" }).click();
+  await page.waitForURL((url) => url.pathname === "/");
+  expect(await inscriptions(page)).toBe(1);
+
+  // Sans niveau déclaré, la page du retour de Google s'ouvre ; rechargée, elle ne recompte pas.
+  await page.goto("/bienvenue?suivant=%2Fdefi&nouveau=1");
+  await expect(page).toHaveURL("/bienvenue?suivant=%2Fdefi");
+  await expect.poll(() => demandes.length).toBe(6);
+  expect(await inscriptions(page)).toBe(1);
+  await page.reload();
+  await expect.poll(() => demandes.length).toBe(9);
+  expect(await inscriptions(page)).toBe(0);
+});

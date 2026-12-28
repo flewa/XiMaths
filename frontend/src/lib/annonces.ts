@@ -50,6 +50,11 @@ export function chargerPixel(pixelId: string) {
   oaiq("init", { pixelId, debug: true });
 }
 
+/** Un compte vient d'être créé. Sans accord, le pixel n'est pas chargé : rien ne part. */
+export function noterInscription() {
+  window.oaiq?.("measure", "registration_completed", { type: "customer_action" });
+}
+
 export function noterAccord(accord: Accord, pixelId: string) {
   document.cookie = `${ACCORD_COOKIE}=${accord}; path=/; max-age=${SIX_MOIS}; samesite=lax`;
   if (accord === "oui") chargerPixel(pixelId);

@@ -348,7 +348,7 @@ Le script remplace le mot de passe de départ du compte `admin` d'Umami (« umam
 
 ### Annonces dans ChatGPT
 
-Le pixel d'[OpenAI Ads](https://developers.openai.com/ads/measurement-pixel) mesure les visites venues de nos annonces. Il ne se charge qu'après l'accord du visiteur, demandé par un bandeau (`src/components/Annonces.tsx`) et modifiable sur la page Confidentialité. Son identifiant est dans `docker-compose.prod.yml` ; `OPENAI_ADS_PIXEL_ID=` (vide) dans `.env.prod` coupe le pixel et le bandeau. En développement, il est absent. `src/proxy.ts` ouvre la CSP aux adresses d'OpenAI quand le pixel est déclaré.
+Le pixel d'[OpenAI Ads](https://developers.openai.com/ads/measurement-pixel) mesure les visites et les inscriptions (`registration_completed`) venues de nos annonces. Il ne se charge qu'après l'accord du visiteur, demandé par un bandeau (`src/components/Annonces.tsx`) et modifiable sur la page Confidentialité. Son identifiant est dans `docker-compose.prod.yml` ; `OPENAI_ADS_PIXEL_ID=` (vide) dans `.env.prod` coupe le pixel et le bandeau. En développement, il est absent. `src/proxy.ts` ouvre la CSP aux adresses d'OpenAI quand le pixel est déclaré.
 
 ### Fonctionnement
 

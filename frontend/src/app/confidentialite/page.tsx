@@ -120,13 +120,14 @@ export default async function PrivacyPage() {
 
       <ProseSection title="Mesure de nos annonces" id="annonces">
         <p>
-          XiMaths passe des annonces dans ChatGPT. Si tu l&apos;acceptes, et seulement dans ce cas, un script
-          d&apos;OpenAI se charge sur nos pages pour nous dire si elles amènent des visiteurs. OpenAI reçoit alors ton
+          XiMaths se fait connaître par des annonces en ligne. Si tu l&apos;acceptes, et seulement dans ce cas, un
+          script de notre partenaire publicitaire, OpenAI, se charge sur nos pages pour nous dire si elles amènent
+          des visiteurs et des inscriptions. OpenAI reçoit alors ton
           adresse IP et ton navigateur, l&apos;adresse de la page et de celle d&apos;où tu viens (sans leurs
-          paramètres), le numéro de l&apos;annonce sur laquelle tu as cliqué, et un identifiant tiré au hasard. Son
+          paramètres), le numéro de l&apos;annonce sur laquelle tu as cliqué, un identifiant tiré au hasard, et le fait que tu crées un compte. Son
           script peut aussi lire les coordonnées que tu saisis dans un formulaire du site, comme ton email ou ton
-          nom : il n&apos;en envoie qu&apos;une empreinte (SHA-256), qu&apos;OpenAI peut rapprocher d&apos;un compte
-          ChatGPT. La page d&apos;envoi de photos n&apos;est pas mesurée.
+          nom : il n&apos;en envoie qu&apos;une empreinte (SHA-256), qu&apos;OpenAI peut rapprocher d&apos;un de
+          ses comptes. La page d&apos;envoi de photos n&apos;est pas mesurée.
         </p>
         {pixel && <ChoixAnnonces pixelId={pixel} accord={accord} />}
       </ProseSection>

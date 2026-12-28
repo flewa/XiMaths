@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { chargerPixel, lireAccord, noterAccord, pageMesurable } from "./annonces";
+import { chargerPixel, lireAccord, noterAccord, noterInscription, pageMesurable } from "./annonces";
 
 const scripts = () => document.querySelectorAll('script[src*="openai.com"]');
 
@@ -28,6 +28,14 @@ describe("le pixel d'OpenAI Ads", () => {
     ]);
     chargerPixel("pixel");
     expect(scripts()).toHaveLength(1);
+  });
+
+  it("compte une inscription, seulement s'il est chargé", () => {
+    noterInscription();
+    expect(window.oaiq).toBeUndefined();
+    noterAccord("oui", "pixel");
+    noterInscription();
+    expect(window.oaiq?.q?.at(-1)).toEqual(["measure", "registration_completed", { type: "customer_action" }]);
   });
 
   it("se tait quand l'accord est retiré", () => {

@@ -517,5 +517,6 @@ def google_callback(request, code: str = "", state: str = ""):
     login(request, user, backend="django.contrib.auth.backends.ModelBackend")
     if first_visit and user.declared_level_id is None:
         # Google ne dit pas le niveau d'études : on le demande une fois, puis retour à la page.
-        return _front(f"/bienvenue?{return_query(next_path)}")
+        # « nouveau » : le front compte l'inscription, si le visiteur a accepté la mesure des annonces.
+        return _front(f"/bienvenue?{return_query(next_path)}&nouveau=1")
     return _front(next_path)

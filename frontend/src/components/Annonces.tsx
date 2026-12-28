@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
-import { type Accord, chargerPixel, noterAccord, pageMesurable } from "@/lib/annonces";
+import { type Accord, chargerPixel, noterAccord, noterInscription, pageMesurable } from "@/lib/annonces";
 import { languageOf } from "@/lib/site";
 
 import { smallSecondaryButtonClass } from "./Form";
@@ -13,7 +13,7 @@ const TEXTES = {
   fr: {
     titre: "Mesure de nos annonces",
     question:
-      "XiMaths passe des annonces dans ChatGPT. Acceptes-tu qu'un traceur d'OpenAI nous dise si elles amènent des visiteurs ? Le site marche pareil si tu refuses.",
+      "Acceptes-tu qu'un partenaire publicitaire utilise des cookies pour mesurer l'efficacité de nos annonces ? Le site marche pareil si tu refuses.",
     details: "En savoir plus",
     non: "Refuser",
     oui: "Accepter",
@@ -21,7 +21,7 @@ const TEXTES = {
   en: {
     titre: "Measuring our ads",
     question:
-      "XiMaths runs ads in ChatGPT. May an OpenAI tracker tell us whether they bring visitors? The site works the same if you decline.",
+      "May an advertising partner use cookies to measure how well our ads work? The site works the same if you decline.",
     details: "Learn more (in French)",
     non: "Decline",
     oui: "Accept",
@@ -37,8 +37,16 @@ export function Annonces({ pixelId, accord }: { pixelId: string; accord: Accord 
   const mesurable = pageMesurable(pathname);
 
   useEffect(() => {
-    if (accord === "oui" && mesurable) chargerPixel(pixelId);
-  }, [accord, mesurable, pixelId]);
+    if (accord !== "oui" || !mesurable) return;
+    chargerPixel(pixelId);
+    // Au retour de Google, le serveur dit dans l'adresse que le compte vient d'être créé. Compté une
+    // fois : l'adresse perd ensuite cette mention.
+    const adresse = new URL(window.location.href);
+    if (pathname !== "/bienvenue" || !adresse.searchParams.has("nouveau")) return;
+    noterInscription();
+    adresse.searchParams.delete("nouveau");
+    window.history.replaceState(window.history.state, "", adresse);
+  }, [accord, mesurable, pathname, pixelId]);
 
   if (accord || repondu || !mesurable) return null;
 
