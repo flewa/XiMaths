@@ -5,12 +5,13 @@ import { describe, expect, it } from "vitest";
 
 import type { Topic } from "./api";
 import droites from "./droites.json";
+import { DESSINS_DES_NOTIONS } from "./figures-notions";
 import { figureFor, figureOf } from "./figures";
 import { TRACES } from "./traces";
 
 const NAMES = [
   "accueil", "algebre", "algebre-lineaire", "analyse", "arithmetique", "geometrie", "probabilites", "topologie",
-  "suites", "fonctions", "series", "integrales",
+  "suites", "fonctions", "series", "integrales", ...Object.keys(DESSINS_DES_NOTIONS),
 ];
 
 describe("les tracés des figures", () => {
@@ -29,6 +30,7 @@ describe("les tracés des figures", () => {
     const topics = [topic("analyse", null), topic("calcul-integral", "analyse"), topic("equations-differentielles", "analyse"), topic("autre", null)];
     expect(figureFor(topics, ["analyse", "calcul-integral"])).toBe("integrales");
     expect(figureFor(topics, ["equations-differentielles"])).toBe("analyse");
+    expect(figureFor([...topics, topic("derivation", "analyse")], ["analyse", "derivation"])).toBe("derivation");
     expect(figureFor(topics, ["autre", "inconnu"])).toBeNull();
   });
 

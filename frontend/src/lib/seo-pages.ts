@@ -95,7 +95,7 @@ export const NOTION_INTROS: Record<string, string> = {
   "equations-differentielles":
     "Équations linéaires du premier et du second ordre, résonance, équation d'Euler, systèmes différentiels à coefficients constants.",
   "series-numeriques":
-    "Nature et somme d'une série : règle de d'Alembert, séries alternées, développement asymptotique du terme général, série de Leibniz.",
+    "Nature et somme d'une série : règle de d'Alembert, séries alternées, familles sommables, développement asymptotique du terme général.",
   "series-entieres":
     "Rayon de convergence, séries lacunaires, calcul de sommes par dérivation ou intégration terme à terme.",
   "suites-series-fonctions":
@@ -103,7 +103,7 @@ export const NOTION_INTROS: Record<string, string> = {
   "series-de-fourier":
     "Coefficients de Fourier, théorème de Dirichlet, égalité de Parseval, et la somme des 1/n² qu'on en déduit.",
   "fonctions-plusieurs-variables":
-    "Points critiques, hessienne et extremums, intégrales doubles en coordonnées polaires.",
+    "Dérivées partielles, gradient et plan tangent, points critiques et extremums, intégrales doubles en coordonnées polaires.",
   "integration-lebesgue":
     "Convergence dominée, intégration terme à terme, lemme de Riemann-Lebesgue, ensembles de mesure nulle.",
   "analyse-fonctionnelle":
@@ -112,14 +112,14 @@ export const NOTION_INTROS: Record<string, string> = {
     "Forme exponentielle, équations du second degré dans C, racines de l'unité, linéarisation par les formules d'Euler.",
   "sommes-recurrence": "Raisonnement par récurrence, sommes télescopiques, coefficients binomiaux et formule du binôme.",
   denombrement: "Anagrammes, chemins dans une grille, surjections, coefficients binomiaux : compter sans rien oublier ni compter deux fois.",
-  "ensembles-applications": "Injections, surjections, images directes et réciproques, relations d'équivalence.",
-  polynomes: "Racines multiples, factorisation dans R[X] et C[X], idéaux des anneaux de polynômes.",
+  "ensembles-applications": "Quantificateurs et négation, injections, surjections, images directes et réciproques, relations d'équivalence.",
+  polynomes: "Racines multiples, factorisation dans R[X] et C[X], interpolation de Lagrange, idéaux des anneaux de polynômes.",
   "groupes-anneaux":
     "Sous-groupes de Z, théorème de Lagrange, groupe symétrique, Z/nZ et ses inversibles, idéaux premiers et maximaux.",
   "divisibilite-pgcd": "Algorithme d'Euclide, relation de Bézout, équations diophantiennes, nombre de diviseurs.",
   congruences: "Calculs modulo n, petit théorème de Fermat, indicatrice d'Euler, nombres pseudo-premiers.",
-  "calcul-matriciel": "Puissances de matrices, formule du binôme, commutant, inverse par un polynôme annulateur.",
-  "applications-lineaires": "Noyau, image, théorème du rang, rang d'une matrice selon un paramètre.",
+  "calcul-matriciel": "Puissances de matrices, formule du binôme, changement de base, matrices semblables, commutant.",
+  "applications-lineaires": "Sous-espaces vectoriels, noyau, image, théorème du rang, projecteurs et symétries, formes linéaires et hyperplans.",
   determinants: "Calcul de déterminants par opérations sur les lignes et les colonnes, déterminants à paramètre et inversibilité.",
   reduction: "Valeurs propres, diagonalisation, matrices non diagonalisables, projecteurs, polynômes annulateurs.",
   "espaces-euclidiens":
@@ -130,10 +130,12 @@ export const NOTION_INTROS: Record<string, string> = {
   "probabilites-conditionnelles":
     "Formule de Bayes, probabilités totales, conditionnement par le premier pas, absence de mémoire.",
   "variables-aleatoires-discretes":
-    "Espérance, variance, covariance, lois géométrique, binomiale et de Poisson, fonctions génératrices.",
+    "Espérance, variance, couples et covariance, lois géométrique, binomiale et de Poisson, fonctions génératrices.",
   "theoremes-limites": "Inégalité de Bienaymé-Tchebychev, loi forte des grands nombres, convergence en loi.",
   "variables-a-densite":
     "Densités, lois exponentielle et uniforme, espérance et variance par le calcul intégral, estimateurs sans biais : les variables aléatoires continues.",
+  "statistique-descriptive":
+    "Moyenne, médiane, quartiles, variance et écart type, puis nuage de points, covariance, corrélation et droite de régression.",
   "marches-aleatoires":
     "Marche aléatoire simple, ruine du joueur, processus de Poisson, mouvement brownien et formule d'Itô.",
   "geometrie-plan-espace": "Distances, produit vectoriel et aires, rotations de l'espace, plans tangents.",

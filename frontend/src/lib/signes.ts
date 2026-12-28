@@ -1,4 +1,5 @@
 import type { Topic } from "./api";
+import { DESSINS_DES_NOTIONS } from "./figures-notions";
 
 /** Le signe de chaque chapitre, en tracé dans un carré de 100 (l'intégrale en dépasse un peu, comme
  * d'une ligne de texte) : l'intégrale de l'analyse,
@@ -38,8 +39,9 @@ export function chapitreParmi(topics: Topic[], names: string[]): Chapitre | null
   return slugs.map((slug) => chapitreDe(topics, slug)).find(Boolean) ?? null;
 }
 
-/** Le chapitre d'un dessin (lib/figures.ts) : l'analyse en a quatre de plus. La surface de
- * l'accueil n'est d'aucun chapitre et garde son corail. */
+/** Le chapitre d'un dessin (lib/figures.ts) : ceux des notions disent le leur, et l'analyse en a
+ * quatre de plus. La surface de l'accueil n'est d'aucun chapitre et garde son corail. */
 export function chapitreDuDessin(name: string): Chapitre | null {
+  if (name in DESSINS_DES_NOTIONS) return DESSINS_DES_NOTIONS[name].chapitre;
   return ["suites", "fonctions", "series", "integrales"].includes(name) ? "analyse" : known(name);
 }

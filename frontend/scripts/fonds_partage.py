@@ -1,5 +1,5 @@
-"""Fonds des images de partage (assets/og/fond-*.jpg) : la figure de chaque chapitre, à droite,
-fondue dans la couleur du site. À relancer après scripts/figures.py.
+"""Fonds des images de partage (assets/og/fond-*.jpg) : la figure de chaque chapitre et de chaque notion, à droite,
+fondue dans la couleur du site. À relancer après scripts/figures.py ou scripts/figures_notions.py.
 
     python scripts/fonds_partage.py        (Pillow et numpy)
 """
