@@ -68,7 +68,7 @@ test("un visiteur cherche un exercice, photographie sa copie, s'inscrit, et troi
     if (await carte.count()) {
       const lienCopie = autre.getByRole("link", { name: /Irrationalité de √2/ }).first();
       if (await lienCopie.count()) await lienCopie.click();
-      await autre.getByRole("radio", { name: /^Correcte La preuve/ }).first().check();
+      await autre.getByRole("radio", { name: /^Correcte Complète et juste/ }).first().check();
       await autre
         .getByLabel("Ton commentaire pour l'auteur")
         .first()

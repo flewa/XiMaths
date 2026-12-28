@@ -32,6 +32,7 @@ import { ProgressBar } from "@/components/ProgressBar";
 import { ReportButton } from "@/components/ReportButton";
 import { Tag } from "@/components/Tag";
 import { Trail } from "@/components/Texts";
+import { Verdict } from "@/components/Verdict";
 import {
   fetchExercise,
   fetchMe,
@@ -46,7 +47,6 @@ import {
   fetchDemonstrations,
   isTeam,
   nullOnError,
-  type AuthorReview,
   type ExerciseDetail,
   type ExerciseStats,
   type ExerciseSummary,
@@ -543,12 +543,6 @@ function MySolutionCard({ solution, exerciseId }: { solution: MySolution; exerci
   );
 }
 
-const VERDICT_STYLES: Record<AuthorReview["verdict"], string> = {
-  correcte: "text-success",
-  lacunes: "text-warning",
-  incorrecte: "text-danger-text",
-};
-
 /** Les corrections reçues : verdict et commentaire de chaque relecteur, anonymes, lus dès
  * qu'ils arrivent. C'est la seule correction de l'exercice : aucune solution n'est publique. */
 function ReviewsReceived({ solution }: { solution: MySolution }) {
@@ -578,11 +572,10 @@ function ReviewsReceived({ solution }: { solution: MySolution }) {
         <ol className="mt-3 space-y-5">
           {solution.reviews.map((review, index) => (
             <li key={review.submitted_at}>
-              <p className="text-body">
-                Relecteur {index + 1}&nbsp;:{" "}
-                <span className={`font-semibold ${VERDICT_STYLES[review.verdict]}`}>{review.verdict_label}</span>
+              <p className="flex flex-wrap items-baseline gap-x-3 text-mute">
+                Relecteur {index + 1} <Verdict value={review.verdict}>{review.verdict_label}</Verdict>
               </p>
-              <p className="mt-1 whitespace-pre-line text-ink">{review.comment}</p>
+              <p className="mt-2 whitespace-pre-line text-ink">{review.comment}</p>
             </li>
           ))}
         </ol>

@@ -485,6 +485,8 @@ export type ReviewTask = {
   solution_photos: CopyPhoto[];
   /** Réponse attendue (en défi, pour les valeurs tirées) ; vide s'il n'y en a pas. */
   expected_answer: string;
+  /** La même, écrite en maths ; vide si elle ne se lit pas. */
+  expected_latex: string;
   ai_usage: AiUsage;
 };
 

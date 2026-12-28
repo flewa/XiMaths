@@ -9,7 +9,7 @@ import { CopyPhotoList, ExpectedAnswer } from "@/components/CopyPhotos";
 import { EnonceDefi } from "@/components/EnonceDefi";
 import { MathMarkdown } from "@/components/MathMarkdown";
 import { Tag } from "@/components/Tag";
-import { canReview, fetchMe, fetchOpenSolutions, fetchReviewTasks } from "@/lib/api";
+import { type ReviewTask, canReview, fetchMe, fetchOpenSolutions, fetchReviewTasks } from "@/lib/api";
 import { AI_USAGE_BADGES, dueLabel, plural } from "@/lib/labels";
 import { MathText } from "@/components/MathText";
 import { PageIntro } from "@/components/PageIntro";
@@ -31,6 +31,68 @@ function waiting(hours: number) {
   return `depuis ${days} jour${days > 1 ? "s" : ""}`;
 }
 
+/** L'exercice, son niveau et l'échéance. `title` : l'identifiant du titre, quand la copie est seule ;
+ * dans une liste, l'en-tête est le bouton qui déplie la copie. */
+function CopyHeading({ task, now, title }: { task: ReviewTask; now: Date; title?: string }) {
+  const aiBadge = AI_USAGE_BADGES[task.ai_usage];
+  const due = task.due_at && dueLabel(task.due_at, now);
+  const soon = task.due_at !== null && new Date(task.due_at).getTime() - now.getTime() < SOON_MS;
+  const name = <MathText>{task.exercise_title}</MathText>;
+  // Dans le bouton d'une liste repliable, pas de bloc : un <span> suffit.
+  const Box = title ? "div" : "span";
+  return (
+    <Box className="block sm:flex sm:flex-wrap sm:items-baseline sm:justify-between sm:gap-x-8">
+      {title ? <h2 id={title}>{name}</h2> : <span className="font-titre block text-xl leading-snug text-ink-deep">{name}</span>}
+      <span className="mt-2 block text-balance text-sm leading-7 text-body sm:mt-0">
+        <span className="etiquette mr-2.5">{task.primary_level}</span>
+        <span className={soon ? "font-semibold text-accent-text" : ""}>
+          {!task.due_at
+            ? "Sans échéance"
+            : due
+              ? `À rendre ${due}`
+              : "Échéance passée, bientôt confiée à quelqu'un d'autre"}
+        </span>
+        {aiBadge && (
+          <span className="ml-3">
+            <Tag>{aiBadge}</Tag>
+          </span>
+        )}
+      </span>
+    </Box>
+  );
+}
+
+/** L'énoncé, la copie, de quoi la corriger. Sur un ordinateur, la copie prend la gauche en grand ; le
+ * verdict et le commentaire la suivent à droite pendant toute la lecture. */
+function Correction({ task, more = false }: { task: ReviewTask; more?: boolean }) {
+  return (
+    <div className="correction page-wide">
+      <div className="correction-enonce">
+        <div className="text-lg">
+          {task.challenge ? (
+            <EnonceDefi statement={task.exercise_statement} />
+          ) : (
+            <MathMarkdown>{task.exercise_statement}</MathMarkdown>
+          )}
+        </div>
+        <Link href={`/exercices/${task.exercise_id}`} className="lien mt-2 inline-block text-sm">
+          Voir la page de l&apos;exercice
+        </Link>
+      </div>
+      <div className="correction-copie">
+        <CopyPhotoList photos={task.solution_photos} large />
+        {task.solution_body && <MathMarkdown>{task.solution_body}</MathMarkdown>}
+      </div>
+      <div className="correction-marge">
+        <ExpectedAnswer value={task.expected_answer} latex={task.expected_latex} />
+        <ReviewForm reviewId={task.id} more={more} />
+        {/* Plagiat, IA non déclarée : le verdict ne le dit pas, un signalement si. */}
+        <ReportButton target="solution" targetId={task.solution_id} canReportDuplicates={false} />
+      </div>
+    </div>
+  );
+}
+
 export default async function ReviewsPage() {
   const [me, tasks, open] = await Promise.all([fetchMe(), fetchReviewTasks(), fetchOpenSolutions()]);
   if (!me) redirect("/connexion?suivant=/relectures");
@@ -38,6 +100,7 @@ export default async function ReviewsPage() {
   const team = me.is_staff || me.trust_level >= MODERATOR_TRUST_LEVEL;
   const reviewer = canReview(me);
   const now = new Date();
+  const several = tasks.length > 1;
   // La plus urgente : la première échéance ; à défaut (relectures spontanées), la plus ancienne.
   const urgent =
     [...tasks].filter((task) => task.due_at).sort((a, b) => a.due_at!.localeCompare(b.due_at!))[0] ?? tasks[0];
@@ -46,14 +109,13 @@ export default async function ReviewsPage() {
     <>
       <h1>Relectures</h1>
       <PageIntro id="relectures">
-        L&apos;auteur reste anonyme et tu ne vois pas les autres verdicts avant d&apos;avoir rendu le
-        tien. Une relecture tirée au sort est à rendre sous 72 heures. Passé ce délai, elle est confiée à
-        quelqu&apos;un d&apos;autre, sans pénalité.
+        L&apos;auteur reste anonyme, et tu ne vois pas les autres verdicts avant d&apos;avoir rendu le tien. Reste
+        factuel et bienveillant. Sans réponse sous 72 heures, la copie passe à quelqu&apos;un d&apos;autre, sans
+        pénalité.
       </PageIntro>
       {team && (
         <p className="mt-4 max-w-[62ch] text-body">
-          Tu fais partie de l&apos;équipe, ta relecture vaut décision. Dès que tu la rends, la copie est validée ou à
-          reprendre, sans attendre les autres relecteurs.
+          Tu fais partie de l&apos;équipe : ta relecture décide seule si la copie est validée ou à reprendre.
         </p>
       )}
       {(team || me.trust_level >= EXPERT_TRUST_LEVEL) && (
@@ -66,7 +128,7 @@ export default async function ReviewsPage() {
 
       {tasks.length === 0 ? (
         reviewer ? (
-          <p className="mt-10 text-lg text-body">Aucune copie à relire pour toi en ce moment.</p>
+          <p className="mt-10 text-lg text-body">Aucune copie à relire pour toi en ce moment. Une notification t&apos;annoncera la prochaine.</p>
         ) : (
           // Tout le monde relit, à condition d'avoir le niveau : il suffit de l'indiquer.
           <section aria-labelledby="devenir" className="panneau mt-10">
@@ -87,70 +149,36 @@ export default async function ReviewsPage() {
           </section>
         )
       ) : (
-        <section aria-labelledby="a-relire" className="mt-12">
-          <h2 id="a-relire">{plural(tasks.length, "copie")} à relire</h2>
-          {/* Une copie ouverte à la fois, la plus urgente : les autres se déplient au besoin. */}
-          <div className="mt-4 divide-y divide-hairline border-y border-hairline">
-            {tasks.map((task) => {
-              const aiBadge = AI_USAGE_BADGES[task.ai_usage];
-              const soon = task.due_at !== null && new Date(task.due_at).getTime() - now.getTime() < SOON_MS;
-              return (
-                <details key={task.id} open={task.id === urgent?.id}>
-                  <summary className="flex flex-wrap items-baseline gap-x-4 gap-y-1 py-4">
-                    <span className="font-titre text-xl leading-snug text-ink-deep">
-                      <MathText>{task.exercise_title}</MathText>
-                    </span>
-                    <span className="text-sm text-mute">{task.primary_level}</span>
-                    <span className={`text-sm sm:ml-auto ${soon ? "font-semibold text-accent-text" : "text-body"}`}>
-                      {!task.due_at
-                        ? "Sans échéance"
-                        : dueLabel(task.due_at, now)
-                          ? `À rendre ${dueLabel(task.due_at, now)}`
-                          : "Échéance passée, bientôt confiée à quelqu'un d'autre"}
-                    </span>
-                  </summary>
-                  <div className="pb-8">
-                    <div className="text-lg">
-                      {task.challenge ? (
-                        <EnonceDefi statement={task.exercise_statement} />
-                      ) : (
-                        <MathMarkdown>{task.exercise_statement}</MathMarkdown>
-                      )}
+        <section aria-labelledby={several ? "a-relire" : `copie-${tasks[0].id}`} className="mt-10 max-w-[71.5rem]">
+          {several ? (
+            <>
+              <h2 id="a-relire">{tasks.length} copies à relire</h2>
+              {/* Une copie ouverte à la fois, la plus urgente : les autres se déplient au besoin. */}
+              <div className="mt-4 divide-y divide-hairline border-y border-hairline">
+                {tasks.map((task) => (
+                  <details key={task.id} name="copie" open={task.id === urgent?.id}>
+                    <summary className="grid grid-cols-[auto_minmax(0,1fr)] items-baseline py-4">
+                      <CopyHeading task={task} now={now} />
+                    </summary>
+                    <div className="pt-2 pb-12">
+                      <Correction task={task} more />
                     </div>
-                    <p className="mt-3">
-                      <Link href={`/exercices/${task.exercise_id}`} className="lien text-sm">
-                        Voir la page de l&apos;exercice
-                      </Link>
-                    </p>
-                    <div className="panneau mt-6">
-                      <h3 className="flex flex-wrap items-baseline gap-x-4">
-                        La copie
-                        {aiBadge && (
-                          <span className="font-sans tracking-normal">
-                            <Tag>{aiBadge}</Tag>
-                          </span>
-                        )}
-                      </h3>
-                      <CopyPhotoList photos={task.solution_photos} />
-                      {task.solution_body && <MathMarkdown>{task.solution_body}</MathMarkdown>}
-                      <ExpectedAnswer value={task.expected_answer} />
-                    </div>
-                    <div className="mt-8">
-                      <ReviewForm reviewId={task.id} />
-                    </div>
-                    {/* Plagiat, IA non déclarée : le verdict ne le dit pas, un signalement si. */}
-                    <div className="mt-6 flex justify-end">
-                      <ReportButton target="solution" targetId={task.solution_id} canReportDuplicates={false} />
-                    </div>
-                  </div>
-                </details>
-              );
-            })}
-          </div>
+                  </details>
+                ))}
+              </div>
+            </>
+          ) : (
+            <>
+              <CopyHeading task={tasks[0]} now={now} title={`copie-${tasks[0].id}`} />
+              <div className="mt-6">
+                <Correction task={tasks[0]} />
+              </div>
+            </>
+          )}
         </section>
       )}
 
-      {reviewer && (
+      {reviewer && open.length > 0 && (
         <section aria-labelledby="ouvertes" className="mt-16">
           <h2 id="ouvertes">{team ? "Copies en attente" : "Relire une copie de plus"}</h2>
           <p className="mt-2 max-w-[62ch] text-body">
@@ -158,9 +186,6 @@ export default async function ReviewsPage() {
               ? "Toutes les copies en relecture, les plus anciennes d'abord. Corrige celles que les relecteurs tardent à relire."
               : "Ces copies attendent leurs relecteurs. Ta relecture s'ajoute aux trois qui sont tirées au sort."}
           </p>
-          {open.length === 0 ? (
-            <p className="mt-4 text-mute">Aucune pour l&apos;instant.</p>
-          ) : (
             <ul className="mt-4 divide-y divide-hairline border-y border-hairline">
               {open.map((item) => {
                 const late = item.waiting_hours >= LATE_HOURS || item.short_staffed;
@@ -183,7 +208,6 @@ export default async function ReviewsPage() {
                 );
               })}
             </ul>
-          )}
         </section>
       )}
     </>

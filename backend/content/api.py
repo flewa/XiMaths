@@ -32,6 +32,7 @@ from duplicates.services import (
     publish_checked,
     variants_of,
 )
+from training.answers import answer_latex
 
 from . import photos
 from .feed import FEED_LABELS, build_feed, compute_scores, record_impressions
@@ -518,6 +519,8 @@ class ReviewTaskOut(Schema):
     solution_body: str
     solution_photos: list[PhotoOut]
     expected_answer: str
+    # La même, écrite en maths ; vide si elle ne se lit pas.
+    expected_latex: str
     ai_usage: str
 
     @staticmethod
@@ -531,6 +534,10 @@ class ReviewTaskOut(Schema):
     @staticmethod
     def resolve_expected_answer(obj):
         return expected_answer_of(obj.solution)
+
+    @staticmethod
+    def resolve_expected_latex(obj):
+        return answer_latex(expected_answer_of(obj.solution))
 
     @staticmethod
     def resolve_solution_photos(obj):

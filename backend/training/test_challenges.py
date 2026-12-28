@@ -244,6 +244,7 @@ class ChallengeApiTests(ChallengeTestCase):
         [task] = self.client.get("/api/reviews").json()
 
         self.assertEqual(task["expected_answer"], f"({session.parameters['b']})")
+        self.assertEqual(task["expected_latex"], str(session.parameters["b"]))
         self.assertEqual(len(task["solution_photos"]), 1)
         self.assertEqual((task["challenge"], task["exercise_statement"]), (True, session.solution.variant_statement))
 
