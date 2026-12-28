@@ -797,6 +797,51 @@ header.site > .cadre,
   --teinte-verdict: var(--danger-text);
 }
 
+/* Une affirmation à juger (QuestionsVraiFaux.tsx) : la réponse à droite, sur sa propre colonne, ou
+ * dessous sur un téléphone ; la raison prend toute la largeur. */
+.vrai-faux {
+  display: grid;
+  gap: 0.75rem 2rem;
+  padding-block: 1rem;
+}
+
+@media (min-width: 40rem) {
+  .vrai-faux {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+
+  .vrai-faux-raison {
+    grid-column: 1 / -1;
+  }
+}
+
+.vrai-faux-raison:empty {
+  display: none;
+}
+
+.vrai-faux button[aria-disabled="true"] {
+  cursor: default;
+}
+
+.vrai-faux button[aria-disabled="true"][aria-pressed="false"] {
+  color: var(--mute);
+}
+
+.vrai-faux button[data-juste] {
+  border-color: var(--teinte-reponse);
+  background-color: color-mix(in oklab, var(--teinte-reponse) 14%, transparent);
+  color: var(--teinte-reponse);
+}
+
+.vrai-faux button[data-juste="true"] {
+  --teinte-reponse: var(--success);
+}
+
+.vrai-faux button[data-juste="false"] {
+  --teinte-reponse: var(--danger-text);
+}
+
 /* Les trois verdicts à choisir : toute la ligne se touche, et celle qu'on choisit prend sa couleur. */
 .choix-verdict {
   position: relative;

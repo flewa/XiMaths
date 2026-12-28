@@ -16,6 +16,7 @@ import { PrintSource } from "@/components/PrintSource";
 import { Livres } from "@/components/Livres";
 import { Signature } from "@/components/Signature";
 import { Neighbours, SeeAlso, Trail } from "@/components/Texts";
+import { VRAI_FAUX_ID, VraiFaux } from "@/components/VraiFaux";
 import {
   fetchArticles,
   fetchCourseNote,
@@ -44,6 +45,7 @@ import { pageDescription, pageTitle } from "@/lib/seo";
 import { chapterPath } from "@/lib/seo-pages";
 import { SHARE_IMAGE, SITE_URL } from "@/lib/site";
 import { insecables } from "@/lib/typography";
+import { VRAI_FAUX } from "@/lib/vrai-faux";
 
 // Ce que tapent les élèves : « formulaire de trigonométrie », « primitives usuelles »,
 // « résumé de cours » plutôt que « rappels ».
@@ -147,7 +149,7 @@ export default async function CourseNotePage({ params }: Props) {
       <ExerciceDuChapitre topic={note.topic} slug={note.slug} />
 
       <SideColumn label="Sommaire et téléchargement" className="print-hidden mt-8">
-        <Outline items={parts} />
+        <Outline items={VRAI_FAUX[note.slug] ? [...parts, { id: VRAI_FAUX_ID, title: "Vrai ou faux ?" }] : parts} />
         <div className="mt-6 flex flex-wrap items-start gap-3">
           <PdfLink slug={note.slug} published={note.published} />
           {note.published && (
@@ -177,6 +179,7 @@ export default async function CourseNotePage({ params }: Props) {
       <div className="course-note mt-12">
         <MathMarkdown headingIds={parts.map((part) => part.id)}>{frenchSpacing(note.body)}</MathMarkdown>
       </div>
+      <VraiFaux slug={note.slug} />
 
       {note.topic && note.topic_name && invite && (
         <PracticeInvite topic={note.topic} topicName={note.topic_name} exercises={exercises} slug={note.slug} />
