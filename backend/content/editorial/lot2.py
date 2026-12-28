@@ -974,7 +974,7 @@ EXERCISES = [
         ],
         "difficulty": 1,
         "primary_level": "PC",
-        "levels": ["L2", "MP", "PC", "PSI", "PT"],
+        "levels": ["L2", "MP", "PC", "PSI", "PT", "MPSI", "MP2I"],
         "topics": ["probabilites", "variables-aleatoires-discretes"],
     },
     {
@@ -1177,7 +1177,7 @@ EXERCISES = [
         "final_answer": "6pi",
         "difficulty": 2,
         "primary_level": "PT",
-        "levels": ["L2", "PT", "PSI", "PC"],
+        "levels": ["L2", "PT", "PSI", "PC", "MPSI", "MP2I"],
         "topics": ["geometrie", "courbes-coniques"],
         "challenge": {
             "statement": (

@@ -534,7 +534,7 @@ EXERCISES = [
         "final_answer": "exp(-1)",
         "difficulty": 3,
         "primary_level": "MP",
-        "levels": ["L2", "L3", "MP", "MPI", "PSI", "ECG2"],
+        "levels": ["L2", "L3", "MP", "MPI", "PSI", "ECG2", "MPSI", "MP2I"],
         "topics": ["probabilites", "variables-aleatoires-discretes"],
     },
     {
