@@ -662,6 +662,32 @@ export async function fetchMySolutions(exerciseId: number) {
   return (await get<MySolution[]>(`/exercises/${exerciseId}/my-solutions`)) ?? [];
 }
 
+export type ReviewDone = {
+  id: number;
+  exercise_id: number;
+  exercise_title: string;
+  primary_level: string;
+  verdict: AuthorReview["verdict"];
+  submitted_at: string;
+  /** Le groupe a jugé comme lui ; null tant que la copie attend d'autres relecteurs. */
+  agreed: boolean | null;
+};
+
+/** Ce que j'ai fait comme relecteur. */
+export type Reviewer = {
+  done: number;
+  /** Relectures de copies déjà jugées, et celles où le groupe a jugé comme moi. */
+  judged: number;
+  agreed: number;
+  points: number;
+  recent: ReviewDone[];
+};
+
+/** null si le visiteur n'est pas connecté. */
+export function fetchReviewer() {
+  return get<Reviewer>("/reviews/mine");
+}
+
 export async function fetchReviewTasks() {
   return (await get<ReviewTask[]>("/reviews")) ?? [];
 }

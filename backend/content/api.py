@@ -7,7 +7,7 @@ from datetime import datetime, timedelta
 from typing import Literal
 
 from django.db import IntegrityError, transaction
-from django.db.models import Count, F, Q
+from django.db.models import Count, F, Q, Sum
 from django.http import FileResponse
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -32,6 +32,7 @@ from duplicates.services import (
     publish_checked,
     variants_of,
 )
+from gamification.models import PointTransaction
 from training.answers import answer_latex
 
 from . import photos
@@ -926,6 +927,66 @@ def pending_reviews(request):
         .prefetch_related("solution__photos")
         .order_by("assigned_at")
     )
+
+
+class ReviewDoneOut(Schema):
+    id: int
+    exercise_id: int
+    exercise_title: str
+    primary_level: str
+    verdict: str
+    submitted_at: datetime
+    # Le groupe a jugé comme lui ; null tant que la copie attend d'autres relecteurs.
+    agreed: bool | None
+
+    @staticmethod
+    def resolve_exercise_id(obj):
+        return obj.solution.exercise_id
+
+    @staticmethod
+    def resolve_exercise_title(obj):
+        return obj.solution.exercise.title
+
+    @staticmethod
+    def resolve_primary_level(obj):
+        return obj.solution.exercise.primary_level.code
+
+    @staticmethod
+    def resolve_agreed(obj):
+        return obj.agrees_with_consensus
+
+
+class ReviewerOut(Schema):
+    """Ce que le membre a fait comme relecteur. Pour lui seul."""
+
+    done: int
+    # Relectures de copies déjà jugées, et celles où le groupe a jugé comme lui.
+    judged: int
+    agreed: int
+    points: int
+    recent: list[ReviewDoneOut]
+
+
+RECENT_REVIEWS = 20
+
+
+@router.get("/reviews/mine", response=ReviewerOut, auth=django_auth)
+def my_reviews(request):
+    reviews = Review.objects.filter(reviewer=request.auth).exclude(submitted_at=None)
+    # Une annulation porte l'écriture qu'elle annule : elle se retire des points gagnés.
+    earned = PointTransaction.objects.filter(
+        Q(reason=PointTransaction.Reason.REVIEW_AGREED) | Q(reverses__reason=PointTransaction.Reason.REVIEW_AGREED),
+        user=request.auth,
+    )
+    return {
+        **reviews.aggregate(
+            done=Count("pk"),
+            judged=Count("pk", filter=Q(agrees_with_consensus__isnull=False)),
+            agreed=Count("pk", filter=Q(agrees_with_consensus=True)),
+        ),
+        "points": earned.aggregate(total=Sum("amount"))["total"] or 0,
+        "recent": reviews.select_related("solution__exercise__primary_level").order_by("-submitted_at")[:RECENT_REVIEWS],
+    }
 
 
 @router.post("/reviews/{int:review_id}", response=ReviewResult, auth=django_auth)

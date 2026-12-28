@@ -26,6 +26,7 @@ const PATHS = {
   ),
   chart: <path d="M4 16h12M6.5 13V9.5M10 13V5.5M13.5 13V8" />,
   plus: <path d="M10 4.5v11M4.5 10h11" />,
+  minus: <path d="M4.5 10h11" />,
   gear: (
     <>
       <circle cx="10" cy="10" r="2.5" />

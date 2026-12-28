@@ -121,8 +121,9 @@ const AFTER_REVIEW: Record<SolutionStatus, string> = {
   hidden: "La copie est masquée.",
 };
 
-/** La correction d'une copie : un verdict, un commentaire. `more` : d'autres copies attendent. */
-export function ReviewForm({ reviewId, more = false }: { reviewId: number; more?: boolean }) {
+/** La correction d'une copie : un verdict, un commentaire. `more` : d'autres copies attendent ;
+ * `due` : jusqu'à quand la rendre. */
+export function ReviewForm({ reviewId, more = false, due }: { reviewId: number; more?: boolean; due?: string }) {
   // Aucun verdict d'avance : un relecteur pressé validerait sans l'avoir choisi.
   const [verdict, setVerdict] = useState<AuthorReview["verdict"] | null>(null);
   const [feedback, setFeedback] = useState("");
@@ -153,7 +154,7 @@ export function ReviewForm({ reviewId, more = false }: { reviewId: number; more?
     );
   }
   return (
-    <form onSubmit={onSubmit} className="space-y-6">
+    <form onSubmit={onSubmit} className="space-y-5">
       <fieldset>
         <legend className="font-semibold text-ink-deep">Encadre ton verdict</legend>
         <div className="mt-2 divide-y divide-hairline border-y border-hairline">
@@ -168,7 +169,7 @@ export function ReviewForm({ reviewId, more = false }: { reviewId: number; more?
                 required
               />
               <Verdict value={option.value}>{option.label}</Verdict>{" "}
-              <span className="text-xs text-mute sm:text-sm">{option.help}</span>
+              <span className="text-xs text-mute sm:text-sm lg:text-xs">{option.help}</span>
             </label>
           ))}
         </div>
@@ -188,8 +189,13 @@ export function ReviewForm({ reviewId, more = false }: { reviewId: number; more?
           className={inputClass}
         />
       </Field>
-      <FormMessage error={error} />
-      <SubmitButton pending={pending}>Envoyer ma relecture</SubmitButton>
+      <div className="poste-envoi">
+        <FormMessage error={error} />
+        <p className="flex items-center gap-3.5">
+          <SubmitButton pending={pending}>Envoyer ma relecture</SubmitButton>
+          {due && <span className="min-w-0 max-w-[11rem] flex-1 text-xs leading-snug text-mute">{due}</span>}
+        </p>
+      </div>
     </form>
   );
 }

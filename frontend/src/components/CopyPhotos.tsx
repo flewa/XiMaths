@@ -57,13 +57,13 @@ export function ExpectedAnswer({ value, latex }: { value: string; latex: string 
   if (!value.trim()) return null;
   return (
     <div>
-      <p className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <p className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <span className="font-semibold text-ink-deep">Résultat attendu</span>
         <span className="text-xl text-ink-deep">
           {latex ? <MathText>{`$\\displaystyle ${latex}$`}</MathText> : <code>{value}</code>}
         </span>
       </p>
-      <p className="mt-1 text-sm text-mute">Le raisonnement compte autant que le résultat</p>
+      <p className="mt-1 text-sm text-mute lg:text-xs">Le raisonnement compte autant que le résultat</p>
     </div>
   );
 }

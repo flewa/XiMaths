@@ -7,7 +7,7 @@ export function EnonceDefi({ statement, mine = false }: { statement: string; min
   return (
     <div className="my-3">
       <p className="text-sm text-mute">
-        {mine ? "Défi du jour : l'énoncé que tu as reçu" : "Défi du jour : l'énoncé reçu par l'auteur de cette copie"}
+        {mine ? "Défi du jour : l'énoncé que tu as reçu" : "Défi du jour : l'énoncé reçu par l'auteur"}
       </p>
       <div className="mt-1 text-ink-deep">
         <MathMarkdown>{statement}</MathMarkdown>
