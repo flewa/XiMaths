@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<title>XiMaths : images pour Microsoft Ads</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+@font-face { font-family: Titres; src: url(../../../frontend/src/fonts/ximaths-titres.woff2); }
+@font-face { font-family: Texte; src: url(../../../frontend/src/fonts/hanken-grotesk.woff2); font-weight: 100 900; }
+* { box-sizing: border-box; margin: 0; }
+body { background: #111110; overflow: hidden; font-family: Texte; color: #fff8ec; }
+#scene { position: relative; overflow: hidden; width: 100vw; height: 100vh; background: #111110; }
+#scene.noir { background: #000; }
+#scene.table { background: radial-gradient(120% 120% at 30% 15%, #34322e, #1b1a18 62%, #121211); }
+.pose { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.pose > * { transform: translate(-50%, -50%); }
+
+/* La copie : une feuille Séyès, 800 × 1130 (A4). */
+.copie { position: relative; width: 800px; height: 1130px; background: #fdfbf5; border-radius: 3px;
+  background-image:
+    linear-gradient(90deg, transparent 139px, #e58c8c 139px 141px, transparent 141px),
+    repeating-linear-gradient(90deg, transparent 0 39px, #b9b6d8 39px 40px),
+    repeating-linear-gradient(transparent 0 39px, #9c98cc 39px 40px),
+    repeating-linear-gradient(transparent 0 9px, #dfe3f1 9px 10px);
+  background-position: 0 0, 20px 0, 0 0, 0 0;
+  box-shadow: 0 2px 3px #0006, 0 30px 70px #000a; color: #1d2c70; font-family: Caveat; font-weight: 500; font-size: 52px; line-height: 80px; }
+.copie p { position: absolute; left: 158px; white-space: nowrap; transform-origin: 0 60%; }
+.copie .titre { color: #1d2c70; font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 7px; }
+.copie sup { font-size: .62em; line-height: 0; vertical-align: .55em; margin-left: .04em; }
+.rac { position: relative; display: inline-block; padding-left: .5em; line-height: 1; }
+.rac svg { position: absolute; left: 0; top: -.04em; width: 1.08em; height: 1.02em; overflow: visible; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.frac { display: inline-flex; flex-direction: column; vertical-align: middle; line-height: .74; text-align: center; font-size: .86em; margin: 0 .1em; transform: translateY(-.04em); }
+.frac i { font-style: normal; padding: 0 .14em .1em; }
+.frac i + i { border-top: 2.6px solid; padding: .1em .14em 0; }
+.resultat { border: 2.8px solid; border-radius: 5px 9px 4px 8px; line-height: 64px; padding: 0 18px; }
+
+.stylo { width: 26px; height: 560px; filter: drop-shadow(10px 16px 14px #0009); }
+
+.telephone { width: 422px; height: 876px; border-radius: 64px; background: #050505; padding: 16px; box-shadow: inset 0 0 0 2px #5a574f, inset 0 0 0 5px #1a1a18, 0 40px 90px #000c; }
+.ecran { position: relative; width: 390px; height: 844px; border-radius: 48px; overflow: hidden; background: #111110; }
+.ecran > img { width: 100%; display: block; }
+.viseur { position: absolute; inset: 0; background: #1b1a18; }
+.viseur .bas { position: absolute; inset: auto 0 0; height: 168px; background: #050505; display: grid; place-items: center; }
+.viseur .bas::before { content: ""; width: 78px; height: 78px; border-radius: 50%; background: #fff8ec; box-shadow: 0 0 0 5px #050505, 0 0 0 9px #fff8ec; }
+.coin { position: absolute; width: 46px; height: 46px; border: 5px solid #ff8d72; }
+
+.avis { display: flex; align-items: center; gap: 26px; width: 600px; padding: 26px 32px; border-radius: 24px; background: #1a1a18; box-shadow: inset 0 0 0 2px #4a4844, 0 24px 60px #000b; }
+.avis svg { flex: none; width: 74px; height: 74px; }
+.avis b { display: block; font: 400 41px/1.2 Titres; white-space: nowrap; }
+.avis.vert b, .avis.vert svg { color: #8fd6a5; } .avis.jaune b, .avis.jaune svg { color: #f1c46f; }
+.avis span { font-size: 27px; line-height: 1.3; color: #cbc6bc; }
+
+.planche { position: absolute; }
+.mosaique .tuile { position: relative; }
+.mosaique { position: absolute; inset: 0; display: grid; gap: var(--g); padding: var(--g); background: #111110; }
+.tuile { position: absolute; overflow: hidden; border-radius: calc(var(--g) * 1.1); background: #050505; isolation: isolate; }
+.tuile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(var(--b, 1.7)) contrast(1.05); }
+.tuile::after { content: ""; position: absolute; inset: 0; background: var(--c); mix-blend-mode: multiply; }
+</style>
+<div id="scene"></div>
+<script>
+const q = new URLSearchParams(location.search), visuel = q.get("v"), format = q.get("f");
+const scene = document.getElementById("scene"), F = "../../../frontend/public/planches/";
+const rac = (x) => `<span class="rac"><svg viewBox="0 0 54 51" preserveAspectRatio="none"><path d="M2 31 L9 27 L18 46 L27 5 L52 4"/></svg>${x}</span>`;
+const lignes = [
+  [2, "Irrationalité de " + rac(2), "titre"],
+  [4, `Supposons ${rac(2)} = <span class="frac"><i>p</i><i>q</i></span>, fraction`],
+  [6, "irréductible."],
+  [8, "Alors p<sup>2</sup> = 2q<sup>2</sup>, donc p<sup>2</sup> est pair,"],
+  [10, "donc p est pair : p = 2k."],
+  [12, "D'où 4k<sup>2</sup> = 2q<sup>2</sup>, soit q<sup>2</sup> = 2k<sup>2</sup>,"],
+  [14, "donc q est pair aussi."],
+  [16, `Or <span class="frac"><i>p</i><i>q</i></span> est irréductible : absurde.`],
+  [19, `Donc ${rac(2)} est irrationnel.`, "resultat"],
+];
+const copie = () => `<div class="copie">${lignes.map(([n, t, c = ""], i) => `<p class="${c}" style="top:${n * 40 - (c === "resultat" ? 46 : 57) + [0, 2, -1, 1, -2, 1, 0, 2, 0][i]}px;margin-left:${[0, 0, 5, 2, 8, 0, 4, 1, 90][i]}px;rotate:${[-.4, .2, -.3, -.5, .1, -.4, .2, -.2, -.6][i]}deg">${t}</p>`).join("")}</div>`;
+const pose = (x, y, s, r, html) => `<div class="pose" style="transform:translate(${x}px,${y}px) rotate(${r}deg) scale(${s})">${html}</div>`;
+const stylo = `<svg class="stylo" viewBox="0 0 26 560"><defs><linearGradient id="m"><stop offset="0" stop-color="#0c0c0b"/><stop offset=".35" stop-color="#4b4843"/><stop offset="1" stop-color="#0c0c0b"/></linearGradient><linearGradient id="l"><stop offset="0" stop-color="#8d8a82"/><stop offset=".4" stop-color="#fff8ec"/><stop offset="1" stop-color="#6b675f"/></linearGradient></defs><path d="M3 8q0-8 10-8t10 8v440H3z" fill="url(#m)"/><path d="M3 448h20l-7 92h-6z" fill="url(#l)"/><path d="M10 540h6l-3 18z" fill="#1d2c70"/><rect x="2" y="196" width="22" height="7" fill="url(#l)"/><rect x="18" y="26" width="7" height="150" rx="3.5" fill="#ff8d72"/></svg>`;
+const telephone = (html) => `<div class="telephone"><div class="ecran">${html}</div></div>`;
+const coins = [[34, 92, "border-right:0;border-bottom:0"], [310, 92, "border-left:0;border-bottom:0"], [34, 556, "border-right:0;border-top:0"], [310, 556, "border-left:0;border-top:0"]]
+  .map(([x, y, s]) => `<i class="coin" style="left:${x}px;top:${y}px;${s}"></i>`).join("");
+const viseur = `<div class="viseur">${pose(195, 347, .415, -1.2, copie())}${coins}<div class="bas"></div></div>`;
+const coche = `<svg viewBox="0 0 74 74" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle cx="37" cy="37" r="33"/><path d="M22 38l11 11 20-23"/></svg>`;
+const reserve = `<svg viewBox="0 0 74 74" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><circle cx="37" cy="37" r="33"/><path d="M37 20v22M37 53v.5"/></svg>`;
+const avis = [
+  ["vert", coche, "Correcte", "La parité est bien utilisée."],
+  ["jaune", reserve, "Correcte avec lacunes", "Justifie que p est pair."],
+  ["vert", coche, "Correcte", "La contradiction est claire."],
+].map(([c, s, t, d]) => `<div class="avis ${c}">${s}<div><b>${t}</b><span>${d}</span></div></div>`);
+const teinte = (nom, couleur, lumiere, style) => `<div class="tuile" style="--c:${couleur};--b:${lumiere};${style}"><img src="${F}${nom}.webp"></div>`;
+const planche = (nom, x, y, l, extra = "") => `<img class="planche" src="${F}${nom}.webp" style="left:${x}px;top:${y}px;width:${l}px;translate:-50% -50%;${extra}">`;
+
+const VISUELS = {
+  // La copie sur la table, le téléphone qui la prend en photo.
+  photo: () => {
+    scene.className = "table";
+    const [c, s, t] = {
+      large: [[450, 400, .84, -5], [140, 330, .8, 14], [935, 314, .64, 7]],
+      carre: [[470, 600, 1.08, -5], [330, 1085, .95, 80], [850, 640, .98, 7]],
+      haut: [[290, 440, .76, -4], [80, 960, .72, 12], [370, 810, .76, 6]],
+      bandeau: [[480, 215, .74, -4], [110, 160, .62, 18], [930, 150, .39, 7]],
+    }[format];
+    return pose(...c, copie()) + pose(...s, stylo) + pose(...t, telephone(viseur));
+  },
+  // L'exercice dans l'application, sur la figure de son chapitre.
+  exercice: () => {
+    const [f, t] = {
+      large: [[600, 314, 1220], [600, 420, .82, 0]],
+      carre: [[600, 600, 1500], [600, 640, 1.14, 0]],
+      haut: [[300, 600, 1240], [300, 640, 1.12, 0]],
+      bandeau: [[600, 150, 1160], [600, 330, .68, 0]],
+    }[format];
+    scene.className = "noir";
+    return teinte("arithmetique-craie", "#7bd77f", 1.25, `left:${f[0]}px;top:${f[1]}px;width:${f[2]}px;height:${f[2]}px;translate:-50% -50%;border-radius:0`) + pose(...t, telephone(`<img src="captures/exercice.webp">`));
+  },
+  // La copie et les trois avis.
+  avis: () => {
+    scene.className = "table";
+    const [c, a] = {
+      large: [[365, 420, .88, -4], [[920, 140, .8, 1.5], [890, 314, .8, -1.5], [920, 488, .8, 1]]],
+      carre: [[520, 640, 1.16, -4], [[790, 590, 1.12, 2], [720, 800, 1.12, -2], [790, 1010, 1.12, 1.5]]],
+      haut: [[310, 410, .84, -4], [[300, 730, .9, 2], [300, 892, .9, -2], [300, 1054, .9, 1.5]]],
+      bandeau: [[430, 255, .78, -3], [[925, 58, .6, 1], [895, 150, .6, -1], [925, 242, .6, 1]]],
+    }[format];
+    return pose(...c, copie()) + a.map((p, i) => pose(...p, avis[i])).join("");
+  },
+  // La surface de Clebsch et ses 27 droites : l'image de l'accueil.
+  surface: () => {
+    scene.className = "noir";
+    return planche("accueil", ...{ large: [600, 318, 730], carre: [600, 600, 1300], haut: [300, 600, 780], bandeau: [600, 175, 1000] }[format], "filter:brightness(1.35)");
+  },
+  // Une figure par chapitre, dans la couleur du chapitre.
+  chapitres: () => {
+    const T = { analyse: ["analyse-craie", "#7daafd", 2.6], arithmetique: ["arithmetique-craie", "#7bd77f"], topologie: ["topologie-craie", "#c292ec", 2.1], algebre: ["algebre-craie", "#efcf53"], lineaire: ["algebre-lineaire-craie", "#4ed3e1"], cloche: ["cloche-craie", "#f789b1", 2.4], geometrie: ["geometrie-craie", "#f0a45e"] };
+    const [g, cols, rows, areas] = {
+      large: [16, "3fr 2fr 2fr 3fr", "1fr 1fr", `"arithmetique analyse analyse algebre" "topologie lineaire cloche geometrie"`],
+      carre: [22, "1fr 1fr 1fr", "1fr 1fr 1fr", `"arithmetique analyse analyse" "topologie topologie algebre" "lineaire cloche geometrie"`],
+      haut: [16, "1fr 1fr", "1.15fr 1fr 1fr 1.15fr", `"arithmetique arithmetique" "analyse topologie" "lineaire algebre" "geometrie cloche"`],
+      bandeau: [12, "1fr 1.35fr 1fr 1fr 1fr", "1fr", `"arithmetique analyse topologie algebre geometrie"`],
+    }[format];
+    return `<div class="mosaique" style="--g:${g}px;grid-template:none;grid-template-columns:${cols};grid-template-rows:${rows};grid-template-areas:${areas.replace(/"/g, "'")}">` +
+      Object.entries(T).filter(([n]) => areas.includes(n)).map(([n, [f, c, b = 1.7]]) => teinte(f, c, b, `grid-area:${n}`)).join("") + `</div>`;
+  },
+};
+scene.innerHTML = VISUELS[visuel]();
+</script>
+</html>

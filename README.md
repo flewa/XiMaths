@@ -25,6 +25,7 @@ Dans l'application de bureau Claude Code, `.claude/launch.json` décrit les deux
 | `dev.sh` | Lancement local en une commande : dépendances, base de démonstration, API et front |
 | `deploy/` | Mise en ligne sur un serveur (`install.sh`), mises à jour (`update.sh`), retour à la version précédente (`retour.sh`), sauvegarde (`sauvegarde.sh`) et mesure d'audience (`statistiques.sh`) |
 | `marketing/tiktok/` | Vidéos TikTok en Remotion : scripts, captures de l'application, voix off ElevenLabs ([mode d'emploi](marketing/tiktok/README.md)) |
+| `marketing/microsoft-ads/` | Images de la campagne Microsoft Ads, rendues depuis une page HTML ([mode d'emploi](marketing/microsoft-ads/README.md)) |
 | `docker-compose.yml` | Développement : PostgreSQL 16 avec pgvector, Redis, et bge-m3 servi par Text Embeddings Inference |
 | `docker-compose.prod.yml`, `Caddyfile` | Production : Caddy (HTTPS), PostgreSQL, Redis, l'API, le planificateur, le front et la mesure d'audience (Umami) |
 | `.github/workflows/ci.yml` | Intégration continue : tests du backend, typage, lint, tests et construction du front |
