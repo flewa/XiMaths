@@ -23,7 +23,7 @@ routine raye ce qu'elle a traité et ajoute ce qu'elle découvre.
 - Non-dénombrabilité de ℝ : l'argument diagonal de Cantor (L1, L2)
 - Théorème de Cantor-Bernstein (L1, L2)
 - Inégalités de Hölder et de Minkowski (L2, L3)
-- Critère d'Eisenstein (L2, L3)
+- ~~Critère d'Eisenstein (L2, L3)~~ : article `critere-d-eisenstein` (28 décembre 2026)
 - Théorème de Cauchy sur les groupes finis (L2, L3)
 - Théorème de Liouville et principe du maximum (L3, analyse complexe)
 - Inégalités de Markov et de Bienaymé-Tchebychev (spé, L2) : vérifier d'abord la loi faible des grands nombres, qui les utilise
@@ -48,6 +48,9 @@ routine raye ce qu'elle a traité et ajoute ce qu'elle découvre.
   sans primitive et la fonction cos(1/x). L'exercice 220 du site en demande la preuve.
 - Sommes de Riemann : article `sommes-de-riemann` (décembre 2026), avec la vitesse de convergence, la
   méthode pour les reconnaître et la limite de (n!)^(1/n)/n. L'exercice 239 du site s'y rattache.
+- Critère d'Eisenstein : article `critere-d-eisenstein` (décembre 2026), avec le lemme de Gauss (contenu),
+  les polynômes cyclotomiques d'indice premier, X⁴ + 1 et l'exponentielle tronquée. L'exercice 284 du
+  site en demande la preuve.
 - Moment d'ordre 2 : article `moment-d-ordre-2` (décembre 2026, requête orpheline), avec les
   moments des lois usuelles. Variance, Kœnig-Huygens et Cauchy-Schwarz probabiliste y vivent aussi.
 - Matrice compagnon (« companion matrix », requête orpheline) : son polynôme caractéristique est
