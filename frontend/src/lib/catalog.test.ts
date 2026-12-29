@@ -25,6 +25,8 @@ function exercise(id: number, fields: Partial<ExerciseSummary>): ExerciseSummary
     published_at: "2026-11-06T19:18:42Z",
     is_new: false,
     author_profile: null,
+    bank: "",
+    bank_number: null,
     ...fields,
   };
 }

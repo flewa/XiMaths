@@ -8,7 +8,8 @@ import { describe, expect, it } from "vitest";
 import { MACROS } from "@/lib/katex-macros";
 import { normalizeMath } from "@/lib/markdown";
 
-import { exercisesOf, guide, guidePath, guides, guidesFor, notesOf, parseGuide, toolPath, tools } from "./guides";
+import { BANQUES, banquesApres, repere } from "./banques";
+import { bankOf, exercisesOf, guide, guidePath, guides, guidesFor, notesOf, parseGuide, toolPath, tools } from "./guides";
 
 const HEADER = [
   "titre: Partiels",
@@ -63,7 +64,7 @@ describe("parseGuide", () => {
     expect(suites.notes).toEqual(["suites-numeriques", "limites-continuite"]);
     expect(suites.exercises).toEqual(["Suite récurrente uₙ₊₁ = √(2 + uₙ)", "Méthode de Héron"]);
     expect(suites.text).toBe("Un texte.\n\n- Une puce ordinaire");
-    expect(veille).toEqual({ title: "La veille", text: "Dormir.", notes: [], exercises: [] });
+    expect(veille).toEqual({ title: "La veille", text: "Dormir.", notes: [], exercises: [], bank: null });
   });
 
   it("refuse un en-tête incomplet ou une ligne inconnue", () => {
@@ -81,6 +82,36 @@ describe("parseGuide", () => {
     expect(notesOf(suites, notes).map((note) => note.slug)).toEqual(["suites-numeriques", "limites-continuite"]);
     expect(notesOf(suites, [{ slug: "suites-numeriques", published: false }])).toEqual([]);
     expect(exercisesOf(suites, [{ title_text: "Méthode de Héron" }, { title_text: "Autre" }])).toHaveLength(1);
+  });
+});
+
+describe("banques publiques", () => {
+  it("donne les exercices d'une partie, dans l'ordre de leurs numéros", () => {
+    const [section] = parseGuide("banque", SOURCE.replace("Dormir.", "@banque ccinp 9-11")).sections.slice(1);
+    expect(section).toMatchObject({ text: "", bank: { name: "ccinp", from: 9, to: 11 } });
+    const exercises = [11, 12, 10, 2].map((bank_number) => ({ bank: "ccinp", bank_number }));
+    expect(bankOf(section, [...exercises, { bank: "", bank_number: null }]).map((item) => item.bank_number)).toEqual([10, 11]);
+    expect(bankOf(parseGuide("partiels", SOURCE).sections[0], exercises)).toEqual([]);
+  });
+
+  it("a une page par banque, qui en couvre tous les numéros une seule fois", () => {
+    for (const [name, banque] of Object.entries(BANQUES)) {
+      const page = guide(banque.page.replace("/reviser/", ""));
+      const parts = page!.sections.flatMap(({ bank }) => bank ?? []);
+      expect(parts.every((part) => part.name === name)).toBe(true);
+      expect(parts.map(({ from }) => from)).toEqual([1, ...parts.slice(0, -1).map(({ to }) => to + 1)]);
+      expect(parts.at(-1)?.to).toBe(112);
+    }
+  });
+
+  it("nomme un exercice par son numéro", () => {
+    expect(repere({ bank: "ccinp", bank_number: 41 })).toBe("CCINP 41");
+    expect(repere({ bank: "", bank_number: null })).toBeNull();
+  });
+
+  it("passe après les autres dans une liste de tous niveaux", () => {
+    const list = [1, 2].flatMap((n) => [{ bank: "ccinp", bank_number: n }, { bank: "", bank_number: null, id: n }]);
+    expect(banquesApres(list)).toEqual([list[1], list[3], list[0], list[2]]);
   });
 });
 

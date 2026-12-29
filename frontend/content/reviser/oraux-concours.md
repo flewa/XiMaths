@@ -12,7 +12,7 @@ Un oral juge autant la façon de chercher que le résultat. Voici comment se dé
 
 ## Comment se passe l'épreuve
 
-- **CCINP, MP et MPI** : 25 à 30 minutes d'installation et de préparation, puis 25 à 30 minutes au tableau. Le sujet compte deux exercices : l'un, sur 8 points, vient de la [banque publique](https://www.concours-commun-inp.fr/fr/epreuves/les-epreuves-orales.html) du concours, l'autre, sur 12 points, est propre à l'examinateur. On commence par celui qu'on veut.
+- **CCINP, MP et MPI** : 25 à 30 minutes d'installation et de préparation, puis 25 à 30 minutes au tableau. Le sujet compte deux exercices : l'un, sur 8 points, vient de la [banque publique du concours](/reviser/banque-ccinp-mp), l'autre, sur 12 points, est propre à l'examinateur. On commence par celui qu'on veut.
 - **Mines-Ponts** : 15 minutes de préparation pour le premier exercice, puis de 50 minutes à 1 heure au tableau, avec au moins deux exercices.
 - **Centrale-Supélec** : 60 minutes d'interrogation, sans temps de préparation annoncé.
 

@@ -8,6 +8,13 @@ import { unified } from "unified";
 
 import { MACROS } from "./katex-macros";
 
+/** Vrai si une ligne en retrait, juste après ce texte, continue une liste : la dernière ligne sans
+ * retrait en ouvre un élément. */
+function insideList(before: string) {
+  const last = before.split("\n").findLast((line) => /^\S/.test(line));
+  return last !== undefined && /^(?:\d+[.)]|[-*+])\s/.test(last);
+}
+
 /**
  * Ramène les écritures LaTeX usuelles à celles de remark-math, qui ne lit un bloc
  * que si les `$$` sont seuls sur leur ligne : `$$…$$` sur une ligne et `\[…\]`
@@ -16,7 +23,12 @@ import { MACROS } from "./katex-macros";
 export function normalizeMath(source: string) {
   return source
     .replace(/\\\[([\s\S]+?)\\\]/g, (_, body: string) => `\n$$\n${body.trim()}\n$$\n`)
-    .replace(/^[ \t]*\$\$(.+?)\$\$[ \t]*$/gm, (_, body: string) => `$$\n${body.trim()}\n$$`)
+    .replace(/^([ \t]*)\$\$(.+?)\$\$[ \t]*$/gm, (_, spaces: string, body: string, at: number, text: string) => {
+      // Sous une question, la formule garde son retrait, sans quoi elle fermerait la liste. Hors
+      // d'une liste, quatre espaces en feraient du code.
+      const indent = spaces && insideList(text.slice(0, at)) ? spaces : "";
+      return `${indent}$$\n${indent}${body.trim()}\n${indent}$$`;
+    })
     .replace(/\\\((.+?)\\\)/g, (_, body: string) => `$${body}$`);
 }
 

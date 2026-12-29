@@ -10,6 +10,7 @@ import { SideColumn } from "@/components/SideColumn";
 import { NoResult } from "@/components/NoResult";
 import { SearchBox } from "@/components/SearchBox";
 import { type ExerciseSort, fetchExercises, fetchLevels, fetchTopics } from "@/lib/api";
+import { banquesApres } from "@/lib/banques";
 import { facetCounts, filterExercises, readDifficulty } from "@/lib/catalog";
 import { figureFor } from "@/lib/figures";
 import { DIFFICULTIES, LEVEL_TRACKS, plural } from "@/lib/labels";
@@ -75,7 +76,8 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
   };
   const [levels, topics, all] = await Promise.all([fetchLevels(), fetchTopics(), fetchExercises(undefined, sort.sort, undefined, state.q)]);
   const filter = { level: state.niveau, topic: state.chapitre, difficulty: state.difficulte };
-  const exercises = filterExercises(all, filter, topics);
+  const found = filterExercises(all, filter, topics);
+  const exercises = filter.level || state.q || sort.sort === "popular" ? found : banquesApres(found);
   const counts = facetCounts(all, filter, topics);
 
   const level = levels.find((item) => item.code === state.niveau);

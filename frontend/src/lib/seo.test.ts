@@ -20,6 +20,12 @@ describe("excerpt", () => {
 });
 
 describe("latexToText", () => {
+  it("garde les ensembles, les normes et les fractions à exposants", () => {
+    expect(latexToText("C = \\{ x \\in \\N^*, \\|x\\| = 1 \\}")).toBe("C = { x ∈ ℕ∗, ‖x‖ = 1 }");
+    expect(latexToText("\\dfrac{e^{-2t}}{x + t} \\,\\mathrm{d}t")).toBe("(e^(-2t))/(x + t) dt");
+    expect(latexToText("\\binom{n}{k}")).toBe("(k parmi n)");
+  });
+
   it("turns formulas into readable text", () => {
     expect(latexToText("\\displaystyle\\sum_{n \\geq 1} \\frac{1}{n^2}")).toBe("∑ (n ≥ 1) 1/n²");
     expect(latexToText("A \\in \\mathcal{M}_n(\\R)")).toBe("A ∈ Mₙ(ℝ)");

@@ -307,6 +307,21 @@ test("un lien vers une partie des fiches PDF la trouve dépliée", async ({ page
   expect(plaintes).toEqual([]);
 });
 
+test("un exercice de concours dit d'où il vient et sous quelle licence", async ({ page }) => {
+  const plaintes = reproches(page);
+  await page.goto("/reviser/banque-ccinp-mp");
+  await page.getByRole("link", { name: /sur un cercle/ }).click();
+  await expect(page).toHaveTitle(/^CCINP exercice 41 :/);
+  const main = page.getByRole("main");
+  await expect(main.getByRole("link", { name: "CCINP 41" })).toHaveAttribute("href", "/reviser/banque-ccinp-mp");
+  await expect(main.getByRole("link", { name: /session 2027, exercice 41/ })).toHaveAttribute("href", /concours-commun-inp\.fr/);
+  await expect(main.getByRole("link", { name: "CC BY-NC-SA 3.0 FR" })).toBeVisible();
+  // Il se trouve aussi par son numéro.
+  await page.goto("/recherche?q=ccinp+41");
+  await expect(page.locator("main a[href^='/exercices/']").filter({ hasText: "sur un cercle" })).toBeVisible();
+  expect(plaintes).toEqual([]);
+});
+
 test("l'équipe ouvre l'administration avec son mot de passe, puis un code reçu par email", async ({ page }) => {
   await connecter(page, "moderateur");
   await page.goto("/moderation");

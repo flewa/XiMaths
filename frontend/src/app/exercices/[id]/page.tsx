@@ -16,7 +16,7 @@ import { CopyPhotoList } from "@/components/CopyPhotos";
 import { Discussion } from "@/components/Discussion";
 import { EnonceDefi } from "@/components/EnonceDefi";
 import { ExerciseShare, ReadBeacon } from "@/components/ExerciseShare";
-import { Difficulty, License } from "@/components/ExerciseMeta";
+import { Difficulty, License, licenseUrl } from "@/components/ExerciseMeta";
 import { ExerciseList } from "@/components/ExerciseList";
 import { primaryButtonClass, secondaryButtonClass } from "@/components/Form";
 import { FirstCopy } from "@/components/FirstCopy";
@@ -55,6 +55,7 @@ import {
   type MySolution,
   type Topic,
 } from "@/lib/api";
+import { banqueDe, repere } from "@/lib/banques";
 import { aboutTopics, courseNotePath, demonstrationPath } from "@/lib/course-notes";
 import { SOLUTION_STATUS_LABELS, dateFormat } from "@/lib/labels";
 import { figureFor } from "@/lib/figures";
@@ -122,7 +123,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const description = describe(exercise);
   // Un doublon fusionné reste lisible, mais l'adresse de référence est celle du canonique.
   const canonical = `/exercices/${exercise.merged_into ?? exercise.id}`;
-  const title = pageTitle(...exerciseTitles(exercise.title_text, kindOf(exercise), exercise.primary_level));
+  // Un exercice de concours se cherche par son numéro : « ccinp exercice 41 ».
+  const banque = banqueDe(exercise);
+  const title = banque
+    ? pageTitle(`${banque.nom} exercice ${exercise.bank_number} : ${exercise.title_text}`, `${banque.nom} exercice ${exercise.bank_number} (${exercise.levels.join(", ")})`)
+    : pageTitle(...exerciseTitles(exercise.title_text, kindOf(exercise), exercise.primary_level));
   return {
     title,
     description,
@@ -135,6 +140,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  * plus de résultat enrichi pour les exercices depuis 2026, mais d'autres moteurs la lisent. */
 function exerciseData(exercise: ExerciseDetail, topics: Topic[]) {
   const url = `${SITE_URL}/exercices/${exercise.id}`;
+  const banque = banqueDe(exercise);
   return {
     "@context": "https://schema.org",
     "@type": "LearningResource",
@@ -149,9 +155,13 @@ function exerciseData(exercise: ExerciseDetail, topics: Topic[]) {
       return { "@type": "Thing", name, ...(topic ? { url: `${SITE_URL}${chapterPath(topic.slug)}` } : {}) };
     }),
     isAccessibleForFree: true,
-    license: "https://creativecommons.org/licenses/by-sa/4.0/",
+    license: licenseUrl(exercise.license) ?? exercise.license,
     datePublished: exercise.published_at,
-    ...(exercise.author ? { author: authorData(exercise.author) } : {}),
+    ...(banque
+      ? { author: { "@type": "Organization", name: banque.auteur }, isBasedOn: banque.source }
+      : exercise.author
+        ? { author: authorData(exercise.author) }
+        : {}),
     publisher: { "@type": "Organization", name: "XiMaths", url: SITE_URL },
   };
 }
@@ -201,12 +211,13 @@ export default async function ExercisePage({ params }: Props) {
     .filter((slug): slug is string => Boolean(slug));
   const lessons = aboutTopics(courseNotes, topicSlugs).slice(0, 3);
   const theorems = aboutTopics(proofs, topicSlugs).slice(0, 3);
+  const banque = banqueDe(exercise);
 
   return (
     <article className="print-sheet print-exercice page-wide">
       <PageFigure name={figureFor(topics, [...exercise.topics, ...exercise.notions])} />
       <div className={`print-garde ${reading}`}>
-        <Trail items={[{ href: "/exercices", label: "Tous les exercices" }]} />
+        <Trail items={[banque ? { href: banque.page, label: banque.titre } : { href: "/exercices", label: "Tous les exercices" }]} />
         <h1>
           <MathText>{exercise.title}</MathText>
         </h1>
@@ -221,6 +232,16 @@ export default async function ExercisePage({ params }: Props) {
       <SideColumn label="À propos de l'exercice" className="mt-5">
         <div className="xl:border-t xl:border-hairline-strong xl:pt-6">
           <dl className="flex flex-wrap items-center gap-x-4 gap-y-1 xl:block xl:space-y-5">
+            {banque && (
+              <div>
+                <dt className={fact}>Oral de concours</dt>
+                <dd className="xl:mt-1.5">
+                  <Link href={banque.page} className="etiquette etiquette-banque hover:bg-hover">
+                    {repere(exercise)}
+                  </Link>
+                </dd>
+              </div>
+            )}
             <div>
               <dt className={fact}>Niveaux</dt>
               <dd className="flex flex-wrap gap-1.5 xl:mt-1.5">
@@ -260,7 +281,7 @@ export default async function ExercisePage({ params }: Props) {
               </div>
             )}
             {/* Sur petit écran, l'auteur est présenté plus bas. */}
-            {exercise.author && (
+            {exercise.author && !banque && (
               <div className="max-xl:hidden">
                 <dt className={fact}>Proposé par</dt>
                 <dd>
@@ -436,7 +457,17 @@ export default async function ExercisePage({ params }: Props) {
 
       <div className="mt-14 flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <p className="text-sm text-body">
-          {exercise.source_reference ? `Source : ${exercise.source_reference}. ` : ""}
+          {banque ? (
+            <>
+              Source&nbsp;:{" "}
+              <a href={banque.source} rel="noopener" className="lien">
+                {exercise.source_reference}
+              </a>
+              . Titre et mise en page de XiMaths.{" "}
+            </>
+          ) : (
+            exercise.source_reference && `Source : ${exercise.source_reference}. `
+          )}
           Licence <License code={exercise.license} />.
         </p>
         <Report me={me} author={exercise.author} target="exercise" targetId={exercise.id} />

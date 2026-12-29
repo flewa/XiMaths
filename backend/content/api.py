@@ -109,6 +109,9 @@ class ExerciseSummary(Schema):
     is_new: bool
     # Auteur, quand c'est un membre : vide pour les exercices de la rédaction.
     author_profile: MemberRefOut | None
+    # Banque publique d'où vient l'énoncé (« ccinp ») et son numéro officiel ; vides sinon.
+    bank: str
+    bank_number: int | None
 
     @staticmethod
     def resolve_author_profile(obj):
@@ -259,10 +262,11 @@ def at_level(exercises, level):
 
 
 def matching(exercises, query):
-    """Exercices dont le titre, l'énoncé, un chapitre ou une notion contient chacun des mots cherchés."""
+    """Exercices dont le titre, l'énoncé, un chapitre, une notion ou la source contient chacun des
+    mots cherchés."""
     texts = defaultdict(set)
     rows = Exercise.objects.filter(status=Exercise.Status.PUBLISHED).values_list(
-        "pk", "title", "statement", "topics__name"
+        "pk", "title", "statement", "topics__name", "source_reference"
     )
     for pk, *parts in rows:
         texts[pk].update(part for part in parts if part)
@@ -280,7 +284,8 @@ def list_exercises(
 ):
     """Exercices publiés : les plus récents, les plus populaires (score P), ceux dont on parle
     en ce moment (score T), ou ceux auxquels personne n'a encore envoyé de solution. `topic` : slug
-    d'un chapitre ou d'une notion ; `q` : mots cherchés dans le titre, l'énoncé et les chapitres."""
+    d'un chapitre ou d'une notion ; `q` : mots cherchés dans le titre, l'énoncé, les chapitres et
+    la source."""
     exercises = at_level(published_exercises(), level)
     if topic:
         exercises = exercises.filter(topics__slug=topic).distinct()

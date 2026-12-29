@@ -9,7 +9,9 @@ const SYMBOLS: Record<string, string> = {
   approx: "≈", sim: "∼", equiv: "≡", in: "∈", notin: "∉", subset: "⊂", subseteq: "⊆",
   cup: "∪", cap: "∩", emptyset: "∅", varnothing: "∅", forall: "∀", exists: "∃",
   to: "→", rightarrow: "→", longrightarrow: "⟶", mapsto: "↦", Rightarrow: "⇒", implies: "⇒",
-  Leftrightarrow: "⇔", iff: "⇔", times: "×", cdot: "·", pm: "±", circ: "∘", dots: "…",
+  Leftrightarrow: "⇔", iff: "⇔", longmapsto: "⟼", mid: "|", setminus: "∖",
+  llbracket: "⟦", rrbracket: "⟧", ell: "ℓ", oplus: "⊕", perp: "⊥", wedge: "∧",
+  langle: "⟨", rangle: "⟩", Longrightarrow: "⇒", Longleftrightarrow: "⇔", times: "×", cdot: "·", pm: "±", circ: "∘", dots: "…",
   ldots: "…", cdots: "⋯", R: "ℝ", N: "ℕ", Z: "ℤ", Q: "ℚ", C: "ℂ", K: "𝕂",
   alpha: "α", beta: "β", gamma: "γ", delta: "δ", epsilon: "ε", varepsilon: "ε", zeta: "ζ",
   eta: "η", theta: "θ", lambda: "λ", mu: "μ", nu: "ν", xi: "ξ", pi: "π", rho: "ρ",
@@ -32,10 +34,20 @@ const SUBSCRIPTS: Record<string, string> = {
   r: "ᵣ", s: "ₛ", t: "ₜ", u: "ᵤ", v: "ᵥ", x: "ₓ",
 };
 
+// Deux caractères privés d'Unicode, absents des énoncés.
+const OPEN = "\uE000";
+const CLOSE = "\uE001";
+
 /** Formules LaTeX en texte lisible, pour une description : ∑ (n ≥ 1) 1/n² plutôt que
  * \sum_{n \geq 1} \frac{1}{n^2}. Une approximation, qui n'a pas à être réversible. */
 export function latexToText(latex: string) {
   let text = latex
+    // Les accolades d'un ensemble, mises de côté : celles de LaTeX seront retirées à la fin.
+    .replace(/\\[{}]/g, (brace) => (brace === "\\{" ? OPEN : CLOSE))
+    .replace(/\\\|/g, "‖")
+    // L'étoile de ℕ* : celle du Markdown serait retirée.
+    .replace(/\^?\*|\^\{\*\}/g, "∗")
+    .replace(/\\substack\b/g, "")
     // Matrice : (0 0 1 ; 1 0 0 ; 0 1 0), lignes séparées par « ; ».
     .replace(/\\begin\{[pbvBV]?matrix\}([\s\S]*?)\\end\{[pbvBV]?matrix\}/g, (_, body: string) =>
       `(${body
@@ -47,7 +59,7 @@ export function latexToText(latex: string) {
     // Autres environnements (cases, aligned…) : leur contenu seul.
     .replace(/\\(?:begin|end)\{[a-zA-Z*]+\}/g, " ")
     .replace(/&/g, " ")
-    .replace(/\\\\/g, " ")
+    .replace(/\\\\(?:\[[^\]]*\])?/g, " ")
     .replace(/\\[,;:! ]/g, " ")
     // Exposants d'un chiffre d'abord : n^2 devient n² avant d'entrer dans une fraction.
     .replace(/\^(?:\{(\d)\}|(\d)(?!\d))/g, (_, braced?: string, bare?: string) => SUPERSCRIPTS[braced ?? bare ?? ""]);
@@ -55,6 +67,13 @@ export function latexToText(latex: string) {
   for (let previous = ""; previous !== text; ) {
     previous = text;
     text = text
+      .replace(/\\(?:mathrm|text|operatorname)\{([^{}]*)\}/g, "$1")
+      // Un exposant ou un indice composé, qui empêcherait de lire la fraction autour.
+      .replace(/([_^])\{([^{}]{2,})\}/g, (_, mark: string, inner: string) =>
+        mark === "^" ? `^(${inner.trim()})` : ` (${inner.trim()})`,
+      )
+      .replace(/\\[dt]?binom\{([^{}]*)\}\{([^{}]*)\}/g, (_, n: string, k: string) => `(${k} parmi ${n})`)
+      .replace(/\\underset\{([^{}]*)\}\{([^{}]*)\}/g, (_, under: string, sign: string) => `${sign} (${under})`)
       .replace(/\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/g, (_, a: string, b: string) => `${wrap(a)}/${wrap(b)}`)
       .replace(/\\sqrt\{([^{}]*)\}/g, (_, a: string) => `√${wrap(a)}`);
   }
@@ -68,7 +87,9 @@ export function latexToText(latex: string) {
     // Indice ou exposant composé : entre parenthèses (le « _ » du Markdown serait retiré).
     .replace(/_\{([^{}]*)\}/g, (_, inner: string) => ` (${inner.trim()})`)
     .replace(/\^\{([^{}]*)\}/g, (_, inner: string) => `^(${inner.trim()})`)
-    .replace(/[{}]/g, "");
+    .replace(/[{}]/g, "")
+    .replaceAll(OPEN, "{")
+    .replaceAll(CLOSE, "}");
   return text.replace(/\s+/g, " ").trim();
 }
 

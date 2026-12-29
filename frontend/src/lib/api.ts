@@ -52,6 +52,9 @@ export type ExerciseSummary = {
   is_new: boolean;
   /** Auteur, quand c'est un membre ; vide pour les exercices de la rédaction. */
   author_profile: MemberRef | null;
+  /** Banque publique d'où vient l'énoncé (lib/banques.ts), et son numéro officiel ; vides sinon. */
+  bank: string;
+  bank_number: number | null;
 };
 
 /** Exercice du fil d'accueil, avec la raison de sa présence. */

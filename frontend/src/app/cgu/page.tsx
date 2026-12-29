@@ -47,6 +47,10 @@ export default function TermsPage() {
           ton compte, tes contributions restent publiées sans ton pseudo.
         </p>
         <p>
+          Les énoncés repris d&apos;une banque publique, comme celle de l&apos;oral du CCINP, gardent la licence de leur
+          source. Elle est écrite sous chaque énoncé, et peut interdire l&apos;usage commercial.
+        </p>
+        <p>
           Tes solutions et tes relectures ne sont pas publiées. Une copie n&apos;est vue que de son auteur, de
           ses relecteurs tirés au sort et de la modération ; un commentaire de relecture, de l&apos;auteur de la
           copie et de la modération. Le site affiche seulement le nombre de solutions envoyées.

@@ -2,7 +2,7 @@
 titre: De la terminale à la prépa : réviser les maths cet été
 titre_seo: Entrer en prépa : que réviser en maths pendant l'été ?
 description: Les réflexes de calcul à avoir avant la rentrée en MPSI, PCSI, MP2I ou PTSI, ce qui change par rapport à la terminale, et des exercices faisables dès juillet.
-ordre: 5
+ordre: 6
 niveaux: MPSI, MP2I, PCSI, PTSI
 notion: fonctions-usuelles
 relu: 2026-12-26

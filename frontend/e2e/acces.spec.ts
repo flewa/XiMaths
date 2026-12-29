@@ -28,6 +28,7 @@ const VISITEUR = [
   "/exercice-de-la-semaine",
   "/reviser",
   "/reviser/partiels-l1",
+  "/reviser/banque-ccinp-mp",
   "/outils/pgcd",
   "/outils/determinant?n=5",
   "/membres/camille",

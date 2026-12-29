@@ -15,6 +15,7 @@ from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 from ninja.errors import HttpError
 from pydantic import ValidationError
@@ -45,7 +46,19 @@ def payload(spec):
         primary_level=spec["primary_level"],
         levels=spec["levels"],
         topics=spec["topics"],
+        source_type=spec.get("source_type", "personnel"),
+        source_reference=spec.get("source_reference", ""),
     )
+
+
+def origin(spec):
+    """Ce qu'un énoncé repris d'une banque publique garde de sa source. Un auteur ne le choisit pas
+    sur le site : sa licence est celle du site."""
+    return {
+        "license": spec.get("license", "CC-BY-SA-4.0"),
+        "bank": spec.get("bank", ""),
+        "bank_number": spec.get("bank_number"),
+    }
 
 
 def problems(specs):
@@ -114,7 +127,11 @@ class Command(BaseCommand):
         published, already, updated, set_aside = 0, 0, 0, []
         for spec in EXERCISES:
             titles = [spec["title"], *spec.get("former_titles", [])]
-            existing = Exercise.objects.filter(author=author, title__in=titles).first()
+            same = Q(title__in=titles)
+            # Dans une banque publique, le numéro suffit à reconnaître l'exercice.
+            if spec.get("bank"):
+                same |= Q(bank=spec["bank"], bank_number=spec["bank_number"])
+            existing = Exercise.objects.filter(same, author=author).first()
             if existing is not None:
                 already += 1
                 updated += self.refresh(existing, spec)
@@ -122,7 +139,7 @@ class Command(BaseCommand):
             try:
                 with transaction.atomic():
                     fields, levels, topics = draft_fields(payload(spec))
-                    exercise = Exercise.objects.create(author=author, **fields)
+                    exercise = Exercise.objects.create(author=author, **fields, **origin(spec))
                     exercise.levels.set(levels)
                     exercise.topics.set(topics)
                     publish_checked(exercise)
@@ -146,15 +163,16 @@ class Command(BaseCommand):
     @staticmethod
     def refresh(exercise, spec):
         """Un exercice déjà publié prend ce que la rédaction a corrigé depuis : titre,
-        énoncé, indications, réponse, difficulté, niveau principal, chapitres (notions
+        énoncé, indications, réponse, difficulté, niveau principal, source, chapitres (notions
         comprises), et les niveaux ajoutés. 1 s'il a changé."""
         fields, levels, topics = draft_fields(payload(spec))
+        fields |= origin(spec)
         changed = False
         # Modifié par l'administration : son contenu et ses chapitres sont les siens désormais.
         if exercise.edited_by_team_at is not None:
             fields["title"], topics = exercise.title, list(exercise.topics.all())
         else:
-            content = ["statement", "hints", "final_answer", "difficulty_declared", "primary_level"]
+            content = [name for name in fields if name != "title"]
             corrected = [name for name in content if getattr(exercise, name) != fields[name]]
             for name in corrected:
                 setattr(exercise, name, fields[name])

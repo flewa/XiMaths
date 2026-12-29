@@ -110,6 +110,28 @@ class FilieresTests(TestCase):
         run()
         self.assertEqual(Exercise.objects.get(title=spec["title"]).statement, "Version de l'équipe.")
 
+    def test_the_public_bank_keeps_its_numbers_source_and_licence(self):
+        from .editorial.ccinp import EXERCISES as CCINP
+
+        self.assertEqual([spec["bank_number"] for spec in CCINP], list(range(1, 113)))
+        # Des énoncés seuls : ni indication ni réponse ajoutées à ceux du concours.
+        self.assertFalse([spec for spec in CCINP if spec.get("hints") or spec.get("final_answer")])
+        run()
+        exercise = Exercise.objects.get(bank="ccinp", bank_number=41)
+        self.assertEqual((exercise.source_type, exercise.license), ("reproduit", "CC-BY-NC-SA-3.0-FR"))
+        self.assertIn("exercice 41", exercise.source_reference)
+        self.assertEqual(Exercise.objects.exclude(bank="").count(), 112)
+        self.assertFalse(Exercise.objects.filter(bank="").exclude(license="CC-BY-SA-4.0").exists())
+
+        found = self.client.get("/api/exercises", {"q": "ccinp exercice 41"}).json()
+        self.assertIn(("ccinp", 41), [(item["bank"], item["bank_number"]) for item in found])
+
+        # Le numéro le reconnaît, même si son titre a changé.
+        Exercise.objects.filter(pk=exercise.pk).update(title="Ancien titre", license="CC-BY-SA-4.0")
+        self.assertIn("Mis à jour : 1.", run())
+        exercise.refresh_from_db()
+        self.assertEqual((exercise.title, exercise.license), (CCINP[40]["title"], "CC-BY-NC-SA-3.0-FR"))
+
     def test_the_classics_of_lot_5_are_statements_for_mp_without_answers(self):
         from .editorial.lot5 import EXERCISES as LOT5
 
