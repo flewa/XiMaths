@@ -46,7 +46,7 @@ def payload(spec):
         primary_level=spec["primary_level"],
         levels=spec["levels"],
         topics=spec["topics"],
-        source_type=spec.get("source_type", "personnel"),
+        source_type=spec.get("source_type", Exercise.SourceType.PERSONAL),
         source_reference=spec.get("source_reference", ""),
     )
 

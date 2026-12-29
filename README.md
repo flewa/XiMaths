@@ -25,6 +25,7 @@ Dans l'application de bureau Claude Code, `.claude/launch.json` décrit les deux
 | `dev.sh` | Lancement local en une commande : dépendances, base de démonstration, API et front |
 | `deploy/` | Mise en ligne sur un serveur (`install.sh`), mises à jour (`update.sh`), retour à la version précédente (`retour.sh`), sauvegarde (`sauvegarde.sh`) et mesure d'audience (`statistiques.sh`) |
 | `marketing/tiktok/` | Vidéos TikTok en Remotion : scripts, captures de l'application, voix off ElevenLabs ([mode d'emploi](marketing/tiktok/README.md)) |
+| `marketing/microsoft-ads/` | Images de la campagne Microsoft Ads, rendues depuis une page HTML ([mode d'emploi](marketing/microsoft-ads/README.md)) |
 | `docker-compose.yml` | Développement : PostgreSQL 16 avec pgvector, Redis, et bge-m3 servi par Text Embeddings Inference |
 | `docker-compose.prod.yml`, `Caddyfile` | Production : Caddy (HTTPS), PostgreSQL, Redis, l'API, le planificateur, le front et la mesure d'audience (Umami) |
 | `.github/workflows/ci.yml` | Intégration continue : tests du backend, typage, lint, tests et construction du front |
@@ -156,7 +157,7 @@ Sur l'accueil, des onglets (`?vue=`) passent du fil aux vues triées : sans solu
 
 Vingt niveaux, rangés en trois familles dans les menus : université (L1 à M2), prépas scientifiques (MPSI, MP2I, PCSI, PTSI, BCPST 1, MP, MPI, PC, PSI, PT, BCPST 2) et prépas ECG et B/L (deux années chacune). Les exercices de la rédaction rattachés aux filières BCPST, ECG et B/L sont listés à la main dans `backend/content/editorial/filieres.py`, d'après leurs programmes ; ceux de MP vont aussi en MPI. `import_exercises` ajoute ces niveaux aux exercices déjà publiés, sans jamais en retirer.
 
-Les exercices de la rédaction (`backend/content/editorial/`, un fichier par lot) sont la référence : à chaque import, un exercice déjà publié reprend son énoncé, ses indications, sa réponse, sa difficulté et son niveau principal tels qu'ils sont dans le dépôt, de sorte qu'une correction arrive en ligne à la mise à jour suivante. Seul un exercice modifié par l'équipe sur le site garde sa propre version. Le lot 5 reprend des démonstrations classiques de MP, en énoncés seuls (sans corrigé), avec les hypothèses manquantes rétablies.
+Les exercices de la rédaction (`backend/content/editorial/`, un fichier par lot) sont la référence : à chaque import, un exercice déjà publié reprend son énoncé, ses indications, sa réponse, sa difficulté et son niveau principal tels qu'ils sont dans le dépôt, de sorte qu'une correction arrive en ligne à la mise à jour suivante. Seul un exercice modifié par l'équipe sur le site garde sa propre version. Le lot 5 reprend des démonstrations classiques de MP, en énoncés seuls (sans corrigé), avec les hypothèses manquantes rétablies. Les lots 11 à 13 reprennent 153 oraux des Mines et de Centrale (MP et MPI), eux aussi en énoncés seuls ; chaque fiche affiche son concours et son année, et les énoncés corrigés sont listés en tête de chaque fichier. La banque publique de l'oral du CCINP (`ccinp.py`, 112 énoncés) est reprise telle quelle, avec ses numéros et sa licence, CC BY-NC-SA 3.0 FR : elle est à retirer si le site devient commercial.
 
 ## Page d'un exercice
 

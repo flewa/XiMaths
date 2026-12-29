@@ -1,3 +1,4 @@
+import re
 from io import StringIO
 
 from django.contrib.auth import get_user_model
@@ -139,3 +140,36 @@ class FilieresTests(TestCase):
         for spec in LOT5:
             self.assertIn("MP", spec["levels"], spec["title"])
             self.assertFalse(spec.get("final_answer"), spec["title"])
+
+
+class OralExercisesTests(TestCase):
+    """Lots 11 à 13 : les oraux des Mines et de Centrale."""
+
+    def setUp(self):
+        from .editorial import LOT11, LOT12, LOT13
+
+        self.specs = LOT11 + LOT12 + LOT13
+
+    def test_each_oral_names_its_competition(self):
+        self.assertEqual(len(self.specs), 153)
+        for spec in self.specs:
+            self.assertRegex(spec["source_reference"], r"^oral (Mines-Ponts|Centrale-Supélec) MP(/MPI)?( 20\d\d)?$")
+            self.assertEqual(spec["levels"], ["MP", "MPI", "L3"])
+
+    def test_the_source_reaches_the_published_exercise(self):
+        run()
+        exercise = Exercise.objects.get(title=self.specs[0]["title"])
+        self.assertEqual(exercise.source_reference, "oral Mines-Ponts MP/MPI 2024")
+        self.assertEqual(exercise.source_type, Exercise.SourceType.INSPIRED)
+
+    def test_a_question_keeps_its_formulas_and_its_number(self):
+        # Une ligne non décalée sous une question sort de la liste, et les numéros suivants se perdent.
+        for spec in self.specs:
+            in_item = False
+            for line in spec["statement"].strip().split("\n"):
+                if re.match(r"\d+\. |- ", line):
+                    in_item = True
+                elif not line:
+                    in_item = False
+                elif in_item:
+                    self.assertTrue(line.startswith("   "), f"{spec['title']} : {line}")
