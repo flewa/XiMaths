@@ -57,9 +57,9 @@ test("un visiteur cherche un exercice, photographie sa copie, s'inscrit, et troi
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByRole("main").getByText("Licence 1").first()).toBeVisible();
 
-  // Les relecteurs tirés au sort rendent leur avis.
+  // Les relecteurs tirés au sort rendent leur avis : trois parmi ces six, tous essayés.
   let avis = 0;
-  for (const relecteur of ["camille", "relecteur1", "relecteur2", "relecteur3"]) {
+  for (const relecteur of ["camille", "relecteur1", "relecteur2", "relecteur3", "lea", "yanis"]) {
     const contexte = await browser.newContext();
     const autre = await contexte.newPage();
     await connecter(autre, relecteur);

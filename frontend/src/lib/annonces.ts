@@ -30,6 +30,11 @@ export function pageMesurable(pathname: string) {
   return !pathname.startsWith("/photos/");
 }
 
+/** Le numéro du clic sur l'annonce, dans l'adresse d'arrivée. Le SDK ne le lit que sur la page où il se
+ * charge : sans cette copie, il serait perdu pour qui change de page avant de répondre. En mémoire
+ * seulement : rien n'est déposé sur l'appareil avant l'accord. */
+const clic = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("oppref");
+
 /** Le code donné par OpenAI Ads, précédé de l'accord : le SDK retient un refus passé, et resterait muet. */
 export function chargerPixel(pixelId: string) {
   if (window.oaiq) {
@@ -47,7 +52,7 @@ export function chargerPixel(pixelId: string) {
   script.src = SDK;
   document.head.append(script);
   oaiq("consent", true);
-  oaiq("init", { pixelId, debug: true });
+  oaiq("init", { pixelId, debug: true, ...(clic && { oppref: clic }) });
 }
 
 /** Un compte vient d'être créé. Sans accord, le pixel n'est pas chargé : rien ne part. */
