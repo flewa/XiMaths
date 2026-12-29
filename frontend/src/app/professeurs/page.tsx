@@ -64,7 +64,8 @@ export default async function TeachersPage() {
             CC BY-SA 4.0
           </a>
           . Vous pouvez les photocopier, les modifier et les mettre dans vos feuilles de TD, à condition de citer XiMaths
-          et de garder la même licence.
+          et de garder la même licence. Les énoncés de la banque de l&apos;oral du CCINP gardent celle du concours, sans
+          usage commercial.
         </p>
       </ProseSection>
 

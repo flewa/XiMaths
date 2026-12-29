@@ -749,6 +749,25 @@ header.site > .cadre,
   color: var(--teinte, var(--body));
 }
 
+/* « CCINP 41 » : le numéro officiel d'un exercice de concours. Un aplat, pas un contour : ce n'est ni un
+ * chapitre ni un niveau. */
+.etiquette-banque {
+  border-color: transparent;
+  background: var(--selected);
+  color: var(--ink-deep);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Le même numéro, en tête de ligne dans la liste de la banque. */
+.numero-banque {
+  flex: none;
+  width: 2rem;
+  color: var(--teinte, var(--body));
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
 /* Le rôle d'un membre de l'équipe, à côté de son pseudo et de la même écriture. Un aplat, pour ne pas
  * passer pour un chapitre (.etiquette-craie, un simple trait). */
 .pastille-role {
@@ -1978,6 +1997,11 @@ select:not([multiple]) {
 
 .math-markdown ol {
   list-style: decimal;
+}
+
+/* Les questions d'une question : a, b, c. */
+.math-markdown ol ol {
+  list-style: lower-alpha;
 }
 
 .math-markdown ul {

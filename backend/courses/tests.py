@@ -352,7 +352,7 @@ class RetiredNotesTests(TestCase):
             with self.subTest(page=page.name):
                 self.assertEqual(set(cited) - slugs, set())
                 self.assertEqual(set(exercises) - titles, set())
-                self.assertTrue(exercises)
+                self.assertTrue(exercises or re.search(r"^@banque ", text, re.M))
 
     def test_the_import_deletes_a_retired_note(self):
         from io import StringIO

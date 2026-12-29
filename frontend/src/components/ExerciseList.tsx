@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import type { ExerciseSummary, FeedItem } from "@/lib/api";
+import { repere } from "@/lib/banques";
 import { chapitreNomme } from "@/lib/signes";
 
 import { Difficulty } from "./ExerciseMeta";
@@ -26,7 +27,7 @@ function tagOf(exercise: ExerciseSummary | FeedItem, showNew: boolean): Tag | nu
 }
 
 /** Liste d'exercices : le signe du chapitre et le titre, à la même craie ; dessous, le chapitre et
- * les niveaux en pastilles. La difficulté se compare d'une ligne à l'autre à droite, en face du
+ * les niveaux en pastilles, après le numéro officiel d'un exercice de concours. La difficulté se compare d'une ligne à l'autre à droite, en face du
  * titre sur ordinateur, en face des pastilles sur téléphone. Toute la ligne mène à l'exercice ; le
  * pseudo de l'auteur, à son profil. `showAuthor` à faux : la liste d'un seul auteur (sur son
  * profil). `showNew` à faux : la liste est déjà rangée par date, et « Nouveau » s'y répéterait à
@@ -51,6 +52,7 @@ export function ExerciseList({
         const topics = exercise.topics.filter((name) => name !== within);
         const author = showAuthor ? exercise.author_profile : null;
         const sent = solutionsLabel(exercise.submitted_solutions);
+        const numero = repere(exercise);
         return (
           <li
             key={exercise.id}
@@ -66,6 +68,7 @@ export function ExerciseList({
               <MathText>{exercise.title}</MathText>
             </Link>
             <p className={`flex flex-wrap items-center gap-x-2.5 gap-y-2 text-sm text-mute ${within ? "mt-2" : ""}`}>
+              {numero && <span className="etiquette etiquette-banque">{numero}</span>}
               {topics.map((name) => (
                 <PastilleChapitre key={name} chapitre={chapitreNomme(name)}>
                   {name}

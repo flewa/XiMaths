@@ -11,6 +11,7 @@ import type { CourseNoteSummary, ExerciseSummary } from "./api";
 //
 //     @cours suites-numeriques, limites-continuite     fiches, démonstrations ou articles (slugs)
 //     @exercices                                       puis un titre d'exercice par ligne « - »
+//     @banque ccinp 1-58                               les exercices d'une banque publique, numérotés
 //
 // Les outils de calcul (/outils/…) ont le même format, dans content/outils/ : le texte vient sous le
 // calcul.
@@ -26,6 +27,8 @@ export type GuideSection = {
   notes: string[];
   /** Titres d'exercices, formules en clair (`title_text`). */
   exercises: string[];
+  /** Une partie d'une banque publique (lib/banques.ts), du premier au dernier numéro. */
+  bank: { name: string; from: number; to: number } | null;
 };
 
 export type Guide = {
@@ -55,14 +58,17 @@ const words = (value: string) =>
 
 function parseSection(slug: string, source: string): GuideSection {
   const [title, ...lines] = source.split("\n");
-  const section: GuideSection = { title: title.trim(), text: "", notes: [], exercises: [] };
+  const section: GuideSection = { title: title.trim(), text: "", notes: [], exercises: [], bank: null };
   const text: string[] = [];
   let list = false;
   for (const line of lines) {
+    const bank = /^@banque (\w+) (\d+)-(\d+)$/.exec(line);
     if (line.startsWith("@cours ")) {
       section.notes.push(...words(line.slice(7)));
     } else if (line.trim() === "@exercices") {
       list = true;
+    } else if (bank) {
+      section.bank = { name: bank[1], from: Number(bank[2]), to: Number(bank[3]) };
     } else if (line.startsWith("@")) {
       throw new Error(`${slug} : ligne inconnue « ${line} ».`);
     } else if (list && line.startsWith("- ")) {
@@ -150,4 +156,12 @@ export function notesOf<T extends Pick<CourseNoteSummary, "slug" | "published">>
 /** Les exercices d'une partie, dans l'ordre où elle les cite. */
 export function exercisesOf<T extends Pick<ExerciseSummary, "title_text">>(section: GuideSection, exercises: T[]) {
   return section.exercises.flatMap((title) => exercises.find((exercise) => exercise.title_text === title) ?? []);
+}
+
+/** La partie d'une banque publique que cite une section, dans l'ordre des numéros. */
+export function bankOf<T extends Pick<ExerciseSummary, "bank" | "bank_number">>({ bank }: GuideSection, exercises: T[]) {
+  if (!bank) return [];
+  return exercises
+    .filter((item) => item.bank === bank.name && item.bank_number !== null && item.bank_number >= bank.from && item.bank_number <= bank.to)
+    .sort((a, b) => a.bank_number! - b.bank_number!);
 }

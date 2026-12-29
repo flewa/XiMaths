@@ -114,7 +114,7 @@ export function SiteFooter({ levels, topics, articles, toujours }: { levels: Lev
           </a>
         ))}
         <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" rel="license" className={link}>
-          Contenus sous licence CC BY-SA 4.0
+          Contenus sous licence CC BY-SA 4.0, sauf mention contraire
         </a>
         <BoutonMouvement toujours={toujours} className={link} />
       </p>

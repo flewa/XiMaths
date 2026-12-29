@@ -4,7 +4,7 @@ programmes: BCPST1, ECG1, ECG2
 ordre: 20
 notion: statistique-descriptive
 titre_seo: Statistiques descriptives : moyenne, variance, régression
-description: Résumé de cours de statistiques descriptives (BCPST, ECG) : médiane, quartiles, variance, covariance, corrélation et droite des moindres carrés, avec les formules et les pièges fréquents.
+description: Cours de statistiques descriptives (BCPST, ECG) : médiane, quartiles, variance, covariance, corrélation, droite des moindres carrés et pièges fréquents.
 ---
 
 ## Cadre et notations
@@ -83,7 +83,7 @@ La variance de la série $(x_i + y_i)$ est $s_x^2 + 2 s_{xy} + s_y^2$.
 
 > **Théorème.** On suppose $s_x \neq 0$ et $s_y \neq 0$. Alors $-1 \leq r_{xy} \leq 1$, et $|r_{xy}| = 1$ si et seulement si tous les points $(x_i, y_i)$ sont sur une même droite.
 
-Le coefficient $r_{xy}$ n'a pas d'unité : il ne change pas si l'on remplace $x$ par $ax + b$ avec $a > 0$, et il change de signe si $a < 0$.
+L'encadrement vient de l'[inégalité de Cauchy-Schwarz](/demonstrations/inegalite-de-cauchy-schwarz), appliquée aux listes des écarts $x_i - \overline{x}$ et $y_i - \overline{y}$. Le coefficient $r_{xy}$ n'a pas d'unité : il ne change pas si l'on remplace $x$ par $ax + b$ avec $a > 0$, et il change de signe si $a < 0$.
 
 ## Droite des moindres carrés
 
@@ -115,7 +115,7 @@ La droite obtenue s'appelle la **droite de régression de $y$ en $x$** ; elle pa
 ## Pièges fréquents
 
 - Prendre la moyenne des moyennes de deux groupes : il faut les pondérer par les effectifs. La variance du tout n'est pas non plus la moyenne des variances.
-- Lire le mauvais écart type sur la calculatrice : elle en affiche souvent deux, avec $\frac{1}{n}$ et avec $\frac{1}{n - 1}$. Ici, c'est $\frac{1}{n}$.
+- Lire le mauvais écart type sur la calculatrice : elle en affiche souvent deux, avec $\frac{1}{n}$ et avec $\frac{1}{n - 1}$. Ici, c'est $\frac{1}{n}$ ; l'autre sert à [estimer une variance à partir d'un échantillon](/rappels/statistiques).
 - Conclure de $r_{xy} = 0$ qu'il n'y a aucun lien entre $x$ et $y$ : il n'y a pas de lien **affine**. À l'inverse, une corrélation forte ne prouve pas que l'un des caractères cause l'autre.
 - Échanger les rôles de $x$ et de $y$ : la droite de régression de $x$ en $y$ n'est pas la même, sauf si les points sont alignés.
 - Prolonger la droite loin des valeurs observées : rien ne dit que l'ajustement y reste bon.

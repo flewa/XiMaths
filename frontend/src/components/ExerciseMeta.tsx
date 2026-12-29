@@ -30,7 +30,13 @@ export function Difficulty({
 
 const LICENSES: Record<string, { label: string; url: string }> = {
   "CC-BY-SA-4.0": { label: "CC BY-SA 4.0", url: "https://creativecommons.org/licenses/by-sa/4.0/deed.fr" },
+  "CC-BY-NC-SA-3.0-FR": { label: "CC BY-NC-SA 3.0 FR", url: "https://creativecommons.org/licenses/by-nc-sa/3.0/fr/" },
 };
+
+/** L'adresse d'une licence, pour les moteurs de recherche. */
+export function licenseUrl(code: string) {
+  return LICENSES[code]?.url;
+}
 
 /** Licence d'un contenu, lisible et liée à son texte quand on la connaît. */
 export function License({ code }: { code: string }) {

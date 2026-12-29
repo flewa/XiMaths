@@ -113,3 +113,19 @@ describe("MathMarkdown, formules en rangée", () => {
     expect(html.match(/class="katex-display"/g)).toHaveLength(1);
   });
 });
+
+describe("une formule à part, sous une question", () => {
+  it("reste dans sa question, sans couper la liste", () => {
+    const html = renderMarkdown("1. Calculer\n\n   $$x = 1.$$\n\n   Conclure.\n2. Montrer que $y = 2$.");
+    expect(html.match(/<ol/g)).toHaveLength(1);
+    expect(html.match(/<li/g)).toHaveLength(2);
+    expect(html).toContain("katex-display");
+    expect(html).not.toContain("<pre");
+  });
+
+  it("reste une formule hors d'une liste, même en retrait", () => {
+    const html = renderMarkdown("Un texte.\n\n    $$x = 1$$");
+    expect(html).toContain("katex-display");
+    expect(html).not.toContain("<pre");
+  });
+});

@@ -18,6 +18,11 @@ class Exercise(models.Model):
         INSPIRED = "inspire", "Inspiré de"
         REPRODUCED = "reproduit", "Reproduit avec autorisation"
 
+    class Bank(models.TextChoices):
+        """Banque publique d'exercices, reprise avec ses numéros officiels."""
+
+        CCINP = "ccinp", "CCINP"
+
     class Status(models.TextChoices):
         DRAFT = "draft", "Brouillon"
         PUBLISHED = "published", "Publié"
@@ -61,6 +66,8 @@ class Exercise(models.Model):
     )
     source_reference = models.CharField(max_length=300, blank=True)
     license = models.CharField(max_length=32, default="CC-BY-SA-4.0")
+    bank = models.CharField(max_length=16, choices=Bank.choices, blank=True, help_text="Banque publique d'où vient l'énoncé.")
+    bank_number = models.PositiveSmallIntegerField(null=True, blank=True, help_text="Son numéro dans la banque.")
     status = models.CharField(
         max_length=16, choices=Status.choices, default=Status.DRAFT
     )
@@ -95,6 +102,9 @@ class Exercise(models.Model):
             models.CheckConstraint(
                 condition=Q(source_type="personnel") | ~Q(source_reference=""),
                 name="exercise_source_reference_required",
+            ),
+            models.UniqueConstraint(
+                fields=["bank", "bank_number"], condition=~Q(bank=""), name="exercise_bank_number_unique"
             ),
         ]
 

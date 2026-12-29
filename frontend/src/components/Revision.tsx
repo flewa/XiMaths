@@ -2,7 +2,8 @@ import Link from "next/link";
 
 import { type CourseNoteSummary, type ExerciseSummary, fetchCourseNotes, fetchDemonstrations, fetchExercises } from "@/lib/api";
 import { anchorOf, frenchSpacing, notePath } from "@/lib/course-notes";
-import { type Guide, exercisesOf, notesOf } from "@/lib/guides";
+import { chapitreNomme } from "@/lib/signes";
+import { type Guide, bankOf, exercisesOf, notesOf } from "@/lib/guides";
 import { insecables } from "@/lib/typography";
 
 import { Difficulty } from "./ExerciseMeta";
@@ -41,16 +42,27 @@ function Notes({ notes }: { notes: CourseNoteSummary[] }) {
 }
 
 /** Les exercices d'une partie, sur une ligne chacun : ici on suit un ordre, on ne parcourt pas le
- * catalogue. */
-function Exercises({ exercises }: { exercises: ExerciseSummary[] }) {
+ * catalogue. `numbered` : ceux d'une banque publique, précédés de leur numéro officiel, à la craie de
+ * leur chapitre. */
+function Exercises({ exercises, numbered = false }: { exercises: ExerciseSummary[]; numbered?: boolean }) {
   if (exercises.length === 0) return null;
   return (
     <ul className="mt-5 divide-y divide-hairline border-y border-hairline">
       {exercises.map((exercise) => (
-        <li key={exercise.id} className="group relative flex items-baseline justify-between gap-x-5 py-2.5">
+        <li
+          key={exercise.id}
+          data-craie={(numbered && chapitreNomme(exercise.topics[0])) || undefined}
+          className="group relative flex items-baseline gap-x-3 py-2.5 sm:gap-x-5"
+        >
+          {numbered && (
+            <span className="numero-banque">
+              <span className="sr-only">Exercice </span>
+              {exercise.bank_number}
+            </span>
+          )}
           <Link
             href={`/exercices/${exercise.id}`}
-            className="font-titre text-pretty text-lg leading-snug after:absolute after:inset-0 group-hover:!text-accent-text"
+            className="font-titre mr-auto text-pretty text-lg leading-snug after:absolute after:inset-0 group-hover:!text-accent-text"
           >
             <MathText>{exercise.title}</MathText>
           </Link>
@@ -83,6 +95,7 @@ export async function RevisionSections({ page }: { page: Guide }) {
         )}
         <Notes notes={notesOf(section, notes)} />
         <Exercises exercises={exercisesOf(section, exercises)} />
+        <Exercises exercises={bankOf(section, exercises)} numbered />
       </section>
     );
   });
