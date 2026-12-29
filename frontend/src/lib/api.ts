@@ -55,6 +55,8 @@ export type ExerciseSummary = {
   /** Banque publique d'où vient l'énoncé (lib/banques.ts), et son numéro officiel ; vides sinon. */
   bank: string;
   bank_number: number | null;
+  /** Repris d'un concours par la rédaction (CCINP, Mines-Ponts, Centrale). */
+  from_contest: boolean;
 };
 
 /** Exercice du fil d'accueil, avec la raison de sa présence. */

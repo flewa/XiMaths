@@ -126,6 +126,13 @@ class FilieresTests(TestCase):
 
         found = self.client.get("/api/exercises", {"q": "ccinp exercice 41"}).json()
         self.assertIn(("ccinp", 41), [(item["bank"], item["bank_number"]) for item in found])
+        # Les 112 du CCINP et les 153 oraux des Mines et de Centrale.
+        everything = self.client.get("/api/exercises").json()
+        self.assertEqual(sum(item["from_contest"] for item in everything), 265)
+        # Celui d'un compte supprimé reste dans la liste, sans auteur.
+        Exercise.objects.filter(source_type=Exercise.SourceType.INSPIRED).update(author=None)
+        everything = self.client.get("/api/exercises").json()
+        self.assertEqual(sum(item["from_contest"] for item in everything), 112)
 
         # Le numéro le reconnaît, même si son titre a changé.
         Exercise.objects.filter(pk=exercise.pk).update(title="Ancien titre", license="CC-BY-SA-4.0")

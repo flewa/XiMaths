@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 import { MACROS } from "@/lib/katex-macros";
 import { normalizeMath } from "@/lib/markdown";
 
-import { BANQUES, banquesApres, repere } from "./banques";
+import { BANQUES, concoursApres, repere } from "./banques";
 import { bankOf, exercisesOf, guide, guidePath, guides, guidesFor, notesOf, parseGuide, toolPath, tools } from "./guides";
 
 const HEADER = [
@@ -109,9 +109,9 @@ describe("banques publiques", () => {
     expect(repere({ bank: "", bank_number: null })).toBeNull();
   });
 
-  it("passe après les autres dans une liste de tous niveaux", () => {
-    const list = [1, 2].flatMap((n) => [{ bank: "ccinp", bank_number: n }, { bank: "", bank_number: null, id: n }]);
-    expect(banquesApres(list)).toEqual([list[1], list[3], list[0], list[2]]);
+  it("fait passer les concours après les autres dans une liste de tous niveaux", () => {
+    const list = [1, 2, 3, 4].map((id) => ({ id, from_contest: id % 2 === 1 }));
+    expect(concoursApres(list).map((item) => item.id)).toEqual([2, 4, 1, 3]);
   });
 });
 

@@ -27,6 +27,7 @@ function exercise(id: number, fields: Partial<ExerciseSummary>): ExerciseSummary
     author_profile: null,
     bank: "",
     bank_number: null,
+    from_contest: false,
     ...fields,
   };
 }

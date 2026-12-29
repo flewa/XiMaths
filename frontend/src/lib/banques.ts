@@ -34,8 +34,8 @@ export function repere(exercise: Origine) {
   return banque && `${banque.nom} ${exercise.bank_number}`;
 }
 
-/** Les énoncés d'une banque après tous les autres, l'ordre gardé de part et d'autre : dans une liste
- * de tous niveaux, cent exercices d'une même filière, publiés le même jour, cacheraient le reste. */
-export function banquesApres<T extends Origine>(exercises: T[]) {
-  return [...exercises.filter((exercise) => !exercise.bank), ...exercises.filter((exercise) => exercise.bank)];
+/** Les énoncés de concours après tous les autres, l'ordre gardé de part et d'autre : dans une liste
+ * de tous niveaux, des centaines d'exercices de MP publiés le même jour cacheraient le reste. */
+export function concoursApres<T extends Pick<ExerciseSummary, "from_contest">>(exercises: T[]) {
+  return [...exercises.filter((exercise) => !exercise.from_contest), ...exercises.filter((exercise) => exercise.from_contest)];
 }

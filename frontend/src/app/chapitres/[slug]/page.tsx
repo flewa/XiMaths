@@ -20,7 +20,7 @@ import {
   fetchLevels,
   fetchTopics,
 } from "@/lib/api";
-import { banquesApres } from "@/lib/banques";
+import { concoursApres } from "@/lib/banques";
 import { articlePath, courseNotePath, demonstrationPath, newestFirst } from "@/lib/course-notes";
 import { figureFor } from "@/lib/figures";
 import { toolPath, tools } from "@/lib/guides";
@@ -99,7 +99,7 @@ export default async function ChapterPage({ params, searchParams }: Props) {
   if (!found) notFound();
   const { topic, parent, topics } = found;
   const [exercises, levels, courseNotes, proofs, articles] = await Promise.all([
-    fetchExercises(undefined, "recent", topic.slug).then(banquesApres),
+    fetchExercises(undefined, "recent", topic.slug).then(concoursApres),
     fetchLevels(),
     fetchCourseNotes(topic.slug),
     fetchDemonstrations(topic.slug),

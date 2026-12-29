@@ -112,6 +112,13 @@ class ExerciseSummary(Schema):
     # Banque publique d'où vient l'énoncé (« ccinp ») et son numéro officiel ; vides sinon.
     bank: str
     bank_number: int | None
+    # Repris d'un concours par la rédaction : ils sont publiés par centaines, le même jour.
+    from_contest: bool
+
+    @staticmethod
+    def resolve_from_contest(obj):
+        # Un compte supprimé laisse ses exercices sans auteur.
+        return bool(obj.author) and is_editorial(obj.author) and obj.source_type != Exercise.SourceType.PERSONAL
 
     @staticmethod
     def resolve_author_profile(obj):
