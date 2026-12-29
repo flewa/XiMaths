@@ -35,6 +35,20 @@ describe("MathMarkdown", () => {
   });
 });
 
+describe("formule centrée dans une question numérotée", () => {
+  it("reste dans sa question, avec le texte qui la suit, et ne casse pas la numérotation", () => {
+    const html = render("1. On pose\n   $$x = 1$$\n   puis on conclut.\n2. Fin.");
+    expect(html.match(/<ol/g)).toHaveLength(1);
+    expect(html.match(/<li/g)).toHaveLength(2);
+    expect(html).toContain("katex-display");
+    expect(html.indexOf("puis on conclut")).toBeLessThan(html.indexOf("</li>"));
+  });
+
+  it("n'est pas prise pour du code quand elle est très décalée", () => {
+    expect(render("Texte\n\n     $$x = 1$$")).toContain("katex-display");
+  });
+});
+
 describe("textes des membres", () => {
   it("n'exécute rien de ce qu'écrit un membre", () => {
     const html = render(

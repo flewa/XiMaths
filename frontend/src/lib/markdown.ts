@@ -11,12 +11,16 @@ import { MACROS } from "./katex-macros";
 /**
  * Ramène les écritures LaTeX usuelles à celles de remark-math, qui ne lit un bloc
  * que si les `$$` sont seuls sur leur ligne : `$$…$$` sur une ligne et `\[…\]`
- * deviennent des blocs, `\(…\)` des formules en ligne.
+ * deviennent des blocs, `\(…\)` des formules en ligne. Un décalage de trois espaces au plus
+ * est gardé : il laisse la formule dans sa question numérotée (à quatre, ce serait du code).
  */
 export function normalizeMath(source: string) {
   return source
     .replace(/\\\[([\s\S]+?)\\\]/g, (_, body: string) => `\n$$\n${body.trim()}\n$$\n`)
-    .replace(/^[ \t]*\$\$(.+?)\$\$[ \t]*$/gm, (_, body: string) => `$$\n${body.trim()}\n$$`)
+    .replace(/^([ \t]*)\$\$(.+?)\$\$[ \t]*$/gm, (_, indent: string, body: string) => {
+      const kept = /^ {1,3}$/.test(indent) ? indent : "";
+      return `${kept}$$\n${kept}${body.trim()}\n${kept}$$`;
+    })
     .replace(/\\\((.+?)\\\)/g, (_, body: string) => `$${body}$`);
 }
 
