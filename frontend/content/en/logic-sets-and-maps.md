@@ -79,3 +79,5 @@ It is an **order relation** if it is reflexive, antisymmetric ($x \mathcal{R} y$
 - Forgetting the synthesis in an analysis-synthesis argument: the analysis only gives necessary conditions.
 - Believing that the notation $f^{-1}(B)$ requires $f$ to be bijective: the preimage is always defined.
 - Starting a two-step induction with a single base case.
+
+See also: [Cantor's diagonal argument: ℝ is uncountable](/en/cantor-diagonal-argument-proof).

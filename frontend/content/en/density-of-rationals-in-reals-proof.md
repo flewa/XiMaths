@@ -39,3 +39,5 @@ Dividing by $q > 0$: $x < \dfrac{p}{q} < y$, and $r = \dfrac{p}{q}$ is rational.
 - **Density and continuity.** Two continuous functions on $\R$ that agree on $\Q$ are equal. This is how one shows that the continuous solutions of $f(x + y) = f(x) + f(y)$ are the maps $x \mapsto ax$: first $f(r) = f(1) r$ for $r \in \Q$, then conclude by density.
 - **Dense but small.** $\Q$ is dense in $\R$ but countable, and has Lebesgue measure zero: it can be covered by intervals of total length as small as we like. $\R \setminus \Q$ is dense too, and "much larger": it is uncountable.
 - More generally, an additive subgroup of $\R$ is either of the form $a\Z$ or dense: see [additive subgroups of the reals](/en/additive-subgroups-of-the-reals). For instance, $\Z + \sqrt{2}\Z$ is dense in $\R$.
+
+See also: [Cantor's diagonal argument: ℝ is uncountable](/en/cantor-diagonal-argument-proof).
