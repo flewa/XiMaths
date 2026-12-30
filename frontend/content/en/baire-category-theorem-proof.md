@@ -69,4 +69,4 @@ Finally, if $E$ is nonempty and $E = \bigcup_n F_n$, the union has interior $E \
 - **In functional analysis**, Baire is the tool behind the big theorems on Banach spaces: uniform boundedness (Banach–Steinhaus), the open mapping theorem, the closed graph theorem (see the exercise [Banach–Steinhaus via the Baire theorem](/exercices/142), in French).
 - **Link with the fixed point theorem.** The proof uses completeness as the [Banach fixed point theorem](/en/banach-fixed-point-theorem-proof) does: build a Cauchy sequence whose limit is not known in advance.
 
-See also: [Metric spaces: completeness, compactness, connectedness](/en/metric-spaces-completeness-compactness-connectedness).
+See also: [Metric spaces: completeness, compactness, connectedness](/en/metric-spaces-completeness-compactness-connectedness) and [Cantor's diagonal argument](/en/cantor-diagonal-argument-proof), a proof from scratch that $\R$ is uncountable.

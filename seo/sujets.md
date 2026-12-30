@@ -20,7 +20,7 @@ routine raye ce qu'elle a traité et ajoute ce qu'elle découvre.
 - ~~Théorème de la limite monotone et suites adjacentes (sup, L1)~~ : article `theoreme-de-la-limite-monotone` (21 décembre 2026)
 - ~~Théorème de Darboux : une dérivée vérifie la propriété des valeurs intermédiaires (L1, L2)~~ : article `theoreme-de-darboux` (23 décembre 2026)
 - ~~Convergence des sommes de Riemann (sup, L1)~~ : article `sommes-de-riemann` (25 décembre 2026)
-- Non-dénombrabilité de ℝ : l'argument diagonal de Cantor (L1, L2)
+- ~~Non-dénombrabilité de ℝ : l'argument diagonal de Cantor (L1, L2)~~ : article `diagonale-de-cantor` (30 décembre 2026)
 - Théorème de Cantor-Bernstein (L1, L2)
 - Inégalités de Hölder et de Minkowski (L2, L3)
 - ~~Critère d'Eisenstein (L2, L3)~~ : article `critere-d-eisenstein` (28 décembre 2026)
@@ -51,6 +51,9 @@ routine raye ce qu'elle a traité et ajoute ce qu'elle découvre.
 - Critère d'Eisenstein : article `critere-d-eisenstein` (décembre 2026), avec le lemme de Gauss (contenu),
   les polynômes cyclotomiques d'indice premier, X⁴ + 1 et l'exponentielle tronquée. L'exercice 284 du
   site en demande la preuve.
+- Diagonale de Cantor : article `diagonale-de-cantor` (décembre 2026), avec une preuve par segments
+  emboîtés, le théorème de Cantor sur les parties d'un ensemble, l'existence de nombres transcendants
+  et le plan privé d'une partie dénombrable. Les exercices 192 et 224 du site s'y rattachent.
 - Moment d'ordre 2 : article `moment-d-ordre-2` (décembre 2026, requête orpheline), avec les
   moments des lois usuelles. Variance, Kœnig-Huygens et Cauchy-Schwarz probabiliste y vivent aussi.
 - Matrice compagnon (« companion matrix », requête orpheline) : son polynôme caractéristique est

@@ -3,6 +3,10 @@
 Ce que les passages ont appris, du plus récent au plus ancien. Deux ou trois lignes datées par
 passage ; on retire ce qui n'est plus vrai.
 
+- 2026-12-30 — Article `diagonale-de-cantor`, pris dans la banque : la requête tapée est « diagonale de
+  cantor » (« explication », « démonstration »), presque jamais « R non dénombrable » : le nom de l'argument
+  passe devant dans le titre. Au programme de MP et MPI, preuve non exigible. `critere-d-eisenstein` renvoie
+  encore 404 : à publier dans l'admin. Installer le serveur : `uv sync` dans `backend` (pas de requirements.txt).
 - 2026-12-28 — Article `critere-d-eisenstein` : sujet de la banque, vu une fois dans le relevé (« critère
   d'eisenstein », 81e place, sans page dédiée). Le programme MP/MPI 2021 écarte l'étude des irréductibles
   de K[X] hors de ℝ et ℂ : hors programme. « companion matrix » reste à 13 impressions, 7e place, sur
