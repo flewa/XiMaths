@@ -1,3 +1,9 @@
+"""Corrigés de la banque de l'oral du CCINP, par numéro d'exercice (énoncés : ../ccinp.py).
+
+Rédigés par XiMaths à partir des énoncés de la session 2027 : ce ne sont pas ceux que le concours
+publie sur son site. Même licence que les énoncés, CC BY-NC-SA 3.0 FR.
+"""
+
 CORRIGES = {
     1: r"""
 **1.** Non. Pour $n \in \N$, on pose $g_n : x \mapsto x^n$. Alors $\|g_n\|_\infty = 1$ et $\|g_n\|_1 = \dfrac{1}{n + 1}$. Le quotient $\dfrac{\|g_n\|_\infty}{\|g_n\|_1} = n + 1$ n'est pas majoré : les deux normes ne sont pas équivalentes.

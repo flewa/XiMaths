@@ -3,8 +3,9 @@ r"""Banque publique de l'épreuve orale de mathématiques du CCINP, filières MP
 Énoncés de la session 2027 (version du 1er septembre 2026), publiés par le concours sous licence
 CC BY-NC-SA 3.0 FR : https://www.concours-commun-inp.fr/fr/epreuves/les-epreuves-orales.html
 Ils sont repris tels quels, indications comprises : seules la mise en page et quelques coquilles
-changent, et les titres sont les nôtres. Rien n'y est ajouté, ni indication ni réponse ; les
-corrigés restent sur le site du concours. Ce fichier est sous la même licence.
+changent, et les titres sont les nôtres. Rien n'est ajouté aux énoncés, ni indication ni réponse.
+Les corrigés du concours restent sur son site ; ceux de corriges/ccinp.py sont les nôtres. Ce fichier
+est sous la même licence.
 """
 
 # Numéro dans la banque, titre, difficulté, chapitres et notions, énoncé.

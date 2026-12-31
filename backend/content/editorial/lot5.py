@@ -1,8 +1,7 @@
-"""Cinquième lot : les démonstrations classiques de MP, en énoncés seuls.
+"""Cinquième lot : les démonstrations classiques de MP.
 
-Tirés d'un recueil de démonstrations classiques de MP, sans les démonstrations : les
-solutions viennent des membres. Les énoncés ont été corrigés au passage, quand une
-hypothèse manquait ou qu'une conclusion était fausse :
+Tirés d'un recueil de démonstrations classiques de MP. Les énoncés ont été corrigés au passage,
+quand une hypothèse manquait ou qu'une conclusion était fausse :
 
 - Dini : les fonctions $f_n$ doivent être continues ;
 - hyperplan de $\\mathcal{M}_n(\\K)$ : faux pour $n = 1$, il faut $n \\geq 2$ ;

@@ -1,8 +1,8 @@
 """Troisième lot : les chapitres restés minces (topologie, arithmétique, géométrie) et des
 énoncés plus difficiles (4 et 5), dont le catalogue manquait.
 
-Des résultats classiques, découpés en questions qui guident la preuve. Pas de corrigé : les
-solutions viennent des membres. Les réponses finales données ont été recalculées à part.
+Des résultats classiques, découpés en questions qui guident la preuve. Les réponses
+finales données ont été recalculées à part.
 """
 
 PREMIERE_ANNEE = ["L1", "MPSI", "MP2I", "PCSI", "PTSI"]

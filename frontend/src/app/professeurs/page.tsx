@@ -42,7 +42,7 @@ export default async function TeachersPage() {
         <p>
           L&apos;énoncé, puis des indications à déplier une par une.
           {corrected > 0 &&
-            ` ${corrected} d'entre eux ont aussi un corrigé, lisible avec un compte : l'élève qui l'ouvre ne peut plus envoyer de copie sur l'exercice.`}
+            ` ${corrected} exercices ont aussi un corrigé, lisible avec un compte : l'élève qui l'ouvre ne peut plus envoyer de copie sur l'exercice, ni y gagner de points.`}
         </p>
         <p>
           Avec un compte, ils envoient la photo de leur copie. D&apos;autres étudiants, de leur niveau ou au-dessus, ou

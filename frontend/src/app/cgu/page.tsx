@@ -63,7 +63,7 @@ export default function TermsPage() {
           rapporte plus de points.
         </p>
         <p>
-          Certains exercices ont un corrigé, lisible avec un compte. L&apos;ouvrir est définitif : tu ne peux plus
+          La plupart des exercices ont un corrigé, lisible avec un compte. L&apos;ouvrir est définitif : tu ne peux plus
           envoyer de copie sur cet exercice, ni y gagner de points, y compris au défi du jour. Les points d&apos;une
           copie déjà validée restent acquis. Il est interdit de le lire depuis un autre compte pour garder
           l&apos;envoi ouvert sur le tien, ou de le donner à quelqu&apos;un d&apos;autre avant sa copie.

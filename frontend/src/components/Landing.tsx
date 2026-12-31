@@ -483,6 +483,11 @@ const ANSWERS = [
     answer: "Tu sais où et pourquoi. Tu la complètes, puis tu la renvoies à trois nouveaux relecteurs.",
   },
   {
+    question: "Et si je bloque ?",
+    answer:
+      "Déplie une indication, puis une autre. Il y a aussi un corrigé, avec un compte : une fois ouvert, tu ne peux plus envoyer de copie sur cet exercice, ni y gagner de points.",
+  },
+  {
     question: "Faut-il taper la solution ?",
     answer: "Non. Tu l'écris sur papier et tu la photographies avec ton téléphone, grâce à un QR code.",
   },

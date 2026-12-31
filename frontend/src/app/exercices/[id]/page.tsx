@@ -496,7 +496,7 @@ export default async function ExercisePage({ params }: Props) {
               <a href={banque.source} rel="noopener" className="lien">
                 {exercise.source_reference}
               </a>
-              . Titre et mise en page de XiMaths.{" "}
+              . Titre{exercise.has_correction && ", corrigé"} et mise en page de XiMaths.{" "}
             </>
           ) : (
             exercise.source_reference && `Source : ${exercise.source_reference}. `

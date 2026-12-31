@@ -26,7 +26,7 @@ from .lot8 import EXERCISES as LOT8
 from .lot9 import EXERCISES as LOT9
 
 # Le lot 4 est écrit pour les prépas BCPST, ECG et B/L ; les autres y sont rattachés à la main.
-# Le lot 5 reprend des démonstrations classiques de MP, en énoncés seuls.
+# Le lot 5 reprend des démonstrations classiques de MP, sans réponse finale.
 # Les lots 6, 7 et 8 (prépa première année, deuxième année, L3) donnent leurs niveaux
 # eux-mêmes, filières comprises.
 # Le lot 9 complète la géométrie, l'arithmétique, les exercices difficiles et le master.

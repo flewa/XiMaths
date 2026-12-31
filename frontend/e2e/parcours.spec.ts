@@ -105,6 +105,37 @@ test("un membre s'entraîne en temps limité, et l'abandon demande confirmation"
   expect(plaintes).toEqual([]);
 });
 
+test("ouvrir le corrigé se confirme, puis ferme l'envoi de copie sur cet exercice", async ({ page }) => {
+  const plaintes = reproches(page);
+  await page.goto("/recherche?q=ccinp+41");
+  await page.locator("main a[href^='/exercices/']").filter({ hasText: "sur un cercle" }).click();
+  const corrige = page.getByRole("region", { name: "Corrigé" });
+  // Un visiteur sait qu'il existe, et comment le lire.
+  await expect(corrige.getByRole("link", { name: "Créer un compte" })).toBeVisible();
+  await expect(corrige.locator(".katex")).toHaveCount(0);
+
+  const adresse = new URL(page.url()).pathname;
+  await connecter(page, "yanis");
+  await page.goto(adresse);
+  await corrige.getByRole("button", { name: "Lire le corrigé" }).click();
+  await expect(corrige.getByText("C'est définitif.")).toBeVisible();
+  await corrige.getByRole("button", { name: "Continuer à chercher" }).click();
+  await expect(corrige.locator(".katex")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "S'entraîner en temps limité" })).toBeVisible();
+
+  await corrige.getByRole("button", { name: "Lire le corrigé" }).click();
+  await corrige.getByRole("button", { name: "Ouvrir le corrigé" }).click();
+  await expect(corrige.locator(".katex").first()).toBeVisible();
+  await page.reload();
+  await expect(corrige.locator(".katex").first()).toBeVisible();
+  await expect(page.getByText("l'envoi de copie est fermé pour toi sur cet exercice")).toBeVisible();
+  await expect(page.getByRole("link", { name: "S'entraîner en temps limité" })).toHaveCount(0);
+  await page.goto(`${adresse}/chrono`);
+  await expect(page.getByText("l'envoi de copie y est fermé pour toi")).toBeVisible();
+  await expect(page.getByRole("button", { name: /Commencer|Démarrer|Lancer/ })).toHaveCount(0);
+  expect(plaintes).toEqual([]);
+});
+
 test("un membre choisit la bannière de son profil, que les autres voient", async ({ page, browser }) => {
   const plaintes = reproches(page);
   await connecter(page, "yanis");
