@@ -352,4 +352,384 @@ $$|\cos(t^2)| \geqslant \cos^2(t^2) = \frac{1}{2} + \frac{\cos(2t^2)}{2}.$$
 
 D'après la question 2, $\displaystyle\int_0^{+\infty} \cos(2t^2)\,\mathrm{d}t$ converge, alors que $\displaystyle\int_0^{+\infty} \frac{\mathrm{d}t}{2}$ diverge. Donc $\displaystyle\int_0^{+\infty} |\cos(t^2)|\,\mathrm{d}t$ diverge.
 """,
+    "Inverser la dérivée seconde par un noyau intégral": r"""
+**1.** $\Delta$ est linéaire.
+
+**Injectivité.** Si $f'' = 0$, $f$ est affine. Comme $f(0) = f(1) = 0$, $f = 0$.
+
+**Surjectivité.** Soit $g \in F$. La fonction $h : x \mapsto \displaystyle\int_0^x (x - t)g(t)\,\mathrm{d}t = x\int_0^x g(t)\,\mathrm{d}t - \int_0^x tg(t)\,\mathrm{d}t$ a pour dérivée $\displaystyle\int_0^x g(t)\,\mathrm{d}t$, donc $h'' = g$ et $h(0) = 0$. On pose $f(x) = h(x) - xh(1)$. Alors $f \in E$ et $f'' = g$.
+
+**2.** On coupe l'intégrale en $x$ :
+
+$$G(x) = x\int_0^x g(t)\,\mathrm{d}t - \int_0^x tg(t)\,\mathrm{d}t + \int_x^1 tg(t)\,\mathrm{d}t - x\int_x^1 g(t)\,\mathrm{d}t.$$
+
+Chaque terme est de classe $\mathcal{C}^1$. En dérivant, les termes en $xg(x)$ se compensent :
+
+$$G'(x) = \int_0^x g(t)\,\mathrm{d}t - \int_x^1 g(t)\,\mathrm{d}t, \qquad G''(x) = 2g(x).$$
+
+Donc $G$ est de classe $\mathcal{C}^2$.
+
+**3.** D'après la question 2, $f = \Delta^{-1}(g)$ et $\dfrac{G}{2}$ diffèrent d'une fonction affine. Comme $f$ s'annule en $0$ et en $1$,
+
+$$f(x) = \frac{1}{2}\big( G(x) - (1 - x)G(0) - xG(1) \big).$$
+
+Or $G(0) = \displaystyle\int_0^1 tg(t)\,\mathrm{d}t$ et $G(1) = \displaystyle\int_0^1 (1 - t)g(t)\,\mathrm{d}t$. Donc
+
+$$k(x, t) = \frac{1}{2}\big( |x - t| - (1 - x)t - x(1 - t) \big) = \begin{cases} -t(1 - x) & \text{si } t \leqslant x \\ -x(1 - t) & \text{si } t \geqslant x. \end{cases}$$
+""",
+    r"Éléments propres de l'opérateur à noyau $\min(x, t)$": r"""
+**1.** On coupe l'intégrale en $x$ :
+
+$$\phi(f)(x) = \int_0^x tf(t)\,\mathrm{d}t + x\int_x^1 f(t)\,\mathrm{d}t.$$
+
+$\phi(f)$ est donc de classe $\mathcal{C}^1$, en particulier continue, et $\phi$ est linéaire : c'est un endomorphisme de $E$.
+
+**2. Dérivées de $\phi(f)$.** $\phi(f)'(x) = xf(x) + \displaystyle\int_x^1 f(t)\,\mathrm{d}t - xf(x) = \int_x^1 f(t)\,\mathrm{d}t$. Donc $\phi(f)$ est de classe $\mathcal{C}^2$, et
+
+$$\phi(f)'' = -f, \qquad \phi(f)(0) = 0, \qquad \phi(f)'(1) = 0.$$
+
+**$0$ n'est pas valeur propre** : si $\phi(f) = 0$, alors $f = -\phi(f)'' = 0$.
+
+**Équation pour $\lambda \neq 0$.** Si $\phi(f) = \lambda f$, alors $f$ est de classe $\mathcal{C}^2$ et
+
+$$\lambda f'' = -f, \qquad f(0) = 0, \qquad f'(1) = 0.$$
+
+Réciproquement, si $f$ vérifie ces conditions, $\phi(f) - \lambda f$ a une dérivée seconde nulle, s'annule en $0$ et a une dérivée nulle en $1$ : elle est nulle.
+
+- **Si $\lambda < 0$**, on pose $\omega = \dfrac{1}{\sqrt{-\lambda}}$. Avec $f(0) = 0$, $f(x) = a\operatorname{sh}(\omega x)$, et $f'(1) = a\omega\operatorname{ch}\omega = 0$ impose $a = 0$.
+- **Si $\lambda > 0$**, on pose $\omega = \dfrac{1}{\sqrt{\lambda}}$. Avec $f(0) = 0$, $f(x) = a\sin(\omega x)$, et $f'(1) = a\omega\cos\omega$. Il y a une solution non nulle si et seulement si $\cos\omega = 0$, soit $\omega = \dfrac{(2k + 1)\pi}{2}$ avec $k \in \N$.
+
+**Conclusion.** Les valeurs propres de $\phi$ sont les $\lambda_k = \dfrac{4}{(2k + 1)^2\pi^2}$, pour $k \in \N$. Le sous-espace propre associé est la droite dirigée par $x \mapsto \sin\left( \dfrac{(2k + 1)\pi x}{2} \right)$.
+""",
+    r"Une fonction définie par une intégrale, intégrable sur $]0, +\infty[$": r"""
+On pose $h(t) = \dfrac{1}{t(e^{\sqrt{t}} - 1)}$ pour $t > 0$. Cette fonction est continue et strictement positive.
+
+**Définition et continuité.** Par croissances comparées, $t^3 h(t) = \dfrac{t^2}{e^{\sqrt{t}} - 1} \to 0$ en $+\infty$. Donc $h(t) = o\left( \dfrac{1}{t^3} \right)$, et $h$ est intégrable sur $[x, +\infty[$ pour tout $x > 0$. Ainsi $f$ est définie sur $]0, +\infty[$. On écrit
+
+$$f(x) = \int_1^{+\infty} h(t)\,\mathrm{d}t - \int_1^x h(t)\,\mathrm{d}t.$$
+
+$f$ est donc de classe $\mathcal{C}^1$, en particulier continue. De plus, $f \geqslant 0$.
+
+**Intégrabilité en $+\infty$.** Il existe $A > 0$ tel que $h(t) \leqslant \dfrac{1}{t^3}$ pour $t \geqslant A$. Donc, pour $x \geqslant A$, $f(x) \leqslant \displaystyle\int_x^{+\infty} \frac{\mathrm{d}t}{t^3} = \frac{1}{2x^2}$, qui est intégrable sur $[A, +\infty[$.
+
+**Intégrabilité en $0$.** Quand $t \to 0$, $e^{\sqrt{t}} - 1 \sim \sqrt{t}$, donc $h(t) \sim \dfrac{1}{t^{3/2}}$. Cette fonction n'est pas intégrable en $0$ : on peut intégrer l'équivalent, et
+
+$$f(x) \underset{x \to 0}{\sim} \int_x^1 \frac{\mathrm{d}t}{t^{3/2}} = \frac{2}{\sqrt{x}} - 2 \sim \frac{2}{\sqrt{x}}.$$
+
+La fonction $x \mapsto \dfrac{2}{\sqrt{x}}$ est intégrable sur $]0, 1]$, donc $f$ aussi.
+
+Ainsi $f$ est intégrable sur $]0, +\infty[$.
+""",
+    r"Convergence de $\int_0^{+\infty} \frac{x^\beta}{1 + x^\alpha \sin^2 x}\,\mathrm{d}x$": r"""
+**1.** L'intégrande est continue, car $1 + x\sin^2 t > 0$ pour $x > -1$. Elle est symétrique par rapport à $\dfrac{\pi}{2}$, donc $\varphi(x) = 2\displaystyle\int_0^{\pi/2} \frac{\mathrm{d}t}{1 + x\sin^2 t}$. On pose $u = \tan t$, avec $\sin^2 t = \dfrac{u^2}{1 + u^2}$ et $\mathrm{d}t = \dfrac{\mathrm{d}u}{1 + u^2}$ :
+
+$$\varphi(x) = 2\int_0^{+\infty} \frac{\mathrm{d}u}{1 + (1 + x)u^2} = \frac{2}{\sqrt{1 + x}} \cdot \frac{\pi}{2} = \frac{\pi}{\sqrt{1 + x}}.$$
+
+**2.** L'intégrande est continue et positive sur $[0, +\infty[$. L'intégrale converge donc si et seulement si la série de terme général
+
+$$v_n = \int_{n\pi}^{(n+1)\pi} \frac{x^{\beta}}{1 + x^{\alpha}\sin^2 x}\,\mathrm{d}x$$
+
+converge. Pour $x \in [n\pi, (n + 1)\pi]$, on encadre $x^{\alpha}$ et $x^{\beta}$ par leurs valeurs aux bornes. Comme $\sin^2$ est $\pi$-périodique,
+
+$$(n\pi)^{\beta}\,\varphi\big( ((n + 1)\pi)^{\alpha} \big) \leqslant v_n \leqslant ((n + 1)\pi)^{\beta}\,\varphi\big( (n\pi)^{\alpha} \big).$$
+
+D'après la question 1, $\varphi(y) \sim \dfrac{\pi}{\sqrt{y}}$ en $+\infty$. Les deux membres sont équivalents à $\pi(n\pi)^{\beta - \alpha/2}$, donc
+
+$$v_n \sim \pi^{1 + \beta - \alpha/2}\, n^{\beta - \alpha/2}.$$
+
+D'après le critère de Riemann, la série converge si et seulement si $\beta - \dfrac{\alpha}{2} < -1$.
+
+L'intégrale converge si et seulement si $\alpha > 2\beta + 2$.
+""",
+    r"Intégrale de $\frac{\sin^3 x}{x^2}$ sur $]0, +\infty[$": r"""
+**1.** La fonction est continue sur $]0, +\infty[$. En $0$, $\dfrac{\sin^3 x}{x^2} \sim x$ : elle se prolonge par continuité. En $+\infty$, $\left| \dfrac{\sin^3 x}{x^2} \right| \leqslant \dfrac{1}{x^2}$, qui est intégrable. L'intégrale converge absolument.
+
+**2.** Soit $\Psi$ une primitive de $t \mapsto \dfrac{\sin t}{t^2}$ sur $\R_+^*$. Alors $g(x) = \Psi(3x) - \Psi(x)$ est de classe $\mathcal{C}^1$, et
+
+$$g'(x) = \frac{3\sin(3x)}{9x^2} - \frac{\sin x}{x^2} = \frac{\sin(3x) - 3\sin x}{3x^2}.$$
+
+Or $\sin(3x) = 3\sin x - 4\sin^3 x$. Donc $g'(x) = -\dfrac{4}{3} \cdot \dfrac{\sin^3 x}{x^2}$.
+
+**3. En $+\infty$.** $|g(x)| \leqslant \displaystyle\int_x^{3x} \frac{\mathrm{d}t}{t^2} = \frac{2}{3x} \to 0$.
+
+**En $0$.** Pour $t > 0$, $|\sin t - t| \leqslant \dfrac{t^3}{6}$, donc $\left| \dfrac{\sin t}{t^2} - \dfrac{1}{t} \right| \leqslant \dfrac{t}{6}$. Ainsi
+
+$$\left| g(x) - \int_x^{3x} \frac{\mathrm{d}t}{t} \right| \leqslant \int_x^{3x} \frac{t}{6}\,\mathrm{d}t = \frac{2x^2}{3} \longrightarrow 0.$$
+
+Comme $\displaystyle\int_x^{3x} \frac{\mathrm{d}t}{t} = \ln 3$, $g(x) \to \ln 3$.
+
+**4.** On intègre $g'$ sur $]0, +\infty[$ :
+
+$$-\frac{4}{3}I = \int_0^{+\infty} g'(x)\,\mathrm{d}x = 0 - \ln 3, \qquad \text{donc} \qquad I = \frac{3\ln 3}{4}.$$
+""",
+    "Inégalité de Young pour une fonction croissante et sa réciproque": r"""
+**1.** $f^{-1}$ est continue sur $f(\R^+)$. La fonction $h : x \mapsto \displaystyle\int_0^x f(t)\,\mathrm{d}t + \int_0^{f(x)} f^{-1}(t)\,\mathrm{d}t - xf(x)$ est donc de classe $\mathcal{C}^1$, et
+
+$$h'(x) = f(x) + f'(x)f^{-1}(f(x)) - f(x) - xf'(x) = 0.$$
+
+Comme $h(0) = 0$, $h$ est nulle.
+
+**2.** Les points $y_i = f(x_{i,n})$ subdivisent $[0, f(x)]$. Pour $t \in [y_i, y_{i+1}]$, $x_{i,n} \leqslant f^{-1}(t) \leqslant x_{i+1,n} = x_{i,n} + \dfrac{x}{n}$. On intègre et on somme :
+
+$$0 \leqslant \int_0^{f(x)} f^{-1}(t)\,\mathrm{d}t - \sum_{i=0}^{n-1} x_{i,n}(y_{i+1} - y_i) \leqslant \frac{x}{n}\sum_{i=0}^{n-1} (y_{i+1} - y_i) = \frac{xf(x)}{n} \longrightarrow 0.$$
+
+**3.** On transforme cette somme. Comme $x_{i,n} = x_{i+1,n} - \dfrac{x}{n}$,
+
+$$\sum_{i=0}^{n-1} x_{i,n}\big( f(x_{i+1,n}) - f(x_{i,n}) \big) = \sum_{i=0}^{n-1} \big( x_{i+1,n}f(x_{i+1,n}) - x_{i,n}f(x_{i,n}) \big) - \frac{x}{n}\sum_{i=1}^{n} f(x_{i,n}).$$
+
+La première somme est télescopique et vaut $xf(x)$. La seconde est une somme de Riemann, qui tend vers $\displaystyle\int_0^x f(t)\,\mathrm{d}t$. En passant à la limite, avec la question 2, on obtient l'égalité.
+
+**4.** Comme $f$ est bijective, il existe $c \in \R^+$ tel que $b = f(c)$. D'après la question 3, $\displaystyle\int_0^b f^{-1}(t)\,\mathrm{d}t = cf(c) - \int_0^c f(t)\,\mathrm{d}t$. Donc
+
+$$\int_0^a f(t)\,\mathrm{d}t + \int_0^b f^{-1}(t)\,\mathrm{d}t - ab = \int_c^a f(t)\,\mathrm{d}t - (a - c)f(c) = \int_c^a \big( f(t) - f(c) \big)\,\mathrm{d}t.$$
+
+Si $a \geqslant c$, l'intégrande est positive. Si $a \leqslant c$, elle est négative, mais les bornes sont dans l'ordre inverse. Dans les deux cas, l'intégrale est positive.
+""",
+    "Compter les racines d'un polynôme dans un disque par une intégrale": r"""
+**1.** Le nombre $a$ est racine de $P$ de multiplicité $m \in \N^*$ si $(X - a)^m$ divise $P$ et $(X - a)^{m+1}$ ne divise pas $P$. Cela équivaut à
+
+$$P(a) = P'(a) = \dots = P^{(m-1)}(a) = 0 \qquad \text{et} \qquad P^{(m)}(a) \neq 0.$$
+
+**2.** On note $a_1, \dots, a_s$ les racines distinctes de $P$ et $m_1, \dots, m_s$ leurs multiplicités. Alors $\dfrac{P'}{P} = \displaystyle\sum_{j=1}^{s} \frac{m_j}{X - a_j}$.
+
+**3.** Par linéarité, $N_r(P) = \displaystyle\sum_{j=1}^{s} m_j\,\nu(a_j)$, avec, pour $|a| \neq r$,
+
+$$\nu(a) = \frac{1}{2\pi}\int_0^{2\pi} \frac{re^{it}}{re^{it} - a}\,\mathrm{d}t.$$
+
+**Si $|a| < r$**, on écrit $\dfrac{re^{it}}{re^{it} - a} = \dfrac{1}{1 - \frac{a}{r}e^{-it}} = \displaystyle\sum_{k=0}^{+\infty} \left( \frac{a}{r} \right)^k e^{-ikt}$. Comme $\left| \dfrac{a}{r} \right| < 1$, cette série converge normalement par rapport à $t$ : on peut l'intégrer terme à terme. Seul le terme $k = 0$ a une intégrale non nulle, et $\nu(a) = 1$.
+
+**Si $|a| > r$**, on écrit $\dfrac{re^{it}}{re^{it} - a} = -\dfrac{\frac{r}{a}e^{it}}{1 - \frac{r}{a}e^{it}} = -\displaystyle\sum_{k=1}^{+\infty} \left( \frac{r}{a} \right)^k e^{ikt}$. La série converge normalement, et tous ses termes ont une intégrale nulle : $\nu(a) = 0$.
+
+**Conclusion.** $N_r(P)$ est la somme des multiplicités $m_j$ des racines telles que $|a_j| < r$. C'est le nombre de racines de $P$ dans $D(0, r)$, comptées avec multiplicité.
+""",
+    r"Existence et calcul de $\int_0^{\pi/2} \sqrt{\tan t}\,\mathrm{d}t$": r"""
+**Existence.** La fonction est continue sur $\left[ 0, \dfrac{\pi}{2} \right[$. Quand $t \to \dfrac{\pi}{2}$, $\tan t = \dfrac{1}{\tan\left( \frac{\pi}{2} - t \right)} \sim \dfrac{1}{\frac{\pi}{2} - t}$, donc $\sqrt{\tan t} \sim \dfrac{1}{\sqrt{\frac{\pi}{2} - t}}$, qui est intégrable. L'intégrale converge.
+
+**Changement de variable.** On pose $u = \sqrt{\tan t}$, soit $t = \arctan(u^2)$ et $\mathrm{d}t = \dfrac{2u}{1 + u^4}\,\mathrm{d}u$ :
+
+$$I = \int_0^{+\infty} \frac{2u^2}{1 + u^4}\,\mathrm{d}u.$$
+
+**Une symétrie.** En posant $u = \dfrac{1}{v}$, $\displaystyle\int_0^{+\infty} \frac{u^2}{1 + u^4}\,\mathrm{d}u = \int_0^{+\infty} \frac{\mathrm{d}v}{1 + v^4}$. Donc
+
+$$I = \int_0^{+\infty} \frac{1 + u^2}{1 + u^4}\,\mathrm{d}u = \int_0^{+\infty} \frac{1 + \frac{1}{u^2}}{u^2 + \frac{1}{u^2}}\,\mathrm{d}u.$$
+
+**Fin du calcul.** L'application $u \mapsto w = u - \dfrac{1}{u}$ est une bijection strictement croissante de classe $\mathcal{C}^1$ de $]0, +\infty[$ sur $\R$. On a $\mathrm{d}w = \left( 1 + \dfrac{1}{u^2} \right)\mathrm{d}u$ et $u^2 + \dfrac{1}{u^2} = w^2 + 2$. Donc
+
+$$I = \int_{-\infty}^{+\infty} \frac{\mathrm{d}w}{w^2 + 2} = \frac{1}{\sqrt{2}}\left[ \arctan\frac{w}{\sqrt{2}} \right]_{-\infty}^{+\infty} = \frac{\pi}{\sqrt{2}}.$$
+""",
+    r"Équivalent de $\int_0^{+\infty} \sin(t^n)\,\mathrm{d}t$": r"""
+**Définition.** Pour $n = 0$, l'intégrande est la constante $\sin 1 \neq 0$, et pour $n = 1$, $\displaystyle\int_0^x \sin t\,\mathrm{d}t = 1 - \cos x$ n'a pas de limite. Donc $I_0$ et $I_1$ ne sont pas définies.
+
+Pour $n \geqslant 2$, on pose $u = t^n$ : $I_n$ est de même nature que $\dfrac{1}{n}\displaystyle\int_0^{+\infty} u^{\frac{1}{n} - 1}\sin u\,\mathrm{d}u$. En $0$, l'intégrande est équivalente à $u^{1/n}$. On intègre par parties, avec $1 - \cos u$ comme primitive de $\sin u$ :
+
+$$\int_0^{+\infty} u^{\frac{1}{n} - 1}\sin u\,\mathrm{d}u = \left[ u^{\frac{1}{n} - 1}(1 - \cos u) \right]_0^{+\infty} + \left( 1 - \frac{1}{n} \right)\int_0^{+\infty} u^{\frac{1}{n} - 2}(1 - \cos u)\,\mathrm{d}u.$$
+
+Le crochet est nul, car $1 - \cos u = O(u^2)$ en $0$ et $\dfrac{1}{n} - 1 < 0$. La dernière intégrale converge absolument, car l'intégrande est bornée au voisinage de $0$ et majorée par $\dfrac{2}{u^{3/2}}$ pour $u \geqslant 1$. Donc $I_n$ est définie si et seulement si $n \geqslant 2$.
+
+**Équivalent.** On applique le théorème de convergence dominée à $h_n(u) = u^{\frac{1}{n} - 2}(1 - \cos u)$. À $u$ fixé, $h_n(u) \to \dfrac{1 - \cos u}{u^2}$. Pour $n \geqslant 2$, $0 \leqslant h_n(u) \leqslant \dfrac{1 - \cos u}{u^2}$ sur $]0, 1]$ et $0 \leqslant h_n(u) \leqslant \dfrac{2}{u^{3/2}}$ sur $[1, +\infty[$. Donc
+
+$$nI_n \longrightarrow \int_0^{+\infty} \frac{1 - \cos u}{u^2}\,\mathrm{d}u = \int_0^{+\infty} \frac{\sin u}{u}\,\mathrm{d}u = \frac{\pi}{2},$$
+
+par une intégration par parties et la valeur classique de l'intégrale de Dirichlet. Ainsi
+
+$$I_n \underset{n \to +\infty}{\sim} \frac{\pi}{2n}.$$
+""",
+    r"Équivalent de $\int_0^{+\infty} \frac{\mathrm{d}t}{\sqrt{(1 + t^2)(1 + at^2)}}$ en $+\infty$": r"""
+Pour $a > 0$, l'intégrande est continue sur $[0, +\infty[$ et équivalente à $\dfrac{1}{\sqrt{a}\,t^2}$ en $+\infty$ : $F(a)$ est bien définie.
+
+**Une symétrie.** On pose $t = \dfrac{1}{\sqrt{a}\,s}$. Alors
+
+$$1 + t^2 = \frac{1 + as^2}{as^2}, \qquad 1 + at^2 = \frac{1 + s^2}{s^2}, \qquad |\mathrm{d}t| = \frac{\mathrm{d}s}{\sqrt{a}\,s^2}, \qquad \text{donc} \qquad \frac{|\mathrm{d}t|}{\sqrt{(1 + t^2)(1 + at^2)}} = \frac{\mathrm{d}s}{\sqrt{(1 + s^2)(1 + as^2)}}.$$
+
+Ce changement de variable échange $]0, a^{-1/4}]$ et $[a^{-1/4}, +\infty[$. Donc
+
+$$F(a) = 2\int_0^{a^{-1/4}} \frac{\mathrm{d}t}{\sqrt{(1 + t^2)(1 + at^2)}}.$$
+
+**Encadrement.** Sur $[0, a^{-1/4}]$, $1 \leqslant 1 + t^2 \leqslant 1 + \dfrac{1}{\sqrt{a}}$. En posant $K(a) = \displaystyle\int_0^{a^{-1/4}} \frac{\mathrm{d}t}{\sqrt{1 + at^2}}$,
+
+$$\frac{2K(a)}{\sqrt{1 + a^{-1/2}}} \leqslant F(a) \leqslant 2K(a), \qquad \text{donc} \qquad F(a) \underset{a \to +\infty}{\sim} 2K(a).$$
+
+**Calcul de $K(a)$.** Avec $u = \sqrt{a}\,t$,
+
+$$K(a) = \frac{1}{\sqrt{a}}\int_0^{a^{1/4}} \frac{\mathrm{d}u}{\sqrt{1 + u^2}} = \frac{1}{\sqrt{a}}\ln\left( a^{1/4} + \sqrt{1 + a^{1/2}} \right) \sim \frac{1}{\sqrt{a}} \cdot \frac{\ln a}{4},$$
+
+car $\ln\left( a^{1/4} + \sqrt{1 + a^{1/2}} \right) = \dfrac{1}{4}\ln a + \ln 2 + o(1)$.
+
+**Conclusion.** $F(a) \underset{a \to +\infty}{\sim} \dfrac{\ln a}{2\sqrt{a}}$.
+""",
+    r"La fonction $\sum \frac{(-1)^p}{p!\,(x + p)}$ : domaine et équivalents": r"""
+**1.** Les termes sont définis si et seulement si $x \notin \{0, -1, -2, \dots\}$. Dans ce cas, $\left| \dfrac{(-1)^p}{p!(x + p)} \right| = o\left( \dfrac{1}{p!} \right)$, et la série converge absolument. Donc $f$ est définie sur $D = \R \setminus \{-p \mid p \in \N\}$.
+
+**2.** Soit $x > 0$. Comme $\dfrac{1}{x + p} = \displaystyle\int_0^1 t^{x+p-1}\,\mathrm{d}t$ et que $\displaystyle\sum \int_0^1 \frac{t^{x+p-1}}{p!}\,\mathrm{d}t$ converge, on peut intervertir : $f(x) = \displaystyle\int_0^1 t^{x-1}e^{-t}\,\mathrm{d}t$. Une intégration par parties donne
+
+$$f(x) = \left[ \frac{t^x}{x}e^{-t} \right]_0^1 + \frac{1}{x}\int_0^1 t^x e^{-t}\,\mathrm{d}t = \frac{1}{x}\left( \frac{1}{e} + f(x + 1) \right).$$
+
+En itérant, pour tout $n \in \N$,
+
+$$f(x) = \frac{1}{e}\left( \frac{1}{x} + \sum_{k=1}^{n} \frac{1}{x(x + 1) \cdots (x + k)} \right) + \frac{f(x + n + 1)}{x(x + 1) \cdots (x + n)}.$$
+
+Comme $0 \leqslant f(x + n + 1) \leqslant \dfrac{1}{x + n + 1}$, le dernier terme tend vers $0$. Donc $f(x) = \dfrac{g(x)}{e}$.
+
+**3.** Pour $x > 1$, on majore chaque facteur $\dfrac{1}{x + j}$ par $\dfrac{1}{x}$ : $\dfrac{1}{x} \leqslant g(x) \leqslant \displaystyle\sum_{k=0}^{+\infty} \frac{1}{x^{k+1}} = \frac{1}{x - 1}$. Donc $g(x) \sim \dfrac{1}{x}$, et $f(x) \underset{x \to +\infty}{\sim} \dfrac{1}{ex}$.
+
+**4.** Pour $x > 0$, $\left| f(x) - \dfrac{1}{x} \right| \leqslant \displaystyle\sum_{p=1}^{+\infty} \frac{1}{p!\,p}$, qui est une constante. Donc $f(x) \underset{x \to 0^+}{\sim} \dfrac{1}{x}$.
+
+**5.** Soit $A \subset D$ non vide. On note $\delta_p$ la distance de $-p$ à $A$. Alors $\displaystyle\sup_{x \in A}\left| \frac{(-1)^p}{p!(x + p)} \right| = \frac{1}{p!\,\delta_p}$, avec la convention $\dfrac{1}{0} = +\infty$. **La convergence est uniforme sur $A$ si et seulement si $p!\,\delta_p \to +\infty$.**
+
+- **Condition nécessaire.** Si une série de fonctions converge uniformément, son terme général converge uniformément vers $0$.
+- **Condition suffisante.** Pour $x \in A$, il y a au plus deux entiers $p$ tels que $|x + p| < 1$. Pour les autres, le terme est majoré par $\dfrac{1}{p!}$. Donc le reste d'ordre $n$ est majoré par $\displaystyle\sum_{p=n+1}^{+\infty} \frac{1}{p!} + 2\sup_{p > n} \frac{1}{p!\,\delta_p}$, qui tend vers $0$ et ne dépend pas de $x$.
+
+Par exemple, la convergence est uniforme sur $[a, +\infty[$ pour tout $a > 0$, car alors $\delta_p \geqslant p$. Elle l'est aussi sur tout segment inclus dans $D$. Elle ne l'est pas sur $D$ tout entier, où $\delta_p = 0$ pour tout $p$.
+""",
+    r"Si $\sum a_n \cos(x/n)$ a une limite en $+\infty$, les $a_n$ sont nuls": r"""
+**1.** Soit $f$ de classe $\mathcal{C}^{n+1}$ sur $[a, b]$, avec $|f^{(n+1)}| \leqslant M$. Alors
+
+$$\left| f(b) - \sum_{k=0}^{n} \frac{(b - a)^k}{k!}f^{(k)}(a) \right| \leqslant M\frac{(b - a)^{n+1}}{(n + 1)!}.$$
+
+**2.** Avec $n = 1$ et la fonction cosinus, $|\cos u - 1| \leqslant \dfrac{u^2}{2}$. Donc $\left| a_n\left( \cos\dfrac{x}{n} - 1 \right) \right| \leqslant \dfrac{|a_n|x^2}{2n^2}$. Comme $(a_n)$ tend vers $0$, elle est bornée, et $\displaystyle\sum a_n\left( \cos\frac{x}{n} - 1 \right)$ converge absolument. En ajoutant $\displaystyle\sum a_n$, qui converge, $S(x)$ est bien définie.
+
+**3.** $\left| a_n\cos\dfrac{x}{n} \right| \leqslant |a_n|$ : la série converge normalement sur $\R$, et ses termes sont continus. Donc $S$ est continue.
+
+**4.** $S$ est continue et tend vers $0$. Soit $\varepsilon > 0$, et $A$ tel que $|S(x)| \leqslant \varepsilon$ pour $x \geqslant A$. Pour $T \geqslant A$,
+
+$$|I(T)| \leqslant \frac{1}{T}\int_0^A |S(x)|\,\mathrm{d}x + \varepsilon,$$
+
+qui est inférieur à $2\varepsilon$ pour $T$ assez grand.
+
+**5.** Par convergence normale, $I(T) = \displaystyle\sum_{n=1}^{+\infty} a_n\mu_n(T)$, avec
+
+$$\mu_n(T) = \frac{1}{T}\int_0^T \cos\frac{x}{n}\cos\frac{x}{m}\,\mathrm{d}x = \frac{1}{2T}\int_0^T \left( \cos\left( \frac{x}{n} - \frac{x}{m} \right) + \cos\left( \frac{x}{n} + \frac{x}{m} \right) \right)\mathrm{d}x.$$
+
+Quand $T \to +\infty$, $\mu_n(T) \to 0$ si $n \neq m$, et $\mu_m(T) \to \dfrac{1}{2}$. Comme $|a_n\mu_n(T)| \leqslant |a_n|$, la convergence est normale en $T$, et on peut intervertir la limite et la somme : $I(T) \to \dfrac{a_m}{2}$. D'après la question 4, $a_m = 0$.
+
+**6.** On ne suppose plus que $\displaystyle\sum |a_n|$ converge, ni que $\ell = 0$. On pose
+
+$$\widetilde{S}(x) = S(x + 1) + S(x - 1) - 2S(x) = \sum_{n=1}^{+\infty} b_n\cos\frac{x}{n}, \qquad b_n = 2a_n\left( \cos\frac{1}{n} - 1 \right),$$
+
+car $\cos(u + v) + \cos(u - v) = 2\cos u\cos v$. Alors $|b_n| \leqslant \dfrac{|a_n|}{n^2}$, donc $\displaystyle\sum b_n$ converge absolument, et $\widetilde{S}(x) \to \ell + \ell - 2\ell = 0$. D'après les questions 3 à 5, tous les $b_n$ sont nuls. Comme $\cos\dfrac{1}{n} \neq 1$, tous les $a_n$ sont nuls.
+""",
+    "Le produit d'Euler du sinus": r"""
+**1.** Une fonction $f$ dérivable sur un intervalle est convexe si et seulement si $f'$ est croissante, ou encore si et seulement si son graphe est au-dessus de toutes ses tangentes.
+
+**2.** La formule de Moivre donne
+
+$$\sin((2n + 1)\theta) = \operatorname{Im}\big( (\cos\theta + i\sin\theta)^{2n+1} \big) = \sum_{k=0}^{n} (-1)^k\binom{2n + 1}{2k + 1}(\cos^2\theta)^{n-k}(\sin\theta)^{2k+1}.$$
+
+On pose $P_n = \displaystyle\sum_{k=0}^{n} (-1)^k\binom{2n + 1}{2k + 1}(1 - X)^{n-k}X^k$. Il est unique, car $\sin^2\theta$ prend une infinité de valeurs lorsque $\sin\theta \neq 0$.
+
+**3.** $\deg P_n \leqslant n$. Pour $1 \leqslant k \leqslant n$, on pose $\theta_k = \dfrac{k\pi}{2n + 1} \in \left] 0, \dfrac{\pi}{2} \right[$. Alors $\sin((2n + 1)\theta_k) = 0$ et $\sin\theta_k \neq 0$, donc $\sin^2\theta_k$ est racine de $P_n$. Ces $n$ racines sont distinctes, donc $P_n = P_n(0)\displaystyle\prod_{k=1}^{n}\left( 1 - \frac{X}{\sin^2\theta_k} \right)$, et $P_n(0) = \dbinom{2n + 1}{1} = 2n + 1$. On prend $\theta = \dfrac{\pi x}{2n + 1}$.
+
+**4.** On montre que $u_n(x) \to \dfrac{\sin(\pi x)}{\pi x}$ pour $x \neq 0$, et $u_n(0) \to 1$. Si $x \in \Z^*$, $u_n(x) = 0$ pour $n \geqslant |x|$, et la formule est vraie. On suppose $x \notin \Z$.
+
+On pose $y_{k,n} = \dfrac{\sin^2(\pi x/(2n + 1))}{\sin^2(k\pi/(2n + 1))}$. Le sinus est concave sur $\left[ 0, \dfrac{\pi}{2} \right]$, donc $\sin t \geqslant \dfrac{2t}{\pi}$ sur cet intervalle, et
+
+$$0 \leqslant y_{k,n} \leqslant \frac{(\pi x)^2}{(2k)^2} = \frac{\pi^2 x^2}{4k^2}.$$
+
+Soit $K \in \N^*$ tel que $\dfrac{\pi^2 x^2}{4K} \leqslant 1$. Pour $n > K$, comme $\displaystyle\prod(1 - y_k) \geqslant 1 - \sum y_k$ si $y_k \in [0, 1]$,
+
+$$1 - \frac{\pi^2 x^2}{4K} \leqslant 1 - \sum_{k=K+1}^{n} \frac{\pi^2 x^2}{4k^2} \leqslant \prod_{k=K+1}^{n} (1 - y_{k,n}) \leqslant 1,$$
+
+car $\displaystyle\sum_{k > K} \frac{1}{k^2} \leqslant \frac{1}{K}$. On fixe $K$, et on fait tendre $n$ vers $+\infty$. Pour chaque $k \leqslant K$, $y_{k,n} \to \dfrac{x^2}{k^2}$, et $(2n + 1)\sin\left( \dfrac{\pi x}{2n + 1} \right) \to \pi x$. La question 3 montre donc que le produit de $K + 1$ à $n$ tend vers $\dfrac{\sin(\pi x)}{\pi x\,u_K(x)}$, avec $u_K(x) \neq 0$. Ainsi
+
+$$1 - \frac{\pi^2 x^2}{4K} \leqslant \frac{\sin(\pi x)}{\pi x\,u_K(x)} \leqslant 1.$$
+
+On fait enfin tendre $K$ vers $+\infty$ : $u_K(x) \to \dfrac{\sin(\pi x)}{\pi x}$.
+""",
+    r"Étude de la fonction $\sum \frac{x}{\sqrt{n}(n + x)}$": r"""
+**1.** Pour $x \geqslant 0$, $0 \leqslant f_n(x) \leqslant \dfrac{x}{n^{3/2}}$, terme général d'une série convergente.
+
+**2.** Pour $x \in [0, M]$, $0 \leqslant f_n(x) \leqslant \dfrac{M}{n^{3/2}}$ : la convergence est normale sur $[0, M]$.
+
+Sur $\R^+$, $f_n(x) \to \dfrac{1}{\sqrt{n}}$ quand $x \to +\infty$, et $f_n(x) \leqslant \dfrac{1}{\sqrt{n}}$. Donc $\displaystyle\sup_{\R^+} f_n = \frac{1}{\sqrt{n}}$, terme général d'une série divergente : il n'y a pas convergence normale sur $\R^+$.
+
+**3.** Les $f_n$ sont continues, et la convergence est normale sur tout segment $[0, M]$ : $f$ est continue sur $\R^+$. De plus, $f_n$ est de classe $\mathcal{C}^1$, et
+
+$$f_n'(x) = \frac{1}{\sqrt{n}} \cdot \frac{n}{(n + x)^2}, \qquad 0 \leqslant f_n'(x) \leqslant \frac{1}{n^{3/2}}.$$
+
+$\displaystyle\sum f_n'$ converge normalement sur $\R^+$. Donc $f$ est de classe $\mathcal{C}^1$ sur $\R^+$, en particulier sur $]0, +\infty[$.
+
+**4.** Pour $1 \leqslant k \leqslant n \leqslant x_0$, $k + x_0 \leqslant 2x_0$, donc $f_k(x_0) \geqslant \dfrac{1}{2\sqrt{k}}$. Comme les autres termes sont positifs, $f(x_0) \geqslant \displaystyle\sum_{k=1}^{n} \frac{1}{2\sqrt{k}}$.
+
+Soit $B > 0$. La série $\displaystyle\sum \frac{1}{2\sqrt{k}}$ diverge : il existe $n$ tel que sa somme partielle dépasse $B$. Alors $f(x) \geqslant B$ pour tout $x \geqslant n$. Donc $f(x) \to +\infty$.
+
+**5.** Pour $x > 0$, $\dfrac{f(x)}{x} = \displaystyle\sum_{n=1}^{+\infty} \frac{1}{\sqrt{n}(n + x)}$. Chaque terme est majoré par $\dfrac{1}{n^{3/2}}$ : la convergence est normale sur $\R_+^*$. Chaque terme tend vers $0$ en $+\infty$. D'après le théorème de la double limite, $\dfrac{f(x)}{x} \to 0$, c'est-à-dire $f(x) = o(x)$.
+""",
+    r"Équivalent en $+\infty$ de $\sum (-1)^n \ln\left(\frac{n + 1 + x}{n + x}\right)$": r"""
+On pose $\varphi(t) = \ln\left( 1 + \dfrac{1}{t} \right)$ pour $t > 0$. Alors $f(x) = \displaystyle\sum_{n=0}^{+\infty} (-1)^n\varphi(n + x)$.
+
+**Définition et limite.** $\varphi$ est décroissante et tend vers $0$ en $+\infty$. D'après le théorème des séries alternées, $f$ est définie sur $\R_+^*$, et $0 \leqslant f(x) \leqslant \varphi(x)$. Donc $f(x) \to 0$ quand $x \to +\infty$.
+
+**Une relation.** En décalant l'indice, $f(x + 1) = -\displaystyle\sum_{m=1}^{+\infty} (-1)^m\varphi(m + x) = \varphi(x) - f(x)$. Donc
+
+$$f(x) + f(x + 1) = \varphi(x).$$
+
+**$f$ est décroissante.** On regroupe les termes deux par deux : $f(x) = \displaystyle\sum_{p=0}^{+\infty} \big( \varphi(x + 2p) - \varphi(x + 2p + 1) \big)$. Or $\varphi'(t) = -\dfrac{1}{t(t + 1)}$ est croissante, donc la dérivée de $t \mapsto \varphi(t) - \varphi(t + 1)$, qui est $\varphi'(t) - \varphi'(t + 1)$, est négative. Chaque terme de la somme est une fonction décroissante de $x$, donc $f$ aussi.
+
+**Équivalent.** Pour $x > 1$, $f(x + 1) \leqslant f(x) \leqslant f(x - 1)$. En ajoutant $f(x)$,
+
+$$\varphi(x) = f(x) + f(x + 1) \leqslant 2f(x) \leqslant f(x - 1) + f(x) = \varphi(x - 1).$$
+
+Comme $\varphi(x) \sim \dfrac{1}{x}$ et $\varphi(x - 1) \sim \dfrac{1}{x}$, on obtient $f(x) \underset{x \to +\infty}{\sim} \dfrac{1}{2x}$.
+""",
+    r"La fonction $\sum \frac{\sin(2^n x)}{2^n}$ n'est pas dérivable en 0": r"""
+**1.** Pour tout $x \in \R$, $\left| \dfrac{\sin(2^n x)}{2^n} \right| \leqslant \dfrac{1}{2^n}$, terme général d'une série convergente. La série converge normalement sur $\R$ : $f$ est définie, et même continue, sur $\R$.
+
+**2.** On a $f(0) = 0$. On étudie $\dfrac{f(x)}{x}$ le long de la suite $x_N = \dfrac{\pi}{2^{N+1}}$, qui tend vers $0$.
+
+- **Pour $n \geqslant N + 1$**, $2^n x_N = 2^{n-N-1}\pi$ est un multiple entier de $\pi$ : le terme est nul.
+- **Pour $0 \leqslant n \leqslant N$**, $2^n x_N \in \left] 0, \dfrac{\pi}{2} \right]$. Le sinus est concave sur $\left[ 0, \dfrac{\pi}{2} \right]$, donc $\sin u \geqslant \dfrac{2u}{\pi}$ sur cet intervalle, et
+
+$$\frac{\sin(2^n x_N)}{2^n} \geqslant \frac{2}{\pi} \cdot \frac{2^n x_N}{2^n} = \frac{2x_N}{\pi}.$$
+
+On additionne ces $N + 1$ inégalités :
+
+$$\frac{f(x_N) - f(0)}{x_N} \geqslant \frac{2(N + 1)}{\pi} \xrightarrow[N \to +\infty]{} +\infty.$$
+
+Le taux d'accroissement de $f$ en $0$ n'a donc pas de limite finie : $f$ n'est pas dérivable en $0$.
+""",
+    r"Fonction $\sum (-1)^n e^{-\lambda_n x}$ et son intégrale": r"""
+**1.** La suite croissante $(\lambda_n)$ a une limite $\lambda \in \,]0, +\infty]$.
+
+- **Si $x \leqslant 0$**, $\exp(-\lambda_n x) \geqslant 1$ : le terme général ne tend pas vers $0$, et la série diverge.
+- **Si $x > 0$ et $\lambda = +\infty$**, la suite $(\exp(-\lambda_n x))$ est décroissante et tend vers $0$ : la série converge, d'après le théorème des séries alternées.
+- **Si $x > 0$ et $\lambda < +\infty$**, $\exp(-\lambda_n x) \to e^{-\lambda x} \neq 0$ : la série diverge.
+
+Le domaine est donc $]0, +\infty[$ si $\lambda_n \to +\infty$, et il est vide sinon.
+
+**2.** On note $S_N(x) = \displaystyle\sum_{n=0}^{N} (-1)^n\exp(-\lambda_n x)$.
+
+**Continuité de $f$.** Pour $a > 0$ et $x \geqslant a$, $|f(x) - S_N(x)| \leqslant \exp(-\lambda_{N+1}x) \leqslant \exp(-\lambda_{N+1}a) \to 0$. La convergence est uniforme sur $[a, +\infty[$, donc $f$ est continue sur $]0, +\infty[$.
+
+**Convergence dominée.** Les sommes partielles d'une série alternée dont les termes décroissent en valeur absolue sont comprises entre $0$ et le premier terme : $0 \leqslant S_N(x) \leqslant \exp(-\lambda_0 x)$. Cette fonction est intégrable sur $]0, +\infty[$ et ne dépend pas de $N$. Donc $f$ est intégrable, et
+
+$$\int_0^{+\infty} f(x)\,\mathrm{d}x = \lim_{N \to +\infty} \int_0^{+\infty} S_N(x)\,\mathrm{d}x = \lim_{N \to +\infty} \sum_{n=0}^{N} \frac{(-1)^n}{\lambda_n} = \sum_{n=0}^{+\infty} \frac{(-1)^n}{\lambda_n}.$$
+
+**3.** Pour $\lambda_n = n + 1$, la formule donne $\displaystyle\int_0^{+\infty} f = \sum_{n=0}^{+\infty} \frac{(-1)^n}{n + 1} = \ln 2$. On le retrouve directement : $f(x) = \dfrac{e^{-x}}{1 + e^{-x}}$, donc
+
+$$\int_0^{+\infty} f(x)\,\mathrm{d}x = \left[ -\ln(1 + e^{-x}) \right]_0^{+\infty} = \ln 2.$$
+""",
+    "Nombre d'involutions : série génératrice et limite de $t_n/n!$": r"""
+**1.** Il y a $n!$ permutations de $[\![1, n]\!]$, donc $0 \leqslant \dfrac{t_n}{n!} \leqslant 1$. La série converge pour $|x| < 1$ par comparaison avec $\displaystyle\sum |x|^n$, donc le rayon est supérieur ou égal à $1$.
+
+**2.** $t_1 = 1$, $t_2 = 2$ et $t_3 = 4$, avec l'identité et les trois transpositions.
+
+Soit $n \geqslant 2$, et $\sigma$ une involution de $[\![1, n]\!]$.
+
+- Si $\sigma(n) = n$, $\sigma$ induit une involution de $[\![1, n - 1]\!]$ : il y a $t_{n-1}$ choix.
+- Sinon, $\sigma$ échange $n$ avec un entier $k \leqslant n - 1$, ce qui laisse $n - 1$ choix, et induit une involution sur les $n - 2$ autres éléments, soit $t_{n-2}$ choix.
+
+Donc $t_n = t_{n-1} + (n - 1)t_{n-2}$.
+
+**3.** Sur $]-1, 1[$, on dérive terme à terme : $f'(x) = \displaystyle\sum_{n=0}^{+\infty} \frac{t_{n+1}}{n!}x^n$. Or $t_1 = t_0$, et $t_{n+1} = t_n + nt_{n-1}$ pour $n \geqslant 1$. Donc
+
+$$f'(x) = \sum_{n=0}^{+\infty} \frac{t_n}{n!}x^n + \sum_{n=1}^{+\infty} \frac{t_{n-1}}{(n - 1)!}x^n = (1 + x)f(x).$$
+
+Comme $f(0) = 1$, $f(x) = \exp\left( x + \dfrac{x^2}{2} \right)$.
+
+**4.** On fait le produit de Cauchy des développements de $e^x$ et de $e^{x^2/2}$, puis on identifie les coefficients :
+
+$$\frac{t_n}{n!} = \sum_{0 \leqslant k \leqslant n/2} \frac{1}{2^k\,k!\,(n - 2k)!}, \qquad \text{soit} \qquad t_n = \sum_{0 \leqslant k \leqslant n/2} \frac{n!}{2^k\,k!\,(n - 2k)!}.$$
+
+Le développement de $\exp\left( x + \dfrac{x^2}{2} \right)$ est valable sur $\R$ tout entier : le rayon de convergence est $+\infty$. En particulier, la série converge pour $x = 1$, donc son terme général tend vers $0$ : $\dfrac{t_n}{n!} \to 0$.
+""",
 }
