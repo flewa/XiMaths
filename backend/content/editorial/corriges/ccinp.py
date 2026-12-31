@@ -1061,4 +1061,942 @@ Donc $B$ est différentiable en $(u_0, v_0)$, et
 
 $$\mathrm{d}B(u_0, v_0) : (h, k) \longmapsto B(u_0, k) + B(h, v_0).$$
 """,
+    59: r"""
+**1.a.** $f$ est linéaire, et si $\deg P \leqslant n$, $\deg f(P) \leqslant n$ : $f$ est un endomorphisme de $E$. Si $P \in \operatorname{Ker} f$, $P = P'$. Si $P$ n'était pas nul, on aurait $\deg P' < \deg P$, ce qui est contradictoire. Donc $\operatorname{Ker} f = \{0\}$. Comme $E$ est de dimension finie, $f$ est bijectif.
+
+**1.b.** Dans la base $(1, X, \dots, X^n)$, $f(X^k) = X^k - kX^{k-1}$. La matrice de $f$ est triangulaire supérieure, avec des $1$ sur la diagonale. Son déterminant vaut $1$, donc $f$ est bijectif.
+
+**2.** On cherche $P$ tel que $P - P' = Q$. En dérivant, $P^{(k)} - P^{(k+1)} = Q^{(k)}$ pour tout $k \in \N$. On additionne pour $k$ de $0$ à $n$ : la somme est télescopique, et $P^{(n+1)} = 0$ car $\deg P \leqslant n$. Donc
+
+$$P = \sum_{k=0}^{n} Q^{(k)}.$$
+
+Comme $f$ est bijectif, l'équation a une unique solution, et c'est donc ce polynôme.
+
+**3.** Non. D'après la matrice triangulaire de 1.b, $1$ est la seule valeur propre de $f$. Si $f$ était diagonalisable, on aurait $f = \operatorname{Id}$. Or $f(X) = X - 1 \neq X$.
+""",
+    60: r"""
+**1.** Soit $M = \begin{pmatrix} a & b \\ c & d \end{pmatrix}$. Alors $AM = \begin{pmatrix} a + 2c & b + 2d \\ 2(a + 2c) & 2(b + 2d) \end{pmatrix}$. Donc $M \in \operatorname{Ker} f$ si et seulement si $a = -2c$ et $b = -2d$, soit
+
+$$M = c\begin{pmatrix} -2 & 0 \\ 1 & 0 \end{pmatrix} + d\begin{pmatrix} 0 & -2 \\ 0 & 1 \end{pmatrix}.$$
+
+Ces deux matrices ne sont pas colinéaires : elles forment une base de $\operatorname{Ker} f$.
+
+**2.** Non. $f$ est un endomorphisme d'un espace de dimension finie, et il n'est pas injectif. Il n'est donc pas surjectif.
+
+**3.** D'après le théorème du rang, $\dim \operatorname{Im} f = 4 - 2 = 2$. Les matrices
+
+$$f(E_{1,1}) = \begin{pmatrix} 1 & 0 \\ 2 & 0 \end{pmatrix}, \qquad f(E_{1,2}) = \begin{pmatrix} 0 & 1 \\ 0 & 2 \end{pmatrix}$$
+
+sont dans $\operatorname{Im} f$ et ne sont pas colinéaires. Elles forment une base de $\operatorname{Im} f$.
+
+**4.** Oui. On calcule $A^2 = 5A$. Soit $M \in \operatorname{Ker} f \cap \operatorname{Im} f$. Il existe $N$ tel que $M = AN$, et $0 = AM = A^2N = 5AN = 5M$. Donc $M = 0$, et la somme est directe. Comme $\dim \operatorname{Ker} f + \dim \operatorname{Im} f = 4 = \dim \mathcal{M}_2(\R)$, $\mathcal{M}_2(\R) = \operatorname{Ker} f \oplus \operatorname{Im} f$.
+""",
+    61: r"""
+**1.** $\|A\| \geqslant 0$. Soient $A, B \in \mathcal{M}_n(\C)$ et $\lambda \in \C$.
+
+- Si $\|A\| = 0$, tous les coefficients de $A$ sont nuls, donc $A = 0$.
+- $\|\lambda A\| = \displaystyle\max_{i,j} |\lambda||a_{i,j}| = |\lambda|\|A\|$.
+- Pour tous $i, j$, $|a_{i,j} + b_{i,j}| \leqslant |a_{i,j}| + |b_{i,j}| \leqslant \|A\| + \|B\|$, donc $\|A + B\| \leqslant \|A\| + \|B\|$.
+
+**2.** Le coefficient d'indice $(i, j)$ de $AB$ est $c_{i,j} = \displaystyle\sum_{k=1}^{n} a_{i,k}b_{k,j}$. Donc
+
+$$|c_{i,j}| \leqslant \sum_{k=1}^{n} |a_{i,k}||b_{k,j}| \leqslant n\|A\|\|B\|, \qquad \text{d'où} \qquad \|AB\| \leqslant n\|A\|\|B\|.$$
+
+**Puissances.** On raisonne par récurrence sur $p$. Pour $p = 1$, c'est une égalité. Si $\|A^p\| \leqslant n^{p-1}\|A\|^p$, alors $\|A^{p+1}\| \leqslant n\|A^p\|\|A\| \leqslant n^p\|A\|^{p+1}$.
+
+**3.** Pour $p \geqslant 1$,
+
+$$\left\| \frac{A^p}{p!} \right\| \leqslant \frac{n^{p-1}\|A\|^p}{p!} \leqslant \frac{(n\|A\|)^p}{p!}.$$
+
+C'est le terme général de la série exponentielle, qui converge. Donc $\displaystyle\sum \frac{A^p}{p!}$ est absolument convergente. Comme $\mathcal{M}_n(\C)$ est de dimension finie, elle est convergente.
+""",
+    62: r"""
+**1.** L'hypothèse s'écrit $f \circ (f - \operatorname{Id}) = (f - \operatorname{Id}) \circ f = 2\operatorname{Id}$. Donc $f$ est bijectif, et $f^{-1} = \dfrac{1}{2}(f - \operatorname{Id})$.
+
+**2.a.** $X^2 - X - 2 = (X + 1)(X - 2)$. Les polynômes $X + 1$ et $X - 2$ sont premiers entre eux. D'après le lemme des noyaux,
+
+$$\operatorname{Ker}(f + \operatorname{Id}) \oplus \operatorname{Ker}(f - 2\operatorname{Id}) = \operatorname{Ker}(f^2 - f - 2\operatorname{Id}) = E.$$
+
+**2.b. La somme est directe.** Si $x \in \operatorname{Ker}(f + \operatorname{Id}) \cap \operatorname{Ker}(f - 2\operatorname{Id})$, $f(x) = -x$ et $f(x) = 2x$, donc $3x = 0$ et $x = 0$.
+
+**La somme est égale à $E$.** Pour tout $x \in E$,
+
+$$x = \frac{1}{3}(f + \operatorname{Id})(x) - \frac{1}{3}(f - 2\operatorname{Id})(x).$$
+
+Or $(f - 2\operatorname{Id}) \circ (f + \operatorname{Id}) = (f + \operatorname{Id}) \circ (f - 2\operatorname{Id}) = 0$. Le premier vecteur est donc dans $\operatorname{Ker}(f - 2\operatorname{Id})$, et le second dans $\operatorname{Ker}(f + \operatorname{Id})$.
+
+**3.** $(f - 2\operatorname{Id}) \circ (f + \operatorname{Id}) = 0$, donc $\operatorname{Im}(f + \operatorname{Id}) \subset \operatorname{Ker}(f - 2\operatorname{Id})$. D'après le théorème du rang, puis la question 2,
+
+$$\dim \operatorname{Im}(f + \operatorname{Id}) = \dim E - \dim \operatorname{Ker}(f + \operatorname{Id}) = \dim \operatorname{Ker}(f - 2\operatorname{Id}).$$
+
+Une inclusion et l'égalité des dimensions donnent l'égalité.
+""",
+    63: r"""
+**1.** On prend la rotation d'angle $\dfrac{\pi}{2}$ : $u(x_1, x_2) = (-x_2, x_1)$. Elle n'est pas nulle, et $(u(x) | x) = -x_2x_1 + x_1x_2 = 0$.
+
+**2. i ⟹ ii.** Pour $(x, y) \in E^2$, comme $(u^*)^* = u$,
+
+$$(u(x) | u(y)) = (x | u^* \circ u(y)) = (x | u \circ u^*(y)) = (u^*(x) | u^*(y)).$$
+
+**ii ⟹ iii.** On prend $y = x$ : $\|u(x)\|^2 = \|u^*(x)\|^2$.
+
+**iii ⟹ i.** On pose $w = u^* \circ u - u \circ u^*$. C'est un endomorphisme autoadjoint, car $(u^* \circ u)^* = u^* \circ u$ et $(u \circ u^*)^* = u \circ u^*$. Pour tout $x \in E$,
+
+$$(w(x) | x) = (u^* \circ u(x) | x) - (u \circ u^*(x) | x) = \|u(x)\|^2 - \|u^*(x)\|^2 = 0.$$
+
+On applique cette égalité à $x + y$ :
+
+$$0 = (w(x + y) | x + y) = (w(x) | y) + (w(y) | x) = 2(w(x) | y),$$
+
+car $w$ est autoadjoint. Donc $w(x)$ est orthogonal à tout $y \in E$, et $w(x) = 0$ pour tout $x$. Ainsi $w = 0$, c'est-à-dire $u^* \circ u = u \circ u^*$.
+""",
+    64: r"""
+**1.** On a toujours $\operatorname{Im} f^2 \subset \operatorname{Im} f$. On suppose $E = \operatorname{Im} f \oplus \operatorname{Ker} f$. Soit $y = f(x) \in \operatorname{Im} f$. On écrit $x = f(z) + k$, avec $k \in \operatorname{Ker} f$. Alors $y = f^2(z) + f(k) = f^2(z) \in \operatorname{Im} f^2$. Donc $\operatorname{Im} f = \operatorname{Im} f^2$.
+
+**2.a.** On a toujours $\operatorname{Im} f^2 \subset \operatorname{Im} f$ et $\operatorname{Ker} f \subset \operatorname{Ker} f^2$. L'égalité des images équivaut donc à $\operatorname{rg} f = \operatorname{rg} f^2$, et celle des noyaux à $\dim \operatorname{Ker} f = \dim \operatorname{Ker} f^2$. D'après le théorème du rang, $\operatorname{rg} f = n - \dim \operatorname{Ker} f$ et $\operatorname{rg} f^2 = n - \dim \operatorname{Ker} f^2$ : ces deux conditions sont équivalentes.
+
+**2.b.** On suppose $\operatorname{Im} f = \operatorname{Im} f^2$. D'après 2.a, $\operatorname{Ker} f = \operatorname{Ker} f^2$. Soit $x \in \operatorname{Im} f \cap \operatorname{Ker} f$. On écrit $x = f(z)$. Alors $f^2(z) = f(x) = 0$, donc $z \in \operatorname{Ker} f^2 = \operatorname{Ker} f$ et $x = f(z) = 0$. La somme est directe, et $\dim \operatorname{Im} f + \dim \operatorname{Ker} f = n$. Donc $E = \operatorname{Im} f \oplus \operatorname{Ker} f$.
+
+**3.** La démonstration de la question 1 n'utilise pas la dimension : la propriété 1 reste vraie.
+
+Les autres sont fausses en général. On prend $E = \R[X]$.
+
+- **Avec $f : P \mapsto P'$**, $\operatorname{Im} f = \operatorname{Im} f^2 = E$. Mais $\operatorname{Ker} f = \R_0[X]$ et $\operatorname{Ker} f^2 = \R_1[X]$ sont différents, et $\operatorname{Im} f \cap \operatorname{Ker} f = \R_0[X] \neq \{0\}$. L'implication « $\Longrightarrow$ » de 2.a et la propriété 2.b sont fausses.
+- **Avec $f : P \mapsto XP$**, $\operatorname{Ker} f = \operatorname{Ker} f^2 = \{0\}$. Mais $X \in \operatorname{Im} f$ et $X \notin \operatorname{Im} f^2$. L'implication « $\Longleftarrow$ » de 2.a est fausse.
+""",
+    65: r"""
+**1.** On écrit $P = \displaystyle\sum_{i=0}^{p} a_i X^i$ et $Q = \displaystyle\sum_{j=0}^{q} b_j X^j$. Alors $PQ = \displaystyle\sum_{i=0}^{p}\sum_{j=0}^{q} a_i b_j X^{i+j}$. Comme $u^{i+j} = u^i \circ u^j$ et que les $u^i$ sont linéaires,
+
+$$(PQ)(u) = \sum_{i=0}^{p}\sum_{j=0}^{q} a_i b_j\,u^i \circ u^j = \left( \sum_{i=0}^{p} a_i u^i \right) \circ \left( \sum_{j=0}^{q} b_j u^j \right) = P(u) \circ Q(u).$$
+
+**2.a.** Comme $PQ = QP$, la question 1 donne $P(u) \circ Q(u) = (PQ)(u) = (QP)(u) = Q(u) \circ P(u)$.
+
+**2.b.** Si $P(u) = 0$, alors $(PQ)(u) = Q(u) \circ P(u) = Q(u) \circ 0 = 0$.
+
+**3.** $\operatorname{tr} A = 1$ et $\det A = -2 + 2 = 0$. Donc $\chi_A = X^2 - X = X(X - 1)$. D'après le théorème de Cayley-Hamilton, $\chi_A$ annule $A$.
+
+Or $R(0) = 0$ et $R(1) = 1 + 2 + 1 - 4 = 0$. Donc $X(X - 1)$ divise $R$. Plus précisément, $R = X(X - 1)(X^2 + 3X + 4)$. D'après 2.b, $R$ est un polynôme annulateur de $A$.
+""",
+    66: r"""
+**1. Sens direct.** Soit $A \in S_n^+(\R)$, $\lambda$ une valeur propre de $A$ et $X \neq 0$ un vecteur propre associé. Alors $0 \leqslant X^T A X = \lambda X^T X = \lambda\|X\|^2$. Comme $\|X\|^2 > 0$, $\lambda \geqslant 0$.
+
+**Réciproque.** On suppose $\operatorname{sp}(A) \subset [0, +\infty[$. D'après le théorème spectral, il existe une base orthonormée $(X_1, \dots, X_n)$ de vecteurs propres, associés aux valeurs propres $\lambda_1, \dots, \lambda_n$. Pour $X = \displaystyle\sum_{i=1}^{n} x_i X_i$,
+
+$$X^T A X = \sum_{i=1}^{n} \lambda_i x_i^2 \geqslant 0.$$
+
+Donc $A \in S_n^+(\R)$.
+
+**2.** Soit $A \in S_n(\R)$. $A^2$ est symétrique, car $(A^2)^T = (A^T)^2 = A^2$. Pour toute colonne $X$, $X^T A^2 X = X^T A^T A X = \|AX\|^2 \geqslant 0$. Donc $A^2 \in S_n^+(\R)$.
+
+**3.** D'après le théorème spectral, il existe $P \in O_n(\R)$ telle que $A = PDP^T$, avec $D = \operatorname{diag}(\lambda_1, \dots, \lambda_n)$. D'après la question 1, les $\lambda_i$ sont positifs. On pose
+
+$$\Delta = \operatorname{diag}\left( \sqrt{\lambda_1}, \dots, \sqrt{\lambda_n} \right), \qquad B = P\Delta P^T.$$
+
+Alors $B$ est symétrique, et ses valeurs propres $\sqrt{\lambda_i}$ sont positives. D'après la question 1, $B \in S_n^+(\R)$. Enfin, $B^2 = P\Delta P^T P\Delta P^T = P\Delta^2P^T = A$.
+""",
+    67: r"""
+**Polynôme caractéristique.** On développe :
+
+$$\chi_M = \begin{vmatrix} X & -a & -c \\ -b & X & -c \\ -b & a & X \end{vmatrix} = X(X^2 + ac) + a(-bX - bc) - c(-ab + bX) = X\big( X^2 - \delta \big),$$
+
+avec $\delta = ab + bc - ac$.
+
+**Si $\delta > 0$.** $\chi_M$ a trois racines réelles distinctes, $0$, $\sqrt{\delta}$ et $-\sqrt{\delta}$. $M$ est diagonalisable dans $\mathcal{M}_3(\R)$, donc aussi dans $\mathcal{M}_3(\C)$.
+
+**Si $\delta < 0$.** $\chi_M$ n'est pas scindé sur $\R$ : $M$ n'est pas diagonalisable dans $\mathcal{M}_3(\R)$. Il a trois racines distinctes dans $\C$ : $M$ est diagonalisable dans $\mathcal{M}_3(\C)$.
+
+**Si $\delta = 0$.** $\chi_M = X^3$ : la seule valeur propre est $0$. Si $M$ est diagonalisable, elle est semblable à la matrice nulle, donc $M = 0$. Ainsi, dans $\mathcal{M}_3(\R)$ comme dans $\mathcal{M}_3(\C)$, $M$ est diagonalisable si et seulement si $a = b = c = 0$.
+
+**Conclusion.**
+
+- $M$ est diagonalisable dans $\mathcal{M}_3(\R)$ si et seulement si $ab + bc - ac > 0$ ou $a = b = c = 0$.
+- $M$ est diagonalisable dans $\mathcal{M}_3(\C)$ si et seulement si $ab + bc - ac \neq 0$ ou $a = b = c = 0$.
+""",
+    68: r"""
+**1.a.** $A$ est une matrice symétrique réelle. D'après le théorème spectral, elle est diagonalisable.
+
+**1.b.** Les trois colonnes de $A$ sont colinéaires et non nulles, donc $\operatorname{rg} A = 1$. Alors $\det A = 0$, et tous les mineurs d'ordre $2$ sont nuls. Donc
+
+$$\chi_A = X^3 - (\operatorname{tr} A)X^2 + 0 \cdot X - \det A = X^3 - 3X^2 = X^2(X - 3).$$
+
+Les valeurs propres sont $0$, double, et $3$, simple. D'après le théorème du rang, $\dim \operatorname{Ker} A = 3 - 1 = 2$. Le sous-espace propre associé à $3$ est de dimension $1$. La somme des dimensions est $3$, donc $A$ est diagonalisable.
+
+**1.c.** On calcule $A^2 = 3A$. Le polynôme $X^2 - 3X = X(X - 3)$ annule $A$. Il est scindé à racines simples, donc $A$ est diagonalisable.
+
+**2. Pour la valeur propre $3$.** Les colonnes de $A$ sont dans $\operatorname{Im} A = E_3(A)$, qui est dirigé par $(1, -1, 1)$.
+
+**Pour la valeur propre $0$.** $\operatorname{Ker} A$ est le plan d'équation $x - y + z = 0$, orthogonal à $(1, -1, 1)$. On en choisit une base orthogonale : $(1, 1, 0)$ et $(-1, 1, 2)$.
+
+On norme ces vecteurs. Dans la base orthonormée
+
+$$\left( \frac{1}{\sqrt{3}}(1, -1, 1), \ \frac{1}{\sqrt{2}}(1, 1, 0), \ \frac{1}{\sqrt{6}}(-1, 1, 2) \right),$$
+
+la matrice de $f$ est $\operatorname{diag}(3, 0, 0)$.
+""",
+    69: r"""
+**1.** On calcule $\det A = -a(0 - a) + (a - 0) = a^2 + a = a(a + 1)$.
+
+- Si $a \notin \{0, -1\}$, $A$ est inversible, et $\operatorname{rg} A = 3$.
+- Si $a = 0$, $A = \begin{pmatrix} 0 & 0 & 1 \\ 0 & 0 & 1 \\ 0 & 1 & 0 \end{pmatrix}$, dont les deux dernières colonnes ne sont pas colinéaires : $\operatorname{rg} A = 2$.
+- Si $a = -1$, $A = \begin{pmatrix} 0 & -1 & 1 \\ -1 & 0 & 1 \\ -1 & 1 & 0 \end{pmatrix}$, dont les deux premières colonnes ne sont pas colinéaires : $\operatorname{rg} A = 2$.
+
+**2.** La somme des coefficients de chaque ligne est $a + 1$, donc $a + 1$ est valeur propre. On calcule
+
+$$\chi_A = X^3 - (a^2 + a + 1)X - a(a + 1) = (X - a - 1)(X + 1)(X + a).$$
+
+Les valeurs propres sont $a + 1$, $-1$ et $-a$.
+
+**Si elles sont distinctes**, c'est-à-dire si $a \notin \left\{ -2, -\dfrac{1}{2}, 1 \right\}$, $A$ est diagonalisable.
+
+**Si $a = 1$**, $A$ est symétrique réelle, donc diagonalisable.
+
+**Si $a = -2$**, $-1$ est valeur propre double. La matrice $A + \mathrm{I}_3 = \begin{pmatrix} 1 & -2 & 1 \\ -2 & 1 & 1 \\ -2 & 1 & 1 \end{pmatrix}$ est de rang $2$, donc le sous-espace propre est de dimension $1 < 2$ : $A$ n'est pas diagonalisable.
+
+**Si $a = -\dfrac{1}{2}$**, $\dfrac{1}{2}$ est valeur propre double. La matrice $A - \dfrac{1}{2}\mathrm{I}_3 = \begin{pmatrix} -\frac{1}{2} & -\frac{1}{2} & 1 \\ -\frac{1}{2} & -\frac{1}{2} & 1 \\ -\frac{1}{2} & 1 & -\frac{1}{2} \end{pmatrix}$ est de rang $2$ : $A$ n'est pas diagonalisable.
+
+**Conclusion.** $A$ est diagonalisable si et seulement si $a \notin \left\{ -2, -\dfrac{1}{2} \right\}$.
+""",
+    70: r"""
+**1.** $\chi_A = X^3 - 1$. Ses racines sont $1$, $j = e^{2i\pi/3}$ et $j^2$. Ces trois valeurs propres sont distinctes, donc $A$ est diagonalisable dans $\mathcal{M}_3(\C)$.
+
+**Vecteurs propres.** Pour $\lambda \in \{1, j, j^2\}$ et $V = (x, y, z)$, $AV = \lambda V$ s'écrit $z = \lambda x$, $x = \lambda y$, $y = \lambda z$. Comme $\lambda^3 = 1$, cela équivaut à $z = \lambda x$ et $y = \lambda^2x$. Le sous-espace propre est la droite dirigée par $V_\lambda = (1, \lambda^2, \lambda)$ :
+
+$$V_1 = (1, 1, 1), \qquad V_j = (1, j^2, j), \qquad V_{j^2} = (1, j, j^2).$$
+
+**2.** Si $AV_\lambda = \lambda V_\lambda$, alors $A^2V_\lambda = \lambda^2V_\lambda$, donc
+
+$$BV_\lambda = (a + b\lambda + c\lambda^2)V_\lambda.$$
+
+$(V_1, V_j, V_{j^2})$ est donc une base de vecteurs propres de $B$ : $B$ est diagonalisable. Ses valeurs propres sont
+
+$$\mu_1 = a + b + c, \qquad \mu_j = a + bj + cj^2, \qquad \mu_{j^2} = a + bj^2 + cj.$$
+
+Si elles sont distinctes, les sous-espaces propres sont les droites dirigées par $V_1$, $V_j$ et $V_{j^2}$. Si certaines sont égales, le sous-espace propre est engendré par les vecteurs correspondants. Par exemple, si $b = c = 0$, $B = a\mathrm{I}_3$ et le seul sous-espace propre est $\C^3$.
+""",
+    71: r"""
+**1.** $D$ est la droite dirigée par $d = (1, 2, 3)$. Comme $1 + 2 + 3 = 6 \neq 0$, $d \notin P$, donc $P \cap D = \{0\}$. De plus, $\dim P + \dim D = 2 + 1 = 3$. Donc $\R^3 = P \oplus D$.
+
+**2.** On écrit $u = p(u) + \lambda d$, avec $p(u) \in P$. On applique la forme linéaire $(x, y, z) \mapsto x + y + z$ : $x + y + z = 6\lambda$. Donc
+
+$$p(u) = u - \frac{x + y + z}{6}(1, 2, 3) = \left( \frac{5x - y - z}{6}, \ \frac{-x + 2y - z}{3}, \ \frac{-x - y + z}{2} \right).$$
+
+La matrice de $p$ dans la base canonique est
+
+$$\frac{1}{6}\begin{pmatrix} 5 & -1 & -1 \\ -2 & 4 & -2 \\ -3 & -3 & 3 \end{pmatrix}.$$
+
+**3.** On réunit une base de $P$, dont les vecteurs sont invariants par $p$, et une base de $D$, dont les vecteurs sont envoyés sur $0$. Dans la base $\big( (1, -1, 0), (1, 0, -1), (1, 2, 3) \big)$, la matrice de $p$ est $\operatorname{diag}(1, 1, 0)$.
+""",
+    72: r"""
+**1.** $\operatorname{Im} f = \operatorname{Vect}(f(e_1), \dots, f(e_n)) = \operatorname{Vect}(v)$. Donc $\operatorname{rg} f = 0$ si $v = 0$, et $\operatorname{rg} f = 1$ si $v \neq 0$.
+
+**2. Si $v = 0$**, $f = 0$ est diagonalisable.
+
+**Si $v \neq 0$**, $\dim \operatorname{Ker} f = n - 1$, donc $0$ est valeur propre, et sa multiplicité est au moins $n - 1$. On écrit $v = \displaystyle\sum_{i=1}^{n} v_i e_i$ et $s = \displaystyle\sum_{i=1}^{n} v_i$. Alors
+
+$$f(v) = \sum_{i=1}^{n} v_i f(e_i) = s\,v.$$
+
+- **Si $s \neq 0$**, $v$ est un vecteur propre associé à la valeur propre non nulle $s$. La somme des dimensions des sous-espaces propres est au moins $(n - 1) + 1 = n$ : $f$ est diagonalisable.
+- **Si $s = 0$**, on a $\operatorname{tr} f = s = 0$. La somme des $n$ valeurs propres, dont $n - 1$ au moins sont nulles, est nulle : $0$ est la seule valeur propre. Si $f$ était diagonalisable, on aurait $f = 0$, ce qui est faux. $f$ n'est pas diagonalisable.
+
+**Conclusion.** $f$ est diagonalisable si et seulement si $v = 0$ ou $f(v) \neq 0$, c'est-à-dire si la somme des coordonnées de $v$ dans $e$ n'est pas nulle.
+""",
+    73: r"""
+**1.** $\chi_A = X^2 - X - 6 = (X - 3)(X + 2)$. Les valeurs propres sont $3$ et $-2$.
+
+- $AV = 3V$ équivaut à $-x + y = 0$ : $E_3(A) = \operatorname{Vect}\big( (1, 1) \big)$.
+- $AV = -2V$ équivaut à $4x + y = 0$ : $E_{-2}(A) = \operatorname{Vect}\big( (1, -4) \big)$.
+
+**2.** On pose $D = \begin{pmatrix} 3 & 0 \\ 0 & -2 \end{pmatrix}$ et $N = \begin{pmatrix} a & b \\ c & d \end{pmatrix}$. Alors $DN = \begin{pmatrix} 3a & 3b \\ -2c & -2d \end{pmatrix}$ et $ND = \begin{pmatrix} 3a & -2b \\ 3c & -2d \end{pmatrix}$. Donc $DN = ND$ si et seulement si $b = c = 0$ : les matrices qui commutent avec $D$ sont les matrices diagonales.
+
+**Commutant de $A$.** D'après la question 1, $A = PDP^{-1}$, avec $P = \begin{pmatrix} 1 & 1 \\ 1 & -4 \end{pmatrix}$. Pour $M \in \mathcal{M}_2(\R)$, on pose $N = P^{-1}MP$. Alors
+
+$$AM = MA \iff DN = ND \iff N \text{ est diagonale}.$$
+
+L'ensemble $C(A)$ des matrices qui commutent avec $A$ est donc l'image de l'espace des matrices diagonales par l'isomorphisme $N \mapsto PNP^{-1}$ : il est de dimension $2$. Il contient $\mathrm{I}_2$ et $A$, qui ne sont pas colinéaires. Donc $C(A) = \operatorname{Vect}(\mathrm{I}_2, A)$.
+""",
+    74: r"""
+**1.a.** $A$ est symétrique réelle, donc diagonalisable, d'après le théorème spectral.
+
+**1.b.** En développant par rapport à la deuxième ligne, $\chi_A = (X - 1)\big( (X - 1)^2 - 4 \big) = (X - 1)(X - 3)(X + 1)$. Les valeurs propres sont $1$, $3$ et $-1$. On vérifie que
+
+$$A\begin{pmatrix} 0 \\ 1 \\ 0 \end{pmatrix} = \begin{pmatrix} 0 \\ 1 \\ 0 \end{pmatrix}, \qquad A\begin{pmatrix} 1 \\ 0 \\ 1 \end{pmatrix} = 3\begin{pmatrix} 1 \\ 0 \\ 1 \end{pmatrix}, \qquad A\begin{pmatrix} 1 \\ 0 \\ -1 \end{pmatrix} = -\begin{pmatrix} 1 \\ 0 \\ -1 \end{pmatrix}.$$
+
+Ces trois vecteurs, associés à des valeurs propres distinctes, forment une base de vecteurs propres.
+
+**2.** Le système s'écrit $X' = AX$. On note $V_1, V_2, V_3$ les vecteurs propres ci-dessus. Pour $t \in \R$, on écrit $X(t) = u_1(t)V_1 + u_2(t)V_2 + u_3(t)V_3$. Les fonctions $u_i$ sont dérivables, car ce sont des combinaisons linéaires de $x$, $y$ et $z$. Alors
+
+$$X' = AX \iff \begin{cases} u_1' = u_1 \\ u_2' = 3u_2 \\ u_3' = -u_3 \end{cases} \iff \begin{cases} u_1(t) = \alpha e^t \\ u_2(t) = \beta e^{3t} \\ u_3(t) = \gamma e^{-t}. \end{cases}$$
+
+Les solutions sont les fonctions
+
+$$\begin{cases} x(t) = \beta e^{3t} + \gamma e^{-t} \\ y(t) = \alpha e^t \\ z(t) = \beta e^{3t} - \gamma e^{-t} \end{cases} \qquad (\alpha, \beta, \gamma) \in \R^3.$$
+""",
+    75: r"""
+**1.** $\operatorname{tr} A = 2$ et $\det A = -3 + 4 = 1$, donc $\chi_A = X^2 - 2X + 1 = (X - 1)^2$. La seule valeur propre est $1$. Si $A$ était diagonalisable, on aurait $A = \mathrm{I}_2$, ce qui est faux.
+
+**2.** $A - \mathrm{I}_2 = \begin{pmatrix} -2 & -4 \\ 1 & 2 \end{pmatrix}$. Son noyau est la droite d'équation $x + 2y = 0$. On prend $v_1 = (2, -1)$.
+
+On cherche $v_2$ tel que $(f - \operatorname{Id})(v_2) = v_1$ : $v_2 = (-1, 0)$ convient. Les vecteurs $v_1$ et $v_2$ ne sont pas colinéaires, donc $(v_1, v_2)$ est une base de $\R^2$. Comme $f(v_1) = v_1$ et $f(v_2) = v_1 + v_2$, la matrice de $f$ dans cette base est $T = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ : $a = b = c = 1$.
+
+**3.** On écrit $(x(t), y(t)) = u(t)v_1 + w(t)v_2$. Le système équivaut à
+
+$$\begin{cases} u' = u + w \\ w' = w. \end{cases}$$
+
+Donc $w(t) = \beta e^t$. L'équation $u' - u = \beta e^t$ a pour solutions $u(t) = (\alpha + \beta t)e^t$. On revient à $x$ et $y$ :
+
+$$\begin{cases} x(t) = 2u(t) - w(t) = (2\alpha - \beta + 2\beta t)e^t \\ y(t) = -u(t) = -(\alpha + \beta t)e^t \end{cases} \qquad (\alpha, \beta) \in \R^2.$$
+""",
+    76: r"""
+**1.a.** Pour tout $(x, y) \in E^2$, $|(x | y)| \leqslant \|x\|\|y\|$.
+
+**Démonstration.** Si $y = 0$, c'est évident. Si $y \neq 0$, on pose, pour $\lambda \in \R$,
+
+$$T(\lambda) = \|x + \lambda y\|^2 = \lambda^2\|y\|^2 + 2\lambda(x | y) + \|x\|^2 \geqslant 0.$$
+
+C'est un trinôme du second degré qui reste positif. Son discriminant est donc négatif ou nul : $4(x | y)^2 - 4\|x\|^2\|y\|^2 \leqslant 0$.
+
+**1.b.** Il y a égalité si et seulement si $x$ et $y$ sont colinéaires.
+
+- Si $x = 0$ ou $y = 0$, il y a égalité. Si $x = \mu y$, $|(x | y)| = |\mu|\|y\|^2 = \|x\|\|y\|$.
+- Réciproquement, on suppose qu'il y a égalité, avec $y \neq 0$. Le discriminant de $T$ est nul, donc $T$ a une racine $\lambda_0$ : $\|x + \lambda_0y\| = 0$, soit $x = -\lambda_0y$.
+
+**2.** On munit $\mathcal{C}([a, b], \R)$ du produit scalaire $(g | h) = \displaystyle\int_a^b g(t)h(t)\,\mathrm{d}t$. Soit $f \in E$. On applique l'inégalité de Cauchy-Schwarz à $\sqrt{f}$ et $\dfrac{1}{\sqrt{f}}$, qui sont continues car $f > 0$ :
+
+$$(b - a)^2 = \left( \int_a^b \sqrt{f(t)} \cdot \frac{1}{\sqrt{f(t)}}\,\mathrm{d}t \right)^2 \leqslant \int_a^b f(t)\,\mathrm{d}t \times \int_a^b \frac{1}{f(t)}\,\mathrm{d}t.$$
+
+L'ensemble est non vide et minoré par $(b - a)^2$ : il a une borne inférieure $m \geqslant (b - a)^2$. Pour $f = 1$, le produit vaut $(b - a)^2$. Donc $m = (b - a)^2$, et c'est même un minimum.
+""",
+    77: r"""
+**1.** Tout élément de $A$ est orthogonal à tout élément de $A^\perp$, donc $A \subset \left( A^\perp \right)^\perp$. Comme $E$ est de dimension finie, $E = A \oplus A^\perp$, et
+
+$$\dim \left( A^\perp \right)^\perp = \dim E - \dim A^\perp = \dim A.$$
+
+L'inclusion et l'égalité des dimensions donnent $\left( A^\perp \right)^\perp = A$.
+
+**2.a. $(F + G)^\perp \subset F^\perp \cap G^\perp$.** $F \subset F + G$ et $G \subset F + G$. Un vecteur orthogonal à $F + G$ est donc orthogonal à $F$ et à $G$.
+
+**$F^\perp \cap G^\perp \subset (F + G)^\perp$.** Soit $x \in F^\perp \cap G^\perp$. Tout élément de $F + G$ s'écrit $f + g$, avec $f \in F$ et $g \in G$, et $(x | f + g) = (x | f) + (x | g) = 0$. Donc $x \in (F + G)^\perp$.
+
+**2.b.** On applique 2.a aux sous-espaces $F^\perp$ et $G^\perp$, puis la question 1 :
+
+$$\left( F^\perp + G^\perp \right)^\perp = \left( F^\perp \right)^\perp \cap \left( G^\perp \right)^\perp = F \cap G.$$
+
+On prend l'orthogonal des deux membres, et on utilise encore la question 1 : $F^\perp + G^\perp = (F \cap G)^\perp$.
+""",
+    78: r"""
+**1.a.** L'identité de polarisation donne, pour $(x, y) \in E^2$, $(x | y) = \dfrac{1}{4}\left( \|x + y\|^2 - \|x - y\|^2 \right)$. Comme $u$ est linéaire et conserve la norme,
+
+$$(u(x) | u(y)) = \frac{1}{4}\left( \|u(x + y)\|^2 - \|u(x - y)\|^2 \right) = \frac{1}{4}\left( \|x + y\|^2 - \|x - y\|^2 \right) = (x | y).$$
+
+**1.b.** Si $u(x) = 0$, $\|x\| = \|u(x)\| = 0$, donc $x = 0$. Ainsi $u$ est injectif. Comme $E$ est de dimension finie, $u$ est bijectif.
+
+**2.** On montre que $\mathcal{O}(E)$ est un sous-groupe de $(GL(E), \circ)$.
+
+- D'après 1.b, $\mathcal{O}(E) \subset GL(E)$, et $\operatorname{Id} \in \mathcal{O}(E)$.
+- Si $u, v \in \mathcal{O}(E)$, $\|u \circ v(x)\| = \|v(x)\| = \|x\|$ pour tout $x$. Donc $u \circ v \in \mathcal{O}(E)$.
+- Si $u \in \mathcal{O}(E)$, pour tout $x \in E$, $\|x\| = \|u(u^{-1}(x))\| = \|u^{-1}(x)\|$. Donc $u^{-1} \in \mathcal{O}(E)$.
+
+**3. Sens direct.** Si $u \in \mathcal{O}(E)$, la question 1.a donne $(u(e_i) | u(e_j)) = (e_i | e_j) = \delta_{i,j}$. La famille $(u(e_1), \dots, u(e_n))$ est orthonormée, donc libre, et a $n$ éléments : c'est une base orthonormée de $E$.
+
+**Réciproque.** On suppose que $(u(e_1), \dots, u(e_n))$ est une base orthonormée. Pour $x = \displaystyle\sum_{i=1}^{n} x_i e_i$, $u(x) = \displaystyle\sum_{i=1}^{n} x_i u(e_i)$. Les deux bases sont orthonormées, donc
+
+$$\|u(x)\|^2 = \sum_{i=1}^{n} x_i^2 = \|x\|^2.$$
+
+Ainsi $u \in \mathcal{O}(E)$.
+""",
+    79: r"""
+**1.** On montre la contraposée. On suppose $h \neq 0$ : il existe $x_0 \in [a, b]$ tel que $h(x_0) > 0$. Comme $h$ est continue en $x_0$, il existe un segment $[c, d] \subset [a, b]$ contenant $x_0$, avec $c < d$, sur lequel $h \geqslant \dfrac{h(x_0)}{2}$. Comme $h \geqslant 0$,
+
+$$\int_a^b h(x)\,\mathrm{d}x \geqslant \int_c^d h(x)\,\mathrm{d}x \geqslant (d - c)\frac{h(x_0)}{2} > 0.$$
+
+**2.** L'intégrale est bien définie, car $fg$ est continue sur un segment.
+
+- **Symétrie** : $fg = gf$.
+- **Bilinéarité** : elle vient de la linéarité de l'intégrale.
+- **Positivité** : $(f | f) = \displaystyle\int_a^b f^2(x)\,\mathrm{d}x \geqslant 0$.
+- **Caractère défini** : si $(f | f) = 0$, la fonction $f^2$ est continue, positive et d'intégrale nulle. D'après la question 1, $f^2 = 0$, donc $f = 0$.
+
+**3.** On applique l'inégalité de Cauchy-Schwarz sur $[0, 1]$ aux fonctions $x \mapsto \sqrt{x}$ et $x \mapsto e^{-x}$ :
+
+$$\int_0^1 \sqrt{x}\,e^{-x}\,\mathrm{d}x \leqslant \left( \int_0^1 x\,\mathrm{d}x \right)^{1/2}\left( \int_0^1 e^{-2x}\,\mathrm{d}x \right)^{1/2} = \sqrt{\frac{1}{2}}\sqrt{\frac{1 - e^{-2}}{2}} = \frac{\sqrt{1 - e^{-2}}}{2}.$$
+""",
+    80: r"""
+**1.** L'intégrale est bien définie, et l'application est symétrique et bilinéaire, par linéarité de l'intégrale. Pour $f \in E$, $(f | f) = \displaystyle\frac{1}{2\pi}\int_0^{2\pi} f^2(t)\,\mathrm{d}t \geqslant 0$. Si $(f | f) = 0$, $f^2$ est continue, positive et d'intégrale nulle sur $[0, 2\pi]$, donc $f$ est nulle sur $[0, 2\pi]$. Comme $f$ est $2\pi$-périodique, $f = 0$ sur $\R$.
+
+**2.** Pour tout $x$, $u(x) = \sin^2 x = \dfrac{1}{2} - \dfrac{1}{2}\cos(2x)$.
+
+On décompose $u = -\dfrac{1}{2}g + h$, où $h$ est la fonction constante égale à $\dfrac{1}{2}$.
+
+- $-\dfrac{1}{2}g \in F$.
+- $h \in F^\perp$, car $(h | f) = \displaystyle\frac{1}{4\pi}\int_0^{2\pi} \cos t\,\mathrm{d}t = 0$ et $(h | g) = \displaystyle\frac{1}{4\pi}\int_0^{2\pi} \cos(2t)\,\mathrm{d}t = 0$.
+
+Le projeté orthogonal de $u$ sur $F$ est donc la fonction $x \mapsto -\dfrac{1}{2}\cos(2x)$.
+""",
+    81: r"""
+**1.** $\begin{pmatrix} a & b \\ -b & a \end{pmatrix} = a\,\mathrm{I}_2 + bK$, avec $K = \begin{pmatrix} 0 & 1 \\ -1 & 0 \end{pmatrix}$. Donc $\mathcal{F} = \operatorname{Vect}(\mathrm{I}_2, K)$ est un sous-espace vectoriel. Les matrices $\mathrm{I}_2$ et $K$ ne sont pas colinéaires : $(\mathrm{I}_2, K)$ est une base de $\mathcal{F}$.
+
+**2.** Pour $M = \begin{pmatrix} x & y \\ z & t \end{pmatrix}$, $\varphi(\mathrm{I}_2, M) = x + t$ et $\varphi(K, M) = y - z$. Donc $M \in \mathcal{F}^\perp$ si et seulement si $t = -x$ et $z = y$. Une base de $\mathcal{F}^\perp$ est
+
+$$\left( \begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}, \ \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix} \right).$$
+
+**3.** On décompose $J = \mathrm{I}_2 + \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$, avec $\mathrm{I}_2 \in \mathcal{F}$ et $\begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix} \in \mathcal{F}^\perp$. Le projeté orthogonal de $J$ sur $\mathcal{F}^\perp$ est donc $\begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$.
+
+**4.** La distance de $J$ à $\mathcal{F}$ est la norme de $J - p_{\mathcal{F}}(J)$, c'est-à-dire du projeté de $J$ sur $\mathcal{F}^\perp$ :
+
+$$d(J, \mathcal{F}) = \left\| \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix} \right\| = \sqrt{0 + 1 + 1 + 0} = \sqrt{2}.$$
+""",
+    82: r"""
+**1.** L'application est symétrique, car le produit des réels est commutatif, et bilinéaire. Pour $A = \begin{pmatrix} a & b \\ c & d \end{pmatrix}$, $(A | A) = a^2 + b^2 + c^2 + d^2 \geqslant 0$. Cette somme est nulle si et seulement si $a = b = c = d = 0$, c'est-à-dire $A = 0$. C'est donc un produit scalaire.
+
+**2.** On décompose $A$ :
+
+$$A = \underbrace{\begin{pmatrix} 1 & 0 \\ 0 & 2 \end{pmatrix}}_{= Y_0} + \underbrace{\begin{pmatrix} 0 & 0 \\ -1 & 0 \end{pmatrix}}_{= Z}.$$
+
+- $Y_0$ est triangulaire supérieure, donc $Y_0 \in F$.
+- $Z$ est orthogonale à $F$ : pour $T = \begin{pmatrix} \alpha & \beta \\ 0 & \gamma \end{pmatrix} \in F$, $(Z | T) = (-1) \times 0 = 0$.
+
+$Y_0$ est donc le projeté orthogonal de $A$ sur $F$, et
+
+$$d(A, F) = \|A - Y_0\| = \|Z\| = \sqrt{(-1)^2} = 1.$$
+""",
+    83: r"""
+**1.** Soit $x \neq 0$ tel que $u(v(x)) = \lambda x$. On pose $y = v(x)$. Alors $u(y) = \lambda x \neq 0$, car $\lambda \neq 0$ et $x \neq 0$. Donc $y \neq 0$. De plus,
+
+$$v \circ u(y) = v(\lambda x) = \lambda v(x) = \lambda y.$$
+
+Donc $\lambda$ est valeur propre de $v \circ u$.
+
+**2.** Pour $P \in \R[X]$, $u \circ v(P) = \displaystyle\int_1^X P' = P - P(1)$ et $v \circ u(P) = \left( \displaystyle\int_1^X P \right)' = P$.
+
+Donc $\operatorname{Ker}(u \circ v) = \R_0[X]$, l'ensemble des polynômes constants, et $\operatorname{Ker}(v \circ u) = \{0\}$.
+
+Ainsi $0$ est valeur propre de $u \circ v$, mais pas de $v \circ u$. Le résultat de la question 1 est faux pour $\lambda = 0$.
+
+**3.** On suppose $E$ de dimension finie. Un endomorphisme a $0$ pour valeur propre si et seulement s'il n'est pas injectif, c'est-à-dire si son déterminant est nul. Or
+
+$$\det(u \circ v) = \det(u)\det(v) = \det(v \circ u).$$
+
+Donc, si $0$ est valeur propre de $u \circ v$, il l'est aussi de $v \circ u$.
+""",
+    84: r"""
+**1.** Un argument de $z \in \C^*$ est un réel $\theta$ tel que $z = |z|e^{i\theta}$.
+
+**2.** Si $z^n = 1$, alors $|z|^n = 1$ et $|z| = 1$. On écrit $z = e^{i\theta}$. Alors
+
+$$z^n = 1 \iff e^{in\theta} = 1 \iff \exists k \in \Z, \ \theta = \frac{2k\pi}{n}.$$
+
+Les nombres $\omega_k = e^{2ik\pi/n}$ ne dépendent que de la classe de $k$ modulo $n$. Pour $k \in [\![0, n - 1]\!]$, ils sont distincts, car leurs arguments $\dfrac{2k\pi}{n}$ sont distincts dans $[0, 2\pi[$. L'équation a donc exactement $n$ solutions, les $\omega_k$ pour $k \in [\![0, n - 1]\!]$.
+
+**3.** $z = i$ n'est pas solution, car $(2i)^n \neq 0$. Pour $z \neq i$, l'équation équivaut à
+
+$$\left( \frac{z + i}{z - i} \right)^n = 1 \iff \exists k \in [\![0, n - 1]\!], \ z + i = \omega_k(z - i) \iff \exists k \in [\![0, n - 1]\!], \ z(\omega_k - 1) = i(\omega_k + 1).$$
+
+Pour $k = 0$, $\omega_0 = 1$ et l'équation devient $0 = 2i$ : il n'y a pas de solution. Pour $k \in [\![1, n - 1]\!]$, $\omega_k \neq 1$. On factorise par $e^{ik\pi/n}$ :
+
+$$z_k = i\,\frac{\omega_k + 1}{\omega_k - 1} = i\,\frac{2\cos\left( \frac{k\pi}{n} \right)}{2i\sin\left( \frac{k\pi}{n} \right)} = \frac{\cos\left( \frac{k\pi}{n} \right)}{\sin\left( \frac{k\pi}{n} \right)}.$$
+
+Les solutions sont les $n - 1$ nombres $z_k$, pour $k \in [\![1, n - 1]\!]$, et ce sont des réels.
+""",
+    85: r"""
+**1.a.** $P(X) = \displaystyle\sum_{k=0}^{n} \frac{P^{(k)}(a)}{k!}(X - a)^k$.
+
+**1.b.** Dire que $a$ est racine d'ordre $r$ signifie qu'il existe $Q \in \R[X]$ tel que $P = (X - a)^rQ$ et $Q(a) \neq 0$.
+
+**Réciproque.** On suppose $P^{(k)}(a) = 0$ pour $k \leqslant r - 1$, et $P^{(r)}(a) \neq 0$. Alors $r \leqslant n$, et la formule de Taylor donne $P = (X - a)^rQ$, avec
+
+$$Q = \sum_{k=r}^{n} \frac{P^{(k)}(a)}{k!}(X - a)^{k-r}, \qquad Q(a) = \frac{P^{(r)}(a)}{r!} \neq 0.$$
+
+**Sens direct.** On suppose $P = (X - a)^rQ$, avec $Q(a) \neq 0$. On décompose $Q$ dans la base des $(X - a)^i$ : $Q = \displaystyle\sum_{i=0}^{n-r} q_i(X - a)^i$, avec $q_0 = Q(a) \neq 0$. Donc $P = \displaystyle\sum_{i=0}^{n-r} q_i(X - a)^{r+i}$. Par unicité de la décomposition de $P$ dans la base $\big( (X - a)^k \big)_{0 \leqslant k \leqslant n}$, $\dfrac{P^{(k)}(a)}{k!} = 0$ pour $k < r$, et $\dfrac{P^{(r)}(a)}{r!} = q_0 \neq 0$.
+
+**2.** $P' = 5X^4 + 2aX + b$ et $P'' = 20X^3 + 2a$. D'après la question 1, $1$ est racine double si et seulement si $P(1) = P'(1) = 0$ et $P''(1) \neq 0$ :
+
+$$\begin{cases} 1 + a + b = 0 \\ 5 + 2a + b = 0 \end{cases} \iff \begin{cases} a = -4 \\ b = 3. \end{cases}$$
+
+On a bien $P''(1) = 20 - 8 = 12 \neq 0$. Alors $P = X^5 - 4X^2 + 3X$, et
+
+$$P = X(X - 1)^2(X^2 + 2X + 3).$$
+
+Le discriminant de $X^2 + 2X + 3$ est $-8 < 0$ : c'est la factorisation dans $\R[X]$.
+""",
+    86: r"""
+**1.** D'après le théorème de Bézout, il existe des entiers $u, v, u', v'$ tels que $pu + av = 1$ et $pu' + bv' = 1$. On multiplie ces égalités :
+
+$$1 = (pu + av)(pu' + bv') = p(puu' + ubv' + avu') + (ab)(vv').$$
+
+D'après le théorème de Bézout, $p \wedge (ab) = 1$.
+
+**2.a.** Pour $k \in [\![1, p - 1]\!]$, $\dbinom{p}{k}k! = p(p - 1) \cdots (p - k + 1)$, donc $p$ divise $\dbinom{p}{k}k!$.
+
+Comme $p$ est premier, il est premier avec chacun des entiers $1, 2, \dots, k$, car $k < p$. D'après la question 1, par récurrence, $p \wedge k! = 1$. D'après le lemme de Gauss, $p$ divise $\dbinom{p}{k}$.
+
+**2.b.** On raisonne par récurrence sur $n$. Pour $n = 0$, $0^p = 0$. On suppose $n^p \equiv n \mod p$. D'après la formule du binôme,
+
+$$(n + 1)^p = n^p + \sum_{k=1}^{p-1} \binom{p}{k}n^k + 1 \equiv n^p + 1 \equiv n + 1 \mod p,$$
+
+d'après 2.a, puis l'hypothèse de récurrence.
+
+**2.c.** D'après 2.b, $p$ divise $n^p - n = n(n^{p-1} - 1)$. Si $p$ ne divise pas $n$, $p \wedge n = 1$ car $p$ est premier. D'après le lemme de Gauss, $p$ divise $n^{p-1} - 1$, c'est-à-dire $n^{p-1} \equiv 1 \mod p$.
+""",
+    87: r"""
+**1.** On considère l'application linéaire $\Phi : P \in \R_n[X] \mapsto \big( P(a_0), \dots, P(a_n) \big) \in \R^{n+1}$.
+
+**$\Phi$ est injective.** Si $\Phi(P) = 0$, $P$ a $n + 1$ racines distinctes et est de degré au plus $n$, donc $P = 0$.
+
+Comme $\dim \R_n[X] = n + 1 = \dim \R^{n+1}$, $\Phi$ est bijective. Le $(n + 1)$-uplet $(b_0, \dots, b_n)$ a donc un unique antécédent.
+
+**2.** $L_k$ s'annule en les $n$ réels distincts $a_i$, pour $i \neq k$, et $\deg L_k \leqslant n$. Donc $L_k = \lambda\displaystyle\prod_{i \neq k} (X - a_i)$, avec $\lambda \in \R$. La condition $L_k(a_k) = 1$ détermine $\lambda$ :
+
+$$L_k = \prod_{\substack{0 \leqslant i \leqslant n \\ i \neq k}} \frac{X - a_i}{a_k - a_i}.$$
+
+**3.** Soit $p \in [\![0, n]\!]$. On pose $P = \displaystyle\sum_{k=0}^{n} a_k^p L_k$. Alors $\deg P \leqslant n$ et, pour tout $i \in [\![0, n]\!]$, $P(a_i) = \displaystyle\sum_{k=0}^{n} a_k^p L_k(a_i) = a_i^p$. Le polynôme $X^p$ vérifie les mêmes conditions, car $p \leqslant n$. D'après l'unicité de la question 1, $P = X^p$.
+""",
+    88: r"""
+**1.** Soit $\lambda$ une valeur propre de $u$, et $x \neq 0$ tel que $u(x) = \lambda x$. Par récurrence, $u^k(x) = \lambda^kx$ pour tout $k \in \N$. Par combinaison linéaire, $P(u)(x) = P(\lambda)x$. Comme $P(u) = 0$ et $x \neq 0$, $P(\lambda) = 0$.
+
+**2.a.** $\operatorname{tr}(A) = 0$. Pour $M \in E$, $\operatorname{tr}(u(M)) = \operatorname{tr}(M) + \operatorname{tr}(M)\operatorname{tr}(A) = \operatorname{tr}(M)$. Donc
+
+$$u^2(M) = u(M) + \operatorname{tr}(u(M))A = M + 2\operatorname{tr}(M)A = 2u(M) - M.$$
+
+Ainsi $u^2 - 2u + \operatorname{Id} = 0$.
+
+**2.b.** Non.
+
+**Avec la question 1.** D'après 2.a, les valeurs propres de $u$ sont racines de $(X - 1)^2$, donc la seule valeur propre possible est $1$. Si $u$ était diagonalisable, on aurait $u = \operatorname{Id}$. Or $u(\mathrm{I}_n) = \mathrm{I}_n + nA \neq \mathrm{I}_n$.
+
+**Sans la question 1.** On résout $u(M) = \lambda M$, soit $(\lambda - 1)M = \operatorname{tr}(M)A$.
+
+- Si $\lambda \neq 1$, on prend la trace : $(\lambda - 1)\operatorname{tr}(M) = 0$, donc $\operatorname{tr}(M) = 0$, puis $M = 0$. $\lambda$ n'est pas valeur propre.
+- Si $\lambda = 1$, comme $A \neq 0$, la condition est $\operatorname{tr}(M) = 0$. Le sous-espace propre est le noyau de la trace, de dimension $n^2 - 1$.
+
+La somme des dimensions des sous-espaces propres est $n^2 - 1 < \dim E$ : $u$ n'est pas diagonalisable.
+""",
+    89: r"""
+**1.** On factorise par l'exponentielle de l'angle moitié :
+
+$$z^k - 1 = e^{2ik\pi/n} - 1 = e^{ik\pi/n}\left( e^{ik\pi/n} - e^{-ik\pi/n} \right) = 2i\sin\left( \frac{k\pi}{n} \right)e^{ik\pi/n} = 2\sin\left( \frac{k\pi}{n} \right)e^{i\left( \frac{k\pi}{n} + \frac{\pi}{2} \right)}.$$
+
+Pour $k \in [\![1, n - 1]\!]$, $\dfrac{k\pi}{n} \in \,]0, \pi[$, donc $\sin\left( \dfrac{k\pi}{n} \right) > 0$. Le module de $z^k - 1$ est $2\sin\left( \dfrac{k\pi}{n} \right)$, et un argument est $\dfrac{k\pi}{n} + \dfrac{\pi}{2}$.
+
+**2.** Le terme $k = 0$ est nul, et $\sin 0 = 0$. Donc
+
+$$S = 2\sum_{k=0}^{n-1} \sin\left( \frac{k\pi}{n} \right) = 2\operatorname{Im}\left( \sum_{k=0}^{n-1} e^{ik\pi/n} \right).$$
+
+Comme $e^{i\pi/n} \neq 1$, la somme géométrique vaut
+
+$$\frac{1 - e^{i\pi}}{1 - e^{i\pi/n}} = \frac{2}{-2i\sin\left( \frac{\pi}{2n} \right)e^{i\pi/(2n)}} = \frac{i\,e^{-i\pi/(2n)}}{\sin\left( \frac{\pi}{2n} \right)}.$$
+
+Sa partie imaginaire est $\dfrac{\cos\left( \frac{\pi}{2n} \right)}{\sin\left( \frac{\pi}{2n} \right)}$. Donc $S = \dfrac{2}{\tan\frac{\pi}{2n}}$.
+""",
+    90: r"""
+**1.** $\Phi$ est linéaire. Si $\Phi(P) = 0$, $P$ a trois racines distinctes et est de degré au plus $2$, donc $P = 0$. Ainsi $\Phi$ est injective. Comme $\dim \K_2[X] = 3 = \dim \K^3$, c'est un isomorphisme.
+
+**2.a.** $\Phi^{-1}$ est un isomorphisme : l'image $(L_1, L_2, L_3)$ de la base $(e_1, e_2, e_3)$ est une base de $\K_2[X]$.
+
+**2.b.** $\Phi(L_1) = e_1$ signifie que $L_1(a_1) = 1$ et $L_1(a_2) = L_1(a_3) = 0$. Comme $\deg L_1 \leqslant 2$, $L_1 = \lambda(X - a_2)(X - a_3)$, et $L_1(a_1) = 1$ donne $\lambda$. De même pour les autres :
+
+$$L_1 = \frac{(X - a_2)(X - a_3)}{(a_1 - a_2)(a_1 - a_3)}, \qquad L_2 = \frac{(X - a_1)(X - a_3)}{(a_2 - a_1)(a_2 - a_3)}, \qquad L_3 = \frac{(X - a_1)(X - a_2)}{(a_3 - a_1)(a_3 - a_2)}.$$
+
+**3.** On écrit $P = \lambda_1L_1 + \lambda_2L_2 + \lambda_3L_3$. En évaluant en $a_k$, $P(a_k) = \lambda_k$. Les coordonnées de $P$ sont donc $\big( P(a_1), P(a_2), P(a_3) \big)$.
+
+**4.** On prend $a_1 = 0$, $a_2 = 1$ et $a_3 = 2$. D'après la question 3,
+
+$$P = 1 \cdot L_1 + 3L_2 + 1 \cdot L_3 = \frac{(X - 1)(X - 2)}{2} - 3X(X - 2) + \frac{X(X - 1)}{2} = -2X^2 + 4X + 1.$$
+
+On vérifie : $P(0) = 1$, $P(1) = 3$ et $P(2) = 1$.
+""",
+    91: r"""
+**1.** $\operatorname{tr} A = 3$. La somme des mineurs principaux d'ordre $2$ est $2 - 1 + 2 = 3$. $\det A = -2 \times (0 - 1) + (-1) \times (-2 + 3) = 1$. Donc $\chi_A = X^3 - 3X^2 + 3X - 1 = (X - 1)^3$, et la seule valeur propre de $A$ est $1$.
+
+**2.** $\det A = 1 \neq 0$, donc $A$ est inversible. Si $A$ était diagonalisable, elle serait semblable à $\mathrm{I}_3$, donc égale à $\mathrm{I}_3$, ce qui est faux. $A$ n'est pas diagonalisable.
+
+**3.** On calcule
+
+$$A - \mathrm{I}_3 = \begin{pmatrix} -1 & 2 & -1 \\ -1 & 2 & -1 \\ -1 & 2 & -1 \end{pmatrix}, \qquad (A - \mathrm{I}_3)^2 = 0.$$
+
+Le polynôme $(X - 1)^2$ annule $A$, donc le polynôme minimal $\pi_A$ le divise. Or $X - 1$ n'annule pas $A$, car $A \neq \mathrm{I}_3$. Donc $\pi_A = (X - 1)^2$.
+
+**4.** On écrit $X^n = (X - 1)^2Q + \alpha(X - 1) + \beta$. En $X = 1$, $\beta = 1$. En dérivant, puis en prenant $X = 1$, $\alpha = n$. Le reste est donc $n(X - 1) + 1$. On l'applique à $A$ :
+
+$$A^n = \mathrm{I}_3 + n(A - \mathrm{I}_3) = \begin{pmatrix} 1 - n & 2n & -n \\ -n & 1 + 2n & -n \\ -n & 2n & 1 - n \end{pmatrix}.$$
+""",
+    92: r"""
+**1.** Pour $A = (a_{i,j})$ et $B = (b_{i,j})$, $\langle A, B \rangle = \operatorname{tr}(A^T B) = \displaystyle\sum_{j=1}^{n}\sum_{i=1}^{n} a_{i,j}b_{i,j}$. Cette application est symétrique et bilinéaire. De plus, $\langle A, A \rangle = \displaystyle\sum_{i,j} a_{i,j}^2 \geqslant 0$, et cette somme n'est nulle que si $A = 0$. C'est donc un produit scalaire sur $E$.
+
+**2.a. Intersection.** Si $M \in S_n(\R) \cap A_n(\R)$, $M = M^T = -M$, donc $M = 0$.
+
+**Somme.** Pour tout $M \in E$,
+
+$$M = \frac{M + M^T}{2} + \frac{M - M^T}{2}.$$
+
+La première matrice est symétrique, et la seconde est antisymétrique. Donc $E = S_n(\R) \oplus A_n(\R)$.
+
+**2.b. $S_n(\R) \subset A_n(\R)^\perp$.** Soient $S$ symétrique et $T$ antisymétrique. Alors $\langle T, S \rangle = \operatorname{tr}(T^T S) = -\operatorname{tr}(TS)$, et $\langle S, T \rangle = \operatorname{tr}(S^T T) = \operatorname{tr}(ST) = \operatorname{tr}(TS)$. Par symétrie du produit scalaire, ces deux nombres sont égaux, donc nuls.
+
+**$A_n(\R)^\perp \subset S_n(\R)$.** Soit $M \in A_n(\R)^\perp$. On écrit $M = S + T$, avec $S \in S_n(\R)$ et $T \in A_n(\R)$. Alors $0 = \langle M, T \rangle = \langle S, T \rangle + \langle T, T \rangle = \|T\|^2$. Donc $T = 0$, et $M = S \in S_n(\R)$.
+
+**3.** $F$ a pour base les matrices élémentaires $E_{i,i}$, pour $1 \leqslant i \leqslant n$. Pour $M = (m_{i,j}) \in E$, $\langle E_{i,i}, M \rangle = m_{i,i}$. Donc $F^\perp$ est l'ensemble des matrices dont tous les coefficients diagonaux sont nuls.
+""",
+    93: r"""
+**1.** Soit $x \in \operatorname{Im} u \cap \operatorname{Ker} u$. On écrit $x = u(y)$. Alors $u^2(y) = u(x) = 0$, donc $u^3(y) = 0$. L'hypothèse donne $u(y) = -u^2(y) - u^3(y) = 0$, soit $x = 0$. La somme est directe. D'après le théorème du rang, $\dim \operatorname{Im} u + \dim \operatorname{Ker} u = n$. Donc $\operatorname{Im} u \oplus \operatorname{Ker} u = E$.
+
+**2.a.** Si $P, Q \in \R[X]$ sont premiers entre eux, alors $\operatorname{Ker}\big( (PQ)(u) \big) = \operatorname{Ker}\big( P(u) \big) \oplus \operatorname{Ker}\big( Q(u) \big)$.
+
+**2.b.** $X^3 + X^2 + X = X(X^2 + X + 1)$. Les polynômes $X$ et $X^2 + X + 1$ sont premiers entre eux, car $0$ n'est pas racine du second. D'après le lemme des noyaux,
+
+$$E = \operatorname{Ker} u \oplus \operatorname{Ker}(u^2 + u + \operatorname{Id}).$$
+
+Donc $\dim \operatorname{Ker}(u^2 + u + \operatorname{Id}) = n - \dim \operatorname{Ker} u = \dim \operatorname{Im} u$. De plus, $(u^2 + u + \operatorname{Id}) \circ u = 0$, donc $\operatorname{Im} u \subset \operatorname{Ker}(u^2 + u + \operatorname{Id})$. L'inclusion et l'égalité des dimensions donnent l'égalité.
+
+**3.** Toute valeur propre de $u$ est une racine réelle du polynôme annulateur $X(X^2 + X + 1)$. Le discriminant de $X^2 + X + 1$ est $-3 < 0$, donc la seule racine réelle est $0$. Comme $u$ n'est pas bijectif et que $E$ est de dimension finie, $u$ n'est pas injectif : $0$ est valeur propre. La seule valeur propre de $u$ est $0$.
+""",
+    94: r"""
+**1.** On suppose que $x$ est une solution. Il existe $k, l \in \Z$ tels que $x = 5 + 6k$ et $x = 4 + 8l$. La première égalité montre que $x$ est impair, et la seconde que $x$ est pair. C'est contradictoire.
+
+**2.a.** Deux entiers relatifs $a$ et $b$ sont premiers entre eux si et seulement s'il existe $(u, v) \in \Z^2$ tel que $au + bv = 1$.
+
+**2.b.** Si $ab | c$, il est évident que $a | c$ et $b | c$.
+
+Réciproquement, on suppose $c = ak$ et $c = bl$, avec $k, l \in \Z$. D'après le théorème de Bézout, il existe $u, v \in \Z$ tels que $au + bv = 1$. On multiplie par $c$ :
+
+$$c = auc + bvc = au(bl) + bv(ak) = ab(ul + vk).$$
+
+Donc $ab | c$.
+
+**3.a.** On remarque que $6 - 17 = 5 - 16 = 4 - 15 = -11$. Donc $x_0 = -11$ est solution.
+
+**3.b.** Un entier $x$ est solution si et seulement si $17$, $16$ et $15$ divisent $x - x_0$.
+
+- $17$ et $16$ sont premiers entre eux. D'après 2.b, $17$ et $16$ divisent $x - x_0$ si et seulement si $17 \times 16 = 272$ divise $x - x_0$.
+- $272 = 2^4 \times 17$ et $15 = 3 \times 5$ sont premiers entre eux. D'après 2.b, $272$ et $15$ divisent $x - x_0$ si et seulement si $272 \times 15 = 4080$ divise $x - x_0$.
+
+Les solutions de $(S)$ sont donc les entiers $x_0 + 4080k$, soit $-11 + 4080k$, avec $k \in \Z$.
+""",
+    95: r"""
+**1.a.** On répète $5$ fois, de façon indépendante, l'expérience « tirer une boule », dont la probabilité de succès « la boule est blanche » est $\dfrac{2}{10} = \dfrac{1}{5}$. Donc $X$ suit la loi binomiale $\mathcal{B}\left( 5, \dfrac{1}{5} \right)$ :
+
+$$\forall k \in [\![0, 5]\!], \quad P(X = k) = \binom{5}{k}\left( \frac{1}{5} \right)^k\left( \frac{4}{5} \right)^{5-k}, \qquad E(X) = 1, \qquad V(X) = 5 \times \frac{1}{5} \times \frac{4}{5} = \frac{4}{5}.$$
+
+**1.b.** Le joueur tire $X$ boules blanches et $5 - X$ boules noires, donc $Y = 2X - 3(5 - X) = 5X - 15$. Ainsi $Y(\Omega) = \{5k - 15 \mid k \in [\![0, 5]\!]\}$, et
+
+$$\forall k \in [\![0, 5]\!], \quad P(Y = 5k - 15) = P(X = k) = \binom{5}{k}\left( \frac{1}{5} \right)^k\left( \frac{4}{5} \right)^{5-k}.$$
+
+De plus, $E(Y) = 5E(X) - 15 = -10$ et $V(Y) = 25V(X) = 20$.
+
+**2.a.** Les $\dbinom{10}{5} = 252$ tirages simultanés sont équiprobables. Comme il n'y a que deux boules blanches, $X(\Omega) = \{0, 1, 2\}$, et $P(X = k) = \dfrac{\binom{2}{k}\binom{8}{5-k}}{\binom{10}{5}}$. Donc
+
+$$P(X = 0) = \frac{56}{252} = \frac{2}{9}, \qquad P(X = 1) = \frac{2 \times 70}{252} = \frac{5}{9}, \qquad P(X = 2) = \frac{56}{252} = \frac{2}{9}.$$
+
+**2.b.** On a encore $Y = 5X - 15$. Donc $Y(\Omega) = \{-15, -10, -5\}$, et
+
+$$P(Y = -15) = \frac{2}{9}, \qquad P(Y = -10) = \frac{5}{9}, \qquad P(Y = -5) = \frac{2}{9}.$$
+""",
+    96: r"""
+**1.** Pour $t \in \,]-1, 1[$ et $n \in \N$, $|p_n t^n| \leqslant p_n$, et la série $\displaystyle\sum p_n$ converge. Donc $\displaystyle\sum p_n t^n$ converge absolument, et $G_X(t)$ est définie.
+
+**2.a.** Soit $t \in \,]-1, 1[$. Les séries $\displaystyle\sum P(X_1 = n)t^n$ et $\displaystyle\sum P(X_2 = n)t^n$ convergent absolument. Leur produit de Cauchy est donc convergent, et
+
+$$G_{X_1}(t)G_{X_2}(t) = \sum_{n=0}^{+\infty}\left( \sum_{k=0}^{n} P(X_1 = k)P(X_2 = n - k) \right)t^n.$$
+
+Par indépendance, $\displaystyle\sum_{k=0}^{n} P(X_1 = k)P(X_2 = n - k) = \sum_{k=0}^{n} P(X_1 = k, X_2 = n - k) = P(S = n)$, car ces évènements sont incompatibles et ont pour réunion $(S = n)$. On obtient $G_{X_1}(t)G_{X_2}(t) = G_S(t)$.
+
+**2.b.** D'après le théorème de transfert, $G_X(t) = E(t^X)$. Les variables $X_1$ et $X_2$ sont indépendantes, donc $t^{X_1}$ et $t^{X_2}$ aussi, et elles ont une espérance finie. Donc
+
+$$G_S(t) = E(t^{X_1 + X_2}) = E(t^{X_1}t^{X_2}) = E(t^{X_1})E(t^{X_2}) = G_{X_1}(t)G_{X_2}(t).$$
+
+**3.** On note $X_i$ le numéro tiré au $i$-ième tirage. Les $X_i$ sont indépendantes, de même loi : $P(X_i = 0) = \dfrac{1}{4}$, $P(X_i = 1) = \dfrac{1}{2}$, $P(X_i = 2) = \dfrac{1}{4}$. Donc
+
+$$G_{X_i}(t) = \frac{1}{4} + \frac{t}{2} + \frac{t^2}{4} = \left( \frac{1 + t}{2} \right)^2, \qquad G_{S_n}(t) = \left( \frac{1 + t}{2} \right)^{2n} = \sum_{k=0}^{2n} \binom{2n}{k}\frac{t^k}{2^{2n}}.$$
+
+Par unicité du développement en série entière, $P(S_n = k) = \dbinom{2n}{k}\dfrac{1}{2^{2n}}$ pour $k \in [\![0, 2n]\!]$. Ainsi $S_n$ suit la loi binomiale $\mathcal{B}\left( 2n, \dfrac{1}{2} \right)$.
+""",
+    97: r"""
+**1.** On rappelle que $\displaystyle\sum_{k=0}^{+\infty} \frac{x^k}{k!} = e^x$ et $\displaystyle\sum_{k=0}^{+\infty} \frac{kx^k}{k!} = xe^x$. Pour $j \in \N$,
+
+$$P(X = j) = \sum_{k=0}^{+\infty} P\big( (X, Y) = (j, k) \big) = \frac{1}{e\,j!\,2^j}\sum_{k=0}^{+\infty} \frac{(j + k)}{k!}\left( \frac{1}{2} \right)^k = \frac{1}{e\,j!\,2^j}\left( je^{1/2} + \frac{1}{2}e^{1/2} \right).$$
+
+Donc
+
+$$\forall j \in \N, \quad P(X = j) = \frac{j + \frac{1}{2}}{\sqrt{e}\,2^j\,j!}.$$
+
+La loi du couple est symétrique en $j$ et $k$, donc $Y$ a la même loi que $X$.
+
+**Indépendance.** Non. $P\big( (X, Y) = (0, 0) \big) = 0$, alors que $P(X = 0)P(Y = 0) = \left( \dfrac{1}{2\sqrt{e}} \right)^2 \neq 0$.
+
+**2.** D'après le théorème de transfert, il s'agit de montrer que la famille positive $\left( 2^{j+k}P\big( (X, Y) = (j, k) \big) \right)_{(j, k)} = \left( \dfrac{j + k}{e\,j!\,k!} \right)_{(j, k)}$ est sommable. On calcule sa somme :
+
+$$\frac{1}{e}\sum_{j=0}^{+\infty}\sum_{k=0}^{+\infty} \frac{j + k}{j!\,k!} = \frac{1}{e}\sum_{j=0}^{+\infty} \frac{1}{j!}\left( je + e \right) = \sum_{j=0}^{+\infty} \frac{j + 1}{j!} = e + e = 2e.$$
+
+Elle est finie, donc $E\left[ 2^{X+Y} \right]$ existe et vaut $2e$.
+""",
+    98: r"""
+**1.** On répète $n$ fois, de façon indépendante, la même expérience, de probabilité de succès $p$. $X$ compte le nombre de succès : $X$ suit la loi binomiale $\mathcal{B}(n, p)$.
+
+**2.a.** Sachant $(X = i)$, le standardiste rappelle $n - i$ correspondants, dans les mêmes conditions. La loi de $Y$ sachant $(X = i)$ est donc $\mathcal{B}(n - i, p)$ :
+
+$$P(Y = k | X = i) = \binom{n - i}{k}p^k(1 - p)^{n-i-k} \ \text{ si } 0 \leqslant k \leqslant n - i, \qquad P(Y = k | X = i) = 0 \ \text{ sinon}.$$
+
+**2.b.** On pose $q = 1 - p$. $Z(\Omega) \subset [\![0, n]\!]$. Pour $k \in [\![0, n]\!]$, la formule des probabilités totales donne
+
+$$P(Z = k) = \sum_{i=0}^{k} P(X = i)P(Y = k - i | X = i) = \sum_{i=0}^{k} \binom{n}{i}p^iq^{n-i}\binom{n - i}{k - i}p^{k-i}q^{n-k}.$$
+
+Avec l'égalité de l'indication,
+
+$$P(Z = k) = \binom{n}{k}p^kq^{n-k}\sum_{i=0}^{k} \binom{k}{i}q^{n-i} = \binom{n}{k}p^kq^{2(n-k)}\sum_{i=0}^{k} \binom{k}{i}q^{k-i} = \binom{n}{k}\big( p(1 + q) \big)^k\left( q^2 \right)^{n-k}.$$
+
+Or $p(1 + q) = (1 - q)(1 + q) = 1 - q^2$. Donc $Z$ suit la loi binomiale $\mathcal{B}(n, 1 - q^2) = \mathcal{B}\big( n, p(2 - p) \big)$.
+
+**2.c.** $E(Z) = np(2 - p)$ et $V(Z) = np(2 - p)(1 - p)^2$.
+""",
+    99: r"""
+**1.** Soit $X$ une variable aléatoire telle que $X^2$ a une espérance finie. Pour tout $a > 0$,
+
+$$P(|X - E(X)| \geqslant a) \leqslant \frac{V(X)}{a^2}.$$
+
+**2.** Par linéarité, $E\left( \dfrac{S_n}{n} \right) = E(Y_1)$. Les $Y_k$ sont indépendantes et de même loi, donc
+
+$$V\left( \frac{S_n}{n} \right) = \frac{1}{n^2}\sum_{k=1}^{n} V(Y_k) = \frac{V(Y_1)}{n}.$$
+
+On applique l'inégalité de Bienaymé-Tchebychev à $\dfrac{S_n}{n}$.
+
+**3.** Pour $i \geqslant 1$, on pose $Y_i = 1$ si la $i$-ième boule est rouge, et $Y_i = 0$ sinon. Les tirages se font avec remise, donc les $Y_i$ sont indépendantes. Elles suivent la loi de Bernoulli de paramètre $\dfrac{2}{5} = 0{,}4$. Donc $E(Y_1) = 0{,}4$ et $V(Y_1) = 0{,}4 \times 0{,}6 = 0{,}24$.
+
+La proportion de boules rouges après $n$ tirages est $\dfrac{S_n}{n}$. On prend $a = 0{,}05$ dans la question 2 :
+
+$$P\left( \left| \frac{S_n}{n} - 0{,}4 \right| \geqslant 0{,}05 \right) \leqslant \frac{0{,}24}{n \times 0{,}0025} = \frac{96}{n}.$$
+
+Donc $P\left( 0{,}35 < \dfrac{S_n}{n} < 0{,}45 \right) \geqslant 1 - \dfrac{96}{n}$. Il suffit que $\dfrac{96}{n} \leqslant 0{,}05$, c'est-à-dire $n \geqslant 1920$.
+
+La garantie est obtenue à partir de $1920$ tirages.
+""",
+    100: r"""
+**1.** On cherche $R(x) = \dfrac{\alpha}{x} + \dfrac{\beta}{x + 1} + \dfrac{\gamma}{x + 2}$. On multiplie par $x$, par $x + 1$, puis par $x + 2$, et on évalue en $0$, $-1$ et $-2$ :
+
+$$R(x) = \frac{1}{2x} - \frac{1}{x + 1} + \frac{1}{2(x + 2)}.$$
+
+**2.** On écrit $R(n) = \dfrac{1}{2}\left( \dfrac{1}{n} - \dfrac{1}{n + 1} \right) - \dfrac{1}{2}\left( \dfrac{1}{n + 1} - \dfrac{1}{n + 2} \right)$. Les deux sommes sont télescopiques :
+
+$$\sum_{n=1}^{+\infty} R(n) = \frac{1}{2} \times 1 - \frac{1}{2} \times \frac{1}{2} = \frac{1}{4}.$$
+
+La somme des probabilités vaut $1$, donc $\dfrac{\lambda}{4} = 1$, et $\lambda = 4$.
+
+**3.** Pour $n \geqslant 1$, $nP(X = n) = \dfrac{4}{(n + 1)(n + 2)} = 4\left( \dfrac{1}{n + 1} - \dfrac{1}{n + 2} \right)$. La série à termes positifs $\displaystyle\sum nP(X = n)$ converge, donc $X$ a une espérance finie, et
+
+$$E(X) = 4\sum_{n=1}^{+\infty}\left( \frac{1}{n + 1} - \frac{1}{n + 2} \right) = 4 \times \frac{1}{2} = 2.$$
+
+**4.** Non. $n^2P(X = n) = \dfrac{4n}{(n + 1)(n + 2)} \sim \dfrac{4}{n}$, terme général d'une série divergente. Donc $X^2$ n'a pas d'espérance finie, et $X$ n'admet pas de variance.
+""",
+    101: r"""
+**1.a.** $(A_n, B_n, C_n)$ est un système complet d'évènements. D'après la formule des probabilités totales,
+
+$$a_{n+1} = P(A_{n+1} | A_n)a_n + P(A_{n+1} | B_n)b_n + P(A_{n+1} | C_n)c_n = 0 \times a_n + \frac{1}{2}b_n + \frac{1}{2}c_n.$$
+
+L'animal quitte toujours le point où il se trouve, et choisit l'un des deux autres avec la probabilité $\dfrac{1}{2}$. Si l'un des évènements est de probabilité nulle, le terme correspondant est nul, et la formule reste vraie.
+
+**1.b.** De même, $b_{n+1} = \dfrac{1}{2}a_n + \dfrac{1}{2}c_n$ et $c_{n+1} = \dfrac{1}{2}a_n + \dfrac{1}{2}b_n$.
+
+**2.a.** $A$ est symétrique réelle, donc diagonalisable.
+
+**2.b.** $A + \dfrac{1}{2}\mathrm{I}_3$ est la matrice dont tous les coefficients valent $\dfrac{1}{2}$. Elle est de rang $1$, donc non inversible : $-\dfrac{1}{2}$ est valeur propre. Le sous-espace propre associé est le plan d'équation $x + y + z = 0$, qui a pour base $\big( (1, -1, 0), (1, 0, -1) \big)$.
+
+**2.c.** La somme des coefficients de chaque ligne vaut $1$, donc $1$ est valeur propre, avec le vecteur propre $(1, 1, 1)$. On prend
+
+$$P = \begin{pmatrix} 1 & 1 & 1 \\ 1 & -1 & 0 \\ 1 & 0 & -1 \end{pmatrix}, \qquad D = \begin{pmatrix} 1 & 0 & 0 \\ 0 & -\frac{1}{2} & 0 \\ 0 & 0 & -\frac{1}{2} \end{pmatrix}.$$
+
+**3.** On pose $X_n = \begin{pmatrix} a_n \\ b_n \\ c_n \end{pmatrix}$. La question 1 s'écrit $X_{n+1} = AX_n$. Comme l'animal est en $A$ à l'instant initial, $X_0 = \begin{pmatrix} 1 \\ 0 \\ 0 \end{pmatrix}$. Par récurrence, $X_n = A^nX_0$. Or $A = PDP^{-1}$, donc
+
+$$X_n = PD^nP^{-1}X_0, \qquad D^n = \operatorname{diag}\left( 1, \left( -\frac{1}{2} \right)^n, \left( -\frac{1}{2} \right)^n \right).$$
+
+Il suffit de calculer $P^{-1}$, puis d'effectuer le produit.
+""",
+    102: r"""
+**1.** $P(X_i \leqslant n) = \displaystyle\sum_{k=1}^{n} pq^{k-1} = p\,\frac{1 - q^n}{1 - q} = 1 - q^n$. Donc $P(X_i > n) = q^n$.
+
+**2.a.** Le minimum est strictement supérieur à $n$ si et seulement si toutes les variables le sont. Par indépendance,
+
+$$P(Y > n) = P\left( \bigcap_{i=1}^{N} (X_i > n) \right) = \prod_{i=1}^{N} P(X_i > n) = q^{nN}.$$
+
+Donc $P(Y \leqslant n) = 1 - q^{nN}$. Cette formule est encore vraie pour $n = 0$. Pour $n \in \N^*$,
+
+$$P(Y = n) = P(Y \leqslant n) - P(Y \leqslant n - 1) = q^{(n-1)N} - q^{nN} = \left( q^N \right)^{n-1}\left( 1 - q^N \right).$$
+
+**2.b.** On reconnaît la loi géométrique de paramètre $1 - q^N$, qui est bien dans $]0, 1[$. Donc
+
+$$E(Y) = \frac{1}{1 - q^N}.$$
+""",
+    103: r"""
+**1.a.** $X_1 + X_2$ est à valeurs dans $\N$. Pour $n \in \N$, par indépendance,
+
+$$P(X_1 + X_2 = n) = \sum_{k=0}^{n} P(X_1 = k)P(X_2 = n - k) = \sum_{k=0}^{n} e^{-\lambda_1}\frac{\lambda_1^k}{k!}e^{-\lambda_2}\frac{\lambda_2^{n-k}}{(n - k)!}.$$
+
+On fait apparaître les coefficients binomiaux :
+
+$$P(X_1 + X_2 = n) = \frac{e^{-(\lambda_1 + \lambda_2)}}{n!}\sum_{k=0}^{n} \binom{n}{k}\lambda_1^k\lambda_2^{n-k} = e^{-(\lambda_1 + \lambda_2)}\frac{(\lambda_1 + \lambda_2)^n}{n!}.$$
+
+Donc $X_1 + X_2$ suit la loi de Poisson de paramètre $\lambda_1 + \lambda_2$.
+
+**1.b.** L'espérance et la variance d'une loi de Poisson sont égales à son paramètre. Donc $E(X_1 + X_2) = V(X_1 + X_2) = \lambda_1 + \lambda_2$.
+
+**2.** Soit $k \in \N$. La formule des probabilités totales, avec le système complet d'évènements $(Y = m)_{m \in \N}$, donne
+
+$$P(X = k) = \sum_{m=k}^{+\infty} P(X = k | Y = m)P(Y = m) = \sum_{m=k}^{+\infty} \binom{m}{k}p^k(1 - p)^{m-k}e^{-\lambda}\frac{\lambda^m}{m!}.$$
+
+On simplifie $\dbinom{m}{k}\dfrac{1}{m!} = \dfrac{1}{k!\,(m - k)!}$ et on pose $l = m - k$ :
+
+$$P(X = k) = e^{-\lambda}\frac{(\lambda p)^k}{k!}\sum_{l=0}^{+\infty} \frac{\big( \lambda(1 - p) \big)^l}{l!} = e^{-\lambda}\frac{(\lambda p)^k}{k!}e^{\lambda(1-p)} = e^{-\lambda p}\frac{(\lambda p)^k}{k!}.$$
+
+Donc $X$ suit la loi de Poisson de paramètre $\lambda p$.
+""",
+    104: r"""
+**1.** Comme $n \geqslant 3$, il peut y avoir $0$, $1$ ou $2$ compartiments vides. Ils ne peuvent pas être tous vides. Donc $X(\Omega) = \{0, 1, 2\}$.
+
+**2.a.** Chaque boule va dans l'un des $3$ compartiments : il y a $3^n$ répartitions équiprobables. $(X = 2)$ signifie que toutes les boules sont dans le même compartiment, ce qui fait $3$ répartitions. Donc
+
+$$P(X = 2) = \frac{3}{3^n} = \frac{1}{3^{n-1}}.$$
+
+**2.b.** $(X = 1)$ signifie qu'exactement un compartiment est vide. Il y a $3$ choix pour ce compartiment, puis $2^n - 2$ façons de répartir les boules dans les deux autres sans en laisser un vide. Donc
+
+$$P(X = 1) = \frac{3(2^n - 2)}{3^n} = \frac{2^n - 2}{3^{n-1}}, \qquad P(X = 0) = 1 - P(X = 1) - P(X = 2) = 1 - \frac{2^n - 1}{3^{n-1}}.$$
+
+**3.a.** $E(X) = P(X = 1) + 2P(X = 2) = \dfrac{2^n - 2 + 2}{3^{n-1}} = 3\left( \dfrac{2}{3} \right)^n$.
+
+**3.b.** $E(X) \to 0$ quand $n \to +\infty$. Quand le nombre de boules devient grand, il n'y a en moyenne presque plus de compartiment vide. Comme $P(X \geqslant 1) \leqslant E(X)$, la probabilité qu'un compartiment reste vide tend vers $0$.
+""",
+    105: r"""
+**1.** Soit $(A_i)_{i \in I}$ un système complet d'évènements, avec $I$ fini ou dénombrable et $P(A_i) > 0$. Soit $B$ un évènement tel que $P(B) > 0$. Pour tout $j \in I$,
+
+$$P(A_j | B) = \frac{P(B | A_j)P(A_j)}{\displaystyle\sum_{i \in I} P(B | A_i)P(A_i)}.$$
+
+**Démonstration.** $P(A_j | B) = \dfrac{P(A_j \cap B)}{P(B)} = \dfrac{P(B | A_j)P(A_j)}{P(B)}$. Comme $(A_i)_{i \in I}$ est un système complet, la formule des probabilités totales donne $P(B) = \displaystyle\sum_{i \in I} P(B | A_i)P(A_i)$.
+
+**2.a.** On note $T$ l'évènement « le dé est pipé » et $S$ l'évènement « on obtient $6$ ». Alors $P(T) = \dfrac{25}{100} = \dfrac{1}{4}$, $P(S | T) = \dfrac{1}{2}$ et $P(S | \overline{T}) = \dfrac{1}{6}$. D'après la formule de Bayes,
+
+$$P(T | S) = \frac{\frac{1}{2} \times \frac{1}{4}}{\frac{1}{2} \times \frac{1}{4} + \frac{1}{6} \times \frac{3}{4}} = \frac{\frac{1}{8}}{\frac{1}{8} + \frac{1}{8}} = \frac{1}{2}.$$
+
+**2.b.** On note $S_n$ l'évènement « on obtient $n$ fois le $6$ ». Pour un dé donné, les lancers sont indépendants, donc $P(S_n | T) = \left( \dfrac{1}{2} \right)^n$ et $P(S_n | \overline{T}) = \left( \dfrac{1}{6} \right)^n$. Donc
+
+$$p_n = \frac{\left( \frac{1}{2} \right)^n \times \frac{1}{4}}{\left( \frac{1}{2} \right)^n \times \frac{1}{4} + \left( \frac{1}{6} \right)^n \times \frac{3}{4}} = \frac{1}{1 + 3\left( \frac{1}{3} \right)^n} = \frac{1}{1 + \frac{1}{3^{n-1}}}.$$
+
+**2.c.** $p_n \to 1$. Si l'on n'obtient que des $6$ au cours d'un grand nombre de lancers, le dé est presque sûrement pipé.
+""",
+    106: r"""
+**1.** On a toujours $U \geqslant V$. Soit $(m, n) \in \N^2$.
+
+- **Si $m < n$**, $P\big( (U = m) \cap (V = n) \big) = 0$.
+- **Si $m = n$**, $(U = n) \cap (V = n) = (X = n) \cap (Y = n)$, de probabilité $p^2q^{2n}$.
+- **Si $m > n$**, l'évènement est la réunion disjointe de $(X = m) \cap (Y = n)$ et de $(X = n) \cap (Y = m)$. Sa probabilité est $2p^2q^{m+n}$.
+
+**2.** Soit $m \in \N$. On additionne sur $n \in [\![0, m]\!]$ :
+
+$$P(U = m) = p^2q^{2m} + 2p^2q^m\sum_{n=0}^{m-1} q^n = p^2q^{2m} + 2p^2q^m\,\frac{1 - q^m}{1 - q} = pq^m\big( 2 - (1 + q)q^m \big),$$
+
+car $1 - q = p$ et $p - 2 = -(1 + q)$.
+
+**3.** $W(\Omega) = \N^*$. Pour $n \in \N^*$,
+
+$$P(W = n) = P(V = n - 1) = p(1 + q)q^{2(n-1)} = (1 - q^2)\left( q^2 \right)^{n-1},$$
+
+car $p(1 + q) = (1 - q)(1 + q)$. Donc $W$ suit la loi géométrique de paramètre $1 - q^2$. On en déduit
+
+$$E(V) = E(W) - 1 = \frac{1}{1 - q^2} - 1 = \frac{q^2}{1 - q^2}.$$
+
+**4.** Non. $P\big( (U = 0) \cap (V = 1) \big) = 0$, alors que $P(U = 0) = p^2 > 0$ et $P(V = 1) = pq^2(1 + q) > 0$.
+""",
+    107: r"""
+**1.** Les deux urnes sont choisies avec la probabilité $\dfrac{1}{2}$. D'après la formule des probabilités totales,
+
+$$p_1 = \frac{1}{2} \times \frac{2}{5} + \frac{1}{2} \times \frac{4}{7} = \frac{1}{5} + \frac{2}{7} = \frac{17}{35}.$$
+
+**2.** Soit $n \in \N^*$. Si $B_n$ est réalisé, le tirage suivant se fait dans $U_1$. Sinon, il se fait dans $U_2$. D'après la formule des probabilités totales, avec le système complet $(B_n, \overline{B_n})$,
+
+$$p_{n+1} = P(B_{n+1} | B_n)p_n + P(B_{n+1} | \overline{B_n})(1 - p_n) = \frac{2}{5}p_n + \frac{4}{7}(1 - p_n) = -\frac{6}{35}p_n + \frac{4}{7}.$$
+
+**3.** La suite $(p_n)$ est arithmético-géométrique. On cherche $\ell$ tel que $\ell = -\dfrac{6}{35}\ell + \dfrac{4}{7}$ : $\dfrac{41}{35}\ell = \dfrac{20}{35}$, donc $\ell = \dfrac{20}{41}$. La suite $(p_n - \ell)$ est géométrique de raison $-\dfrac{6}{35}$, et $p_1 - \ell = \dfrac{17}{35} - \dfrac{20}{41} = -\dfrac{3}{1435}$. Donc, pour tout $n \in \N^*$,
+
+$$p_n = \frac{20}{41} - \frac{3}{1435}\left( -\frac{6}{35} \right)^{n-1}.$$
+""",
+    108: r"""
+**1.** Pour $i \in \N$, $P(X = i) = \displaystyle\sum_{j=0}^{+\infty} \frac{1}{e\,2^{i+1}j!} = \frac{1}{e\,2^{i+1}} \times e = \frac{1}{2^{i+1}}$.
+
+Pour $j \in \N$, $P(Y = j) = \displaystyle\sum_{i=0}^{+\infty} \frac{1}{e\,2^{i+1}j!} = \frac{1}{e\,j!}\sum_{i=0}^{+\infty} \frac{1}{2^{i+1}} = \frac{1}{e\,j!}$.
+
+**2.a.** $1 + X$ est à valeurs dans $\N^*$. Pour $n \in \N^*$, $P(1 + X = n) = P(X = n - 1) = \dfrac{1}{2^n} = \dfrac{1}{2}\left( \dfrac{1}{2} \right)^{n-1}$. Donc $1 + X$ suit la loi géométrique de paramètre $\dfrac{1}{2}$, d'espérance $2$ et de variance $\dfrac{1 - \frac{1}{2}}{\left( \frac{1}{2} \right)^2} = 2$. Ainsi
+
+$$E(X) = 2 - 1 = 1, \qquad V(X) = V(1 + X) = 2.$$
+
+**2.b.** $Y$ suit la loi de Poisson de paramètre $1$, donc $E(Y) = V(Y) = 1$.
+
+**3.** Oui. Pour tout $(i, j) \in \N^2$,
+
+$$P(X = i)P(Y = j) = \frac{1}{2^{i+1}} \times \frac{1}{e\,j!} = P\big( (X = i) \cap (Y = j) \big).$$
+
+**4.** L'évènement $(X = Y)$ est la réunion disjointe des $(X = i) \cap (Y = i)$, pour $i \in \N$. Donc
+
+$$P(X = Y) = \sum_{i=0}^{+\infty} \frac{1}{e\,2^{i+1}i!} = \frac{1}{2e}\sum_{i=0}^{+\infty} \frac{1}{i!}\left( \frac{1}{2} \right)^i = \frac{1}{2e} \times \sqrt{e} = \frac{1}{2\sqrt{e}}.$$
+""",
+    109: r"""
+**1.** Il n'y a que deux boules noires, donc $X(\Omega) = \{1, 2, 3\}$. On note $B_i$ l'évènement « la $i$-ième boule tirée est blanche ». D'après la formule des probabilités composées,
+
+$$P(X = 1) = P(B_1) = \frac{n}{n + 2},$$
+
+$$P(X = 2) = P(\overline{B_1})P(B_2 | \overline{B_1}) = \frac{2}{n + 2} \times \frac{n}{n + 1} = \frac{2n}{(n + 1)(n + 2)},$$
+
+$$P(X = 3) = P(\overline{B_1})P(\overline{B_2} | \overline{B_1}) = \frac{2}{n + 2} \times \frac{1}{n + 1} = \frac{2}{(n + 1)(n + 2)}.$$
+
+**2.** L'urne contient $n + 2$ boules, dont deux sont numérotées $1$ : une blanche et une noire. On s'intéresse à la paire des rangs de ces deux boules. Les $\dbinom{n + 2}{2} = \dfrac{(n + 1)(n + 2)}{2}$ paires possibles sont équiprobables.
+
+$Y$ est le plus petit de ces deux rangs, donc $Y(\Omega) = [\![1, n + 1]\!]$. L'évènement $(Y = k)$ signifie que le plus petit rang est $k$. L'autre rang est alors l'un des $n + 2 - k$ entiers de $[\![k + 1, n + 2]\!]$. Donc
+
+$$\forall k \in [\![1, n + 1]\!], \quad P(Y = k) = \frac{2(n + 2 - k)}{(n + 1)(n + 2)}.$$
+""",
+    110: r"""
+**1.a.** Pour $t \in [-1, 1]$ et $n \in \N$, $|t^nP(X = n)| \leqslant P(X = n)$, et la série $\displaystyle\sum P(X = n)$ converge. Donc $\displaystyle\sum t^nP(X = n)$ converge absolument sur $[-1, 1]$. Ainsi $R_X \geqslant 1$ et $[-1, 1] \subset D_{G_X}$.
+
+D'après le théorème de transfert, pour tout $t \in [-1, 1]$, $G_X(t) = E(t^X)$.
+
+**1.b.** $G_X$ est la somme d'une série entière de rayon $R_X \geqslant 1 > 0$. Elle est de classe $\mathcal{C}^\infty$ sur $]-R_X, R_X[$, et ses coefficients sont ceux de sa série de Taylor en $0$. Donc
+
+$$\forall k \in \N, \quad P(X = k) = \frac{G_X^{(k)}(0)}{k!}.$$
+
+**2.a.** Pour $t \in \R$, $\displaystyle\sum t^nP(X = n) = e^{-\lambda}\sum \frac{(\lambda t)^n}{n!}$, qui converge pour tout $t$. Donc $D_{G_X} = \R$, et
+
+$$\forall t \in \R, \quad G_X(t) = e^{-\lambda}e^{\lambda t} = e^{\lambda(t-1)}.$$
+
+**2.b.** Soit $t \in [-1, 1]$. Les variables $X$ et $Y$ sont indépendantes, donc $t^X$ et $t^Y$ aussi. D'après 1.a,
+
+$$G_{X+Y}(t) = E(t^Xt^Y) = E(t^X)E(t^Y) = e^{\lambda_1(t-1)}e^{\lambda_2(t-1)} = e^{(\lambda_1 + \lambda_2)(t-1)}.$$
+
+C'est la fonction génératrice de la loi de Poisson de paramètre $\lambda_1 + \lambda_2$. D'après 1.b, la fonction génératrice détermine la loi. Donc $X + Y$ suit la loi de Poisson de paramètre $\lambda_1 + \lambda_2$.
+""",
+    111: r"""
+**1.** Les termes de la famille sont positifs. On additionne d'abord sur $k$, à $n$ fixé. D'après la formule du binôme, $\displaystyle\sum_{k=0}^{n} \binom{n}{k} = 2^n$, donc
+
+$$\sum_{k=0}^{+\infty} P\big( (X = k) \cap (Y = n) \big) = \left( \frac{1}{2} \right)^np(1 - p)^n\sum_{k=0}^{n} \binom{n}{k} = p(1 - p)^n.$$
+
+Puis $\displaystyle\sum_{n=0}^{+\infty} p(1 - p)^n = p \times \frac{1}{1 - (1 - p)} = 1$. La famille est sommable, de somme $1$ : c'est une distribution de probabilités.
+
+**2.a.** D'après le calcul précédent, $P(Y = n) = p(1 - p)^n$ pour tout $n \in \N$.
+
+**2.b.** $1 + Y$ est à valeurs dans $\N^*$, et $P(1 + Y = n) = P(Y = n - 1) = p(1 - p)^{n-1}$ pour $n \in \N^*$. C'est la loi géométrique de paramètre $p$.
+
+**2.c.** $E(Y) = E(1 + Y) - 1 = \dfrac{1}{p} - 1 = \dfrac{1 - p}{p}$.
+
+**3.** Soit $k \in \N$. On pose $x = \dfrac{1 - p}{2} \in \,]0, 1[$. Avec le résultat admis,
+
+$$P(X = k) = \sum_{n=k}^{+\infty} \binom{n}{k}p\,x^n = p\,x^k\sum_{n=k}^{+\infty} \binom{n}{k}x^{n-k} = \frac{p\,x^k}{(1 - x)^{k+1}}.$$
+
+Comme $1 - x = \dfrac{1 + p}{2}$,
+
+$$\forall k \in \N, \quad P(X = k) = \frac{2p}{1 + p}\left( \frac{1 - p}{1 + p} \right)^k.$$
+""",
+    112: r"""
+**1.** On compte les couples selon le cardinal $k$ de $B$. Il y a $\dbinom{n}{k}$ parties $B$ à $k$ éléments, et chacune a $2^k$ parties $A$. D'après la formule du binôme,
+
+$$a = \sum_{k=0}^{n} \binom{n}{k}2^k = (2 + 1)^n = 3^n.$$
+
+**2.** $A \cap B = \emptyset$ si et seulement si $A \subset \overline{B}$, où $\overline{B}$ est le complémentaire de $B$ dans $E$. L'application $(A, B) \mapsto (A, \overline{B})$ est une bijection entre les couples cherchés et ceux de la question 1. Donc $b = a = 3^n$.
+
+**3.** Si $A$, $B$ et $C$ sont deux à deux disjoints et de réunion $E$, alors $A \cap B = \emptyset$ et $C = \overline{A \cup B}$. Réciproquement, si $A \cap B = \emptyset$, le triplet $\big( A, B, \overline{A \cup B} \big)$ convient. Le triplet est donc déterminé par le couple $(A, B)$ de la question 2 : $c = b = 3^n$.
+
+On peut aussi remarquer que choisir un tel triplet revient à ranger chacun des $n$ éléments de $E$ dans l'une des trois parties, ce qui donne $3^n$ choix.
+""",
 }
