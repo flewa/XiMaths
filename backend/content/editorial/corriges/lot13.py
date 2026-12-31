@@ -1203,10 +1203,13 @@ $$A_{\varepsilon} = \left( \text{à partir d'un certain rang}, \ \frac{|S_m|}{m^
 est de probabilité $1$. L'évènement $\displaystyle\bigcap_{p=1}^{+\infty} A_{1/p}$ est une intersection dénombrable d'évènements de probabilité $1$ : il est de probabilité $1$. Sur cet évènement, la suite tend vers $0$.
 """,
     "La somme de deux dés pipés ne peut pas être uniforme": r"""
-**1.** Dans $\C[T]$, $T^n - 1 = \displaystyle\prod_{k=0}^{n-1}\left( T - e^{2ik\pi/n} \right)$. Dans $\R[T]$, on regroupe les racines conjuguées :
+**1.** Dans $\C[T]$, $T^n - 1 = \displaystyle\prod_{k=0}^{n-1}\left( T - e^{2ik\pi/n} \right)$. Dans $\R[T]$, on regroupe les racines conjuguées. Si $n$ est impair,
 
-- si $n$ est impair, $T^n - 1 = (T - 1)\displaystyle\prod_{k=1}^{(n-1)/2}\left( T^2 - 2\cos\left( \frac{2k\pi}{n} \right)T + 1 \right)$ ;
-- si $n$ est pair, $T^n - 1 = (T - 1)(T + 1)\displaystyle\prod_{k=1}^{n/2 - 1}\left( T^2 - 2\cos\left( \frac{2k\pi}{n} \right)T + 1 \right)$.
+$$T^n - 1 = (T - 1)\prod_{k=1}^{(n-1)/2}\left( T^2 - 2\cos\left( \frac{2k\pi}{n} \right)T + 1 \right).$$
+
+Si $n$ est pair,
+
+$$T^n - 1 = (T - 1)(T + 1)\prod_{k=1}^{n/2 - 1}\left( T^2 - 2\cos\left( \frac{2k\pi}{n} \right)T + 1 \right).$$
 
 **2.** Pour $t \in [0, 1]$, $t^X$ et $t^Y$ sont indépendantes et bornées, donc $\mathbb{E}(t^{X+Y}) = \mathbb{E}(t^X)\mathbb{E}(t^Y)$.
 

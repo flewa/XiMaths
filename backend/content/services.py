@@ -148,16 +148,14 @@ def set_model_consent(solution, consent):
 
 
 def can_open_model_copy(user, exercise):
-    """La copie modèle se débloque une fois sa propre copie envoyée, ou le corrigé ouvert (on ne peut
-    alors plus en envoyer) ; l'auteur de l'exercice et l'équipe la voient aussi."""
+    """La copie modèle se débloque une fois sa propre copie envoyée ; l'auteur de l'exercice
+    et l'équipe la voient aussi. Ouvrir le corrigé n'y donne pas droit : l'auteur de la copie n'a
+    accepté de la montrer qu'aux membres qui ont envoyé la leur."""
     if not user.is_authenticated:
         return False
     if exercise.author_id == user.pk or is_moderator(user):
         return True
-    return (
-        Solution.objects.filter(exercise=exercise, author=user).exclude(status=Solution.Status.DRAFT).exists()
-        or correction_views(user, exercise).exists()
-    )
+    return Solution.objects.filter(exercise=exercise, author=user).exclude(status=Solution.Status.DRAFT).exists()
 
 
 @transaction.atomic

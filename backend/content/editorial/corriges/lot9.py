@@ -228,9 +228,9 @@ $$A = \pi \sum_{n \in \Z} n |c_n|^2 \leq \pi \sum_{n \in \Z} n^2 |c_n|^2 = \pi.$
 
 L'égalité a lieu si et seulement si $(n^2 - n)|c_n|^2 = 0$ pour tout $n$, c'est-à-dire $c_n = 0$ dès que $n \notin \{0, 1\}$. Alors, comme $z$ est continue et de classe $\mathcal{C}^1$, elle est la somme de sa série de Fourier :
 
-$$z(t) = c_0 + c_1 e^{it}, \qquad \text{avec } |c_1| = 1 \text{ d'après la question 1.}$$
+$$z(t) = c_0 + c_1 e^{it}, \qquad |c_1| = 1,$$
 
-C'est le cercle de centre $c_0$ et de rayon $1$. Réciproquement, ce cercle a une aire égale à $\pi$.
+où la valeur de $|c_1|$ vient de la question 1. C'est le cercle de centre $c_0$ et de rayon $1$. Réciproquement, ce cercle a une aire égale à $\pi$.
 
 **4.** Une homothétie de rapport $\dfrac{2\pi}{L}$ ramène à la longueur $2\pi$, et multiplie l'aire par $\dfrac{4\pi^2}{L^2}$. Pour une courbe de longueur $L$ qui entoure l'aire $A$,
 

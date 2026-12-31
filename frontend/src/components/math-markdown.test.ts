@@ -75,6 +75,7 @@ describe("textes des membres", () => {
 describe("splitFormula", () => {
   it("coupe aux \\qquad de premier niveau, ponctuation comprise", () => {
     expect(splitFormula("a = 1, \\qquad b \\leq 2.")).toEqual(["a = 1,", "b \\leq 2."]);
+    expect(splitFormula("a \\leqslant 1, \\qquad b \\geqslant 2.")).toEqual(["a \\leqslant 1,", "b \\geqslant 2."]);
   });
 
   it("ne coupe ni dans un environnement, ni dans des accolades, ni entre \\left et \\right", () => {
@@ -87,10 +88,11 @@ describe("splitFormula", () => {
     }
   });
 
-  it("garde une étiquette ou un « donc » avec l'égalité voisine", () => {
+  it("garde une étiquette avec l'égalité voisine, et laisse un « donc » passer seul à la ligne", () => {
     expect(splitFormula("u + v = w. \\qquad (\\ast)")).toEqual(["u + v = w. \\qquad (\\ast)"]);
     expect(splitFormula("a \\to 0, \\qquad \\text{donc} \\qquad b \\to 0.")).toEqual([
-      "a \\to 0, \\qquad \\text{donc}",
+      "a \\to 0,",
+      "\\text{donc}",
       "b \\to 0.",
     ]);
   });

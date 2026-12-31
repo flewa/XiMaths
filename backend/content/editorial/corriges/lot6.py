@@ -248,7 +248,9 @@ On passe au complémentaire dans l'ensemble des $n!$ permutations :
 
 $$d_n = n! - \sum_{k=1}^{n} (-1)^{k+1} \frac{n!}{k!} = n! \sum_{k=0}^{n} \frac{(-1)^k}{k!}.$$
 
-**2.** $d_5 = 120 \left( 1 - 1 + \dfrac{1}{2} - \dfrac{1}{6} + \dfrac{1}{24} - \dfrac{1}{120} \right) = 60 - 20 + 5 - 1 = 44$.
+**2.** On remplace $n$ par $5$ :
+
+$$d_5 = 120 \left( 1 - 1 + \frac{1}{2} - \frac{1}{6} + \frac{1}{24} - \frac{1}{120} \right) = 60 - 20 + 5 - 1 = 44.$$
 
 **3.** On reconnaît les sommes partielles de la série exponentielle en $-1$ :
 

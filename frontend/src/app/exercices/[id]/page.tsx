@@ -459,7 +459,8 @@ export default async function ExercisePage({ params }: Props) {
         </section>
       )}
 
-      {(modelCopy?.exists || candidates.length > 0) && (
+      {/* Corrigé ouvert sans copie envoyée : la copie modèle ne se débloquera plus, inutile d'en parler. */}
+      {((modelCopy?.exists && (modelCopy.can_open || !closed)) || candidates.length > 0) && (
         <section id="copie-modele" aria-labelledby="copie-modele-titre" className={`${section} scroll-mt-20`}>
           <h2 id="copie-modele-titre" className={sectionTitle}>
             Copie modèle

@@ -33,14 +33,18 @@ export function normalizeMath(source: string) {
 }
 
 // Ce qui fait d'un morceau de formule une égalité ou une inégalité, et non une étiquette
-// comme « (∗) » ou « \text{donc} ».
+// comme « (∗) ».
 const RELATION =
-  /=|<|>|\\(?:leq?|geq?|neq?|sim|simeq|approx|equiv|to|mapsto|longmapsto|iff|implies|in|notin|subset|subseteq|Rightarrow|Longrightarrow|Longleftrightarrow|longrightarrow|xrightarrow|perp)(?![A-Za-z])/;
+  /=|<|>|\\(?:leq?(?:slant)?|geq?(?:slant)?|neq?|sim|simeq|approx|equiv|to|mapsto|longmapsto|iff|implies|in|notin|subset|subseteq|Rightarrow|Longrightarrow|Longleftrightarrow|longrightarrow|xrightarrow|perp)(?![A-Za-z])/;
+
+// « donc », « soit », « pour tout x » : un mot de liaison, seul entre deux `\qquad`.
+const LINK = /^\\text\{[^{}]*\}[.,;]?$/;
 
 /**
  * Coupe une formule en bloc aux `\qquad` de premier niveau : hors des accolades, des
- * environnements (`\begin…\end`) et des `\left…\right`. Un morceau sans relation (une
- * étiquette, un « donc ») reste avec le précédent. Renvoie un seul morceau s'il n'y a rien à couper.
+ * environnements (`\begin…\end`) et des `\left…\right`. Un mot de liaison fait un morceau à lui
+ * seul : sur un téléphone, il passe à la ligne au lieu d'être coupé par le bord. Un autre morceau sans
+ * relation (une étiquette) reste avec le précédent. Renvoie un seul morceau s'il n'y a rien à couper.
  */
 export function splitFormula(tex: string): string[] {
   const pieces: string[] = [];
@@ -72,7 +76,7 @@ export function splitFormula(tex: string): string[] {
   for (const raw of pieces) {
     const piece = raw.trim();
     if (!piece) continue;
-    if (merged.length > 0 && !RELATION.test(piece)) merged[merged.length - 1] += ` \\qquad ${piece}`;
+    if (merged.length > 0 && !RELATION.test(piece) && !LINK.test(piece)) merged[merged.length - 1] += ` \\qquad ${piece}`;
     else merged.push(piece);
   }
   if (merged.length > 1 && !RELATION.test(merged[0])) merged.splice(0, 2, `${merged[0]} \\qquad ${merged[1]}`);

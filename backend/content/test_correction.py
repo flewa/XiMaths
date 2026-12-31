@@ -132,7 +132,7 @@ class ClosingTests(CorrectionTestCase):
         self.assertEqual((after["summary"]["needs_work"], after["copies"]), (0, []))
         self.assertEqual(after["summary"]["copies_sent"], 1)
 
-    def test_the_model_copy_can_then_be_read(self):
+    def test_the_model_copy_stays_for_those_who_sent_theirs(self):
         other = make_user("yanis", level="L1", email_verified_at=timezone.now())
         model = self.publish(author=other)
         self.validate(model)
@@ -140,7 +140,13 @@ class ClosingTests(CorrectionTestCase):
         url = f"/api/exercises/{self.exercise.pk}/model-copy"
         self.client.force_login(self.student)
         self.assertFalse(self.client.get(url).json()["can_open"])
+        # Son auteur n'a accepté de la montrer qu'aux membres qui ont envoyé la leur.
         self.open()
+        self.assertFalse(self.client.get(url).json()["can_open"])
+
+        # Qui a envoyé la sienne la lit, et n'y perd rien : il ne peut plus en envoyer.
+        sent = self.publish()
+        Solution.objects.filter(pk=sent.pk).update(status=Solution.Status.NEEDS_WORK)
         state = self.client.get(url).json()
         self.assertEqual((state["can_open"], state["costs_points"]), (True, False))
 
