@@ -732,4 +732,598 @@ $$\frac{t_n}{n!} = \sum_{0 \leqslant k \leqslant n/2} \frac{1}{2^k\,k!\,(n - 2k)
 
 Le développement de $\exp\left( x + \dfrac{x^2}{2} \right)$ est valable sur $\R$ tout entier : le rayon de convergence est $+\infty$. En particulier, la série converge pour $x = 1$, donc son terme général tend vers $0$ : $\dfrac{t_n}{n!} \to 0$.
 """,
+    r"Rayon de convergence de $\sum \tan(n) z^n$": r"""
+**1.** Le rayon de convergence de $\displaystyle\sum a_n z^n$ est $R = \sup\{r \geqslant 0 \mid (a_n r^n) \text{ est bornée}\} \in [0, +\infty]$. Si $|z| < R$, la série converge absolument. Si $|z| > R$, la suite $(a_n z^n)$ n'est pas bornée, et la série diverge grossièrement.
+
+**2.** On montre que $(\tan(n))$ ne tend pas vers $0$. Sinon, on aurait
+
+$$\tan(n + 1) = \frac{\tan(n) + \tan(1)}{1 - \tan(n)\tan(1)} \longrightarrow \tan(1) \neq 0,$$
+
+ce qui est contradictoire. La série diverge donc pour $z = 1$, et $R \leqslant 1$.
+
+**3.** Il s'agit de majorer $|\tan(n)| \leqslant \dfrac{1}{|\cos(n)|}$. Soit $n \geqslant 1$. On choisit $k \in \Z$ tel que $u = n - (2k + 1)\dfrac{\pi}{2}$ vérifie $|u| \leqslant \dfrac{\pi}{2}$. Alors $|\cos(n)| = |\sin(u)| \geqslant \dfrac{2|u|}{\pi}$, par concavité du sinus sur $\left[ 0, \dfrac{\pi}{2} \right]$. Donc
+
+$$|\cos(n)| \geqslant \left| \frac{2n}{\pi} - (2k + 1) \right| = 2n\left| \frac{1}{\pi} - \frac{2k + 1}{2n} \right| > \frac{2n}{(2n)^{\mu}},$$
+
+d'après le résultat admis, avec $q = 2n \geqslant 2$. Ainsi $|\tan(n)| \leqslant (2n)^{\mu - 1}$.
+
+La série entière $\displaystyle\sum (2n)^{\mu - 1}z^n$ a pour rayon de convergence $1$. Par comparaison, $R \geqslant 1$. Avec la question 2, $R = 1$.
+""",
+    "Inverse d'une série entière et polynômes de Bernoulli": r"""
+**1.** Pour $t \neq 0$, $f(t) = \dfrac{1}{t}\displaystyle\sum_{n=1}^{+\infty} \frac{t^n}{n!} = \sum_{n=0}^{+\infty} \frac{t^n}{(n + 1)!}$, et cette formule donne la valeur $1$ en $0$. Donc $f$ est développable en série entière sur $\R$, et de classe $\mathcal{C}^{\infty}$. De plus, $e^t - 1$ a le signe de $t$, donc $f > 0$ sur $\R$. Ainsi $g = \dfrac{1}{f}$ est de classe $\mathcal{C}^{\infty}$.
+
+**2.** Comme $f(0) = 1 \neq 0$, le résultat admis donne $\rho > 0$ et une suite $(b_n)$ telle que $g(t) = \displaystyle\sum_{n=0}^{+\infty} \frac{b_n}{n!}t^n$ pour $|t| < \rho$. Pour tout $x \in \R$, le produit de Cauchy avec $e^{xt} = \displaystyle\sum_{n=0}^{+\infty} \frac{x^n}{n!}t^n$ donne
+
+$$g(t)e^{xt} = \sum_{n=0}^{+\infty} \frac{P_n(x)}{n!}t^n, \qquad P_n = \sum_{k=0}^{n} \binom{n}{k}b_k X^{n-k}.$$
+
+**Unicité.** Pour chaque $x$, les coefficients d'un développement en série entière sont uniques : les valeurs $P_n(x)$ sont déterminées, donc les polynômes aussi.
+
+**3.** On écrit $h(x) = \displaystyle\sum_{n=0}^{+\infty} c_n x^n$. Quitte à diviser $h$ par $c_0 \neq 0$, on suppose $c_0 = 1$. On définit $(d_n)$ par $d_0 = 1$ et $d_n = -\displaystyle\sum_{k=1}^{n} c_k d_{n-k}$ pour $n \geqslant 1$.
+
+Il existe $r > 0$ et $M \geqslant 1$ tels que $|c_n|r^n \leqslant M$ pour tout $n$. En posant $K = \dfrac{M}{r}$, $|c_n| \leqslant K^n$ pour $n \geqslant 1$. On montre par récurrence que $|d_n| \leqslant (2K)^n$ :
+
+$$|d_n| \leqslant \sum_{k=1}^{n} K^k(2K)^{n-k} = (2K)^n\sum_{k=1}^{n} \frac{1}{2^k} \leqslant (2K)^n.$$
+
+La série $\displaystyle\sum d_n x^n$ a donc un rayon strictement positif. Son produit de Cauchy avec $h$ a pour coefficients $1, 0, 0, \dots$ : au voisinage de $0$, $\displaystyle\sum_{n=0}^{+\infty} d_n x^n = \frac{1}{h(x)}$.
+""",
+    "Nombre de solutions de $x + 2y + 3z = n$": r"""
+**1.** Le couple $(y, z) \in [\![0, n]\!]^2$ détermine $x$, donc $0 \leqslant p(n) \leqslant (n + 1)^2$ : le rayon est supérieur ou égal à $1$. Pour $|t| < 1$, on fait le produit de Cauchy de trois séries géométriques absolument convergentes :
+
+$$\frac{1}{(1 - t)(1 - t^2)(1 - t^3)} = \sum_{x=0}^{+\infty} t^x\sum_{y=0}^{+\infty} t^{2y}\sum_{z=0}^{+\infty} t^{3z} = \sum_{n=0}^{+\infty} p(n)t^n.$$
+
+**2.** On note $j = e^{2i\pi/3}$. Alors $1 - t^3 = (1 - t)(1 - jt)(1 - j^2t)$, et
+
+$$G(t) = \frac{1}{(1 - t)^3(1 + t)(1 - jt)(1 - j^2t)} = \frac{\alpha}{(1 - t)^3} + \frac{\beta}{(1 - t)^2} + \frac{\gamma}{1 - t} + \frac{\delta}{1 + t} + \frac{\varepsilon}{1 - jt} + \frac{\overline{\varepsilon}}{1 - j^2t}.$$
+
+- En $t = -1$ : $\delta = \dfrac{1}{2^3 \cdot 1} = \dfrac{1}{8}$.
+- En $t = j^2$ : $\varepsilon = \dfrac{1}{(1 - j^2)^2(1 - j)^2} = \dfrac{1}{9}$, car $(1 - j)(1 - j^2) = 3$.
+- En $t = 1$, on pose $s = 1 - t$. Alors $(1 + t)(1 + t + t^2) = 6 - 9s + 5s^2 - s^3$, dont l'inverse est $\dfrac{1}{6} + \dfrac{s}{4} + \dfrac{17}{72}s^2 + o(s^2)$. Donc $\alpha = \dfrac{1}{6}$, $\beta = \dfrac{1}{4}$, $\gamma = \dfrac{17}{72}$.
+
+On développe chaque terme. Le coefficient de $t^n$ dans $\dfrac{1}{(1 - t)^3}$ est $\dfrac{(n + 1)(n + 2)}{2}$, et dans $\dfrac{1}{(1 - t)^2}$, $n + 1$. Donc
+
+$$p(n) = \frac{(n + 1)(n + 2)}{12} + \frac{n + 1}{4} + \frac{17}{72} + \frac{(-1)^n}{8} + \frac{2}{9}\cos\left( \frac{2n\pi}{3} \right),$$
+
+soit
+
+$$p(n) = \frac{(n + 3)^2}{12} - \frac{7}{72} + \frac{(-1)^n}{8} + \frac{2}{9}\cos\left( \frac{2n\pi}{3} \right).$$
+
+On vérifie que $p(0) = 1$, $p(1) = 1$, $p(2) = 2$ et $p(3) = 3$. Donc $p(n) \underset{n \to +\infty}{\sim} \dfrac{n^2}{12}$.
+""",
+    r"Développement en série entière de $\sin\left(\frac{1}{3}\arcsin x\right)$": r"""
+**Équation différentielle.** Sur $]-1, 1[$, $\sqrt{1 - x^2}\,f'(x) = \dfrac{1}{3}\cos\left( \dfrac{1}{3}\arcsin x \right)$. On dérive et on multiplie par $\sqrt{1 - x^2}$ :
+
+$$(1 - x^2)f''(x) - xf'(x) + \frac{1}{9}f(x) = 0, \qquad f(0) = 0, \quad f'(0) = \frac{1}{3}.$$
+
+**Recherche d'une série entière.** On pose $S(x) = \displaystyle\sum_{n=0}^{+\infty} a_n x^n$, avec $a_0 = 0$ et $a_1 = \dfrac{1}{3}$. En reportant, $S$ vérifie l'équation si et seulement si, pour tout $n$,
+
+$$(n + 2)(n + 1)a_{n+2} = \left( n^2 - \frac{1}{9} \right)a_n.$$
+
+Donc $a_{2p} = 0$. Comme $9(2k - 1)^2 - 1 = (6k - 4)(6k - 2)$,
+
+$$a_{2p+1} = \frac{1}{3} \cdot \frac{1}{(2p + 1)!}\prod_{k=1}^{p}\left( (2k - 1)^2 - \frac{1}{9} \right) = \frac{1}{3^{2p+1}(2p + 1)!}\prod_{k=1}^{p} (6k - 4)(6k - 2).$$
+
+**Rayon.** $\left| \dfrac{a_{2p+3}}{a_{2p+1}} \right| \to 1$, donc le rayon de convergence est $1$.
+
+**Conclusion.** Sur $]-1, 1[$, $S$ et $f$ sont solutions de la même équation différentielle linéaire d'ordre $2$, dont le coefficient de tête ne s'annule pas, avec les mêmes conditions en $0$. D'après le théorème de Cauchy linéaire, $f = S$ :
+
+$$\forall x \in \,]-1, 1[, \quad f(x) = \sum_{p=0}^{+\infty} \frac{\displaystyle\prod_{k=1}^{p} (6k - 4)(6k - 2)}{3^{2p+1}(2p + 1)!}x^{2p+1} = \frac{x}{3} + \frac{4x^3}{81} + \cdots$$
+""",
+    r"$\ln(1 + e^{-x})$ est développable en série entière en 0": r"""
+On montre d'abord que $f'$ est développable en série entière. On a
+
+$$f'(x) = -\frac{e^{-x}}{1 + e^{-x}} = -\frac{1}{1 + e^x} = -\frac{1}{2} \cdot \frac{1}{1 + u(x)}, \qquad u(x) = \frac{e^x - 1}{2} = \sum_{n=1}^{+\infty} \frac{x^n}{2\,n!}.$$
+
+**Développement en puissances de $u$.** On pose $\rho = \ln 3$. Pour $|x| < \rho$, $|u(x)| \leqslant u(|x|) < 1$, car les coefficients de $u$ sont positifs. Donc $\dfrac{1}{1 + u(x)} = \displaystyle\sum_{k=0}^{+\infty} (-1)^k u(x)^k$.
+
+**Réordonnement.** Par produit de Cauchy, $u(x)^k = \displaystyle\sum_{n=0}^{+\infty} c_{n,k}x^n$, avec $c_{n,k} \geqslant 0$. La famille $\left( (-1)^k c_{n,k}x^n \right)_{(n, k)}$ est sommable, car
+
+$$\sum_{k=0}^{+\infty}\sum_{n=0}^{+\infty} c_{n,k}|x|^n = \sum_{k=0}^{+\infty} u(|x|)^k < +\infty.$$
+
+On peut donc échanger les sommes : $\dfrac{1}{1 + u(x)} = \displaystyle\sum_{n=0}^{+\infty}\left( \sum_{k=0}^{+\infty} (-1)^k c_{n,k} \right)x^n$. Ainsi $f'$ est développable en série entière sur $]-\rho, \rho[$.
+
+**Conclusion.** On intègre terme à terme une série entière sur son intervalle ouvert de convergence. Comme $f(x) = \ln 2 + \displaystyle\int_0^x f'(t)\,\mathrm{d}t$, $f$ est développable en série entière sur $]-\ln 3, \ln 3[$.
+""",
+    "Une série entière injective sur le disque unité": r"""
+**1.** La série $\displaystyle\sum n|a_n|$ converge, donc $(na_n)$ tend vers $0$, et $(a_n)$ est bornée. Le rayon de convergence est supérieur ou égal à $1$.
+
+**2.** Soient $z \neq w$ dans $\mathbb{D}$. Pour $n \geqslant 1$, $z^n - w^n = (z - w)\displaystyle\sum_{k=0}^{n-1} z^k w^{n-1-k}$. Donc
+
+$$\frac{f(z) - f(w)}{z - w} = a_1 + \sum_{n=2}^{+\infty} a_n q_n, \qquad q_n = \sum_{k=0}^{n-1} z^k w^{n-1-k}.$$
+
+Pour $n \geqslant 2$, $q_n$ est une somme de $n$ termes. Dans chacun, l'un des exposants au moins est supérieur ou égal à $1$, donc son module est strictement inférieur à $1$. Ainsi $|q_n| < n$.
+
+- **Si tous les $a_n$ pour $n \geqslant 2$ sont nuls**, le quotient vaut $a_1 \neq 0$.
+- **Sinon**, $\left| \displaystyle\sum_{n=2}^{+\infty} a_n q_n \right| \leqslant \sum_{n=2}^{+\infty} |a_n||q_n| < \sum_{n=2}^{+\infty} n|a_n| \leqslant |a_1|$. L'inégalité est stricte, car l'un des $a_n$ n'est pas nul. Le quotient n'est donc pas nul.
+
+Dans les deux cas, $f(z) \neq f(w)$ : $f$ est injective sur $\mathbb{D}$.
+""",
+    "La fonction de Bessel $J_0$ : série entière, équation différentielle et transformée de Laplace": r"""
+**1.** On intègre par parties $\sin^{2n+1}(t)\sin(t)$ :
+
+$$I_{n+1} = \left[ -\sin^{2n+1}(t)\cos(t) \right]_0^{\pi/2} + (2n + 1)\int_0^{\pi/2} \sin^{2n}(t)\cos^2(t)\,\mathrm{d}t = (2n + 1)(I_n - I_{n+1}).$$
+
+Donc $2(n + 1)I_{n+1} = (2n + 1)I_n$. La formule annoncée est vraie pour $n = 0$, car $I_0 = \dfrac{\pi}{2}$. Le rapport de ses valeurs aux rangs $n + 1$ et $n$ est $\dfrac{(2n + 2)(2n + 1)}{4(n + 1)^2} = \dfrac{2n + 1}{2(n + 1)}$ : elle est vraie pour tout $n$ par récurrence.
+
+**2.** $\cos(x\sin\theta) = \displaystyle\sum_{n=0}^{+\infty} \frac{(-1)^n x^{2n}\sin^{2n}\theta}{(2n)!}$. À $x$ fixé, le terme général est majoré par $\dfrac{x^{2n}}{(2n)!}$ : la convergence est normale en $\theta$. On intègre terme à terme :
+
+$$J(x) = \frac{2}{\pi}\sum_{n=0}^{+\infty} \frac{(-1)^n x^{2n}}{(2n)!}I_n = \sum_{n=0}^{+\infty} \frac{(-1)^n}{4^n(n!)^2}x^{2n}.$$
+
+**3. Séries entières.** Si $y = \displaystyle\sum a_n x^n$, alors $xy'' + y' = \displaystyle\sum_{n \geqslant 1} n^2a_n x^{n-1}$ et $xy = \displaystyle\sum_{n \geqslant 2} a_{n-2}x^{n-1}$. Donc $y$ est solution si et seulement si $a_1 = 0$ et $n^2a_n = -a_{n-2}$ pour $n \geqslant 2$. Les coefficients impairs sont nuls, et $a_{2n} = \dfrac{(-1)^n}{4^n(n!)^2}a_0$ : $y = a_0J$.
+
+**Solutions sur $\R$.** Soit $y$ une solution sur $\R$. On pose $w = y'J - yJ'$. Alors $(xw)' = (xy'' + y')J - y(xJ'' + J') = -xyJ + xyJ = 0$. Donc $xw(x)$ est constante sur $\R$, et nulle en $0$. Ainsi $w = 0$ sur $\R^*$.
+
+Sur $]0, +\infty[$, $y$ et $J$ sont deux solutions d'une équation linéaire d'ordre $2$ résolue en $y''$, de wronskien nul, et $J \neq 0$ : $y = aJ$. De même, $y = bJ$ sur $]-\infty, 0[$. Comme $J(0) = 1$, la continuité en $0$ donne $a = b = y(0)$. Les solutions de $(E)$ sur $\R$ sont donc les $aJ$, avec $a \in \R$.
+
+**4.** $|J| \leqslant 1$, donc $L(t)$ est bien définie. La fonction $(x, \theta) \mapsto \cos(x\sin\theta)e^{-xt}$ est continue et majorée par $e^{-xt}$, intégrable sur $\R_+ \times \left[ 0, \dfrac{\pi}{2} \right]$. D'après le théorème de Fubini,
+
+$$L(t) = \frac{2}{\pi}\int_0^{\pi/2}\left( \int_0^{+\infty} \cos(x\sin\theta)e^{-xt}\,\mathrm{d}x \right)\mathrm{d}\theta = \frac{2}{\pi}\int_0^{\pi/2} \frac{t}{t^2 + \sin^2\theta}\,\mathrm{d}\theta.$$
+
+On pose $u = \tan\theta$, avec $\sin^2\theta = \dfrac{u^2}{1 + u^2}$ :
+
+$$L(t) = \frac{2}{\pi}\int_0^{+\infty} \frac{t\,\mathrm{d}u}{t^2 + (1 + t^2)u^2} = \frac{2}{\pi} \cdot \frac{\pi}{2\sqrt{1 + t^2}} = \frac{1}{\sqrt{1 + t^2}}.$$
+""",
+    "Formule de Cauchy et exponentielle de matrice": r"""
+**1.** Soit $\displaystyle\sum f_n$ une série de fonctions continues qui converge uniformément sur $[a, b]$, de somme $S$ et de restes $R_N$. Alors $S$ est continue, comme limite uniforme de fonctions continues, et
+
+$$\left| \int_a^b S - \sum_{n=0}^{N}\int_a^b f_n \right| = \left| \int_a^b R_N \right| \leqslant (b - a)\sup_{[a, b]} |R_N| \longrightarrow 0.$$
+
+Donc $\displaystyle\int_a^b S = \sum_{n=0}^{+\infty}\int_a^b f_n$. C'est vrai aussi pour des fonctions à valeurs dans un espace de dimension finie.
+
+**2. Un calcul préliminaire.** Pour $p \in \Z$, $\displaystyle\int_{\gamma_r} z^p\,\mathrm{d}z = ir^{p+1}\int_0^{2\pi} e^{i(p+1)t}\,\mathrm{d}t$, qui vaut $2i\pi$ si $p = -1$ et $0$ sinon.
+
+On écrit $f(z) = \displaystyle\sum_{k=0}^{+\infty} c_k z^k$. La série converge normalement sur le cercle de rayon $r$, donc, pour $m \in \N$, $\displaystyle\int_{\gamma_r} f(z)z^{-m-1}\,\mathrm{d}z = \sum_{k=0}^{+\infty} c_k\int_{\gamma_r} z^{k-m-1}\,\mathrm{d}z = 2i\pi c_m$.
+
+Pour $|z| = r > |a|$, $\dfrac{1}{z - a} = \displaystyle\sum_{m=0}^{+\infty} \frac{a^m}{z^{m+1}}$, avec convergence normale sur le cercle. Comme $f$ y est bornée, on peut multiplier par $f(z)$ et intégrer terme à terme :
+
+$$\int_{\gamma_r} \frac{f(z)}{z - a}\,\mathrm{d}z = \sum_{m=0}^{+\infty} a^m \cdot 2i\pi c_m = 2i\pi f(a).$$
+
+**3.** On munit $\mathcal{M}_n(\C)$ d'une norme sous-multiplicative $\|\cdot\|$, et on prend $r > \|M\|$. Pour $|z| = r$, la série $\displaystyle\sum_{m=0}^{+\infty} \frac{M^m}{z^{m+1}}$ converge normalement, car $\left\| \dfrac{M^m}{z^{m+1}} \right\| \leqslant \dfrac{\|M\|^m}{r^{m+1}}$ pour $m \geqslant 1$. En la multipliant par $zI_n - M$, on trouve $I_n$ : sa somme est $(zI_n - M)^{-1}$. On intègre terme à terme, avec le calcul de la question 2 pour $f = \exp$ et $c_m = \dfrac{1}{m!}$ :
+
+$$\frac{1}{2i\pi}\int_{\gamma_r} e^z(zI_n - M)^{-1}\,\mathrm{d}z = \sum_{m=0}^{+\infty} M^m \cdot \frac{1}{2i\pi}\int_{\gamma_r} e^z z^{-m-1}\,\mathrm{d}z = \sum_{m=0}^{+\infty} \frac{M^m}{m!} = \exp(M).$$
+""",
+    "L'équation différentielle $2xy'' + y' - y = 0$": r"""
+**1.** On cherche $f(x) = \displaystyle\sum_{n=0}^{+\infty} a_n x^n$, avec $a_0 = 1$. Le coefficient de $x^n$ dans l'équation donne $2n(n + 1)a_{n+1} + (n + 1)a_{n+1} - a_n = 0$, soit
+
+$$a_{n+1} = \frac{a_n}{(n + 1)(2n + 1)} = \frac{2a_n}{(2n + 2)(2n + 1)}, \qquad \text{donc} \qquad a_n = \frac{2^n}{(2n)!}.$$
+
+Le rayon de convergence est $+\infty$, et les calculs se remontent : $f(x) = \displaystyle\sum_{n=0}^{+\infty} \frac{(2x)^n}{(2n)!}$ est solution sur $\R$.
+
+**2.** Pour $x \geqslant 0$, $(2x)^n = (\sqrt{2x})^{2n}$ et $f(x) = \operatorname{ch}(\sqrt{2x})$. Pour $x < 0$, $(2x)^n = (-1)^n(\sqrt{-2x})^{2n}$ et $f(x) = \cos(\sqrt{-2x})$.
+
+**3. Sur $]0, +\infty[$.** On pose $t = \sqrt{2x}$ et $y(x) = z(t)$. Alors $y'(x) = \dfrac{z'(t)}{t}$ et $y''(x) = \dfrac{z''(t)}{t^2} - \dfrac{z'(t)}{t^3}$. Comme $2x = t^2$, l'équation devient $z'' - z = 0$. Les solutions sont
+
+$$y(x) = \alpha\operatorname{ch}(\sqrt{2x}) + \beta\operatorname{sh}(\sqrt{2x}).$$
+
+**Sur $]-\infty, 0[$.** Avec $t = \sqrt{-2x}$, on obtient de même $z'' + z = 0$, et
+
+$$y(x) = \gamma\cos(\sqrt{-2x}) + \delta\sin(\sqrt{-2x}).$$
+
+**Sur $\R$.** Soit $y$ une solution sur $\R$. La continuité en $0$ donne $\alpha = \gamma = y(0)$. Pour $x > 0$, $\dfrac{y(x) - y(0)}{x} = \alpha\dfrac{\operatorname{ch}(\sqrt{2x}) - 1}{x} + \beta\dfrac{\operatorname{sh}(\sqrt{2x})}{x}$. Le premier terme tend vers $\alpha$, et le second est équivalent à $\beta\sqrt{\dfrac{2}{x}}$. Comme $y$ est dérivable en $0$, $\beta = 0$. De même, $\delta = 0$. Donc $y = \alpha f$.
+
+Réciproquement, $f$ est solution sur $\R$. Les solutions sur $\R$ sont les $\alpha f$, avec $\alpha \in \R$.
+""",
+    "Théorème de Floquet pour un système à coefficients périodiques": r"""
+On note $S$ l'ensemble des solutions $X : \R \to \C^n$ de l'équation $X' = A(t)X$. Comme $A$ est continue, le théorème de Cauchy linéaire montre que $S$ est un espace vectoriel complexe de dimension $n$.
+
+**Un endomorphisme de $S$.** Pour $X \in S$, on pose $\Phi(X) : t \mapsto X(t + T)$. Comme $A$ est $T$-périodique,
+
+$$\Phi(X)'(t) = X'(t + T) = A(t + T)X(t + T) = A(t)\Phi(X)(t).$$
+
+Donc $\Phi(X) \in S$. L'application $\Phi$ est linéaire : c'est un endomorphisme de $S$.
+
+**$\Phi$ est injectif.** Si $\Phi(X) = 0$, $X(t + T) = 0$ pour tout $t \in \R$, donc $X = 0$.
+
+**Conclusion.** $S$ est un espace vectoriel complexe de dimension finie $n \geqslant 1$ : $\Phi$ a une valeur propre $\lambda \in \C$. Comme $\Phi$ est injectif, $\lambda \neq 0$. Soit $X$ un vecteur propre associé. C'est une fonction non identiquement nulle, de classe $\mathcal{C}^1$ car $X' = AX$ est continue, et
+
+$$X'(t) = A(t)X(t), \qquad X(t + T) = \lambda X(t) \qquad \text{pour tout } t \in \R.$$
+""",
+    "Logarithme d'une matrice unipotente": r"""
+**1.** On dérive un produit de $k$ facteurs égaux à $A$ : $(A^k)' = \displaystyle\sum_{j=0}^{k-1} A^j A' A^{k-1-j}$. Comme $A'(t)$ commute avec $A(t)$, chaque terme vaut $A'(t)A(t)^{k-1}$.
+
+**2.** On écrit $L(N) = N Q(N)$, avec $Q(N) = I_n + N\left( -\dfrac{1}{2}I_n + \cdots \right)$, somme de $I_n$ et d'une matrice nilpotente qui commute avec elle. Donc $Q(N)$ est inversible, et elle commute avec $N$. Pour $p \in \N$, $L(N)^p = N^p Q(N)^p$, qui est nulle si et seulement si $N^p = 0$. Les indices de nilpotence sont égaux.
+
+**3.** On pose $A(t) = L(tN)$. C'est un polynôme en $N$, donc $A(t)$ et $A'(t)$ commutent. Comme $N^n = 0$,
+
+$$A'(t) = \sum_{k=1}^{n-1} (-1)^{k-1}t^{k-1}N^k = N\sum_{j=0}^{n-1} (-tN)^j = N(I_n + tN)^{-1}.$$
+
+$A(t)$ est nilpotente, donc $\exp(A(t)) = \displaystyle\sum_{k=0}^{n-1} \frac{A(t)^k}{k!}$. D'après la question 1, sa dérivée est $A'(t)\displaystyle\sum_{k=0}^{n-2} \frac{A(t)^k}{k!}$. De plus, $A'(t)A(t)^{n-1} = 0$, car $N^n$ est en facteur. Donc $\big( \exp(A(t)) \big)' = A'(t)\exp(A(t))$.
+
+On pose $\Phi(t) = (I_n + tN)^{-1}\exp(A(t))$. Toutes ces matrices commutent, donc
+
+$$\Phi'(t) = -N(I_n + tN)^{-2}\exp(A(t)) + (I_n + tN)^{-1}N(I_n + tN)^{-1}\exp(A(t)) = 0.$$
+
+Donc $\Phi(t) = \Phi(0) = I_n$, c'est-à-dire $\exp(L(tN)) = I_n + tN$.
+
+**4.** On considère $e : M \in \mathcal{N} \mapsto \exp(M)$ et $\ell : I_n + N \in \mathcal{U} \mapsto L(N)$. Si $M$ est nilpotente, $\exp(M) - I_n$ est le produit de $M$ par un polynôme en $M$, donc est nilpotente, et $e$ est à valeurs dans $\mathcal{U}$. D'après la question 2, $\ell$ est à valeurs dans $\mathcal{N}$. La question 3, avec $t = 1$, donne $e \circ \ell = \mathrm{id}_{\mathcal{U}}$.
+
+**$\ell \circ e = \mathrm{id}_{\mathcal{N}}$.** Soit $M \in \mathcal{N}$. On pose $E(t) = \exp(tM) - I_n$ et $B(t) = L(E(t))$. Comme $E' = M\exp(tM)$ et que $E^{n-1}M = 0$, la question 1 donne
+
+$$B' = E'\sum_{k=1}^{n-1} (-1)^{k-1}E^{k-1} = E'(I_n + E)^{-1} = M\exp(tM)\exp(-tM) = M.$$
+
+Comme $B(0) = 0$, $B(t) = tM$. Pour $t = 1$, $L(\exp(M) - I_n) = M$.
+
+**Continuité.** Sur $\mathcal{N}$, $\exp(M) = \displaystyle\sum_{k=0}^{n-1} \frac{M^k}{k!}$, et $L$ est polynomiale. Donc $e$ et $\ell$ sont continues : $\mathcal{N}$ et $\mathcal{U}$ sont homéomorphes.
+""",
+    r"L'équation $y'' + qy = 0$ avec $q$ paire et $\pi$-périodique": r"""
+**1.** $(E)$ est une équation linéaire homogène d'ordre $2$, à coefficients continus, résolue en $y''$. D'après le théorème de Cauchy linéaire, $S$ est un espace vectoriel de dimension $2$.
+
+**2.** $\varphi(y)''(x) = y''(x + \pi) = -q(x + \pi)y(x + \pi) = -q(x)\varphi(y)(x)$, car $q$ est $\pi$-périodique. Donc $\varphi(y) \in S$, et $\varphi$ est linéaire.
+
+**3.** Tout $y \in S$ s'écrit $y = y(0)y_1 + y'(0)y_2$, car les deux membres sont des solutions de mêmes valeurs en $0$. Donc $\varphi(y_j) = y_j(\pi)y_1 + y_j'(\pi)y_2$, ce qui donne les colonnes de $A$.
+
+**4.** Comme $q$ est paire, $x \mapsto y_1(-x)$ est solution de $(E)$. Elle vaut $1$ en $0$, et sa dérivée y est nulle : elle est égale à $y_1$. De même, $x \mapsto -y_2(-x)$ est solution, vaut $0$ en $0$, et sa dérivée y vaut $1$ : elle est égale à $y_2$. Donc $y_1$ est paire et $y_2$ est impaire.
+
+**5.** Le wronskien $w = y_1y_2' - y_1'y_2$ a pour dérivée $y_1y_2'' - y_1''y_2 = -qy_1y_2 + qy_1y_2 = 0$. Il est constant, et $\det A = w(\pi) = w(0) = 1$.
+
+**6.** $\varphi$ est bijective, de réciproque $y \mapsto \big( x \mapsto y(x - \pi) \big)$. Le raisonnement de la question 3, avec $-\pi$ au lieu de $\pi$, donne la matrice annoncée pour $A^{-1}$.
+
+D'après le théorème de Cayley-Hamilton, $A^2 - \operatorname{tr}(A)A + I_2 = 0$. On multiplie par $A^{-1}$ : $A + A^{-1} = \operatorname{tr}(A)I_2$.
+
+Comme $y_1$ est paire, $y_1(-\pi) = y_1(\pi)$. Comme $y_2$ est impaire, $y_2'$ est paire et $y_2'(-\pi) = y_2'(\pi)$. Les coefficients diagonaux de $A + A^{-1}$ donnent $2y_1(\pi) = \operatorname{tr}(A) = 2y_2'(\pi)$. Donc $y_1(\pi) = y_2'(\pi)$. En posant $a = y_1(\pi)$, $\chi_A = X^2 - \operatorname{tr}(A)X + \det A = X^2 - 2aX + 1$.
+""",
+    r"Les morphismes dérivables de $\R$ dans $SO(E)$": r"""
+**(i) ⟹ (ii).** Avec $s = t = 0$, $u(0) = u(0)^2$. Comme $u(0)$ est inversible, $u(0) = \mathrm{id}$.
+
+On dérive $u(s + t) = u(s)u(t)$ par rapport à $s$, puis on prend $s = 0$. En posant $a = u'(0)$,
+
+$$u'(t) = a\,u(t), \qquad u(0) = \mathrm{id}.$$
+
+L'application $t \mapsto e^{ta}$ vérifie la même équation différentielle linéaire et la même condition initiale. D'après le théorème de Cauchy linéaire, $u(t) = e^{ta}$ pour tout $t$.
+
+**$a$ est antisymétrique.** Pour tout $t \in \R$, $u(t)^* u(t) = \mathrm{id}$. L'application $f \mapsto f^*$ est linéaire, donc on peut dériver : $u'(t)^* u(t) + u(t)^* u'(t) = 0$. En $t = 0$, $a^* + a = 0$.
+
+**(ii) ⟹ (i).** On suppose $u(t) = e^{ta}$ pour tout $t \in \R$. Les endomorphismes $sa$ et $ta$ commutent, donc
+
+$$u(s)u(t) = e^{sa}e^{ta} = e^{(s+t)a} = u(s + t).$$
+
+On peut vérifier que $e^{ta}$ est bien dans $SO(E)$ si $a$ est antisymétrique : $(e^{ta})^* = e^{ta^*} = e^{-ta} = (e^{ta})^{-1}$, et $\det(e^{ta}) = e^{t\operatorname{tr} a} = 1$.
+""",
+    r"L'équation $\sum y^{(k)} \omega^{n-k} = 0$ avec $\omega^n = 1$": r"""
+C'est une équation différentielle linéaire homogène à coefficients constants, d'ordre $n$. Son polynôme caractéristique est
+
+$$Q = \sum_{k=0}^{n} \omega^{n-k}X^k.$$
+
+**Racines de $Q$.** On reconnaît une somme géométrique : $(X - \omega)Q = X^{n+1} - \omega^{n+1}$. Comme $\omega \neq 0$, le polynôme $X^{n+1} - \omega^{n+1}$ a $n + 1$ racines distinctes : les $\omega e^{2ik\pi/(n+1)}$, pour $0 \leqslant k \leqslant n$. La racine obtenue pour $k = 0$ est $\omega$, et elle n'est pas racine de $Q$, car $Q(\omega) = (n + 1)\omega^n \neq 0$. Les racines de $Q$ sont donc les $n$ nombres distincts
+
+$$r_k = \omega e^{2ik\pi/(n+1)}, \qquad 1 \leqslant k \leqslant n.$$
+
+**Solutions.** Le polynôme caractéristique est de degré $n$ et a $n$ racines simples. L'espace des solutions est de dimension $n$, et a pour base les fonctions $t \mapsto e^{r_k t}$. Les solutions sont donc les fonctions
+
+$$y : t \in \R \longmapsto \sum_{k=1}^{n} c_k\exp\left( \omega e^{2ik\pi/(n+1)}\,t \right), \qquad (c_1, \dots, c_n) \in \C^n.$$
+""",
+    "Solution bornée de $y'' - y = f$": r"""
+**1. Unicité.** La différence de deux solutions bornées est une solution bornée de $y'' - y = 0$, de la forme $x \mapsto \alpha e^x + \beta e^{-x}$. Elle est bornée en $+\infty$ et en $-\infty$, donc $\alpha = \beta = 0$.
+
+**Existence.** On pose
+
+$$y(x) = -\frac{1}{2}\int_{-\infty}^{+\infty} e^{-|x-t|}f(t)\,\mathrm{d}t = -\frac{1}{2}\left( e^{-x}\int_{-\infty}^x e^t f(t)\,\mathrm{d}t + e^x\int_x^{+\infty} e^{-t}f(t)\,\mathrm{d}t \right).$$
+
+Les intégrales convergent, car $f$ est bornée. On dérive. Les termes en $f(x)$ se compensent dans $y'$ :
+
+$$y'(x) = -\frac{1}{2}\left( -e^{-x}\int_{-\infty}^x e^t f(t)\,\mathrm{d}t + e^x\int_x^{+\infty} e^{-t}f(t)\,\mathrm{d}t \right).$$
+
+En dérivant encore, on obtient $y''(x) = y(x) + f(x)$. De plus,
+
+$$|y(x)| \leqslant \frac{N(f)}{2}\int_{-\infty}^{+\infty} e^{-|x-t|}\,\mathrm{d}t = N(f).$$
+
+Donc $y$ est continue et bornée : $y \in E$.
+
+**2.** La formule montre que $\Phi$ est linéaire, et que $N(\Phi(f)) \leqslant N(f)$. Donc $\Phi$ est continu, de norme subordonnée au plus $1$. Pour $f = 1$, la solution bornée est $y = -1$, donc $N(\Phi(f)) = 1 = N(f)$. La norme subordonnée de $\Phi$ est $1$.
+""",
+    "Fonctions dont les translatées engendrent un espace de dimension finie": r"""
+**1.** Pour $f(x) = e^x$, $\tau_a(f) = e^a f$ : $E_f = \operatorname{Vect}(f)$ est de dimension $1$.
+
+Pour $f(x) = \dfrac{1}{1 + x^2}$, $\tau_a(f)(x) = \dfrac{1}{1 + (x + a)^2}$ est une fraction rationnelle de pôles $-a \pm i$. Si $a_1, \dots, a_m$ sont distincts, ces fractions ont des pôles distincts, donc forment une famille libre. $E_f$ est de dimension infinie.
+
+**2.** $E_f$ est stable par chaque $\tau_b$. On note $M(b)$ la matrice de $\tau_b$ dans la base $(g_1, \dots, g_n)$. Comme $\tau_a \circ \tau_b = \tau_{a+b}$, $M(a + b) = M(a)M(b)$.
+
+**$M$ est continue.** Soient $a_1, \dots, a_n$ tels que $G = \left( g_i(a_j) \right)$ soit inversible. On évalue $\tau_b(g_k) = \displaystyle\sum_i M_{ik}(b)g_i$ aux points $a_j$ : $\left( g_k(a_j + b) \right)_{k, j} = M(b)^{\top}G$. Les $g_k$ sont des combinaisons de translatées de $f$, donc continues. Ainsi $M(b)^{\top} = \left( g_k(a_j + b) \right)_{k, j}G^{-1}$ est une fonction continue de $b$.
+
+**$M$ est de classe $\mathcal{C}^1$.** Pour $h > 0$, on intègre $M(a + b) = M(a)M(b)$ par rapport à $b$ sur $[0, h]$ :
+
+$$\int_a^{a+h} M(s)\,\mathrm{d}s = M(a)\int_0^h M(b)\,\mathrm{d}b.$$
+
+Quand $h \to 0$, $\dfrac{1}{h}\displaystyle\int_0^h M \to M(0) = I_n$. Pour $h$ assez petit, $\displaystyle\int_0^h M$ est donc inversible, et $M(a) = \displaystyle\int_a^{a+h} M(s)\,\mathrm{d}s\left( \int_0^h M \right)^{-1}$ est de classe $\mathcal{C}^1$.
+
+Le vecteur $(\lambda_1(a), \dots, \lambda_n(a))$ des coordonnées de $\tau_a(f)$ est le produit de $M(a)$ par le vecteur des coordonnées de $f$. Les $\lambda_k$ sont donc continues, et de classe $\mathcal{C}^1$.
+
+**3.** On dérive $M(a + b) = M(a)M(b)$ par rapport à $b$ en $0$ : $M'(a) = M(a)M'(0)$. Donc $M$ est de classe $\mathcal{C}^{\infty}$, et les $\lambda_k$ aussi. Or $f(a) = \tau_a(f)(0) = \displaystyle\sum_{k=1}^{n} \lambda_k(a)g_k(0)$ : $f$ est de classe $\mathcal{C}^{\infty}$.
+
+**4.** $f(x + a) = \displaystyle\sum_{k=1}^{n} \lambda_k(a)g_k(x)$. On dérive $j$ fois par rapport à $a$, en $a = 0$ : $f^{(j)} = \displaystyle\sum_{k=1}^{n} \lambda_k^{(j)}(0)g_k \in E_f$. Les $n + 1$ fonctions $f, f', \dots, f^{(n)}$ sont dans un espace de dimension $n$ : elles sont liées. Il existe donc des réels $c_0, \dots, c_n$ non tous nuls tels que $\displaystyle\sum_{j=0}^{n} c_j f^{(j)} = 0$.
+
+**Conclusion.** Réciproquement, l'espace des solutions d'une telle équation est de dimension finie et stable par translation. Les fonctions continues $f$ pour lesquelles $E_f$ est de dimension finie sont donc les solutions d'équations linéaires homogènes à coefficients constants : les combinaisons linéaires de fonctions $x \mapsto x^k e^{\alpha x}\cos(\beta x)$ et $x \mapsto x^k e^{\alpha x}\sin(\beta x)$.
+""",
+    r"Extrema de $\sqrt{1 + x^2} + \sqrt{1 + y^2} - \frac{xy}{\sqrt{2}}$": r"""
+**Points critiques.** $f$ est de classe $\mathcal{C}^2$ sur l'ouvert $\R^2$ : ses extrema sont des points critiques. On résout
+
+$$\frac{x}{\sqrt{1 + x^2}} = \frac{y}{\sqrt{2}}, \qquad \frac{y}{\sqrt{1 + y^2}} = \frac{x}{\sqrt{2}}.$$
+
+Ces équations montrent que $x$ et $y$ ont le même signe, et que l'un est nul si et seulement si l'autre l'est. On pose $X = x^2$ et $Y = y^2$. En élevant au carré, $2X = Y(1 + X)$ et $2Y = X(1 + Y)$. Par différence, $2(X - Y) = Y - X$, donc $X = Y$. Alors $X = 0$ ou $X = 1$. Les points critiques sont $(0, 0)$, $(1, 1)$ et $(-1, -1)$.
+
+**Nature.** La matrice hessienne est $H(x, y) = \begin{pmatrix} (1 + x^2)^{-3/2} & -\frac{1}{\sqrt{2}} \\ -\frac{1}{\sqrt{2}} & (1 + y^2)^{-3/2} \end{pmatrix}$.
+
+- **En $(0, 0)$**, $\det H = 1 - \dfrac{1}{2} > 0$ et $\operatorname{tr} H = 2 > 0$ : $H$ est définie positive. $f$ a un minimum local strict, de valeur $f(0, 0) = 2$.
+- **En $\pm(1, 1)$**, $\det H = \dfrac{1}{8} - \dfrac{1}{2} < 0$ : $H$ a deux valeurs propres de signes contraires. Ce sont des points cols, pas des extrema.
+
+**Le minimum n'est pas global.** $f(x, x) = 2\sqrt{1 + x^2} - \dfrac{x^2}{\sqrt{2}} \to -\infty$ quand $x \to +\infty$.
+
+$f$ a donc un seul extremum : un minimum local en $(0, 0)$.
+""",
+    r"Une application telle que $\|f(x) - f(y)\| \geqslant c\|x - y\|$ est bijective": r"""
+**1.** Pour $t > 0$ et $h \in \R^n$, $\left\| \dfrac{f(a + th) - f(a)}{t} \right\| \geqslant c\|h\|$. Quand $t \to 0$, le quotient tend vers $\mathrm{d}f(a)(h)$. Donc $\|\mathrm{d}f(a)(h)\| \geqslant c\|h\|$.
+
+En particulier, $\mathrm{d}f(a)(h) = 0$ entraîne $h = 0$ : l'endomorphisme $\mathrm{d}f(a)$ de $\R^n$ est injectif, donc bijectif.
+
+**2.** L'inégalité triangulaire donne
+
+$$g_b(x) \geqslant \|f(x) - f(0)\| - \|f(0) - b\| \geqslant c\|x\| - \|f(0) - b\|.$$
+
+Donc $g_b(x) \to +\infty$ quand $\|x\| \to +\infty$. Il existe $R > 0$ tel que $g_b(x) \geqslant g_b(0)$ dès que $\|x\| \geqslant R$. La fonction continue $g_b$ a un minimum sur la boule fermée de rayon $R$, qui est compacte. Ce minimum est au plus $g_b(0)$ : c'est un minimum sur $\R^n$.
+
+**3. Injectivité.** Si $f(x) = f(y)$, alors $c\|x - y\| \leqslant 0$ et $x = y$.
+
+**Surjectivité.** Soit $b \in \R^n$. Soit $x_0$ un point où $g_b$ est minimale. La fonction $G = g_b^2 : x \mapsto \|f(x) - b\|^2$ est de classe $\mathcal{C}^1$ et minimale en $x_0$, donc, pour tout $h \in \R^n$,
+
+$$0 = \mathrm{d}G(x_0)(h) = 2\langle f(x_0) - b, \mathrm{d}f(x_0)(h) \rangle.$$
+
+Comme $\mathrm{d}f(x_0)$ est surjective, $f(x_0) - b$ est orthogonal à tout vecteur de $\R^n$. Donc $f(x_0) = b$.
+
+Ainsi $f$ est bijective.
+""",
+    r"Extrema de $\varphi(x)e^{-\|x\|^2}$ pour une forme linéaire $\varphi$": r"""
+Si $\varphi = 0$, $f$ est nulle, et tout point est à la fois un minimum et un maximum. On suppose $\varphi \neq 0$. Il existe un unique $a \in E$, non nul, tel que $\varphi(x) = \langle a, x \rangle$.
+
+**Points critiques.** $f$ est de classe $\mathcal{C}^1$, et
+
+$$\mathrm{d}f(x)(h) = \big( \langle a, h \rangle - 2\langle a, x \rangle\langle x, h \rangle \big)e^{-\|x\|^2}.$$
+
+Donc $x$ est critique si et seulement si $a = 2\langle a, x \rangle x$. Alors $x$ est colinéaire à $a$ : $x = \mu a$, avec $1 = 2\mu^2\|a\|^2$. Il y a deux points critiques :
+
+$$x_{\pm} = \pm\frac{a}{\sqrt{2}\,\|a\|}, \qquad f(x_{\pm}) = \pm\frac{\|a\|}{\sqrt{2}}e^{-1/2} = \pm\frac{\|a\|}{\sqrt{2e}}.$$
+
+**Ce sont des extrema globaux.** $|f(x)| \leqslant \|a\|\|x\|e^{-\|x\|^2} \to 0$ quand $\|x\| \to +\infty$, et $f(a) > 0$. Il existe donc $R > \|a\|$ tel que $f(x) < f(a)$ pour $\|x\| \geqslant R$. Sur la boule fermée de rayon $R$, compacte, $f$ a un maximum, qui est au moins $f(a)$ : c'est un maximum sur $E$. Il est atteint en un point critique, où $f$ est strictement positive, donc en $x_+$. Comme $f$ est impaire, elle a un minimum global en $x_-$.
+
+**Conclusion.** $f$ a exactement deux extrema : un maximum global $\dfrac{\|a\|}{\sqrt{2e}}$ en $\dfrac{a}{\sqrt{2}\|a\|}$, et un minimum global $-\dfrac{\|a\|}{\sqrt{2e}}$ au point opposé.
+""",
+    r"Fonctions harmoniques de la forme $f\left(\frac{x^2 + y^2}{2}\right)$": r"""
+On pose $r = \dfrac{x^2 + y^2}{2}$. La règle de la chaîne donne $\dfrac{\partial g}{\partial x}(x, y) = xf'(r)$, puis
+
+$$\frac{\partial^2 g}{\partial x^2}(x, y) = f'(r) + x^2f''(r), \qquad \frac{\partial^2 g}{\partial y^2}(x, y) = f'(r) + y^2f''(r).$$
+
+En additionnant, et comme $x^2 + y^2 = 2r$,
+
+$$\frac{\partial^2 g}{\partial x^2} + \frac{\partial^2 g}{\partial y^2} = 2f'(r) + 2rf''(r) = 2\big( rf'(r) \big)'.$$
+
+Quand $(x, y)$ décrit $(\R_+^*)^2$, $r$ décrit $\R_+^*$ tout entier : pour $r > 0$, on peut prendre $x = y = \sqrt{r}$. La condition équivaut donc à
+
+$$\forall r > 0, \quad \big( rf'(r) \big)' = 0.$$
+
+Sur l'intervalle $\R_+^*$, cela signifie que $rf'(r)$ est une constante $\alpha$, soit $f'(r) = \dfrac{\alpha}{r}$.
+
+Les fonctions cherchées sont les $f : r \mapsto \alpha\ln r + \beta$, avec $(\alpha, \beta) \in \R^2$.
+""",
+    "Rang de la dernière boule blanche tirée d'une urne": r"""
+On note $X$ ce rang.
+
+**Loi.** On ne retient que l'ensemble des $p$ rangs où sort une boule blanche. Par symétrie, les $\dbinom{n}{p}$ parties possibles de $[\![1, n]\!]$ sont équiprobables. L'évènement $(X = k)$ signifie que le plus grand élément de cette partie est $k$. Il faut $p \leqslant k \leqslant n$, et choisir les $p - 1$ autres rangs dans $[\![1, k - 1]\!]$. Donc
+
+$$\mathbb{P}(X = k) = \frac{\dbinom{k - 1}{p - 1}}{\dbinom{n}{p}} \qquad \text{pour } p \leqslant k \leqslant n.$$
+
+La somme des probabilités vaut $1$ : c'est la formule $\displaystyle\sum_{k=p}^{n} \binom{k - 1}{p - 1} = \binom{n}{p}$.
+
+**Espérance.** On utilise $k\dbinom{k - 1}{p - 1} = p\dbinom{k}{p}$, puis la même formule avec $p + 1$ et $n + 1$ :
+
+$$\mathbb{E}(X) = \frac{p}{\dbinom{n}{p}}\sum_{k=p}^{n} \binom{k}{p} = p\,\frac{\dbinom{n + 1}{p + 1}}{\dbinom{n}{p}} = \frac{p(n + 1)}{p + 1}.$$
+
+Pour $p = 1$, on retrouve $\dfrac{n + 1}{2}$, l'espérance d'une loi uniforme sur $[\![1, n]\!]$.
+""",
+    "Loi de Poisson et inversion de la transformée de Laplace": r"""
+**1.** $G(t) = \displaystyle\sum_{k=0}^{+\infty} e^{-\lambda}\frac{\lambda^k}{k!}t^k = e^{\lambda(t-1)}$.
+
+**2.** Par indépendance, $G_{S_n}(t) = \left( e^{\lambda(t-1)} \right)^n = e^{n\lambda(t-1)}$. La fonction génératrice caractérise la loi : $S_n$ suit la loi de Poisson de paramètre $n\lambda$.
+
+**3.** $\mathbb{E}(S_n) = \mathbb{V}(S_n) = n\lambda$. L'inégalité de Bienaymé-Tchebychev donne $\mathbb{P}(|S_n - n\lambda| \geqslant n\varepsilon) \leqslant \dfrac{n\lambda}{n^2\varepsilon^2}$.
+
+**4.** La somme est égale à $\mathbb{P}(S_n \leqslant nx)$.
+
+- Si $x < \lambda$, $(S_n \leqslant nx) \subset (|S_n - n\lambda| \geqslant n(\lambda - x))$, dont la probabilité tend vers $0$ d'après la question 3.
+- Si $x > \lambda$, $(S_n > nx) \subset (|S_n - n\lambda| \geqslant n(x - \lambda))$, dont la probabilité tend vers $0$. Donc $\mathbb{P}(S_n \leqslant nx) \to 1$.
+
+**5.** Comme $f$ est continue et nulle hors d'un segment $[0, B]$, on peut dériver sous l'intégrale : $\mathcal{L}(f)^{(k)}(n) = \displaystyle\int_0^{+\infty} (-t)^k f(t)e^{-nt}\,\mathrm{d}t$. La somme étudiée est donc
+
+$$\int_0^{+\infty} f(t)\,q_n(t)\,\mathrm{d}t, \qquad q_n(t) = \sum_{k=0}^{\lfloor nx \rfloor} e^{-nt}\frac{(nt)^k}{k!}.$$
+
+On fait tendre $n$ vers $+\infty$.
+
+- **Limite simple.** Si $x > 0$, la question 4, appliquée avec $\lambda = t$, donne $q_n(t) \to 1$ si $0 < t < x$ et $q_n(t) \to 0$ si $t > x$. Si $x = 0$, $q_n(t) = e^{-nt} \to 0$ pour $t > 0$.
+- **Domination.** $0 \leqslant q_n(t) \leqslant 1$, donc $|f(t)q_n(t)| \leqslant |f(t)|$, qui est intégrable.
+
+D'après le théorème de convergence dominée, la limite est $\displaystyle\int_0^x f(t)\,\mathrm{d}t$.
+""",
+    r"Variable de fonction génératrice $\frac{e^{t-1}}{\sqrt{2 - t}}$": r"""
+**1.** On écrit $G(t) = \dfrac{1}{e\sqrt{2}}\,e^t\left( 1 - \dfrac{t}{2} \right)^{-1/2}$. Il suffit de montrer que $G$ est la somme d'une série entière à coefficients positifs, de somme $1$ en $t = 1$.
+
+- $e^t = \displaystyle\sum_{n=0}^{+\infty} \frac{t^n}{n!}$, à coefficients positifs, sur $\R$.
+- $\left( 1 - \dfrac{t}{2} \right)^{-1/2} = \displaystyle\sum_{n=0}^{+\infty} \frac{1 \cdot 3 \cdots (2n - 1)}{2^n\,n!} \cdot \frac{t^n}{2^n}$, à coefficients positifs, pour $|t| < 2$.
+
+Leur produit de Cauchy est une série entière à coefficients positifs, de rayon au moins $2$. On obtient $G(t) = \displaystyle\sum_{n=0}^{+\infty} p_n t^n$ pour $|t| < 2$, avec $p_n \geqslant 0$. De plus, $\displaystyle\sum_{n=0}^{+\infty} p_n = G(1) = 1$. Il existe donc une variable $X$ telle que $\mathbb{P}(X = n) = p_n$, et $G_X = G$ sur $[0, 1]$.
+
+**2.** $G$ est de classe $\mathcal{C}^{\infty}$ au voisinage de $1$ : $X$ a une espérance et une variance. On dérive $\ln G(t) = t - 1 - \dfrac{1}{2}\ln(2 - t)$ :
+
+$$\frac{G'(t)}{G(t)} = 1 + \frac{1}{2(2 - t)}, \qquad \left( \frac{G'}{G} \right)'(t) = \frac{1}{2(2 - t)^2}.$$
+
+En $t = 1$, avec $G(1) = 1$ : $\mathbb{E}(X) = G'(1) = \dfrac{3}{2}$, et $G''(1) - G'(1)^2 = \dfrac{1}{2}$. Donc
+
+$$\mathbb{V}(X) = G''(1) + G'(1) - G'(1)^2 = \frac{1}{2} + \frac{3}{2} = 2.$$
+""",
+    "Le problème des secrétaires : choisir le meilleur candidat": r"""
+**1.** On pose $a_k = a + k\dfrac{b - a}{n}$. Soit $\varepsilon > 0$. D'après le théorème de Heine, $f$ est uniformément continue : pour $n$ assez grand, $|f(t) - f(a_k)| \leqslant \varepsilon$ pour tout $t \in [a_{k-1}, a_k]$. Alors
+
+$$\left| \int_a^b f(t)\,\mathrm{d}t - \sum_{k=1}^{n} \frac{b - a}{n}f(a_k) \right| \leqslant \sum_{k=1}^{n}\int_{a_{k-1}}^{a_k} |f(t) - f(a_k)|\,\mathrm{d}t \leqslant \varepsilon(b - a).$$
+
+**2.** Il y a $(n - 1)!$ permutations telles que $\sigma(j) = i$. Donc $\mathbb{P}(S_j = s_i) = \dfrac{(n - 1)!}{n!} = \dfrac{1}{n}$ : $S_j$ suit la loi uniforme sur $\{s_1, \dots, s_n\}$.
+
+**3.** Soient $r, r' \in [\![1, j]\!]$. En notant $\tau$ la transposition $(r\ r')$, l'application $\sigma \mapsto \sigma \circ \tau$ est une bijection de $\mathcal{S}_n$ qui échange les évènements $(R_j = r)$ et $(R_j = r')$. Ils ont donc la même probabilité : $R_j$ suit la loi uniforme sur $[\![1, j]\!]$.
+
+**4.** On embauche le meilleur candidat si et seulement s'il se présente à un rang $j > m_n$ et si le recruteur ne s'est pas arrêté avant, c'est-à-dire si le meilleur des $j - 1$ premiers est parmi les $m_n$ premiers. Donc
+
+$$p_n = \sum_{j=m_n+1}^{n} \mathbb{P}\big( \sigma(j) = n, \ R_{j-1} \leqslant m_n \big).$$
+
+Sachant $\sigma(j) = n$, le raisonnement de la question 3, avec des transpositions de $[\![1, j - 1]\!]$, montre que $R_{j-1}$ suit encore la loi uniforme sur $[\![1, j - 1]\!]$. Donc
+
+$$p_n = \sum_{j=m_n+1}^{n} \frac{1}{n} \cdot \frac{m_n}{j - 1} = \frac{m_n}{n}\sum_{j=m_n+1}^{n} \frac{1}{j - 1}.$$
+
+**5.** La fonction $t \mapsto \dfrac{1}{t}$ est décroissante, donc
+
+$$\int_{m_n}^{n} \frac{\mathrm{d}t}{t} \leqslant \sum_{k=m_n}^{n-1} \frac{1}{k} \leqslant \frac{1}{m_n} + \int_{m_n}^{n} \frac{\mathrm{d}t}{t}.$$
+
+Comme $\dfrac{m_n}{n} \to x > 0$, $m_n \to +\infty$ et $\ln\dfrac{n}{m_n} \to -\ln x$. Donc $p_n \to -x\ln x = x\displaystyle\int_x^1 \frac{\mathrm{d}t}{t}$.
+
+**6.** La fonction $h : x \mapsto -x\ln x$ a pour dérivée $-\ln x - 1$ : elle croît sur $\left] 0, \dfrac{1}{e} \right]$, puis décroît. On choisit donc $x = \dfrac{1}{e}$. La probabilité limite de recruter le meilleur candidat est $\dfrac{1}{e} \approx 0{,}37$.
+""",
+    r"Marche aléatoire simple : $S_n/(n^{3/4}\ln n)$ tend presque sûrement vers 0": r"""
+**1.** La fonction $t \mapsto \dfrac{1}{t\ln^4 t}$ est positive et décroissante sur $[2, +\infty[$, de primitive $-\dfrac{1}{3\ln^3 t}$. L'intégrale $\displaystyle\int_2^{+\infty} \frac{\mathrm{d}t}{t\ln^4 t}$ converge, donc la série aussi.
+
+**2.** On développe $S_n^4 = \displaystyle\sum_{i, j, k, l} X_iX_jX_kX_l$. Par indépendance, et comme $\mathbb{E}(X_i) = 0$, un terme a une espérance nulle dès qu'un indice y figure un nombre impair de fois. Il reste les $n$ termes $X_i^4$ et les termes $X_i^2X_j^2$ avec $i \neq j$, qui apparaissent $3n(n - 1)$ fois. Comme $X_i^2 = 1$,
+
+$$\mathbb{E}(S_n^4) = n + 3n(n - 1) \leqslant 3n^2.$$
+
+L'inégalité de Markov donne $\mathbb{P}(|S_n| \geqslant a) = \mathbb{P}(S_n^4 \geqslant a^4) \leqslant \dfrac{3n^2}{a^4}$.
+
+**3.** Pour $m \geqslant 2$, on pose $B_m = \left( |S_m| \geqslant m^{3/4}\ln(m) \right)$. D'après la question 2, $\mathbb{P}(B_m) \leqslant \dfrac{3m^2}{m^3\ln^4(m)} = \dfrac{3}{m\ln^4(m)}$. La série $\displaystyle\sum \mathbb{P}(B_m)$ converge, d'après la question 1. Or $\overline{A} = \displaystyle\bigcap_{n=1}^{+\infty}\bigcup_{m=n}^{+\infty} B_m$. Donc, pour tout $n \geqslant 2$,
+
+$$\mathbb{P}(\overline{A}) \leqslant \sum_{m=n}^{+\infty} \mathbb{P}(B_m) \xrightarrow[n \to +\infty]{} 0,$$
+
+et $\mathbb{P}(A) = 1$.
+
+**4.** Soit $\varepsilon > 0$. Le même calcul avec $a = \varepsilon m^{3/4}\ln(m)$ donne $\mathbb{P}\left( |S_m| \geqslant \varepsilon m^{3/4}\ln(m) \right) \leqslant \dfrac{3}{\varepsilon^4 m\ln^4(m)}$, terme général d'une série convergente. Donc l'évènement
+
+$$A_{\varepsilon} = \left( \text{à partir d'un certain rang}, \ \frac{|S_m|}{m^{3/4}\ln(m)} < \varepsilon \right)$$
+
+est de probabilité $1$. L'évènement $\displaystyle\bigcap_{p=1}^{+\infty} A_{1/p}$ est une intersection dénombrable d'évènements de probabilité $1$ : il est de probabilité $1$. Sur cet évènement, la suite tend vers $0$.
+""",
+    "La somme de deux dés pipés ne peut pas être uniforme": r"""
+**1.** Dans $\C[T]$, $T^n - 1 = \displaystyle\prod_{k=0}^{n-1}\left( T - e^{2ik\pi/n} \right)$. Dans $\R[T]$, on regroupe les racines conjuguées :
+
+- si $n$ est impair, $T^n - 1 = (T - 1)\displaystyle\prod_{k=1}^{(n-1)/2}\left( T^2 - 2\cos\left( \frac{2k\pi}{n} \right)T + 1 \right)$ ;
+- si $n$ est pair, $T^n - 1 = (T - 1)(T + 1)\displaystyle\prod_{k=1}^{n/2 - 1}\left( T^2 - 2\cos\left( \frac{2k\pi}{n} \right)T + 1 \right)$.
+
+**2.** Pour $t \in [0, 1]$, $t^X$ et $t^Y$ sont indépendantes et bornées, donc $\mathbb{E}(t^{X+Y}) = \mathbb{E}(t^X)\mathbb{E}(t^Y)$.
+
+**3.** On suppose que $X + Y$ suit la loi uniforme sur $[\![2, 2p]\!]$, qui a $2p - 1$ éléments. On écrit $G_X = TP$ et $G_Y = TQ$, où $P, Q \in \R[T]$ sont de degré $p - 1$. Alors
+
+$$PQ = \frac{1}{2p - 1}(1 + T + \dots + T^{2p-2}) = \frac{1}{2p - 1} \cdot \frac{T^{2p-1} - 1}{T - 1}.$$
+
+Comme $2p - 1$ est impair, la question 1 montre que $P$ et $Q$ sont, à une constante près, des produits de polynômes de la forme $T^2 - 2\cos(\theta)T + 1$.
+
+**$P$ est symétrique.** Pour $D = T^2 - 2\cos(\theta)T + 1$, $T^2D\left( \dfrac{1}{T} \right) = D$. En faisant le produit, $T^{p-1}P\left( \dfrac{1}{T} \right) = P$ : les coefficients extrêmes de $P$ sont égaux. Donc $\mathbb{P}(X = 1) = \mathbb{P}(X = p) = \alpha$, et de même $\mathbb{P}(Y = 1) = \mathbb{P}(Y = p) = \beta$.
+
+**Contradiction.** D'une part, $\mathbb{P}(X + Y = 2) = \alpha\beta = \dfrac{1}{2p - 1} > 0$. D'autre part,
+
+$$\mathbb{P}(X + Y = p + 1) \geqslant \mathbb{P}(X = 1, Y = p) + \mathbb{P}(X = p, Y = 1) = 2\alpha\beta = \frac{2}{2p - 1}.$$
+
+Ces deux probabilités devraient être égales : c'est contradictoire.
+""",
+    "Lancer un dé jusqu'à obtenir moins que le lancer précédent": r"""
+**1.** Un $k$-uplet strictement croissant est déterminé par l'ensemble de ses valeurs : il y en a $\dbinom{n}{k}$. L'application $(x_1, \dots, x_k) \mapsto (x_1, x_2 + 1, \dots, x_k + k - 1)$ est une bijection des $k$-uplets croissants à valeurs dans $[\![1, n]\!]$ sur les $k$-uplets strictement croissants à valeurs dans $[\![1, n + k - 1]\!]$. Il y en a donc $\dbinom{n + k - 1}{k}$.
+
+**2.** L'évènement $(X > n)$ signifie que les $n$ premiers lancers forment une suite croissante. Donc
+
+$$a_n = \mathbb{P}(X > n) = \frac{1}{N^n}\binom{N + n - 1}{n}.$$
+
+Le coefficient binomial $\dbinom{N + n - 1}{N - 1}$ est un polynôme en $n$ de degré $N - 1$, et $N^n$ est une exponentielle de raison $N \geqslant 2$. Par croissances comparées, $a_n \to 0$. Or $(X = +\infty) \subset (X > n)$ pour tout $n$, donc $\mathbb{P}(X = +\infty) = 0$.
+
+**3.** Pour $|u| < 1$, $\displaystyle\sum_{n=0}^{+\infty} \binom{N + n - 1}{n}u^n = \frac{1}{(1 - u)^N}$, et le rayon est $1$. Avec $u = \dfrac{t}{N}$, la série $\displaystyle\sum a_n t^n$ a pour rayon $N$, et, pour $|t| < N$,
+
+$$\sum_{n=0}^{+\infty} a_n t^n = \left( 1 - \frac{t}{N} \right)^{-N}.$$
+
+**4.** Comme $X$ est à valeurs dans $\N$ presque sûrement, $\mathbb{E}(X) = \displaystyle\sum_{n=0}^{+\infty} \mathbb{P}(X > n)$. On prend $t = 1 < N$ :
+
+$$\mathbb{E}(X) = \left( 1 - \frac{1}{N} \right)^{-N} = \left( \frac{N}{N - 1} \right)^N.$$
+
+**Moment d'ordre 2.** $\mathbb{E}(X^2) = \displaystyle\sum_{n=0}^{+\infty} \big( (n + 1)^2 - n^2 \big)\mathbb{P}(X > n) = \sum_{n=0}^{+\infty} (2n + 1)a_n$. Le rayon de convergence $N$ est strictement supérieur à $1$, donc cette série converge : $X$ admet un moment d'ordre $2$.
+""",
+    "Suites sous-additives et grandes déviations": r"""
+**1.** Soit $X$ une variable admettant un moment d'ordre $2$, et $\varepsilon > 0$. On applique l'inégalité de Markov à la variable positive $(X - \mathbb{E}(X))^2$ :
+
+$$\mathbb{P}(|X - \mathbb{E}(X)| \geqslant \varepsilon) = \mathbb{P}\left( (X - \mathbb{E}(X))^2 \geqslant \varepsilon^2 \right) \leqslant \frac{\mathbb{E}\left( (X - \mathbb{E}(X))^2 \right)}{\varepsilon^2} = \frac{\mathbb{V}(X)}{\varepsilon^2}.$$
+
+**2.** Comme $u_n \geqslant 0$, $L$ est un réel positif. Soit $\varepsilon > 0$. Il existe $q \geqslant 1$ tel que $\dfrac{u_q}{q} \leqslant L + \varepsilon$. Pour $n \geqslant 1$, on écrit $n = kq + r$, avec $0 \leqslant r < q$. En posant $u_0 = 0$ et $M = \displaystyle\max_{0 \leqslant r < q} u_r$, la sous-additivité donne $u_n \leqslant ku_q + M$, donc
+
+$$L \leqslant \frac{u_n}{n} \leqslant \frac{kq}{n} \cdot \frac{u_q}{q} + \frac{M}{n} \leqslant L + \varepsilon + \frac{M}{n} \leqslant L + 2\varepsilon$$
+
+pour $n$ assez grand. Donc $\dfrac{u_n}{n} \to L$.
+
+**3.** On pose $p_n = \mathbb{P}(S_n \geqslant na)$. Si $X_i \geqslant a$ pour tout $i \leqslant n$, alors $S_n \geqslant na$. Par indépendance, $p_n \geqslant \mathbb{P}(X_1 \geqslant a)^n > 0$. On peut donc poser $u_n = -\ln(p_n) \geqslant 0$.
+
+**Sous-additivité.** Si $S_n \geqslant na$ et $X_{n+1} + \dots + X_{n+m} \geqslant ma$, alors $S_{n+m} \geqslant (n + m)a$. Ces deux évènements sont indépendants, d'après le lemme des coalitions, et le second a la probabilité $p_m$, car les variables ont la même loi. Donc
+
+$$p_{n+m} \geqslant p_n p_m, \qquad \text{soit} \qquad u_{n+m} \leqslant u_n + u_m.$$
+
+D'après la question 2, $\dfrac{u_n}{n}$ converge. Donc $\dfrac{1}{n}\ln\big( \mathbb{P}(S_n \geqslant na) \big) = -\dfrac{u_n}{n}$ converge.
+""",
+    "Une urne où l'on ne remet que les boules rouges": r"""
+**1.** Le nombre de boules blanches tirées est compris entre $0$ et $b$, donc $0 \leqslant E_{n,b} \leqslant b$. La famille $\left( b|u|^n|v|^b \right)_{(n, b)}$ est sommable, car c'est un produit de deux séries convergentes. Donc $F$ est bien définie.
+
+**2.** On raisonne sur le premier tirage. Avec probabilité $\dfrac{b}{b + r}$, la boule est blanche : elle n'est pas remise, et il reste $n - 1$ tirages dans une urne qui contient $b - 1$ boules blanches. Avec probabilité $\dfrac{r}{b + r}$, elle est rouge, et l'urne ne change pas. La formule de l'espérance totale donne
+
+$$E_{n,b} = \frac{b}{b + r}(1 + E_{n-1,b-1}) + \frac{r}{b + r}E_{n-1,b},$$
+
+avec $E_{0,b} = E_{n,0} = 0$. On multiplie par $b + r$.
+
+**3.** À $u$ fixé, $F$ est une série entière en $v$, de rayon au moins $1$. Elle est donc dérivable par rapport à $v$ sur $]-1, 1[$, et $\dfrac{\partial F}{\partial v} = \displaystyle\sum_{(n, b) \in (\N^*)^2} bE_{n,b}\,u^n v^{b-1}$.
+
+On multiplie la relation de la question 2 par $u^n v^b$, et on somme sur $(n, b) \in (\N^*)^2$. Toutes les familles sont sommables.
+
+- $\displaystyle\sum (b + r)E_{n,b}\,u^n v^b = v\frac{\partial F}{\partial v} + rF$.
+- $\displaystyle\sum b\,u^n v^b = \frac{u}{1 - u} \cdot \frac{v}{(1 - v)^2}$.
+- $\displaystyle\sum bE_{n-1,b-1}\,u^n v^b = uv\sum (b' + 1)E_{n',b'}\,u^{n'}v^{b'} = uv\left( v\frac{\partial F}{\partial v} + F \right)$, avec $n' = n - 1$ et $b' = b - 1$.
+- $\displaystyle\sum rE_{n-1,b}\,u^n v^b = ruF$.
+
+On obtient $v\dfrac{\partial F}{\partial v} + rF = \dfrac{uv}{(1 - u)(1 - v)^2} + uv^2\dfrac{\partial F}{\partial v} + uvF + ruF$. En regroupant,
+
+$$v(1 - uv)\frac{\partial F}{\partial v} + \big( r(1 - u) - uv \big)F = \frac{uv}{(1 - u)(1 - v)^2}.$$
+""",
+    r"Variables géométriques indépendantes : probabilité que $X_n \to +\infty$": r"""
+**$A$ est un évènement.** Les $X_n$ sont à valeurs entières. Dire que $X_n(\omega) \to +\infty$ signifie que, pour tout $k \in \N^*$, $X_n(\omega) > k$ à partir d'un certain rang :
+
+$$A = \bigcap_{k=1}^{+\infty}\bigcup_{N=1}^{+\infty}\bigcap_{n=N}^{+\infty} (X_n > k).$$
+
+$A$ est obtenu à partir d'évènements par réunions et intersections dénombrables : c'est un évènement.
+
+**Si $\displaystyle\sum p_n$ converge**, on fixe $k \in \N^*$. Alors $\mathbb{P}(X_n \leqslant k) = \displaystyle\sum_{i=1}^{k} \mathbb{P}(X_n = i) \leqslant kp_n$. La série $\displaystyle\sum \mathbb{P}(X_n \leqslant k)$ converge. D'après le lemme de Borel-Cantelli, presque sûrement, seul un nombre fini des évènements $(X_n \leqslant k)$ est réalisé. L'évènement $\displaystyle\bigcup_N\bigcap_{n \geqslant N} (X_n > k)$ est donc de probabilité $1$, pour tout $k$. Une intersection dénombrable d'évènements de probabilité $1$ est de probabilité $1$ : $\mathbb{P}(A) = 1$.
+
+**Si $\displaystyle\sum p_n$ diverge**, on considère les évènements $(X_n = 1)$, de probabilité $p_n$. Ils sont indépendants. Pour $N \leqslant M$, comme $1 - x \leqslant e^{-x}$,
+
+$$\mathbb{P}\left( \bigcap_{n=N}^{M} (X_n \neq 1) \right) = \prod_{n=N}^{M} (1 - p_n) \leqslant \exp\left( -\sum_{n=N}^{M} p_n \right) \xrightarrow[M \to +\infty]{} 0.$$
+
+Donc, pour tout $N$, presque sûrement, il existe $n \geqslant N$ tel que $X_n = 1$. Presque sûrement, $X_n = 1$ pour une infinité de $n$, et $X_n$ ne tend pas vers $+\infty$ : $\mathbb{P}(A) = 0$.
+
+**Conclusion.** $\mathbb{P}(A) = 1$ si $\displaystyle\sum p_n$ converge, et $\mathbb{P}(A) = 0$ sinon.
+""",
+    "Probabilité qu'une somme de variables géométriques passe par $s$": r"""
+**1.** On dérive $n - 1$ fois $\dfrac{1}{1 - t} = \displaystyle\sum_{k=0}^{+\infty} t^k$ sur $]-1, 1[$ : $\dfrac{(n - 1)!}{(1 - t)^n} = \displaystyle\sum_{k=n-1}^{+\infty} \frac{k!}{(k - n + 1)!}t^{k-n+1}$. Avec $s = k - n + 1$,
+
+$$\frac{1}{(1 - t)^n} = \sum_{s=0}^{+\infty} \binom{s + n - 1}{n - 1}t^s, \qquad |t| < 1.$$
+
+**2.** Le produit de Cauchy de $n$ séries géométriques donne aussi
+
+$$\frac{1}{(1 - t)^n} = \left( \sum_{k=0}^{+\infty} t^k \right)^n = \sum_{s=0}^{+\infty} \operatorname{card}\{(k_1, \dots, k_n) \in \N^n \mid k_1 + \dots + k_n = s\}\,t^s.$$
+
+On conclut par unicité du développement en série entière.
+
+**3.** On note $S_n = X_1 + \dots + X_n$. Comme $X_i \geqslant 1$, la suite $(S_n)$ est strictement croissante : les évènements $(S_n = s)$, pour $n \geqslant 1$, sont deux à deux incompatibles. De plus, $S_n \geqslant n$, donc $(S_n = s)$ est impossible si $n > s$.
+
+**Loi de $S_n$.** Pour $k_i \geqslant 1$ et $k_1 + \dots + k_n = s$, l'indépendance donne
+
+$$\mathbb{P}(X_1 = k_1, \dots, X_n = k_n) = \prod_{i=1}^{n} p(1 - p)^{k_i - 1} = p^n(1 - p)^{s-n}.$$
+
+Le nombre de ces $n$-uplets s'obtient en posant $k_i' = k_i - 1$, de somme $s - n$ : d'après la question 2, c'est $\dbinom{s - 1}{n - 1}$.
+
+**Conclusion.** D'après la formule du binôme,
+
+$$\mathbb{P}\left( \bigcup_{n \geqslant 1} (S_n = s) \right) = \sum_{n=1}^{s} \binom{s - 1}{n - 1}p^n(1 - p)^{s-n} = p\sum_{j=0}^{s-1} \binom{s - 1}{j}p^j(1 - p)^{s-1-j} = p.$$
+
+La probabilité est $p$, quel que soit $s$.
+""",
 }
