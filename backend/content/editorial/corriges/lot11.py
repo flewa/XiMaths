@@ -379,4 +379,402 @@ $$x_0 - w(x_0) = -\frac{1}{n} \left( \sum_{k=1}^{n-1} w^k(b) - (n - 1) w^n(b) \r
 
 Les solutions sont les $x_0 + y$, où $y \in \ker(\mathrm{id} - w)$, c'est-à-dire $u(y) = -\lambda y$.
 """,
+    r"Morphismes continus de $\mathrm{GL}_n(\R)$ dans $\R_+^*$": r"""
+**1.** Comme $i \neq j$, $E_{ij}^2 = 0$. Donc $T_{ij}(\lambda) T_{ij}(-\lambda) = I_n - \lambda^2 E_{ij}^2 = I_n$ : $T_{ij}(\lambda)^{-1} = T_{ij}(-\lambda)$.
+
+**2.** Soit $f$ un morphisme continu de $(\R_+^*, \times)$ dans lui-même. Alors $g = \ln \circ f \circ \exp$ est continue sur $\R$ et vérifie $g(s + t) = g(s) + g(t)$. Donc $g$ est linéaire : $g(t) = \alpha t$. Ainsi $f(x) = x^{\alpha}$, avec $\alpha \in \R$, et toutes ces fonctions conviennent.
+
+**3.** Soit $A$ la matrice diagonale dont le $i$-ième coefficient vaut $2$ et les autres $1$. Alors $A E_{ij} A^{-1} = 2 E_{ij}$, donc $A T_{ij}(\lambda) A^{-1} = T_{ij}(2\lambda)$. On pose $B = T_{ij}(\lambda)$. On obtient
+
+$$ABA^{-1}B^{-1} = T_{ij}(2\lambda) T_{ij}(-\lambda) = T_{ij}(\lambda).$$
+
+**4.** Soit $\varphi$ un tel morphisme. Comme $\R_+^*$ est commutatif, $\varphi(ABA^{-1}B^{-1}) = 1$, donc $\varphi(T_{ij}(\lambda)) = 1$.
+
+D'après la méthode du pivot de Gauss, toute matrice $M \in \mathrm{GL}_n(\R)$ est le produit de matrices $T_{ij}(\lambda)$ et de $D(\det M)$, où $D(t) = \operatorname{Diag}(1, \dots, 1, t)$. Donc $\varphi(M) = \varphi(D(\det M))$.
+
+- $\varphi(D(-1))^2 = \varphi(I_n) = 1$ et $\varphi(D(-1)) > 0$, donc $\varphi(D(-1)) = 1$. Ainsi $\varphi(D(t)) = \varphi(D(|t|))$.
+- $t \in \R_+^* \mapsto \varphi(D(t))$ est un morphisme continu : d'après la question 2, c'est $t \mapsto t^{\alpha}$.
+
+Les morphismes cherchés sont donc les $M \mapsto |\det M|^{\alpha}$, avec $\alpha \in \R$. Réciproquement, ils conviennent tous.
+""",
+    "Dimension de l'espace des matrices $M$ telles que $AMB = 0$": r"""
+$E$ est le noyau de l'application linéaire $M \mapsto AMB$ : c'est un sous-espace vectoriel de $\mathcal{M}_n(\R)$.
+
+**Dimension.** On note $r = \operatorname{rg} A$ et $s = \operatorname{rg} B$. Il existe des matrices inversibles telles que $A = P J_r Q$ et $B = P' J_s Q'$, où $J_r = \begin{pmatrix} I_r & 0 \\ 0 & 0 \end{pmatrix}$. Alors
+
+$$AMB = 0 \iff J_r (Q M P') J_s = 0.$$
+
+L'application $M \mapsto N = QMP'$ est un automorphisme de $\mathcal{M}_n(\R)$. Il suffit donc de calculer la dimension de $\{N \mid J_r N J_s = 0\}$.
+
+La matrice $J_r N J_s$ s'obtient en gardant les coefficients $n_{ij}$ pour $i \leqslant r$ et $j \leqslant s$, et en remplaçant les autres par $0$. La condition impose donc la nullité de ces $rs$ coefficients, et laisse les autres libres. Ainsi
+
+$$\dim E = n^2 - \operatorname{rg}(A) \operatorname{rg}(B).$$
+""",
+    "Inverse d'une matrice de Vandermonde par interpolation": r"""
+**1.** On note $V_n(x_1, \dots, x_n)$ ce déterminant. On considère $D(X) = V_n(x_1, \dots, x_{n-1}, X)$. En développant par rapport à la dernière ligne, $D$ est un polynôme de degré au plus $n - 1$, dont le coefficient de $X^{n-1}$ est $V_{n-1}(x_1, \dots, x_{n-1})$. Il s'annule en $x_1, \dots, x_{n-1}$, car deux lignes sont alors égales. Donc
+
+$$D(X) = V_{n-1}(x_1, \dots, x_{n-1}) \prod_{i=1}^{n-1} (X - x_i).$$
+
+On prend $X = x_n$. Par récurrence, $\det V = \displaystyle\prod_{1 \leqslant i < j \leqslant n} (x_j - x_i)$.
+
+**2.** Les $x_i$ sont distincts, donc $\det V \neq 0$ et $V$ est inversible. On introduit les polynômes de Lagrange, pour $1 \leqslant j \leqslant n$ :
+
+$$L_j = \prod_{l \neq j} \frac{X - x_l}{x_j - x_l} = \sum_{k=1}^{n} w_{kj} X^{k-1}, \qquad L_j(x_i) = \delta_{ij}.$$
+
+On pose $W = (w_{kj})$. Le coefficient $(i, j)$ de $VW$ est $\displaystyle\sum_{k=1}^{n} x_i^{k-1} w_{kj} = L_j(x_i) = \delta_{ij}$. Donc $V^{-1} = W$ : la $j$-ième colonne de $V^{-1}$ est formée des coefficients de $L_j$.
+
+Plus explicitement, en notant $\sigma_m^{(j)}$ la somme des produits de $m$ éléments distincts pris parmi les $x_l$ pour $l \neq j$, avec $\sigma_0^{(j)} = 1$,
+
+$$w_{kj} = \frac{(-1)^{n-k}\, \sigma_{n-k}^{(j)}}{\displaystyle\prod_{l \neq j} (x_j - x_l)}.$$
+""",
+    r"Rendre une matrice inversible en ajoutant $\pm 1$ sur la diagonale": r"""
+Pour $\varepsilon = (\varepsilon_1, \dots, \varepsilon_n) \in \{-1, 1\}^n$, on note $D_{\varepsilon} = \operatorname{Diag}(\varepsilon_1, \dots, \varepsilon_n)$. On va montrer que
+
+$$\sum_{\varepsilon \in \{-1, 1\}^n} \varepsilon_1 \cdots \varepsilon_n \det(A + D_{\varepsilon}) = 2^n.$$
+
+**Développement du déterminant.** Chaque $\varepsilon_i$ ne figure que dans la $i$-ième ligne. Donc
+
+$$\det(A + D_{\varepsilon}) = \sum_{I \subset [\![1, n]\!]} c_I \prod_{i \in I} \varepsilon_i,$$
+
+où les réels $c_I$ ne dépendent que de $A$. Pour $I = [\![1, n]\!]$, on prend $\varepsilon_i$ dans toutes les lignes, et $c_I = 1$.
+
+**Calcul de la somme.** Comme $\varepsilon_i^2 = 1$, on a $\varepsilon_1 \cdots \varepsilon_n \displaystyle\prod_{i \in I} \varepsilon_i = \prod_{i \notin I} \varepsilon_i$. Or
+
+$$\sum_{\varepsilon} \prod_{i \notin I} \varepsilon_i = 2^{\operatorname{card}(I)} \prod_{i \notin I} \big( 1 + (-1) \big),$$
+
+qui est nul dès que $I \neq [\![1, n]\!]$, et vaut $2^n$ si $I = [\![1, n]\!]$. D'où la formule.
+
+**Conclusion.** La somme n'est pas nulle, donc l'un des déterminants $\det(A + D_{\varepsilon})$ ne l'est pas. La matrice $A + D_{\varepsilon}$ correspondante est inversible.
+""",
+    r"Indépendance de formes linéaires et déterminant $\det(f_i(x_j))$": r"""
+**(i) ⟹ (ii).** On raisonne par contraposée. Si $\varphi$ n'est pas surjective, $\operatorname{Im} \varphi$ est un sous-espace strict de $\C^p$, donc inclus dans un hyperplan. Il existe $(\lambda_1, \dots, \lambda_p) \neq 0$ tel que, pour tout $x \in E$,
+
+$$\lambda_1 f_1(x) + \dots + \lambda_p f_p(x) = 0.$$
+
+Donc $\displaystyle\sum_{i=1}^{p} \lambda_i f_i = 0$, et la famille est liée.
+
+**(ii) ⟹ (iii).** On note $(e_1, \dots, e_p)$ la base canonique de $\C^p$. Pour chaque $j$, il existe $x_j \in E$ tel que $\varphi(x_j) = e_j$. Alors $\left( f_i(x_j) \right) = I_p$, de déterminant $1$.
+
+**(iii) ⟹ (i).** On suppose $\displaystyle\sum_{i=1}^{p} \lambda_i f_i = 0$. En évaluant en $x_1, \dots, x_p$, on obtient une relation entre les lignes $L_i$ de la matrice $\left( f_i(x_j) \right)$ : $\displaystyle\sum_{i=1}^{p} \lambda_i L_i = 0$. Comme la matrice est inversible, ses lignes sont libres, et tous les $\lambda_i$ sont nuls. La famille est libre.
+""",
+    "Matrices à diagonale impaire et problème des $2p + 1$ masses": r"""
+Le déterminant d'une matrice entière est un polynôme à coefficients entiers en ses coefficients. On peut donc le calculer modulo $2$.
+
+**1.** Modulo $2$, $A$ est la matrice identité. Donc $\det A \equiv 1 \pmod 2$ : $\det A$ est impair, donc non nul, et $A$ est inversible.
+
+**2.** Modulo $2$, $A$ est égale à $J - I_n$, où $J$ est la matrice dont tous les coefficients valent $1$. Les valeurs propres de $J$ sont $n$ (simple) et $0$ (d'ordre $n - 1$), donc $\det(J - I_n) = (-1)^{n-1}(n - 1)$. Ainsi $\det A \equiv n - 1 \pmod 2$.
+
+- **Si $n$ est pair**, $\det A$ est impair, et $A$ est inversible.
+- **Si $n$ est impair**, ce n'est plus toujours vrai. La matrice $nI_n - J$ a des coefficients diagonaux égaux à $n - 1$, pairs, et les autres égaux à $-1$, impairs. La somme de chaque ligne est nulle : elle n'est pas inversible.
+
+**3.** On note $m_1, \dots, m_{2p+1}$ les masses. Pour chaque $i$, l'hypothèse donne une relation $\displaystyle\sum_{j \neq i} a_{ij} m_j = 0$, où $p$ des $a_{ij}$ valent $1$ et les $p$ autres $-1$. On pose $a_{ii} = 0$. La matrice $A = (a_{ij})$ est de taille $2p + 1$, et son noyau contient
+
+$$(m_1, \dots, m_{2p+1}) \qquad \text{et} \qquad (1, 1, \dots, 1).$$
+
+En supprimant la dernière ligne et la dernière colonne de $A$, on obtient une matrice de taille paire $2p$, à diagonale paire et aux autres coefficients impairs. Elle est inversible d'après la question 2. Donc $\operatorname{rg} A \geqslant 2p$, et $\ker A$ est de dimension $1$ au plus. Il est engendré par $(1, \dots, 1)$, donc les masses sont toutes égales.
+""",
+    "Formes linéaires telles que $f(AB) = f(BA)$ et endomorphismes d'algèbre": r"""
+**1.** On note $E_{ij}$ les matrices élémentaires, avec $E_{ij} E_{kl} = \delta_{jk} E_{il}$.
+
+- Si $i \neq j$, $E_{ij} = E_{ii} E_{ij}$ et $E_{ij} E_{ii} = 0$. Donc $f(E_{ij}) = f(0) = 0$.
+- $E_{ii} = E_{ij} E_{ji}$ et $E_{jj} = E_{ji} E_{ij}$. Donc $f(E_{ii}) = f(E_{jj})$. On note $c$ cette valeur commune.
+
+Par linéarité, pour $M = (m_{ij})$, $f(M) = \displaystyle\sum_{i, j} m_{ij} f(E_{ij}) = c \sum_{i=1}^{n} m_{ii} = c \operatorname{tr}(M)$.
+
+**2.** On pose $f = \operatorname{tr} \circ g$. C'est une forme linéaire. Comme $g$ est un endomorphisme d'algèbre,
+
+$$f(AB) = \operatorname{tr}\big( g(A) g(B) \big) = \operatorname{tr}\big( g(B) g(A) \big) = f(BA).$$
+
+D'après la question 1, il existe $c \in \K$ tel que $\operatorname{tr} \circ g = c \operatorname{tr}$. On évalue en $I_n$ : comme $g(I_n) = I_n$, on obtient $n = cn$, donc $c = 1$. Ainsi $\operatorname{tr} \circ g = \operatorname{tr}$.
+""",
+    r"Rang de la comatrice et équation $\operatorname{Com}(A) = A$": r"""
+**1.** On note $c_{ij}$ les cofacteurs de $A$. Le coefficient $(i, j)$ de $\operatorname{Com}(A)^{\top} A$ est $\displaystyle\sum_{k=1}^{n} c_{ki} a_{kj}$. C'est le développement, par rapport à la $i$-ième colonne, du déterminant de la matrice obtenue en remplaçant la $i$-ième colonne de $A$ par la $j$-ième. Il vaut $\det A$ si $i = j$, et $0$ sinon, car deux colonnes sont alors égales.
+
+**2.**
+
+- Si $\operatorname{rg} A = n$, la relation montre que $\operatorname{Com}(A)$ est inversible, de rang $n$.
+- Si $\operatorname{rg} A = n - 1$, $\operatorname{Com}(A)^{\top} A = 0$, donc $\operatorname{Im} A \subset \ker \operatorname{Com}(A)^{\top}$, et $\operatorname{rg} \operatorname{Com}(A) \leqslant 1$. De plus, l'un des mineurs d'ordre $n - 1$ de $A$ n'est pas nul. Donc le rang est $1$.
+- Si $\operatorname{rg} A \leqslant n - 2$, tous les mineurs d'ordre $n - 1$ sont nuls, et $\operatorname{Com}(A) = 0$.
+
+**3.** On suppose $\operatorname{Com}(A) = A$. Les rangs sont égaux. Comme $n \geqslant 3$, $n - 1 \neq 1$ : la question 2 impose $\operatorname{rg} A = n$ ou $A = 0$.
+
+Si $A$ est inversible, $A^{\top} A = \det(A) I_n$. En prenant la trace, $n \det A = \displaystyle\sum_{i, j} a_{ij}^2 > 0$, donc $\det A > 0$. En prenant le déterminant, $(\det A)^2 = (\det A)^n$, donc $(\det A)^{n-2} = 1$ et $\det A = 1$. Ainsi $A^{\top} A = I_n$ : $A$ est une matrice orthogonale directe.
+
+Réciproquement, $A = 0$ convient. Si $A$ est orthogonale de déterminant $1$, $\operatorname{Com}(A)^{\top} = A^{-1} = A^{\top}$, donc $\operatorname{Com}(A) = A$.
+
+Les solutions sont la matrice nulle et les éléments de $\mathrm{SO}_n(\R)$.
+""",
+    "Moyenne sur un groupe fini et supplémentaire stable (théorème de Maschke)": r"""
+**1.** L'application $g \mapsto h \circ g$ est à valeurs dans $G$, et injective car $h$ est inversible. Comme $G$ est fini, c'est une bijection. Donc, pour tout $h \in G$,
+
+$$h \circ p = \frac{1}{|G|} \sum_{g \in G} h \circ g = p, \qquad \text{puis} \qquad p \circ p = \frac{1}{|G|} \sum_{h \in G} h \circ p = p.$$
+
+Donc $p$ est un projecteur.
+
+**2.** On montre que $\operatorname{Im} p = V^G$. Si $x \in V^G$, $p(x) = x$, donc $x \in \operatorname{Im} p$. Si $x = p(y)$, alors $h(x) = (h \circ p)(y) = p(y) = x$ pour tout $h \in G$, donc $x \in V^G$.
+
+Le rang d'un projecteur est égal à sa trace :
+
+$$\dim(V^G) = \operatorname{rg} p = \operatorname{tr} p = \frac{1}{|G|} \sum_{g \in G} \operatorname{tr}(g).$$
+
+**3.** Soit $q$ un projecteur d'image $V$. On fait la moyenne de ses conjugués :
+
+$$\pi = \frac{1}{|G|} \sum_{g \in G} g \circ q \circ g^{-1}.$$
+
+- $\operatorname{Im} \pi \subset V$, car $V$ est stable par tout $g \in G$.
+- Pour $x \in V$, $g^{-1}(x) \in V$, donc $q(g^{-1}(x)) = g^{-1}(x)$ et $\pi(x) = x$.
+
+Donc $\pi$ est un projecteur d'image $V$. De plus, pour $h \in G$, $h \circ \pi \circ h^{-1} = \dfrac{1}{|G|} \displaystyle\sum_{g \in G} (hg) \circ q \circ (hg)^{-1} = \pi$ : $\pi$ commute avec $h$. Donc $\ker \pi$ est stable par $h$. C'est un supplémentaire de $V$ stable par $G$.
+""",
+    "Réduction d'une matrice bordée par une colonne $Y$ et sa transposée": r"""
+**1.** Les $n - 1$ premières colonnes de $A$ sont proportionnelles au dernier vecteur $e_n$ de la base canonique, et ne sont pas toutes nulles. La dernière colonne est $\begin{pmatrix} Y \\ z \end{pmatrix}$, avec $Y \neq 0$. Donc $\operatorname{rg} A = 2$ et $\dim \ker A = n - 2$ : $0$ est racine de $\chi_A$ d'ordre au moins $n - 2$. Donc $\chi_A = X^{n-2}(X - \lambda)(X - \mu)$.
+
+$\lambda + \mu = \operatorname{tr} A = z$. On calcule $A^2 = \begin{pmatrix} Y Y^{\top} & zY \\ z Y^{\top} & \alpha + z^2 \end{pmatrix}$. Comme $\operatorname{tr}(Y Y^{\top}) = \alpha$, $\lambda^2 + \mu^2 = \operatorname{tr}(A^2) = 2\alpha + z^2$. Donc $\lambda\mu = \dfrac{z^2 - (2\alpha + z^2)}{2} = -\alpha$, et
+
+$$\chi_A = X^{n-2}(X^2 - zX - \alpha).$$
+
+**2.** On pose $f_1 = \begin{pmatrix} Y \\ 0 \end{pmatrix}$ et $f_2 = e_n$. C'est une base de $\operatorname{Im} A$, et $A f_1 = \alpha f_2$, $A f_2 = f_1 + z f_2$. L'endomorphisme induit sur $\operatorname{Im} A$ a pour matrice $\begin{pmatrix} 0 & 1 \\ \alpha & z \end{pmatrix}$, dont le rang est celui de $A^2$. Donc $\operatorname{rg}(A^2) = 2$ si $\alpha \neq 0$, et $\operatorname{rg}(A^2) = 1$ si $\alpha = 0$.
+
+D'après le théorème de Cayley-Hamilton appliqué à cet endomorphisme induit, $(A^2 - zA - \alpha I_n) A = 0$. Donc $\pi_A$ divise $X(X^2 - zX - \alpha)$. On montre qu'il y a égalité.
+
+- **Si $\alpha \neq 0$**, $0$ est valeur propre de $A$, donc $X$ divise $\pi_A$. Le vecteur $f_2$ n'est pas propre, donc le polynôme minimal de l'endomorphisme induit est de degré $2$ : c'est $X^2 - zX - \alpha$, qui divise $\pi_A$. Il est premier avec $X$. Donc $\pi_A = X(X^2 - zX - \alpha)$.
+- **Si $\alpha = 0$**, $X(X^2 - zX) = X^2(X - z)$. Si $z \neq 0$, $0$ et $z$ sont valeurs propres, et $X(X - z)$ n'annule pas $A$, car $A^2 = zA$ entraînerait $\operatorname{rg}(A^2) = 2$. Si $z = 0$, $A^2 \neq 0$. Dans les deux cas, $\pi_A = X^2(X - z)$.
+""",
+    r"Diagonaliser l'endomorphisme $M \mapsto M + \operatorname{tr}(AM)B$": r"""
+**1.** On pose $g = f - \mathrm{id}$, donc $g(M) = \operatorname{tr}(AM) B$, et $t = \operatorname{tr}(AB)$. Alors
+
+$$g^2(M) = \operatorname{tr}\big( A \operatorname{tr}(AM) B \big) B = \operatorname{tr}(AM) \operatorname{tr}(AB) B = t\, g(M).$$
+
+Donc $(f - \mathrm{id})^2 = t(f - \mathrm{id})$ : le polynôme $(X - 1)(X - 1 - t)$ annule $f$.
+
+**2. Si $\operatorname{tr}(AB) \neq 0$**, ce polynôme est scindé à racines simples : $f$ est diagonalisable. Ses éléments propres sont
+
+- la valeur propre $1$, de sous-espace propre $\{M \mid \operatorname{tr}(AM) = 0\}$, qui est un hyperplan car $A \neq 0$ ;
+- la valeur propre $1 + \operatorname{tr}(AB)$, de sous-espace propre la droite dirigée par $B$, car $g(B) = tB$.
+
+**Si $\operatorname{tr}(AB) = 0$**, $(X - 1)^2$ annule $f$, et $1$ est la seule valeur propre possible. Si $f$ était diagonalisable, on aurait $f = \mathrm{id}$, donc $g = 0$. Or $g(A^{\top}) = \operatorname{tr}(A A^{\top}) B \neq 0$, car $A \neq 0$ et $B \neq 0$. Donc $f$ n'est pas diagonalisable.
+""",
+    r"Matrice réelle diagonalisable sur $\C$ : forme réduite sur $\R$": r"""
+**Les valeurs propres réelles.** Pour $\lambda \in \R$, le rang de $A - \lambda I_n$ est le même sur $\R$ et sur $\C$. On peut donc choisir une base de $\ker(A - \lambda I_n)$ formée de vecteurs réels.
+
+**Les valeurs propres non réelles.** Comme $A$ est réelle, elles vont par paires conjuguées. Soit $\lambda = a + ib$, avec $b \neq 0$. Soit $(Z_1, \dots, Z_m)$ une base de $\ker(A - \lambda I_n)$. En conjuguant, $(\overline{Z_1}, \dots, \overline{Z_m})$ est une base de $\ker(A - \overline{\lambda} I_n)$.
+
+On écrit $Z_k = X_k + iY_k$, avec $X_k, Y_k \in \R^n$. Les parties réelle et imaginaire de $AZ_k = \lambda Z_k$ sont
+
+$$AX_k = aX_k - bY_k, \qquad AY_k = aY_k + bX_k.$$
+
+Dans $(Y_k, X_k)$, $A$ agit donc par la matrice $\begin{pmatrix} a & -b \\ b & a \end{pmatrix}$.
+
+**On réunit ces vecteurs.** $A$ est diagonalisable sur $\C$ : les vecteurs propres réels, les $Z_k$ et les $\overline{Z_k}$, pour toutes les valeurs propres, forment une base de $\C^n$. Comme $\operatorname{Vect}_{\C}(Z_k, \overline{Z_k}) = \operatorname{Vect}_{\C}(X_k, Y_k)$, on peut remplacer chaque couple $(Z_k, \overline{Z_k})$ par $(Y_k, X_k)$ : on obtient $n$ vecteurs réels qui engendrent $\C^n$. Leur déterminant n'est pas nul, donc ils forment une base de $\R^n$. Dans cette base, la matrice de $A$ a la forme annoncée.
+""",
+    "Théorème de Kronecker : polynômes entiers dont les racines sont de module au plus 1": r"""
+**1.** On note $\sigma_k$ la somme des produits de $k$ racines d'indices distincts. Alors $a_{n-k} = (-1)^k \sigma_k(z_1, \dots, z_n)$ pour $1 \leqslant k \leqslant n$.
+
+**2.** $\sigma_{n-k}$ est une somme de $\dbinom{n}{n-k} = \dbinom{n}{k}$ termes de module au plus $1$. Donc $|a_k| \leqslant \dbinom{n}{k}$. Les $a_k$ sont des entiers bornés : il n'y a qu'un nombre fini de choix, et $S_n$ est fini.
+
+**3.** On note $C$ cette matrice et $(e_1, \dots, e_n)$ la base canonique. Alors $Ce_k = e_{k+1}$ pour $k < n$, donc $C^k e_1 = e_{k+1}$, et
+
+$$C^n e_1 = Ce_n = -\sum_{k=0}^{n-1} a_k e_{k+1} = -\sum_{k=0}^{n-1} a_k C^k e_1.$$
+
+Donc $P(C) e_1 = 0$, puis $P(C) C^k e_1 = 0$ pour tout $k$, et $P(C) = 0$. Si $Q$ est un polynôme non nul de degré strictement inférieur à $n$, $Q(C) e_1 \neq 0$, car $(e_1, \dots, e_n)$ est libre. Le polynôme minimal de $C$ est donc $P$, de degré $n$. Il divise $\chi_C$, unitaire de degré $n$ : $\chi_C = P$.
+
+**4.** On trigonalise $C$ sur $\C$, avec pour diagonale $z_1, \dots, z_n$. Alors $C^p$ est semblable à une matrice triangulaire de diagonale $z_1^p, \dots, z_n^p$. On pose $Q_p = \chi_{C^p} = \displaystyle\prod_{i=1}^{n} (X - z_i^p)$. Il est unitaire de degré $n$, à coefficients entiers car $C^p \in \mathcal{M}_n(\Z)$, et ses racines sont de module au plus $1$. Donc $Q_p \in S_n$.
+
+**5.** Comme $S_n$ est fini, l'ensemble des racines de ses éléments est fini. Pour $i$ fixé, les $z_i^p$, pour $p \in \N$, sont dans cet ensemble. Il existe donc $p < q$ tels que $z_i^p = z_i^q$. Si $z_i \neq 0$, $z_i^{q-p} = 1$, donc $|z_i| = 1$. On a même montré que $z_i$ est une racine de l'unité.
+""",
+    "Diagonalisabilité d'une matrice par blocs construite avec $A$ et $I_n$": r"""
+**1.** $B - I_{2n} = \begin{pmatrix} A - I_n & A \\ 0 & 0 \end{pmatrix}$. En retranchant le second bloc de colonnes au premier, on ne change pas le rang :
+
+$$\operatorname{rg}(B - I_{2n}) = \operatorname{rg} \begin{pmatrix} -I_n & A \\ 0 & 0 \end{pmatrix} = n.$$
+
+**2.** On en déduit $\dim \ker(B - I_{2n}) = n$. De plus, $\chi_B = \chi_A \cdot (X - 1)^n$.
+
+**Condition nécessaire.** On suppose $B$ diagonalisable. La multiplicité de $1$ dans $\chi_B$ est alors égale à $\dim \ker(B - I_{2n}) = n$, donc $1$ n'est pas racine de $\chi_A$. De plus, il existe un polynôme $P$ scindé à racines simples tel que $P(B) = 0$. Le premier bloc diagonal de $P(B)$ est $P(A)$, donc $P(A) = 0$ et $A$ est diagonalisable.
+
+**Condition suffisante.** On suppose $A$ diagonalisable, et $1$ non valeur propre de $A$. Pour $\lambda \in \operatorname{Sp}(A)$, l'application $X \mapsto \begin{pmatrix} X \\ 0 \end{pmatrix}$ est injective de $\ker(A - \lambda I_n)$ dans $\ker(B - \lambda I_{2n})$. Donc
+
+$$\dim \ker(B - I_{2n}) + \sum_{\lambda \in \operatorname{Sp}(A)} \dim \ker(B - \lambda I_{2n}) \geqslant n + n = 2n,$$
+
+et $B$ est diagonalisable.
+
+**Conclusion.** $B$ est diagonalisable si et seulement si $A$ est diagonalisable et n'a pas $1$ pour valeur propre.
+""",
+    r"Symétries à coefficients entiers et conjugaison dans $\mathrm{GL}_2(\Z)$": r"""
+**1.** Si $M$ est inversible, $M^{-1} = \dfrac{1}{\det M} \operatorname{Com}(M)^{\top}$.
+
+**2.** Si $M \in \mathrm{GL}_2(\Z)$, $\det M$ et $\det M^{-1}$ sont des entiers de produit $1$, donc $\det M = \pm 1$. Réciproquement, si $M \in \mathcal{M}_2(\Z)$ et $\det M = \pm 1$, la formule précédente montre que $M^{-1}$ est à coefficients entiers. L'ensemble $\mathrm{GL}_2(\Z)$ contient $I_2$, et il est stable par produit et par inverse : c'est un groupe. Comme $\det S_a = -1$ et $\det T_a = 1$, $S_a$ et $T_a$ en font partie.
+
+**3.** $T_b S_a T_b^{-1} = \begin{pmatrix} 1 & a - b \\ 0 & -1 \end{pmatrix} \begin{pmatrix} 1 & -b \\ 0 & 1 \end{pmatrix} = \begin{pmatrix} 1 & a - 2b \\ 0 & -1 \end{pmatrix} = S_{a-2b}$.
+
+**4.** $1$ est valeur propre de $M$, et le système $MX = X$ est à coefficients entiers : il a une solution non nulle dans $\Q^2$. En la multipliant par un rationnel, on obtient un vecteur propre $(u, v) \in \Z^2$ avec $u$ et $v$ premiers entre eux. D'après le théorème de Bézout, il existe $s, t \in \Z$ tels que $ut - vs = 1$. La matrice $P_1 = \begin{pmatrix} u & s \\ v & t \end{pmatrix}$ est dans $\mathrm{GL}_2(\Z)$, et
+
+$$P_1^{-1} M P_1 = \begin{pmatrix} 1 & a \\ 0 & d \end{pmatrix}, \qquad a, d \in \Z.$$
+
+La trace de $M$ est nulle, donc $d = -1$ et $M = P_1 S_a P_1^{-1}$.
+
+On écrit $a = 2b + \varepsilon$, avec $\varepsilon \in \{0, 1\}$. D'après la question 3, $T_b S_a T_b^{-1} = S_{\varepsilon}$. Donc $M = P S_{\varepsilon} P^{-1}$ avec $P = P_1 T_b^{-1} \in \mathrm{GL}_2(\Z)$.
+""",
+    "$P(A) = P(B)$ avec $P$ injective et $A$, $B$ diagonalisables": r"""
+On va retrouver $A$ et $B$ à partir de $P(A) = P(B)$, avec un même polynôme.
+
+**Un polynôme qui inverse $P$ sur les valeurs propres.** On note $\lambda_1, \dots, \lambda_r$ les éléments distincts de $\operatorname{Sp}(A) \cup \operatorname{Sp}(B)$, qui sont réels. Comme $P$ est injective sur $\R$, les réels $P(\lambda_1), \dots, P(\lambda_r)$ sont distincts. D'après l'interpolation de Lagrange, il existe $Q \in \R[X]$ tel que
+
+$$Q(P(\lambda_i)) = \lambda_i \qquad \text{pour } 1 \leqslant i \leqslant r.$$
+
+**On applique $Q$.** $A$ est diagonalisable : $A = R \operatorname{Diag}(\alpha_1, \dots, \alpha_n) R^{-1}$, où les $\alpha_j$ sont parmi les $\lambda_i$. Donc
+
+$$Q(P(A)) = R \operatorname{Diag}\big( Q(P(\alpha_1)), \dots, Q(P(\alpha_n)) \big) R^{-1} = R \operatorname{Diag}(\alpha_1, \dots, \alpha_n) R^{-1} = A.$$
+
+De même, $Q(P(B)) = B$.
+
+**Conclusion.** $A = Q(P(A)) = Q(P(B)) = B$.
+""",
+    "Valeurs propres communes et équation $AC = CB$": r"""
+**1.** Il existe une colonne $X \neq 0$ telle que $AX = \lambda X$. $B$ et $B^{\top}$ ont les mêmes valeurs propres : il existe une colonne $Y \neq 0$ telle que $B^{\top} Y = \lambda Y$, soit $Y^{\top} B = \lambda Y^{\top}$. On pose $C = XY^{\top}$, qui n'est pas nulle. Alors
+
+$$AC = (AX) Y^{\top} = \lambda C \qquad \text{et} \qquad CB = X(Y^{\top} B) = \lambda C.$$
+
+**2.** On écrit $C = P J_r Q$, avec $P, Q$ inversibles et $J_r = \begin{pmatrix} I_r & 0 \\ 0 & 0 \end{pmatrix}$. On pose $A' = P^{-1} A P$ et $B' = Q B Q^{-1}$. L'égalité $AC = CB$ devient $A' J_r = J_r B'$. Avec des blocs,
+
+$$\begin{pmatrix} A_1 & 0 \\ A_3 & 0 \end{pmatrix} = \begin{pmatrix} B_1 & B_2 \\ 0 & 0 \end{pmatrix}.$$
+
+Donc $A_1 = B_1$, $A_3 = 0$ et $B_2 = 0$. Les matrices $A'$ et $B'$ sont triangulaires par blocs, et $\chi_{A_1} = \chi_{B_1}$, de degré $r$, divise $\chi_{A'} = \chi_A$ et $\chi_{B'} = \chi_B$.
+
+**3. Pour $r = 1$**, la réciproque est vraie : un diviseur commun de degré $1$ donne une valeur propre commune, et la question 1 fournit une matrice $C$ de rang $1$.
+
+**En général, elle est fausse.** On prend $n = r = 2$, $A = 0$ et $B = \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$. Alors $\chi_A = \chi_B = X^2$. Si $C$ était de rang $2$ avec $AC = CB$, on aurait $CB = 0$, donc $B = 0$ : c'est faux.
+""",
+    r"Éléments propres de $P \mapsto (X^2 - 1)P' - 2(nX - a)P$": r"""
+**Endomorphisme.** $\Phi_a$ est linéaire. Pour $0 \leqslant k \leqslant 2n$,
+
+$$\Phi_a(X^k) = (k - 2n) X^{k+1} + 2a X^k - k X^{k-1}.$$
+
+Le terme en $X^{k+1}$ disparaît pour $k = 2n$, donc $\Phi_a(X^k) \in \R_{2n}[X]$.
+
+**Analyse.** Soit $P \neq 0$ tel que $\Phi_a(P) = \lambda P$. Alors $(X^2 - 1) P' = (2nX - 2a + \lambda) P$, et
+
+$$\frac{P'}{P} = \frac{2nX - 2a + \lambda}{(X - 1)(X + 1)} = \frac{\alpha}{X - 1} + \frac{\beta}{X + 1}, \qquad \alpha = n - a + \frac{\lambda}{2}, \quad \beta = n + a - \frac{\lambda}{2}.$$
+
+Or $\dfrac{P'}{P} = \displaystyle\sum_j \frac{m_j}{X - z_j}$, où les $z_j$ sont les racines complexes de $P$ et les $m_j$ leurs multiplicités. Par unicité de la décomposition en éléments simples, $P$ n'a pas d'autre racine que $1$ et $-1$, et $\alpha$ et $\beta$ sont leurs multiplicités. Donc $\alpha = k \in \N$ et $\beta = 2n - k \in \N$, d'où $k \in [\![0, 2n]\!]$, et
+
+$$\lambda = 2(a + k - n), \qquad P = c\,(X - 1)^k (X + 1)^{2n-k}.$$
+
+**Synthèse.** Pour $k \in [\![0, 2n]\!]$, ces polynômes sont dans $E$, et les calculs se remontent.
+
+**Conclusion.** Les valeurs propres de $\Phi_a$ sont les $2n + 1$ nombres $\lambda_k = 2(a + k - n)$, pour $0 \leqslant k \leqslant 2n$. Le sous-espace propre associé à $\lambda_k$ est la droite dirigée par $(X - 1)^k (X + 1)^{2n-k}$. Comme $\dim E = 2n + 1$, $\Phi_a$ est diagonalisable. Comme $a \notin \Z$, aucun $\lambda_k$ n'est nul : $\Phi_a$ est un automorphisme.
+""",
+    r"Un sous-groupe de $\mathrm{GL}_n(\C)$ d'exposant fini, par la trace": r"""
+**1.** Si $M$ est nilpotente, $M^k$ aussi : sa seule valeur propre est $0$, et $\operatorname{tr}(M^k) = 0$.
+
+Réciproquement, on suppose que $M$ a des valeurs propres non nulles. On note $\lambda_1, \dots, \lambda_r$ celles qui sont distinctes, de multiplicités $m_1, \dots, m_r \geqslant 1$. Alors $\displaystyle\sum_{i=1}^{r} m_i \lambda_i^k = 0$ pour $1 \leqslant k \leqslant r$. Le déterminant de ce système linéaire en les $m_i$ est
+
+$$\det(\lambda_i^k) = \lambda_1 \cdots \lambda_r \prod_{i < j} (\lambda_j - \lambda_i) \neq 0.$$
+
+Donc tous les $m_i$ sont nuls, ce qui est contradictoire. Ainsi $\chi_M = X^n$, et $M$ est nilpotente.
+
+**2.** Soient $A, B \in G$ de même image. Par linéarité, $\operatorname{tr}(AM) = \operatorname{tr}(BM)$ pour tout $M \in \operatorname{Vect}(G)$. On pose $U = AB^{-1} \in G$. Pour $k \geqslant 1$, avec $M = B^{-1} U^{k-1} \in G$,
+
+$$\operatorname{tr}(U^k) = \operatorname{tr}(A B^{-1} U^{k-1}) = \operatorname{tr}(B B^{-1} U^{k-1}) = \operatorname{tr}(U^{k-1}).$$
+
+Donc $\operatorname{tr}(U^k) = n$ pour tout $k \in \N$. Alors, pour $k \geqslant 1$,
+
+$$\operatorname{tr}\big( (U - I_n)^k \big) = \sum_{j=0}^{k} \binom{k}{j} (-1)^{k-j}\, n = 0.$$
+
+D'après la question 1, $U - I_n$ est nilpotente. Or $U^N = I_n$, et $X^N - 1$ est scindé à racines simples : $U$ est diagonalisable, donc $U - I_n$ aussi. Une matrice diagonalisable et nilpotente est nulle. Donc $U = I_n$ et $A = B$.
+
+**Conséquence.** Pour $M \in G$, les valeurs propres de $M$ sont des racines $N$-ièmes de l'unité. Donc $\operatorname{tr}(M)$ ne prend qu'un nombre fini de valeurs, au plus $N^n$. L'application injective est à valeurs dans un ensemble fini : $G$ est fini, de cardinal au plus $(N^n)^p \leqslant N^{n^3}$.
+""",
+    "Traces nulles jusqu'à l'ordre $n - 1$ : la matrice est diagonalisable": r"""
+On note $\lambda_1, \dots, \lambda_r$ les valeurs propres non nulles distinctes de $A$, et $m_1, \dots, m_r \geqslant 1$ leurs multiplicités. En trigonalisant $A$ sur $\C$, on obtient, pour $k \geqslant 1$,
+
+$$\operatorname{tr}(A^k) = \sum_{i=1}^{r} m_i \lambda_i^k.$$
+
+**On a $r \geqslant 1$**, car $\operatorname{tr}(A^n) \neq 0$.
+
+**On a $r = n$.** On suppose par l'absurde que $r \leqslant n - 1$. L'hypothèse donne $\displaystyle\sum_{i=1}^{r} m_i \lambda_i^k = 0$ pour $1 \leqslant k \leqslant r$. C'est un système linéaire de $r$ équations en $m_1, \dots, m_r$. Son déterminant se ramène à un déterminant de Vandermonde :
+
+$$\det\left( \lambda_i^k \right)_{1 \leqslant k, i \leqslant r} = \lambda_1 \cdots \lambda_r \prod_{1 \leqslant i < j \leqslant r} (\lambda_j - \lambda_i) \neq 0.$$
+
+Donc tous les $m_i$ sont nuls, ce qui est contradictoire.
+
+**Conclusion.** $A$ a $n$ valeurs propres distinctes : elle est diagonalisable.
+""",
+    "Valeurs propres d'une matrice stochastique": r"""
+On note $U$ la colonne dont tous les coefficients valent $1$, et $\|X\|_{\infty} = \displaystyle\max_i |x_i|$.
+
+**1.** La somme de chaque ligne vaut $1$, donc $MU = U$ : $1$ est valeur propre. Soient $\lambda \in \C$ et $X \neq 0$ tels que $MX = \lambda X$. On choisit $i$ tel que $|x_i| = \|X\|_{\infty}$. Alors
+
+$$|\lambda|\, |x_i| = \left| \sum_{j=1}^{n} m_{ij} x_j \right| \leqslant \sum_{j=1}^{n} m_{ij} |x_j| \leqslant |x_i|,$$
+
+et $|\lambda| \leqslant 1$, car $|x_i| > 0$.
+
+**2.** Avec les mêmes notations, on isole le terme $j = i$ : $(\lambda - m_{ii}) x_i = \displaystyle\sum_{j \neq i} m_{ij} x_j$. Donc
+
+$$|\lambda - m_{ii}| \leqslant 1 - m_{ii}.$$
+
+On suppose $|\lambda| = 1$. En élevant au carré, $1 - 2m_{ii} \operatorname{Re}(\lambda) + m_{ii}^2 \leqslant 1 - 2m_{ii} + m_{ii}^2$. Comme $m_{ii} > 0$, $\operatorname{Re}(\lambda) \geqslant 1$. Avec $|\lambda| = 1$, on obtient $\lambda = 1$.
+
+**3.** L'inclusion $\ker(M - I_n) \subset \ker(M - I_n)^2$ est claire. Soit $X \in \ker(M - I_n)^2$. On pose $Y = (M - I_n) X$. Alors $MY = Y$ et $MX = X + Y$, donc, par récurrence, $M^k X = X + kY$ pour tout $k \in \N$.
+
+D'après le calcul de la question 1, $\|MZ\|_{\infty} \leqslant \|Z\|_{\infty}$ pour toute colonne $Z$. Donc $\|M^k X\|_{\infty} \leqslant \|X\|_{\infty}$, et
+
+$$k \|Y\|_{\infty} = \|M^k X - X\|_{\infty} \leqslant 2 \|X\|_{\infty} \qquad \text{pour tout } k.$$
+
+Donc $Y = 0$, c'est-à-dire $X \in \ker(M - I_n)$.
+""",
+    "Racine carrée d'une matrice complexe inversible": r"""
+**1.** On raisonne par récurrence sur $n$. Le cas $n = 1$ est clair. Soit $M \in \mathcal{M}_n(\C)$, avec $n \geqslant 2$. $\chi_M$ a une racine $\lambda$ dans $\C$. On complète un vecteur propre associé en une base : $M$ est semblable à $\begin{pmatrix} \lambda & L \\ 0 & M' \end{pmatrix}$. Par hypothèse de récurrence, $M' = QT'Q^{-1}$, avec $T'$ triangulaire. En conjuguant par $\begin{pmatrix} 1 & 0 \\ 0 & Q \end{pmatrix}$, on obtient une matrice triangulaire.
+
+**2.** Pour chaque valeur distincte $\alpha$ parmi les $\alpha_i$, on choisit $\beta \in \C$ tel que $\beta^2 = \alpha$. D'après l'interpolation de Lagrange, il existe un polynôme $f$ qui prend en $\alpha$ la valeur $\beta$ choisie. Alors $f(\alpha_i)^2 = \alpha_i$ pour tout $i$, et $f(D)^2 = \operatorname{Diag}\big( f(\alpha_i)^2 \big) = D$.
+
+**3.** Pour $2 \leqslant m \leqslant n - 1$, le coefficient de $X^m$ dans $\phi^2$ est $\displaystyle\sum_{k + l = m - 2} c_k c_l = c_{m-1}$. Les coefficients de $1$ et de $X$ sont nuls. Le reste est donc
+
+$$\sum_{m=2}^{n-1} c_{m-1} X^m = \phi - X - c_{n-1} X^n.$$
+
+(Pour $n = 1$, le reste est nul.) En particulier, $X^n$ divise $\phi^2 - \phi + X$.
+
+**4.** $(1 - 2\phi)^2 = 1 - 4\phi + 4\phi^2$, donc $X^n$ divise $(1 - 2\phi)^2 - (1 - 4X)$. On pose $g(X) = 1 - 2\phi\left( -\dfrac{X}{4} \right)$. Alors $X^n$ divise $g^2 - (1 + X)$. Si $N$ est nilpotente, $N^n = 0$, donc $g(N)^2 = I_n + N$.
+
+**5.** D'après la décomposition de Dunford, $A = D + N$, avec $D$ diagonalisable, $N$ nilpotente, $DN = ND$, et $D, N \in \C[A]$. Les valeurs propres de $D$ sont celles de $A$, donc $D$ est inversible, et $D^{-1} \in \C[D] \subset \C[A]$. On écrit
+
+$$A = D(I_n + N'), \qquad N' = D^{-1} N,$$
+
+où $N'$ est nilpotente, car $D^{-1}$ et $N$ commutent. D'après la question 2, appliquée à une forme diagonale de $D$, il existe un polynôme $f$ tel que $f(D)^2 = D$. On pose $R = f(D) g(N') \in \C[A]$. Les éléments de $\C[A]$ commutent, donc $R^2 = f(D)^2 g(N')^2 = D(I_n + N') = A$.
+""",
+    r"Série des $\operatorname{tr}(A^k)/k$ et polynôme caractéristique": r"""
+**1.** $\lambda$ est valeur propre de $A$ si et seulement si $\lambda I_n - A$ n'est pas inversible, c'est-à-dire si $\chi_A(\lambda) = \det(\lambda I_n - A) = 0$. Le polynôme $\chi_A$ est de degré $n \geqslant 1$ : il a au moins une racine complexe, et un nombre fini. Donc $\operatorname{Sp}(A)$ est fini et non vide, et $\rho(A)$ est bien défini.
+
+**2.** On note $\lambda_1, \dots, \lambda_n$ les valeurs propres, répétées selon leur multiplicité. Alors $P_A(X) = X^n \displaystyle\prod_{i=1}^{n} \left( \frac{1}{X} - \lambda_i \right) = \prod_{i=1}^{n} (1 - \lambda_i X)$, et
+
+$$\frac{P_A'}{P_A} = \sum_{i=1}^{n} \frac{-\lambda_i}{1 - \lambda_i X} = \sum_{\lambda_i \neq 0} \frac{1}{X - \frac{1}{\lambda_i}}.$$
+
+**3.** Pour $t \in [0, 1]$, $1 - \lambda_i t \neq 0$ : si $t < 1$, $|\lambda_i t| < 1$, et si $t = 1$, $\lambda_i \neq 1$. Donc $\dfrac{P_A'}{P_A}$ est continue sur $[0, 1]$.
+
+Soit $\lambda = \lambda_i$. La somme géométrique donne, pour $N \geqslant 1$ et $t \in [0, 1]$,
+
+$$\frac{\lambda}{1 - \lambda t} = \sum_{k=1}^{N} \lambda^k t^{k-1} + \frac{\lambda^{N+1} t^N}{1 - \lambda t}.$$
+
+On intègre sur $[0, 1]$. En notant $C$ un majorant de $t \mapsto \dfrac{1}{|1 - \lambda t|}$ sur $[0, 1]$,
+
+$$\left| \int_0^1 \frac{\lambda}{1 - \lambda t}\,\mathrm{d}t - \sum_{k=1}^{N} \frac{\lambda^k}{k} \right| \leqslant C \int_0^1 t^N\,\mathrm{d}t = \frac{C}{N + 1} \longrightarrow 0.$$
+
+Donc $\displaystyle\sum \frac{\lambda_i^k}{k}$ converge, de somme $\displaystyle\int_0^1 \frac{\lambda_i}{1 - \lambda_i t}\,\mathrm{d}t$. On additionne ces $n$ séries. Comme $\operatorname{tr}(A^k) = \displaystyle\sum_{i=1}^{n} \lambda_i^k$, la série $\displaystyle\sum \frac{\operatorname{tr}(A^k)}{k}$ converge, et sa somme est $-\displaystyle\int_0^1 \frac{P_A'(t)}{P_A(t)}\,\mathrm{d}t$.
+""",
+    "Bicommutant d'un endomorphisme": r"""
+**1.** Pour toute partie $A$, $\mathcal{C}(A)$ contient $\mathrm{id}$, et il est stable par combinaison linéaire et par composition : c'est une sous-algèbre de $\mathcal{L}(E)$. En particulier, $\mathcal{B}(f)$ en est une. Si $u$ commute avec $f$, il commute avec tout polynôme en $f$. Donc $\K[f] \subset \mathcal{B}(f)$.
+
+**2.** Comme $f^{n-1} \neq 0$ et $f^n = 0$, il existe $x \in E$ tel que $f^{n-1}(x) \neq 0$, et $(x, f(x), \dots, f^{n-1}(x))$ est une base de $E$. Soit $g \in \mathcal{B}(f)$. Comme $f \in \mathcal{C}(\{f\})$, $g$ commute avec $f$. On écrit $g(x) = \displaystyle\sum_{k=0}^{n-1} a_k f^k(x) = P(f)(x)$. Alors, pour tout $j$,
+
+$$g(f^j(x)) = f^j(g(x)) = f^j(P(f)(x)) = P(f)(f^j(x)).$$
+
+$g$ et $P(f)$ coïncident sur une base : $g = P(f) \in \K[f]$.
+
+**3.** Soit $g \in \mathcal{B}(f)$.
+
+**$G_1$ et $G_2$ sont stables par $g$.** Le projecteur sur $G_1$ parallèlement à $G_2$ commute avec $f$, car $G_1$ et $G_2$ sont stables par $f$. Donc $g$ commute avec ce projecteur, et stabilise son image $G_1$ et son noyau $G_2$. On note $g_1$ et $g_2$ les endomorphismes induits.
+
+**$g_i \in \mathcal{B}(f_i)$.** Soit $u_1 \in \mathcal{L}(G_1)$ qui commute avec $f_1$. On le prolonge par $0$ sur $G_2$ : l'endomorphisme $u$ obtenu commute avec $f$, donc avec $g$. En restreignant à $G_1$, $g_1 u_1 = u_1 g_1$. On raisonne de même pour $g_2$.
+
+**Conclusion.** Par hypothèse, il existe $P_1, P_2 \in \K[X]$ tels que $g_1 = P_1(f_1)$ et $g_2 = P_2(f_2)$. Comme $\pi_{f_1}$ et $\pi_{f_2}$ sont premiers entre eux, le théorème des restes chinois donne $P \in \K[X]$ tel que $P \equiv P_1$ modulo $\pi_{f_1}$ et $P \equiv P_2$ modulo $\pi_{f_2}$. Alors $P(f)$ induit $P_1(f_1) = g_1$ sur $G_1$ et $P_2(f_2) = g_2$ sur $G_2$. Donc $g = P(f) \in \K[f]$.
+""",
 }
