@@ -24,6 +24,7 @@ from django.utils import timezone
 
 from config.errors import RuleError
 from content import photos
+from content.correction import require_unopened
 from content.models import Exercise, PhotoUpload, Solution
 from content.services import publish_solution
 from gamification.badges import check_badges
@@ -81,6 +82,7 @@ def start(user, exercise, *, minutes, now=None):
         raise RuleError("Durée possible : 15, 30, 45 ou 60 minutes.")
     if exercise.status != Exercise.Status.PUBLISHED:
         raise RuleError("L'exercice n'est pas publié.")
+    require_unopened(user, exercise)
     if Solution.objects.filter(
         exercise=exercise,
         author=user,

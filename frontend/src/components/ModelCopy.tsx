@@ -15,7 +15,7 @@ import { Checkbox, FormMessage, primaryButtonClass, secondaryButtonClass } from 
 export const MODEL_CONSENT_LABEL =
   "J'accepte que cette copie, si elle est validée, puisse servir de copie modèle : montrée sans mon pseudo aux membres qui ont envoyé la leur.";
 
-/** La copie modèle d'un exercice, pour qui a envoyé la sienne. On l'ouvre exprès : une
+/** La copie modèle d'un exercice, pour qui a envoyé la sienne ou ouvert le corrigé. On l'ouvre exprès : une
  * copie envoyée ensuite sur cet exercice ne rapporte plus de points. */
 export function ModelCopyPanel({ exerciseId, initial }: { exerciseId: number; initial: ModelCopy }) {
   const [state, setState] = useState(initial);

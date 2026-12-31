@@ -235,9 +235,11 @@ class ChallengeOut(Schema):
     closes_at: datetime
     hint_count: int
     attempt: MyAttemptOut | None
+    # Il a ouvert le corrigé de cet exercice : ce défi lui est fermé.
+    correction_opened: bool
 
 
-def _challenge_out(challenge, attempt):
+def _challenge_out(challenge, attempt, *, correction_opened=False):
     exercise = challenge.template.exercise
     _, label, years = challenges.group_of(challenge.level)
     return {
@@ -259,6 +261,7 @@ def _challenge_out(challenge, attempt):
             "status": attempt.status,
             "justification_points": attempt.justification_points,
         },
+        "correction_opened": correction_opened,
     }
 
 
@@ -268,12 +271,19 @@ def today(request):
     now = timezone.now()
     open_challenges = list(challenges.open_today(now))
     attempts = {}
+    opened = set()
     if request.user.is_authenticated:
+        opened = set(request.user.correction_views.values_list("exercise_id", flat=True))
         attempts = {
             session.challenge_id: session
             for session in TimedSession.objects.filter(user=request.user, challenge__in=open_challenges)
         }
-    return [_challenge_out(challenge, attempts.get(challenge.pk)) for challenge in open_challenges]
+    return [
+        _challenge_out(
+            challenge, attempts.get(challenge.pk), correction_opened=challenge.template.exercise_id in opened
+        )
+        for challenge in open_challenges
+    ]
 
 
 @router.post("/challenges/{int:challenge_id}/start", response={201: SessionOut}, auth=django_auth)

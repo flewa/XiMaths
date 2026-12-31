@@ -36,6 +36,7 @@ from gamification.models import PointTransaction
 from training.answers import answer_latex
 
 from . import photos
+from .correction import require_unopened
 from .feed import FEED_LABELS, build_feed, compute_scores, record_impressions
 from .latex import forbidden_commands, plain_math, title_problems
 from .models import TEXT_MAX_LENGTH, Exercise, ExerciseRead, Review, Solution, SolutionPhoto, Vote
@@ -105,6 +106,8 @@ class ExerciseSummary(Schema):
     submitted_solutions: int
     votes: int
     published_at: datetime
+    # Le texte du corrigé, lui, ne part qu'à l'ouverture (content/correction.py).
+    has_correction: bool
     # Publié depuis moins de NEW_FOR : le site l'affiche « Nouveau ».
     is_new: bool
     # Auteur, quand c'est un membre : vide pour les exercices de la rédaction.
@@ -219,7 +222,9 @@ def published_exercises(statuses=(Exercise.Status.PUBLISHED,)):
         Exercise.objects.filter(status__in=statuses)
         .select_related("primary_level", "author")
         .prefetch_related("levels", "topics")
+        .defer("correction")
         .annotate(
+            has_correction=~Q(correction=""),
             validated_solutions=Count(
                 "solutions",
                 filter=Q(solutions__status=Solution.Status.VALIDATED),
@@ -775,6 +780,7 @@ def publish(request, exercise_id: int, payload: PublishIn):
 def propose_solution(request, exercise_id: int, payload: SolutionIn):
     user = contributor(request)
     exercise = get_object_or_404(Exercise, pk=exercise_id, status=Exercise.Status.PUBLISHED)
+    require_unopened(user, exercise)
     if Solution.objects.filter(
         exercise=exercise,
         author=user,
@@ -840,6 +846,7 @@ def open_photo_upload(request, exercise_id: int):
     """Ouvre un envoi de photos : son jeton, dans le QR code, ouvre le dépôt au téléphone."""
     user = contributor(request)
     exercise = get_object_or_404(Exercise, pk=exercise_id, status=Exercise.Status.PUBLISHED)
+    require_unopened(user, exercise)
     return 201, _upload_out(photos.open_upload(user, exercise))
 
 
@@ -1121,6 +1128,7 @@ def revise(request, solution_id: int, payload: RevisionIn):
     qui repart en relecture."""
     user = contributor(request)
     solution = get_object_or_404(Solution.objects.select_related("exercise"), pk=solution_id, author=user)
+    require_unopened(user, solution.exercise)
     upload = pending_upload(user, solution.exercise, payload.photo_upload)
     revised, _ = revise_solution(solution, "", upload=upload)
     return revised

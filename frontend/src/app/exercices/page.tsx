@@ -33,13 +33,20 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
 }
 
 // Valeurs de ?tri= dans l'adresse, et tri correspondant de l'API.
-const SORTS: { value: string; sort: ExerciseSort; label: string; intro?: string }[] = [
+const SORTS: { value: string; sort: ExerciseSort; corrected?: boolean; label: string; intro?: string }[] = [
   { value: "recents", sort: "recent", label: "Récents" },
   {
     value: "populaires",
     sort: "popular",
     label: "Populaires",
     intro: "Ceux qui ont reçu le plus de copies et de votes.",
+  },
+  {
+    value: "corriges",
+    sort: "popular",
+    corrected: true,
+    label: "Avec corrigé",
+    intro: "Le corrigé est sur la page de l'exercice, pour les membres. L'ouvrir ferme l'envoi de copie sur cet exercice.",
   },
   {
     value: "sans-solution",
@@ -74,7 +81,8 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
     difficulte: readDifficulty(params.difficulte),
     tri: sort.value,
   };
-  const [levels, topics, all] = await Promise.all([fetchLevels(), fetchTopics(), fetchExercises(undefined, sort.sort, undefined, state.q)]);
+  const [levels, topics, listed] = await Promise.all([fetchLevels(), fetchTopics(), fetchExercises(undefined, sort.sort, undefined, state.q)]);
+  const all = sort.corrected ? listed.filter((exercise) => exercise.has_correction) : listed;
   const filter = { level: state.niveau, topic: state.chapitre, difficulty: state.difficulte };
   const found = filterExercises(all, filter, topics);
   const exercises = filter.level || state.q || sort.sort === "popular" ? found : concoursApres(found);

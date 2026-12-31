@@ -29,6 +29,7 @@ from notifications.models import Notification
 from notifications.services import notify
 
 from . import photos
+from .correction import views as correction_views
 from .models import Exercise, ModelCopyView, Review, Solution, Vote
 
 Kind = Notification.Kind
@@ -80,9 +81,14 @@ def publish_exercise(exercise, *, now=None):
     return exercise
 
 
-def saw_model_copy(solution):
-    """Vrai si l'auteur a déjà ouvert la copie modèle de l'exercice."""
-    return ModelCopyView.objects.filter(exercise_id=solution.exercise_id, user_id=solution.author_id).exists()
+def saw_answer(solution):
+    """Vrai si l'auteur a déjà ouvert la copie modèle de l'exercice, ou son corrigé. Après un corrigé,
+    l'envoi est refusé bien avant (correction.require_unopened) : s'il en passait un, il ne
+    rapporterait rien."""
+    return (
+        ModelCopyView.objects.filter(exercise_id=solution.exercise_id, user_id=solution.author_id).exists()
+        or correction_views(solution.author, solution.exercise).exists()
+    )
 
 
 def model_copy(exercise):
@@ -142,13 +148,16 @@ def set_model_consent(solution, consent):
 
 
 def can_open_model_copy(user, exercise):
-    """La copie modèle se débloque une fois sa propre copie envoyée ; l'auteur de l'exercice
-    et l'équipe la voient aussi."""
+    """La copie modèle se débloque une fois sa propre copie envoyée, ou le corrigé ouvert (on ne peut
+    alors plus en envoyer) ; l'auteur de l'exercice et l'équipe la voient aussi."""
     if not user.is_authenticated:
         return False
     if exercise.author_id == user.pk or is_moderator(user):
         return True
-    return Solution.objects.filter(exercise=exercise, author=user).exclude(status=Solution.Status.DRAFT).exists()
+    return (
+        Solution.objects.filter(exercise=exercise, author=user).exclude(status=Solution.Status.DRAFT).exists()
+        or correction_views(user, exercise).exists()
+    )
 
 
 @transaction.atomic
@@ -162,7 +171,7 @@ def publish_solution(solution, *, rng=None, now=None):
     now = now or timezone.now()
     solution.status = Solution.Status.UNDER_REVIEW
     solution.published_at = now
-    solution.after_model = saw_model_copy(solution)
+    solution.after_model = saw_answer(solution)
     solution.save(update_fields=["status", "published_at", "after_model", "updated_at"])
     if solution.author:
         # « Premier pas » : la première copie envoyée, sans point.
@@ -685,7 +694,7 @@ def revise_solution(solution, body, *, upload=None, rng=None, now=None):
     solution.review_round += 1
     # Une copie révisée n'est plus celle que l'équipe avait choisie comme modèle.
     solution.model_at = None
-    solution.after_model = solution.after_model or saw_model_copy(solution)
+    solution.after_model = solution.after_model or saw_answer(solution)
     solution.save(
         update_fields=["body", "status", "validated_at", "review_round", "model_at", "after_model", "updated_at"]
     )

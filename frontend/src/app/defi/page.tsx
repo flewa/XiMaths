@@ -53,6 +53,11 @@ function Attempt({ attempt }: { attempt: NonNullable<DailyChallenge["attempt"]> 
   );
 }
 
+/** Le défi porte sur un exercice dont il a déjà lu le corrigé. */
+function AlreadyRead() {
+  return <p className="text-body">Tu as ouvert le corrigé de cet exercice : ce défi t&apos;est fermé. Le prochain s&apos;ouvre à minuit.</p>;
+}
+
 type Row = { challenge: DailyChallenge; me: Me | null; topics: Topic[] };
 
 function facts(challenge: DailyChallenge) {
@@ -89,6 +94,8 @@ function MainChallenge({ challenge, me, topics }: Row) {
               J&apos;ai déjà un compte
             </Link>
           </p>
+        ) : challenge.correction_opened ? (
+          <AlreadyRead />
         ) : me.email_verified ? (
           <ChallengeStart challengeId={challenge.id} />
         ) : (
@@ -124,6 +131,8 @@ function OtherChallenge({ challenge, me, topics }: Row) {
       </div>
       {challenge.attempt ? (
         <Attempt attempt={challenge.attempt} />
+      ) : challenge.correction_opened ? (
+        <p className="text-sm text-body">Corrigé déjà ouvert</p>
       ) : (
         me?.email_verified && <ChallengeStart challengeId={challenge.id} secondary />
       )}

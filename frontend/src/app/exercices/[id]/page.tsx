@@ -13,6 +13,7 @@ import { Avatar } from "@/components/Avatar";
 import { BadgeMedal } from "@/components/BadgeMedal";
 import { Cases } from "@/components/Cases";
 import { CopyPhotoList } from "@/components/CopyPhotos";
+import { OpenCorrection } from "@/components/Correction";
 import { Discussion } from "@/components/Discussion";
 import { EnonceDefi } from "@/components/EnonceDefi";
 import { ExerciseShare, ReadBeacon } from "@/components/ExerciseShare";
@@ -34,6 +35,7 @@ import { Tag } from "@/components/Tag";
 import { Trail } from "@/components/Texts";
 import { Verdict } from "@/components/Verdict";
 import {
+  fetchCorrection,
   fetchExercise,
   fetchMe,
   fetchMessages,
@@ -47,6 +49,7 @@ import {
   fetchDemonstrations,
   isTeam,
   nullOnError,
+  type Correction,
   type ExerciseDetail,
   type ExerciseStats,
   type ExerciseSummary,
@@ -112,7 +115,11 @@ function describe(exercise: ExerciseDetail) {
   const levels = [exercise.primary_level, ...exercise.levels.filter((code) => code !== exercise.primary_level)];
   const head = `${kind.charAt(0).toUpperCase()}${kind.slice(1)}, niveau ${levels.slice(0, DESCRIBED_LEVELS).join(", ")}. `;
   const hints = exercise.hints.length;
-  const tail = hints > 0 ? ` ${hints} indication${hints > 1 ? "s" : ""} pour avancer.` : "";
+  const helps = [
+    hints > 0 && `${hints} indication${hints > 1 ? "s" : ""}`,
+    exercise.has_correction && "un corrigé pour les membres",
+  ].filter(Boolean);
+  const tail = helps.length > 0 ? ` Avec ${helps.join(" et ")}.` : "";
   return `${head}${excerpt(exercise.statement, DESCRIPTION_MAX - head.length - tail.length)}${tail}`;
 }
 
@@ -194,7 +201,10 @@ export default async function ExercisePage({ params }: Props) {
     fetchCourseNotes().catch(() => []),
     fetchDemonstrations().catch(() => []),
   ]);
-  const mySolutions = exercise && me ? await fetchMySolutions(exercise.id) : [];
+  const [mySolutions, correction] = await Promise.all([
+    exercise && me ? fetchMySolutions(exercise.id) : [],
+    exercise?.has_correction && me ? fetchCorrection(exercise.id) : null,
+  ]);
   // L'équipe choisit la copie modèle depuis la page de l'exercice.
   const candidates = exercise && isTeam(me) ? await fetchModelCandidates(exercise.id) : [];
   if (!exercise) notFound();
@@ -202,6 +212,8 @@ export default async function ExercisePage({ params }: Props) {
   if (exercise.merged_into) permanentRedirect(`/exercices/${exercise.merged_into}`);
 
   const pending = mySolutions.some((s) => s.status === "under_review");
+  // Le corrigé ouvert ferme l'envoi : le serveur refuserait la copie.
+  const closed = Boolean(correction?.opened);
   // Sa toute première copie : on lui dit la suite. Secondaire, la page vit sans.
   const progress = pending ? await fetchProgress().catch(() => null) : null;
   const firstCopy = progress?.summary.copies_sent === 1;
@@ -296,11 +308,17 @@ export default async function ExercisePage({ params }: Props) {
               </div>
             )}
           </dl>
-          <HideWhileVisible target="ta-solution">
+          <HideWhileVisible target={closed ? "corrige" : "ta-solution"}>
             <p className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3 xl:mt-8 xl:block">
-              <a href="#ta-solution" className={`${pending ? secondaryButtonClass : primaryButtonClass} xl:w-full`}>
-                {pending ? "Copie en relecture" : "Envoyer ma copie"}
-              </a>
+              {closed ? (
+                <a href="#corrige" className={`${secondaryButtonClass} xl:w-full`}>
+                  Lire le corrigé
+                </a>
+              ) : (
+                <a href="#ta-solution" className={`${pending ? secondaryButtonClass : primaryButtonClass} xl:w-full`}>
+                  {pending ? "Copie en relecture" : "Envoyer ma copie"}
+                </a>
+              )}
             </p>
           </HideWhileVisible>
         </div>
@@ -354,7 +372,7 @@ export default async function ExercisePage({ params }: Props) {
         <h2 id="ta-solution-titre" className={sectionTitle}>
           Ta solution
         </h2>
-        {mySolutions.length === 0 && <ExerciseStatsLine stats={exercise.stats} />}
+        {mySolutions.length === 0 && !closed && <ExerciseStatsLine stats={exercise.stats} />}
         {!me ? (
           <FirstCopy exerciseId={exercise.id} />
         ) : !me.email_verified ? (
@@ -369,10 +387,11 @@ export default async function ExercisePage({ params }: Props) {
         ) : (
           <>
             {mySolutions.map((solution) => (
-              <MySolutionCard key={solution.id} solution={solution} exerciseId={exercise.id} />
+              <MySolutionCard key={solution.id} solution={solution} exerciseId={exercise.id} closed={closed} />
             ))}
             {me && firstCopy && <ApresPremiereCopie me={me} related={related[0]} />}
-            {!pending && (
+            {closed && <SendingClosed next={related.find((other) => other.id !== exercise.id)} again={mySolutions.length > 0} />}
+            {!pending && !closed && (
               <>
                 <SolutionForm exerciseId={exercise.id} />
                 <p className="mt-6">
@@ -387,8 +406,22 @@ export default async function ExercisePage({ params }: Props) {
         )}
       </section>
 
+      {exercise.has_correction && (
+        <section id="corrige" aria-labelledby="corrige-titre" className={`${section} scroll-mt-20`}>
+          <h2 id="corrige-titre" className={sectionTitle}>
+            Corrigé
+          </h2>
+          <CorrectionBody
+            exerciseId={exercise.id}
+            me={me}
+            correction={correction}
+            copy={(mySolutions.find((s) => s.status === "validated") ?? mySolutions[0])?.status ?? null}
+          />
+        </section>
+      )}
+
       {/* Ces nombres parlent de l'exercice : à côté de sa propre copie, on croirait qu'elle a été lue. */}
-      {mySolutions.length > 0 && exercise.stats.senders > 0 && (
+      {(mySolutions.length > 0 || closed) && exercise.stats.senders > 0 && (
         <div className={`${reading} mt-14`}>
           <ExerciseStatsLine stats={exercise.stats} />
         </div>
@@ -477,6 +510,78 @@ export default async function ExercisePage({ params }: Props) {
   );
 }
 
+/** Ce qui garde le corrigé fermé, et jusqu'à quand. */
+const CORRECTION_LOCKS: Record<Exclude<Correction["lock"], "">, string> = {
+  defi: "Cet exercice est le défi du jour : son corrigé s'ouvrira demain.",
+  chrono: "Il s'ouvrira quand tu auras terminé ton entraînement en cours sur cet exercice.",
+  relecture: "Il s'ouvrira une fois ta copie relue, quand la décision sera rendue.",
+  question: "Il s'ouvrira une fois réglée la question posée sur ta copie.",
+};
+
+/** Le corrigé : son texte pour qui l'a ouvert, et sinon ce qu'il faut pour l'ouvrir. Il demande un
+ * compte, sans quoi le site ne pourrait pas retenir qui l'a lu. */
+function CorrectionBody({
+  exerciseId,
+  me,
+  correction,
+  copy,
+}: {
+  exerciseId: number;
+  me: Me | null;
+  correction: Correction | null;
+  copy: MySolution["status"] | null;
+}) {
+  if (!me) {
+    const next = encodeURIComponent(`/exercices/${exerciseId}#corrige`);
+    return (
+      <div className="space-y-4">
+        <p className="max-w-[62ch] text-body">
+          Cet exercice a un corrigé rédigé, à lire avec un compte gratuit. Cherche d&apos;abord : après l&apos;avoir
+          ouvert, on ne peut plus envoyer de copie sur l&apos;exercice.
+        </p>
+        <p className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          <Link href={`/inscription?suivant=${next}`} className={secondaryButtonClass}>
+            Créer un compte
+          </Link>
+          <Link href={`/connexion?suivant=${next}`} className="lien inline-flex min-h-10 items-center">
+            J&apos;ai déjà un compte
+          </Link>
+        </p>
+      </div>
+    );
+  }
+  if (!me.email_verified) return <p className="text-body">Confirme ton adresse email pour pouvoir le lire.</p>;
+  if (!correction) return <p className="text-body">Le corrigé ne répond pas pour l&apos;instant. Recharge la page dans un moment.</p>;
+  if (correction.opened) {
+    return (
+      <div className="text-lg leading-[1.7] text-ink-deep">
+        <MathMarkdown>{correction.body}</MathMarkdown>
+      </div>
+    );
+  }
+  if (correction.lock) return <p className="max-w-[62ch] text-body">{CORRECTION_LOCKS[correction.lock]}</p>;
+  return <OpenCorrection exerciseId={exerciseId} copy={copy} />;
+}
+
+/** Après l'ouverture du corrigé : plus de copie ici, et de quoi continuer ailleurs. */
+function SendingClosed({ next, again }: { next?: ExerciseSummary; again: boolean }) {
+  return (
+    <p className={`max-w-[62ch] text-body ${again ? "mt-5" : ""}`}>
+      Tu as ouvert le corrigé : l&apos;envoi de copie est fermé pour toi sur cet exercice.
+      {next && (
+        <>
+          {" "}
+          Pour t&apos;entraîner sans connaître la réponse, essaie{" "}
+          <Link href={`/exercices/${next.id}`} className="lien">
+            <MathText>{next.title}</MathText>
+          </Link>
+          .
+        </>
+      )}
+    </p>
+  );
+}
+
 /** L'auteur, quand c'est un membre : vers son profil, avec sa vitrine. */
 function AuthorCard({ author }: { author: MemberRef }) {
   return (
@@ -539,7 +644,7 @@ function ExerciseStatsLine({ stats }: { stats: ExerciseStats }) {
   );
 }
 
-function MySolutionCard({ solution, exerciseId }: { solution: MySolution; exerciseId: number }) {
+function MySolutionCard({ solution, exerciseId, closed }: { solution: MySolution; exerciseId: number; closed: boolean }) {
   return (
     <article className="panneau mt-5">
       <p className="flex flex-wrap items-baseline gap-x-4">
@@ -563,7 +668,7 @@ function MySolutionCard({ solution, exerciseId }: { solution: MySolution; exerci
         </p>
       )}
       {solution.status !== "hidden" && solution.ai_usage !== "generee" && <ModelConsent solution={solution} />}
-      {(solution.status === "needs_work" || solution.status === "validated") && (
+      {!closed && (solution.status === "needs_work" || solution.status === "validated") && (
         <ReviseSolution
           solutionId={solution.id}
           exerciseId={exerciseId}

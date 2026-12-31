@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
 import { VerifyEmailNotice } from "@/components/AccountControls";
 import { TrainingStart } from "@/components/Training";
-import { fetchExercise, fetchMe, fetchTrainingOptions } from "@/lib/api";
+import { fetchCorrection, fetchExercise, fetchMe, fetchTrainingOptions } from "@/lib/api";
 import { Trail } from "@/components/Texts";
 
 export const metadata: Metadata = { title: "Entraînement chronométré", robots: { index: false } };
@@ -24,6 +25,7 @@ export default async function TrainingRulesPage({ params }: Props) {
   const [me, exercise, options] = await Promise.all([fetchMe(), fetchExercise(id), fetchTrainingOptions(id)]);
   if (!me) redirect(`/connexion?suivant=/exercices/${id}/chrono`);
   if (!exercise || !options) notFound();
+  const correction = exercise.has_correction ? await fetchCorrection(exercise.id) : null;
 
   return (
     <div className="max-w-[640px]">
@@ -35,7 +37,15 @@ export default async function TrainingRulesPage({ params }: Props) {
         ))}
       </ul>
       <div className="panneau mt-10">
-        {me.email_verified ? (
+        {correction?.opened ? (
+          <p className="text-body">
+            Tu as ouvert le corrigé de cet exercice : l&apos;envoi de copie y est fermé pour toi. Choisis-en{" "}
+            <Link href="/exercices" className="lien">
+              un autre
+            </Link>{" "}
+            pour t&apos;entraîner.
+          </p>
+        ) : me.email_verified ? (
           <TrainingStart exerciseId={exercise.id} options={options} />
         ) : (
           <VerifyEmailNotice email={me.email} action="t'entraîner en temps limité" />

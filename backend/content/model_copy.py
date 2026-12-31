@@ -14,6 +14,7 @@ from accounts.permissions import is_moderator
 
 from . import photos
 from .api import MySolutionOut, PhotoOut
+from .correction import views as correction_views
 from .models import Exercise, ModelCopyView, Solution
 from .services import can_open_model_copy, choose_model_copy, model_candidates, model_copy, set_model_consent
 
@@ -26,7 +27,8 @@ class ModelCopyOut(Schema):
     # Le membre peut l'ouvrir : il a envoyé sa copie (ou c'est l'auteur de l'exercice, ou l'équipe).
     can_open: bool
     opened: bool
-    # Ouvrir la copie modèle privera de points une prochaine copie : faux pour qui a déjà une copie validée.
+    # Ouvrir la copie modèle privera de points une prochaine copie : faux pour qui a déjà une copie validée,
+    # ou ne peut plus en envoyer (corrigé ouvert).
     costs_points: bool
     # Copie d'un défi du jour : l'énoncé reçu par son auteur, montré avec les photos.
     variant_statement: str
@@ -65,7 +67,13 @@ def describe(exercise, user):
         "exists": model is not None,
         "can_open": can_open,
         "opened": opened,
-        "costs_points": bool(can_open and not opened and not validated and exercise.author_id != user.pk),
+        "costs_points": bool(
+            can_open
+            and not opened
+            and not validated
+            and exercise.author_id != user.pk
+            and not correction_views(user, exercise).exists()
+        ),
         "variant_statement": model.variant_statement if opened else "",
         "photos": photos.described(model) if opened else [],
     }

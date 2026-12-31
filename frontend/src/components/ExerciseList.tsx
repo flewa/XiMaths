@@ -44,6 +44,8 @@ export function ExerciseList({
   showNew?: boolean;
   within?: string;
 }) {
+  // Quand toute la liste a un corrigé, le redire à chaque ligne n'apprend rien.
+  const mixed = exercises.some((exercise) => !exercise.has_correction);
   return (
     <ul className="divide-y divide-hairline border-b border-hairline">
       {exercises.map((exercise) => {
@@ -76,6 +78,7 @@ export function ExerciseList({
               ))}
               <PastillesNiveaux levels={exercise.levels} />
               {tag && <span className={tag.className}>{tag.label}</span>}
+              {mixed && exercise.has_correction && <span>Avec corrigé</span>}
               {sent && <span>{sent}</span>}
               {author && (
                 <Link

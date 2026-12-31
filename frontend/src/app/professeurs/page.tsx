@@ -17,6 +17,7 @@ export const metadata: Metadata = {
 /** Page adressée aux enseignants : on les vouvoie, contrairement aux étudiants. */
 export default async function TeachersPage() {
   const exercises = await fetchExercises().catch(() => []);
+  const corrected = exercises.filter((exercise) => exercise.has_correction).length;
   return (
     <article className="max-w-[720px]">
       <h1>Pour les professeurs</h1>
@@ -39,7 +40,9 @@ export default async function TeachersPage() {
 
       <ProseSection title="Ce que voient vos élèves">
         <p>
-          L&apos;énoncé, puis des indications à déplier une par une. Le site ne publie pas de corrigé.
+          L&apos;énoncé, puis des indications à déplier une par une.
+          {corrected > 0 &&
+            ` ${corrected} d'entre eux ont aussi un corrigé, lisible avec un compte : l'élève qui l'ouvre ne peut plus envoyer de copie sur l'exercice.`}
         </p>
         <p>
           Avec un compte, ils envoient la photo de leur copie. D&apos;autres étudiants, de leur niveau ou au-dessus, ou
