@@ -117,3 +117,5 @@ $$
 - Two inequalities cannot be **subtracted** or **divided** side by side: from $a \leq b$ and $c \leq d$, you get neither $a - c \leq b - d$ nor $\frac{a}{c} \leq \frac{b}{d}$.
 - Squaring preserves order only between **nonnegative** numbers: $-3 \leq 2$ but $9 > 4$.
 - An inequality holds only on the stated interval: $\sin x \geq \frac{2}{\pi} x$ is false as soon as $x > \frac{\pi}{2}$ (for instance at $x = \pi$).
+
+See also: [Hölder's and Minkowski's inequalities](/en/holder-and-minkowski-inequalities-proof).
