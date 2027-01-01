@@ -22,7 +22,7 @@ routine raye ce qu'elle a traité et ajoute ce qu'elle découvre.
 - ~~Convergence des sommes de Riemann (sup, L1)~~ : article `sommes-de-riemann` (25 décembre 2026)
 - ~~Non-dénombrabilité de ℝ : l'argument diagonal de Cantor (L1, L2)~~ : article `diagonale-de-cantor` (30 décembre 2026)
 - Théorème de Cantor-Bernstein (L1, L2)
-- Inégalités de Hölder et de Minkowski (L2, L3)
+- ~~Inégalités de Hölder et de Minkowski (L2, L3)~~ : article `inegalites-de-holder-et-de-minkowski` (1er janvier 2027)
 - ~~Critère d'Eisenstein (L2, L3)~~ : article `critere-d-eisenstein` (28 décembre 2026)
 - Théorème de Cauchy sur les groupes finis (L2, L3)
 - Théorème de Liouville et principe du maximum (L3, analyse complexe)
@@ -54,6 +54,9 @@ routine raye ce qu'elle a traité et ajoute ce qu'elle découvre.
 - Diagonale de Cantor : article `diagonale-de-cantor` (décembre 2026), avec une preuve par segments
   emboîtés, le théorème de Cantor sur les parties d'un ensemble, l'existence de nombres transcendants
   et le plan privé d'une partie dénombrable. Les exercices 192 et 224 du site s'y rattachent.
+- Inégalités de Hölder et de Minkowski : article `inegalites-de-holder-et-de-minkowski` (janvier 2027),
+  avec l'inégalité de Young, les cas d'égalité, la comparaison des normes p et leur limite. Les
+  exercices 181 et 182 du site en demandent la preuve, l'exercice 257 compare les normes 1, 2 et infinie.
 - Moment d'ordre 2 : article `moment-d-ordre-2` (décembre 2026, requête orpheline), avec les
   moments des lois usuelles. Variance, Kœnig-Huygens et Cauchy-Schwarz probabiliste y vivent aussi.
 - Matrice compagnon (« companion matrix », requête orpheline) : son polynôme caractéristique est

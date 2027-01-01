@@ -54,4 +54,4 @@ that is $\langle x, y \rangle^2 \leq \|x\|^2 \|y\|^2$. Taking square roots, $|\l
 - For a Hermitian inner product on a complex vector space the statement still holds; in the proof, replace $\lambda$ by $\lambda e^{i\theta}$, with $\theta$ chosen so that $e^{-i\theta}\langle x, y \rangle$ is a nonnegative real number.
 - The proof only uses the **positivity** of the inner product: the inequality holds for any positive semidefinite symmetric bilinear form, for instance $(X, Y) \mapsto E(XY)$ for random variables, which gives $|\operatorname{Cov}(X, Y)| \leq \sigma(X) \sigma(Y)$.
 
-See also: [Real inner product spaces](/en/real-inner-product-spaces) and [Classic inequalities](/en/classic-inequalities).
+See also: [Real inner product spaces](/en/real-inner-product-spaces), [Classic inequalities](/en/classic-inequalities) and [Hölder's and Minkowski's inequalities](/en/holder-and-minkowski-inequalities-proof).

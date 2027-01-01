@@ -88,3 +88,5 @@ A subset $A$ of $E$ is **path-connected** if, for all $x, y \in A$, there is a c
 - Using the equivalence of norms, or "closed and bounded $\iff$ compact", in infinite dimension.
 - Believing that a set that is not open is closed: $[0, 1)$ is neither open nor closed in $\R$, and $\R$ is both open and closed.
 - Forgetting that an intersection of infinitely many open sets need not be open: $\bigcap_{n \geq 1} \left( -\frac{1}{n}, \frac{1}{n} \right) = \{0\}$.
+
+See also: [Hölder's and Minkowski's inequalities](/en/holder-and-minkowski-inequalities-proof).
