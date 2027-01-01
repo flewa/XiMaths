@@ -1,7 +1,7 @@
 """Onzième lot : oraux des Mines et de Centrale, algèbre et réduction.
 
-Énoncés seuls : les solutions viennent des membres. Les lots 11, 12 et 13 reprennent un même
-recueil de 154 énoncés (l'un d'eux y figure deux fois). Corrigés au passage dans ce lot :
+Sans indication. Les lots 11, 12 et 13 reprennent un même recueil de 154 énoncés (l'un d'eux y figure
+deux fois). Corrigés au passage dans ce lot :
 
 - majoration du produit des nombres premiers : fausse pour $n = 0$, il faut $n \\geq 1$ ;
 - somme alternée d'inverses : $p \\geq 1$ ;

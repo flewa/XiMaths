@@ -25,7 +25,7 @@ export async function GET() {
     "",
     "## Pages principales",
     "",
-    link("Tous les exercices", "/exercices", "énoncés avec indications, filtrables par niveau et par chapitre"),
+    link("Tous les exercices", "/exercices", "énoncés avec indications, filtrables par niveau et par chapitre ; le corrigé se lit avec un compte gratuit"),
     link("Exercices par chapitre", "/chapitres"),
     link("Cours", "/rappels", "résumés de cours de prépa et de licence, chapitre par chapitre"),
     link("Fiches de révision en PDF", "/fiches-revision", "formulaires et résumés de cours à imprimer, deux pages au plus"),

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useState, type FormEvent } from "react";
 
 import type { Level } from "@/lib/api";

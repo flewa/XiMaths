@@ -23,6 +23,7 @@ function exercise(id: number, fields: Partial<ExerciseSummary>): ExerciseSummary
     submitted_solutions: 0,
     votes: 0,
     published_at: "2026-11-06T19:18:42Z",
+    has_correction: false,
     is_new: false,
     author_profile: null,
     bank: "",

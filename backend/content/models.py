@@ -47,6 +47,12 @@ class Exercise(models.Model):
         blank=True,
         help_text="Réponse finale vérifiable par SymPy, pour les défis chronométrés.",
     )
+    correction = models.TextField(
+        "corrigé",
+        max_length=TEXT_MAX_LENGTH,
+        blank=True,
+        help_text="Markdown et LaTeX. Envoyé au seul membre qui l'ouvre, et qui ne peut alors plus envoyer de copie.",
+    )
     difficulty_declared = models.PositiveSmallIntegerField(
         validators=[MinValueValidator(1), MaxValueValidator(5)]
     )
@@ -267,13 +273,19 @@ class Review(models.Model):
     round = models.PositiveSmallIntegerField(default=1, help_text="Tour de relecture de la solution.")
     reminded_at = models.DateTimeField(null=True, blank=True, help_text="Relance envoyée à 48 h.")
     expired_at = models.DateTimeField(
-        null=True, blank=True, help_text="Non rendue à 72 h : réattribuée à un autre relecteur."
+        null=True,
+        blank=True,
+        help_text="Non rendue à 72 h (réattribuée à un autre relecteur), ou avant la décision (volontaire).",
     )
 
     class Meta:
         constraints = [
+            # Une seule à rendre à la fois : l'équipe peut corriger la même copie plusieurs fois. Un pair
+            # n'en a qu'une, tous tours confondus (services.volunteer_review et eligible_reviewers).
             models.UniqueConstraint(
-                fields=["solution", "reviewer"], name="review_unique_reviewer"
+                fields=["solution", "reviewer", "round"],
+                condition=models.Q(submitted_at=None),
+                name="review_one_to_do_per_round",
             ),
         ]
 
@@ -300,6 +312,18 @@ class ModelCopyView(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["exercise", "user"], name="model_copy_view_once_per_member")]
+
+
+class CorrectionView(models.Model):
+    """Un membre a ouvert le corrigé d'un exercice : il n'y envoie plus de copie, et n'y gagne
+    plus de points (content/correction.py)."""
+
+    exercise = models.ForeignKey(Exercise, on_delete=models.CASCADE, related_name="correction_views")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="correction_views")
+    viewed_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["exercise", "user"], name="correction_view_once_per_member")]
 
 
 class Message(models.Model):

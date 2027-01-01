@@ -48,6 +48,8 @@ export type ExerciseSummary = {
   submitted_solutions: number;
   votes: number;
   published_at: string;
+  /** Un corrigé existe. Son texte ne vient qu'à l'ouverture, par un membre : voir Correction. */
+  has_correction: boolean;
   /** Publié depuis moins d'une semaine. */
   is_new: boolean;
   /** Auteur, quand c'est un membre ; vide pour les exercices de la rédaction. */
@@ -213,6 +215,8 @@ export type DailyChallenge = {
     status: TrainingStatus;
     justification_points: number;
   } | null;
+  /** Il a ouvert le corrigé de cet exercice : ce défi lui est fermé. */
+  correction_opened: boolean;
 };
 
 export type WeekStatus = "atteint" | "joker" | "vacances" | "manque";
@@ -463,6 +467,15 @@ export type ModelCopy = {
   photos: CopyPhoto[];
 };
 
+/** Le corrigé d'un exercice, vu par un membre. Ouvert, il ferme l'envoi de copies sur l'exercice. */
+export type Correction = {
+  opened: boolean;
+  /** Ce qui le garde fermé pour l'instant ; vide s'il peut s'ouvrir, ou s'il l'est déjà. */
+  lock: "" | "defi" | "chrono" | "relecture" | "question";
+  /** Le texte, une fois ouvert ; vide avant. */
+  body: string;
+};
+
 /** Pour l'équipe : une copie validée dont l'auteur accepte qu'elle serve de modèle. */
 export type ModelCandidate = {
   id: number;
@@ -476,6 +489,8 @@ export type ReviewTask = {
   id: number;
   /** La copie relue, pour pouvoir la signaler ; son auteur reste anonyme. */
   solution_id: number;
+  /** Autre que « under_review » : l'équipe reprend une copie déjà décidée. */
+  solution_status: SolutionStatus;
   assigned_at: string;
   /** Tirée au sort : à rendre avant `due_at`, sinon réattribuée. Spontanée : pas d'échéance. */
   assigned: boolean;
@@ -660,6 +675,11 @@ export async function fetchModelCopy(exerciseId: number) {
   return get<ModelCopy>(`/exercises/${exerciseId}/model-copy`);
 }
 
+/** Pour un membre connecté, sur un exercice qui a un corrigé. */
+export async function fetchCorrection(exerciseId: number) {
+  return get<Correction>(`/exercises/${exerciseId}/correction`);
+}
+
 /** Réservé à l'équipe du site : n'appeler que pour elle. */
 export async function fetchModelCandidates(exerciseId: number) {
   return (await get<ModelCandidate[]>(`/exercises/${exerciseId}/model-candidates`)) ?? [];
@@ -812,6 +832,16 @@ export function fetchQuestionsToEvaluate() {
 
 export async function fetchOpenSolutions() {
   return (await get<OpenSolution[]>("/reviews/open")) ?? [];
+}
+
+/** Copie déjà validée ou à reprendre, que l'équipe peut corriger à nouveau. */
+export type DecidedSolution = Pick<OpenSolution, "solution_id" | "exercise_title" | "primary_level" | "topics"> & {
+  status: SolutionStatus;
+};
+
+/** Les dernières ; vide pour qui n'est pas de l'équipe. */
+export async function fetchDecidedSolutions() {
+  return (await get<DecidedSolution[]>("/reviews/decided")) ?? [];
 }
 
 /** Mes signalements ; null si le visiteur n'est pas connecté. */
@@ -1061,6 +1091,7 @@ export type PanelOverview = {
 type PanelPage<T> = { total: number; page: number; pages: number; items: T[] };
 
 export type PanelReview = {
+  id: number;
   reviewer: string;
   team: boolean;
   assigned: boolean;
@@ -1171,6 +1202,7 @@ export type PanelExerciseDetail = {
   title: string;
   statement: string;
   hints: string[];
+  correction: string;
   final_answer: string;
   difficulty: number;
   primary_level: string;

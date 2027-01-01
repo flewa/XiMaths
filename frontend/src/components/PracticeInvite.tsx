@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 
 import { plural } from "@/lib/labels";
 import { chapterPath, ofChapter } from "@/lib/seo-pages";

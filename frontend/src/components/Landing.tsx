@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/Link";
 
 import type { CourseNoteSummary, DailyChallenge, ExerciseDetail, ExerciseSummary, Level, Topic } from "@/lib/api";
 import { demonstrationPath, notePath } from "@/lib/course-notes";
@@ -481,6 +481,11 @@ const ANSWERS = [
   {
     question: "Et si elle est fausse ?",
     answer: "Tu sais où et pourquoi. Tu la complètes, puis tu la renvoies à trois nouveaux relecteurs.",
+  },
+  {
+    question: "Et si je bloque ?",
+    answer:
+      "Déplie une indication, puis une autre. Il y a aussi un corrigé, avec un compte : une fois ouvert, tu ne peux plus envoyer de copie sur cet exercice, ni y gagner de points.",
   },
   {
     question: "Faut-il taper la solution ?",

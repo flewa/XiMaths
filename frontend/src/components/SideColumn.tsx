@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 
 /** Ce qui entoure le texte d'une page : niveau, sommaire, filtres, actions. À droite sur grand
  * écran, où il reste en vue pendant la lecture ; à sa place dans la page en dessous de 1360 px. */

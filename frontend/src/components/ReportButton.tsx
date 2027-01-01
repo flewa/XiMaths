@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useState } from "react";
 
 import type { ReportTarget } from "@/lib/api";
@@ -10,7 +10,7 @@ import { Field, FormMessage, SubmitButton, inputClass } from "./Form";
 
 const REASONS: Record<ReportTarget, { value: string; label: string; help: string }[]> = {
   exercise: [
-    { value: "erreur", label: "Erreur dans l'énoncé", help: "Hypothèse manquante, énoncé faux ou ambigu." },
+    { value: "erreur", label: "Erreur dans l'énoncé ou le corrigé", help: "Hypothèse manquante, énoncé ambigu, étape fausse." },
     { value: "doublon", label: "Doublon", help: "Le même exercice existe déjà sur XiMaths." },
     { value: "plagiat", label: "Plagiat", help: "Recopié d'un livre ou d'un site sans autorisation." },
     { value: "inapproprie", label: "Contenu inapproprié", help: "Hors sujet, injurieux ou illicite." },

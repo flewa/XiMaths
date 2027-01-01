@@ -24,7 +24,7 @@ class PointTransaction(models.Model):
         REPORT_CONFIRMED = "report_confirmed", "Signalement confirmé"
         PLAGIARISM_PENALTY = "plagiarism_penalty", "Pénalité de plagiat"
         REVERSAL = "reversal", "Annulation"
-        APPEAL_RESTORED = "appeal_restored", "Points rétablis en appel"
+        APPEAL_RESTORED = "appeal_restored", "Points rétablis"
         CHALLENGE_ANSWER = "challenge_answer", "Défi du jour : réponse juste"
         CHALLENGE_JUSTIFIED = "challenge_justified", "Défi du jour : justification validée"
         ADMIN_ADJUSTMENT = "admin_adjustment", "Ajustement par l'administration"

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 
 import { choiceClass, inputClass, primaryButtonClass } from "@/components/Form";
 import { MathMarkdown } from "@/components/MathMarkdown";

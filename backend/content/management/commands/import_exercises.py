@@ -23,6 +23,7 @@ from pydantic import ValidationError
 from accounts.profile import EDITORIAL_USERNAME
 from content.api import ExerciseIn, draft_fields
 from content.editorial import EXERCISES
+from content.latex import forbidden_commands
 from content.models import Exercise
 from duplicates.services import DuplicateSuspected, publish_checked
 from training.answers import check_answer
@@ -61,6 +62,10 @@ def origin(spec):
     }
 
 
+def correction_of(spec):
+    return spec.get("correction", "").strip()
+
+
 def problems(specs):
     """Erreurs de la liste : celles qu'un auteur verrait sur le site, plus les réponses
     finales et les gabarits que SymPy ne lirait pas."""
@@ -82,6 +87,7 @@ def problems(specs):
         except HttpError as error:
             found.append(f"« {title} » : {error}")
             continue
+        found += [f"« {title} », corrigé : {name} n'est pas autorisé." for name in forbidden_commands(correction_of(spec))]
         answer = spec.get("final_answer", "")
         if answer and check_answer(answer, answer) is not True:
             found.append(f"« {title} » : la réponse finale « {answer} » ne se lit pas.")
@@ -139,7 +145,9 @@ class Command(BaseCommand):
             try:
                 with transaction.atomic():
                     fields, levels, topics = draft_fields(payload(spec))
-                    exercise = Exercise.objects.create(author=author, **fields, **origin(spec))
+                    exercise = Exercise.objects.create(
+                        author=author, correction=correction_of(spec), **fields, **origin(spec)
+                    )
                     exercise.levels.set(levels)
                     exercise.topics.set(topics)
                     publish_checked(exercise)
@@ -163,14 +171,19 @@ class Command(BaseCommand):
     @staticmethod
     def refresh(exercise, spec):
         """Un exercice déjà publié prend ce que la rédaction a corrigé depuis : titre,
-        énoncé, indications, réponse, difficulté, niveau principal, source, chapitres (notions
-        comprises), et les niveaux ajoutés. 1 s'il a changé."""
+        énoncé, indications, corrigé, réponse, difficulté, niveau principal, source, chapitres
+        (notions comprises), et les niveaux ajoutés. 1 s'il a changé."""
         fields, levels, topics = draft_fields(payload(spec))
-        fields |= origin(spec)
+        fields |= origin(spec) | {"correction": correction_of(spec)}
         changed = False
         # Modifié par l'administration : son contenu et ses chapitres sont les siens désormais.
         if exercise.edited_by_team_at is not None:
             fields["title"], topics = exercise.title, list(exercise.topics.all())
+            # Le corrigé répond à l'énoncé du dépôt : il ne vient que si l'énoncé est resté le même.
+            if fields["correction"] and not exercise.correction and exercise.statement == fields["statement"]:
+                exercise.correction = fields["correction"]
+                exercise.save(update_fields=["correction"])
+                changed = True
         else:
             content = [name for name in fields if name != "title"]
             corrected = [name for name in content if getattr(exercise, name) != fields[name]]

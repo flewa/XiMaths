@@ -111,6 +111,43 @@ class FilieresTests(TestCase):
         run()
         self.assertEqual(Exercise.objects.get(title=spec["title"]).statement, "Version de l'équipe.")
 
+    def test_every_exercise_has_a_correction(self):
+        self.assertEqual([spec["title"] for spec in EXERCISES if not spec.get("correction")], [])
+
+    def test_a_correction_answers_every_question(self):
+        """Les questions 1, 2, 3… de l'énoncé se retrouvent dans le corrigé."""
+        missing = []
+        for spec in EXERCISES:
+            asked = set(re.findall(r"^(\d+)\. ", spec["statement"], re.M))
+            answered = set(re.findall(r"\*\*(\d+)\.", spec["correction"]))
+            if len(asked) > 1 and asked - answered:
+                missing.append((spec["title"], sorted(asked - answered)))
+        self.assertEqual(missing, [])
+
+    def test_corrections_reach_the_published_exercises(self):
+        from django.utils import timezone
+
+        run()
+        self.assertFalse(Exercise.objects.filter(correction="").exists())
+        spec = next(spec for spec in EXERCISES if spec["title"].startswith("Ruine du joueur"))
+        exercise = Exercise.objects.get(title=spec["title"])
+
+        # Déjà en ligne avant son corrigé : il le reçoit, même si l'équipe a changé ses indications.
+        Exercise.objects.filter(pk=exercise.pk).update(correction="", edited_by_team_at=timezone.now())
+        self.assertIn("Mis à jour : 1.", run())
+        exercise.refresh_from_db()
+        self.assertEqual(exercise.correction, spec["correction"].strip())
+
+        # Le corrigé de l'équipe reste, et un énoncé qu'elle a changé ne reçoit pas celui du dépôt.
+        Exercise.objects.filter(pk=exercise.pk).update(correction="Corrigé de l'équipe.")
+        run()
+        exercise.refresh_from_db()
+        self.assertEqual(exercise.correction, "Corrigé de l'équipe.")
+        Exercise.objects.filter(pk=exercise.pk).update(correction="", statement="Énoncé de l'équipe.")
+        run()
+        exercise.refresh_from_db()
+        self.assertEqual(exercise.correction, "")
+
     def test_the_public_bank_keeps_its_numbers_source_and_licence(self):
         from .editorial.ccinp import EXERCISES as CCINP
 

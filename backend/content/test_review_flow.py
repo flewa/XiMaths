@@ -5,6 +5,10 @@ from django.utils import timezone
 
 from catalog.models import Topic
 from config.errors import RuleError
+from gamification.models import PointTransaction
+from gamification.services import balance
+from moderation.models import Report
+from moderation.services import create_report, resolve_report
 from notifications.models import Notification
 
 from .models import Review, Solution
@@ -158,6 +162,163 @@ class TeamTests(ReviewFlowTestCase):
         )
         self.assertEqual(result.json()["solution_status"], "validated")
         self.assertEqual(self.client.get("/api/reviews/open").json(), [])
+
+    def test_the_team_corrects_again_a_copy_it_sent_back(self):
+        solution = self.publish()
+        peer = make_user("volontaire", trust=TL.REVIEWER, email_verified_at=timezone.now())
+        submit_review(volunteer_review(solution, peer), Verdict.GAPS, feedback="À préciser.")
+        submit_review(volunteer_review(solution, self.team), Verdict.INCORRECT, feedback="Il manque un cas.")
+        solution.refresh_from_db()
+        self.assertEqual(solution.status, Solution.Status.NEEDS_WORK)
+        revise_solution(solution, "Une tout autre démarche, qui traite aussi le cas manquant.")
+
+        # Un pair n'y revient pas : la copie reprise a besoin d'un regard neuf.
+        with self.assertRaises(RuleError):
+            volunteer_review(solution, peer)
+        self.client.force_login(peer)
+        self.assertEqual(self.client.get("/api/reviews/open").json(), [])
+
+        # L'équipe, elle, la retrouve dans Relectures comme dans la gestion du site.
+        self.client.force_login(self.team)
+        self.assertEqual([item["solution_id"] for item in self.client.get("/api/reviews/open").json()], [solution.pk])
+        self.assertTrue(self.client.get("/api/panel/solutions").json()["items"][0]["can_take"])
+        task = self.client.post(f"/api/solutions/{solution.pk}/volunteer").json()
+        self.assertEqual(self.client.get("/api/reviews/open").json(), [])
+        self.assertFalse(self.client.get("/api/panel/solutions").json()["items"][0]["can_take"])
+        self.assertEqual(self.client.post(f"/api/solutions/{solution.pk}/volunteer").status_code, 409)
+        result = self.client.post(
+            f"/api/reviews/{task['id']}", {"verdict": "correcte", "feedback": "Juste."}, content_type="application/json"
+        )
+        self.assertEqual(result.json()["solution_status"], "validated")
+        # Son avis du premier tour reste dans l'historique.
+        self.assertEqual(
+            list(solution.reviews.filter(reviewer=self.team).order_by("round").values_list("round", "verdict")),
+            [(1, "incorrecte"), (2, "correcte")],
+        )
+
+    def correct(self, solution, verdict):
+        """L'équipe prend la copie et rend son verdict, par l'API."""
+        self.client.force_login(self.team)
+        task = self.client.post(f"/api/solutions/{solution.pk}/volunteer")
+        self.assertEqual(task.status_code, 201, task.content)
+        self.assertEqual([item["id"] for item in self.client.get("/api/reviews").json()], [task.json()["id"]])
+        self.assertEqual(self.client.get("/api/auth/me").json()["pending_reviews"], 1)
+        result = self.client.post(
+            f"/api/reviews/{task.json()['id']}", {"verdict": verdict, "feedback": "Avis de l'équipe."}, content_type="application/json"
+        )
+        solution.refresh_from_db()
+        self.assertEqual(result.json()["solution_status"], solution.status)
+        self.assertEqual(self.client.get("/api/reviews").json(), [])
+        return solution.status
+
+    def shown_points(self):
+        return self.client.get("/api/panel/solutions").json()["items"][0]["points"]
+
+    def test_the_team_corrects_at_any_time_and_its_last_verdict_decides(self):
+        solution = self.publish()
+        self.validate(solution)
+        earned, exercise_author = balance(self.student), balance(self.author)
+        self.assertGreater(earned, 0)
+
+        self.client.force_login(self.team)
+        [item] = self.client.get("/api/reviews/decided").json()
+        self.assertEqual((item["solution_id"], item["status"]), (solution.pk, "validated"))
+
+        # Validée à tort : elle est à reprendre, et ses points sont repris.
+        self.assertEqual(self.correct(solution, "incorrecte"), "needs_work")
+        self.assertIsNone(solution.validated_at)
+        self.assertEqual((balance(self.student), self.shown_points()), (0, 0))
+        self.assertEqual(balance(self.author), exercise_author - 3)
+        # Finalement juste : les points reviennent, une seule fois ; et ainsi de suite.
+        self.assertEqual(self.correct(solution, "lacunes"), "validated")
+        self.assertEqual((balance(self.student), self.shown_points()), (earned, earned))
+        self.assertEqual(balance(self.author), exercise_author)
+        self.assertEqual(self.correct(solution, "incorrecte"), "needs_work")
+        self.assertEqual((balance(self.student), self.shown_points()), (0, 0))
+        self.assertEqual(self.correct(solution, "correcte"), "validated")
+        self.assertEqual((balance(self.student), self.shown_points()), (earned, earned))
+
+        # Corriger quatre fois la même copie ne rapporte à l'équipe qu'une relecture.
+        rewards = PointTransaction.objects.filter(user=self.team, reason=PointTransaction.Reason.REVIEW_AGREED)
+        self.assertEqual(rewards.count(), 1)
+        # L'auteur lit toutes ces corrections.
+        self.client.force_login(self.student)
+        mine = self.client.get(f"/api/exercises/{solution.exercise_id}/my-solutions").json()
+        self.assertEqual(sum(review["comment"] == "Avis de l'équipe." for review in mine[0]["reviews"]), 4)
+
+    def test_confirming_a_decision_only_adds_a_comment(self):
+        solution = self.publish()
+        self.validate(solution)
+        earned, validated_at = balance(self.student), solution.validated_at
+        self.assertEqual(self.correct(solution, "correcte"), "validated")
+        self.assertEqual((balance(self.student), solution.validated_at), (earned, validated_at))
+        last = Notification.objects.filter(user=self.student).latest("pk")
+        self.assertEqual(last.title, "L'équipe a corrigé ta copie")
+        self.assertIn("reste validée", last.body)
+
+    def test_a_copy_sent_back_then_validated_pays_again(self):
+        solution = self.publish()
+        self.validate(solution)
+        earned = balance(self.student)
+        self.correct(solution, "incorrecte")
+        revise_solution(solution, "Une tout autre démarche, plus complète.")
+        self.correct(solution, "correcte")
+        self.assertEqual(balance(self.student), earned)
+
+    def test_a_new_validation_does_not_give_back_points_taken_by_a_report(self):
+        solution = self.publish()
+        self.validate(solution)
+        report = create_report(self.author, reason=Report.Reason.UNDECLARED_AI, solution=solution)
+        resolve_report(report, confirmed=True, moderator=self.team, note="Aveu de l'auteur.")
+        self.assertEqual(balance(self.student), 0)
+        self.correct(solution, "incorrecte")
+        self.correct(solution, "correcte")
+        self.assertEqual(balance(self.student), 0)
+
+    def test_only_the_team_corrects_a_decided_copy_and_never_its_own(self):
+        solution = self.publish()
+        self.validate(solution)
+        peer = make_user("volontaire", trust=TL.REVIEWER)
+        with self.assertRaises(RuleError):
+            volunteer_review(solution, peer)
+        self.client.force_login(peer)
+        self.assertEqual(self.client.get("/api/reviews/decided").json(), [])
+
+        own = self.publish(author=self.team)
+        self.validate(own)
+        with self.assertRaises(PermissionDenied):
+            volunteer_review(own, self.team)
+        self.client.force_login(self.team)
+        self.assertEqual([item["solution_id"] for item in self.client.get("/api/reviews/decided").json()], [solution.pk])
+
+        solution.status = Solution.Status.HIDDEN
+        solution.save()
+        with self.assertRaises(RuleError):
+            volunteer_review(solution, self.team)
+
+    def test_a_decision_clears_the_reviews_nobody_finished(self):
+        solution = self.publish()
+        peer = make_user("volontaire", trust=TL.REVIEWER)
+        unfinished, team_review = volunteer_review(solution, peer), volunteer_review(solution, self.team)
+        self.validate(solution)
+        self.assertEqual(solution.status, Solution.Status.VALIDATED)
+
+        # Ni l'un ni l'autre ne la retrouve dans sa file ; l'équipe peut encore rendre la sienne.
+        for member in (peer, self.team):
+            self.client.force_login(member)
+            self.assertEqual(self.client.get("/api/reviews").json(), [])
+        unfinished.refresh_from_db()
+        with self.assertRaises(RuleError):
+            submit_review(unfinished, Verdict.CORRECT, feedback="Trop tard.")
+        team_review.refresh_from_db()
+        self.assertEqual(submit_review(team_review, Verdict.INCORRECT, feedback="Un cas manque."), "needs_work")
+
+    def test_a_review_the_team_let_pass_can_be_taken_again(self):
+        solution = self.publish()
+        expired = Review.objects.create(solution=solution, reviewer=self.team, expired_at=timezone.now())
+        review = volunteer_review(solution, self.team)
+        self.assertEqual((review.pk, review.expired_at, review.assigned), (expired.pk, None, False))
+        self.assertEqual(submit_review(review, Verdict.CORRECT, feedback="Juste."), Solution.Status.VALIDATED)
 
     def test_the_team_is_alerted_once_a_day_about_copies_waiting_three_days(self):
         solution = self.publish()

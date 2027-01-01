@@ -9,10 +9,11 @@ from django.utils import timezone
 from config.errors import RuleError
 from content import photos
 from content.models import Exercise, Review, Solution
-from content.services import submit_review
+from content.services import submit_review, volunteer_review
 from content.test_photos import jpeg
 from content.tests import ContentTestCase, make_user
 from gamification.models import PointTransaction, UserBadge
+from gamification.services import balance
 from notifications.models import Notification
 
 from . import challenges, services
@@ -144,6 +145,12 @@ class ScoringTests(ChallengeTestCase):
         txn = PointTransaction.objects.get(user=self.student, reason=Reason.CHALLENGE_JUSTIFIED)
         self.assertEqual(txn.amount, 28)
         self.assertFalse(PointTransaction.objects.filter(user=self.student, reason=Reason.SOLUTION_VALIDATED).exists())
+
+        # L'équipe la juge fausse après coup : les points du défi sont repris ; puis juste : ils reviennent.
+        team = make_user("equipe", is_staff=True)
+        for verdict, total in ((Review.Verdict.INCORRECT, 0), (Review.Verdict.CORRECT, 28)):
+            submit_review(volunteer_review(session.solution, team), verdict, feedback="Avis de l'équipe.")
+            self.assertEqual(balance(self.student), total)
 
     def test_each_hint_cuts_the_bonus_by_ten_percent(self):
         session = self.start()

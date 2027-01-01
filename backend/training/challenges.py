@@ -24,6 +24,7 @@ from django.utils import timezone
 
 from catalog.models import Level
 from config.errors import RuleError
+from content.correction import require_unopened
 from content.models import Exercise
 from gamification.scoring import DIFFICULTY_MULTIPLIER
 from notifications.models import Notification
@@ -164,7 +165,7 @@ def open_challenges(*, now=None, rng=None):
         opened.append(challenge)
         for user in User.objects.filter(
             is_active=True, daily_challenge_notifications=True, declared_level__in=levels
-        ):
+        ).exclude(correction_views__exercise=template.exercise):
             notify(
                 user,
                 Notification.Kind.CHALLENGE,
@@ -193,6 +194,7 @@ def start(user, challenge, *, rng=None, now=None):
     if not challenge.opens_at <= now < challenge.closes_at:
         raise RuleError("Ce défi est fermé.")
     exercise = challenge.template.exercise
+    require_unopened(user, exercise)
     if TimedSession.objects.filter(
         user=user, exercise=exercise, status__in=[TimedSession.Status.RUNNING, TimedSession.Status.PAUSED]
     ).exists():

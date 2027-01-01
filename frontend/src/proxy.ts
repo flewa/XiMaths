@@ -1,22 +1,24 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-import { SOURCES_PIXEL } from "@/lib/annonces";
-import { LANGUAGE_HEADER, NONCE_HEADER, languageOf } from "@/lib/site";
+import { LANGUAGE_HEADER, NONCE_HEADER, SITE_URL, languageOf } from "@/lib/site";
 
-/** Ce que le navigateur a le droit de charger : le site lui-même, et le pixel
- * d'OpenAI Ads s'il est déclaré. Un script glissé
+// Cookies de la mesure des annonces, retirée en janvier 2027 : effacés au premier passage de ceux qui
+// l'avaient acceptée. À enlever en janvier 2028, quand le plus long aura expiré.
+const ANCIENS_COOKIES = ["annonces", "__oppref", "__oppcref", "__obref", "__oaiq_consent"];
+const DOMAINE = new URL(SITE_URL).hostname;
+
+/** Ce que le navigateur a le droit de charger : le site lui-même, rien d'autre. Un script glissé
  * dans une page ne porte pas le numéro tiré à chaque visite, et ne s'exécute pas. Les styles
  * restent libres : KaTeX place chaque morceau de formule par un attribut `style`. */
 function policy(nonce: string) {
   const dev = process.env.NODE_ENV === "development";
-  const pixel = process.env.OPENAI_ADS_PIXEL_ID ? SOURCES_PIXEL : null;
   return [
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline'",
-    `img-src 'self' blob: data:${pixel ? ` ${pixel.img}` : ""}`,
+    "img-src 'self' blob: data:",
     "font-src 'self' data:",
-    `connect-src 'self'${dev ? " ws:" : ""}${pixel ? ` ${pixel.connect}` : ""}`,
+    `connect-src 'self'${dev ? " ws:" : ""}`,
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
@@ -38,6 +40,11 @@ export function proxy(request: NextRequest) {
   // en arrière est immédiat. Celle d'un membre n'est jamais gardée.
   if (!request.cookies.has("sessionid")) {
     response.headers.set("Cache-Control", "private, no-cache, max-age=0, must-revalidate");
+  }
+  for (const nom of ANCIENS_COOKIES.filter((nom) => request.cookies.has(nom))) {
+    // Posés sur l'adresse du site, ou sur tout le domaine : on efface les deux.
+    response.headers.append("Set-Cookie", `${nom}=; Path=/; Max-Age=0`);
+    response.headers.append("Set-Cookie", `${nom}=; Path=/; Max-Age=0; Domain=${DOMAINE}`);
   }
   return response;
 }

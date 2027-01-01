@@ -2,8 +2,8 @@
 
 Leurs programmes modélisent : dynamique des populations, génétique, économie, statistiques.
 Les énoncés partent de ces situations, avec les outils de ces filières seulement (pas de
-nombres complexes ni d'équations différentielles hors BCPST). Pas de corrigé : les solutions
-viennent des membres. Les réponses finales données ont été recalculées à part.
+nombres complexes ni d'équations différentielles hors BCPST). Les réponses finales
+données ont été recalculées à part.
 """
 
 EXERCISES = [

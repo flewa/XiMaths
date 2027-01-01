@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 
 import { type ExerciseSummary, type Me, canReview, fetchOpenSolutions, fetchPushKey } from "@/lib/api";
 

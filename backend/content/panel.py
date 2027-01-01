@@ -9,6 +9,7 @@ Réservé aux administrateurs (is_staff). Les copies restent privées pour tous 
 panneau est la vue de l'équipe qui en répond. Aucune adresse email n'y figure.
 """
 
+from collections import defaultdict
 from datetime import date, datetime, timedelta
 from typing import Literal
 
@@ -20,6 +21,7 @@ from ninja import Router, Schema
 from ninja.errors import HttpError
 from ninja.security import django_auth
 
+from accounts.links import linked_ids
 from accounts.permissions import is_moderator
 from accounts.profile import trust_label
 from gamification.models import PointTransaction
@@ -29,7 +31,7 @@ from training.models import TimedSession
 from . import photos
 from .api import PhotoOut
 from .models import Exercise, ExerciseRead, Message, Review, Solution
-from .services import REVIEWERS_PER_SOLUTION, TEAM_ALERT_AFTER, waiting_solutions
+from .services import REVIEWERS_PER_SOLUTION, TEAM_ALERT_AFTER, reviewable_statuses, waiting_solutions
 
 User = get_user_model()
 router = Router(tags=["administration"])
@@ -171,6 +173,7 @@ def overview(request):
 
 
 class PanelReviewOut(Schema):
+    id: int
     reviewer: str
     # Relecture de l'équipe : elle vaut décision à elle seule.
     team: bool
@@ -227,15 +230,22 @@ SolutionFilter = Literal["", "under_review", "late", "validated", "needs_work", 
 
 
 def points_by_source(model, ids, authors):
-    """Points nets crédités aux auteurs depuis ces objets : {identifiant: total}."""
+    """Points nets crédités aux auteurs depuis ces objets : {(identifiant, auteur): total}. Une
+    annulation a pour source l'écriture qu'elle annule, et un rétablissement cette annulation : on
+    descend la lignée jusqu'au bout."""
+    totals = defaultdict(int)
     if not ids:
-        return {}
-    rows = (
-        PointTransaction.objects.filter(source_type=model._meta.label_lower, source_id__in=ids, user_id__in=authors)
-        .values("source_id", "user_id")
-        .annotate(total=Sum("amount"))
-    )
-    return {(row["source_id"], row["user_id"]): row["total"] for row in rows}
+        return totals
+    rows = PointTransaction.objects.filter(source_type=model._meta.label_lower, source_id__in=ids, user_id__in=authors)
+    origin = {txn.pk: (txn.source_id, txn.user_id) for txn in rows}
+    while rows:
+        for txn in rows:
+            totals[origin[txn.pk]] += txn.amount
+        rows = PointTransaction.objects.filter(
+            source_type=PointTransaction._meta.label_lower, source_id__in=[txn.pk for txn in rows]
+        )
+        origin.update({txn.pk: origin[txn.source_id] for txn in rows})
+    return totals
 
 
 @router.get("/panel/solutions", response=SolutionPageOut, auth=django_auth)
@@ -264,13 +274,14 @@ def solutions(request, status: SolutionFilter = "", q: str = "", page: int = 1):
     sessions = dict(TimedSession.objects.filter(solution_id__in=ids).values_list("solution_id", "pk"))
     own = points_by_source(Solution, ids, authors)
     timed = points_by_source(TimedSession, list(sessions.values()), authors)
+    reviewable, linked = reviewable_statuses(me), linked_ids(me)
 
     out = []
     for solution in items:
         current = [review for review in reviews.get(solution.pk, []) if review.round == solution.review_round]
         done = sum(review.submitted_at is not None for review in current)
         drawn = sum(review.assigned and review.expired_at is None for review in current)
-        chosen = sum(not review.assigned for review in current)
+        chosen = sum(not review.assigned and review.expired_at is None for review in current)
         in_review = solution.status == Status.UNDER_REVIEW
         hours = int((now - solution.updated_at).total_seconds() // 3600) if in_review else None
         points = own.get((solution.pk, solution.author_id), 0)
@@ -298,6 +309,7 @@ def solutions(request, status: SolutionFilter = "", q: str = "", page: int = 1):
                 "reviews_expected": max(drawn + chosen, REVIEWERS_PER_SOLUTION),
                 "reviews": [
                     {
+                        "id": review.pk,
                         "reviewer": review.reviewer.username,
                         "team": is_moderator(review.reviewer),
                         "assigned": review.assigned,
@@ -315,9 +327,14 @@ def solutions(request, status: SolutionFilter = "", q: str = "", page: int = 1):
                 "photos": photos.described(solution),
                 "is_model": solution.model_at is not None and solution.model_consent and solution.status == Status.VALIDATED,
                 "after_model": solution.after_model,
-                "can_take": in_review
+                # À tout moment, sauf sa propre copie, une copie masquée, ou une relecture déjà ouverte.
+                "can_take": solution.status in reviewable
                 and solution.author_id != me.pk
-                and not any(review.reviewer_id == me.pk for review in reviews.get(solution.pk, [])),
+                and solution.author_id not in linked
+                and not any(
+                    review.reviewer_id == me.pk and review.submitted_at is None and review.expired_at is None
+                    for review in current
+                ),
             }
         )
     return {"total": total, "page": page, "pages": pages, "items": out}

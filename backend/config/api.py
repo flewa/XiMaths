@@ -4,6 +4,7 @@ from ninja import NinjaAPI
 
 from accounts.api import router as auth_router
 from content.api import router as content_router
+from content.correction import router as correction_router
 from content.discussion import router as discussion_router
 from content.model_copy import router as model_copy_router
 from content.panel import router as panel_router
@@ -29,6 +30,7 @@ api.add_router("/auth", auth_router)
 api.add_router("/", content_router)
 api.add_router("/", discussion_router)
 api.add_router("/", model_copy_router)
+api.add_router("/", correction_router)
 api.add_router("/", panel_router)
 api.add_router("/", panel_actions_router)
 api.add_router("/", progression_router)

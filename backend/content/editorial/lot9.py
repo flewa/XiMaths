@@ -1,7 +1,6 @@
 """Neuvième lot : géométrie, arithmétique, exercices difficiles et master.
 
-Pas de corrigé : les solutions viennent des membres. Chaque réponse finale a été recalculée
-indépendamment (SymPy).
+Chaque réponse finale a été recalculée indépendamment (SymPy).
 """
 
 EXERCISES = [

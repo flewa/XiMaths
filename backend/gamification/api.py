@@ -4,7 +4,7 @@ from datetime import date, datetime, timedelta
 from typing import Literal
 
 from django.contrib.auth import get_user_model
-from django.db.models import Count
+from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from ninja import Router, Schema
@@ -379,6 +379,11 @@ COPY_ORDER = {
 }
 
 
+def _finished(user):
+    """Copies à reprendre qui ne peuvent plus l'être : leur auteur a ouvert le corrigé."""
+    return Q(status=Solution.Status.NEEDS_WORK, exercise__in=user.correction_views.values("exercise"))
+
+
 def _summary(user, week):
     sent = Solution.objects.filter(author=user).exclude(status__in=[Solution.Status.DRAFT, Solution.Status.HIDDEN])
     by_status = dict(sent.values_list("status").annotate(count=Count("pk")))
@@ -392,7 +397,7 @@ def _summary(user, week):
         "validated_exercises": len({merged or exercise for exercise, merged in validated}),
         "copies_sent": sum(by_status.values()),
         "in_review": by_status.get(Solution.Status.UNDER_REVIEW, 0),
-        "needs_work": by_status.get(Solution.Status.NEEDS_WORK, 0),
+        "needs_work": sent.filter(status=Solution.Status.NEEDS_WORK).exclude(_finished(user)).count(),
         "points_week": points_by_user(week=week, user=user).get(user.pk, 0),
         "reviews_done": Review.objects.filter(reviewer=user).exclude(submitted_at=None).count(),
     }
@@ -401,6 +406,7 @@ def _summary(user, week):
 def _copies(user):
     recent = (
         Solution.objects.filter(author=user, status__in=list(COPY_ORDER))
+        .exclude(_finished(user))
         .select_related("exercise")
         .order_by("-published_at")[: COPIES_SHOWN * 3]
     )

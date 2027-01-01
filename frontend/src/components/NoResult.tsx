@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 
 import type { Topic } from "@/lib/api";
 import { chapterPath, chaptersOf } from "@/lib/seo-pages";

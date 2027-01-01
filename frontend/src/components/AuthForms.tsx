@@ -1,10 +1,9 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
-import { noterInscription } from "@/lib/annonces";
 import type { Level } from "@/lib/api";
 import { apiPost } from "@/lib/client-api";
 import { keptCopy } from "@/lib/kept-copy";
@@ -27,8 +26,11 @@ export function LoginForm({ next }: { next: string }) {
       login: form.get("login"),
       password: form.get("password"),
     });
-    setPending(false);
-    if (!result.ok) return setError(result.error);
+    // Le bouton reste en attente jusqu'à l'arrivée de la page : rien ne dit sinon que c'est bon.
+    if (!result.ok) {
+      setPending(false);
+      return setError(result.error);
+    }
     router.push(next);
     router.refresh();
   }
@@ -185,9 +187,10 @@ export function SignupForm({ levels, next = "/" }: { levels: Level[]; next?: str
       declared_level: form.get("declared_level") || null,
       next,
     });
-    setPending(false);
-    if (!result.ok) return failure.fail(result);
-    noterInscription();
+    if (!result.ok) {
+      setPending(false);
+      return failure.fail(result);
+    }
     router.push(next);
     router.refresh();
   }

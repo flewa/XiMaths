@@ -22,13 +22,14 @@ from config.errors import RuleError
 from gamification.badges import check_badges
 from gamification.models import PointTransaction
 from gamification.scoring import PER_TARGET_CAPS, POINTS, validated_solution_points
-from gamification.services import award, points_from
+from gamification.services import award, points_from, restore_points_from, reverse_points_from
 from gamification.trust import promote
 from moderation.comprehension import EXTRA_REVIEW, assess, points_on_hold
 from notifications.models import Notification
 from notifications.services import notify
 
 from . import photos
+from .correction import views as correction_views
 from .models import Exercise, ModelCopyView, Review, Solution, Vote
 
 Kind = Notification.Kind
@@ -80,9 +81,14 @@ def publish_exercise(exercise, *, now=None):
     return exercise
 
 
-def saw_model_copy(solution):
-    """Vrai si l'auteur a déjà ouvert la copie modèle de l'exercice."""
-    return ModelCopyView.objects.filter(exercise_id=solution.exercise_id, user_id=solution.author_id).exists()
+def saw_answer(solution):
+    """Vrai si l'auteur a déjà ouvert la copie modèle de l'exercice, ou son corrigé. Après un corrigé,
+    l'envoi est refusé bien avant (correction.require_unopened) : s'il en passait un, il ne
+    rapporterait rien."""
+    return (
+        ModelCopyView.objects.filter(exercise_id=solution.exercise_id, user_id=solution.author_id).exists()
+        or correction_views(solution.author, solution.exercise).exists()
+    )
 
 
 def model_copy(exercise):
@@ -143,7 +149,8 @@ def set_model_consent(solution, consent):
 
 def can_open_model_copy(user, exercise):
     """La copie modèle se débloque une fois sa propre copie envoyée ; l'auteur de l'exercice
-    et l'équipe la voient aussi."""
+    et l'équipe la voient aussi. Ouvrir le corrigé n'y donne pas droit : l'auteur de la copie n'a
+    accepté de la montrer qu'aux membres qui ont envoyé la leur."""
     if not user.is_authenticated:
         return False
     if exercise.author_id == user.pk or is_moderator(user):
@@ -162,7 +169,7 @@ def publish_solution(solution, *, rng=None, now=None):
     now = now or timezone.now()
     solution.status = Solution.Status.UNDER_REVIEW
     solution.published_at = now
-    solution.after_model = saw_model_copy(solution)
+    solution.after_model = saw_answer(solution)
     solution.save(update_fields=["status", "published_at", "after_model", "updated_at"])
     if solution.author:
         # « Premier pas » : la première copie envoyée, sans point.
@@ -240,11 +247,14 @@ def submit_review(review, verdict, *, feedback="", now=None):
     prévenu à chaque relecture : il en lit aussitôt le verdict et le commentaire."""
     if review.submitted_at is not None:
         raise RuleError("Cette relecture est déjà rendue.")
-    if review.expired_at is not None or review.round != review.solution.review_round:
-        raise RuleError("Cette relecture a été confiée à quelqu'un d'autre.")
-    if review.solution.status != Solution.Status.UNDER_REVIEW:
+    solution = review.solution
+    if solution.status not in reviewable_statuses(review.reviewer):
         # Décidée entre-temps (par les autres relecteurs, ou par l'équipe).
         raise RuleError("Cette copie n'est plus en relecture.")
+    # L'équipe, elle, peut finir celle qu'elle a prise, même si la copie vient d'être décidée.
+    lapsed = review.expired_at is not None and (review.assigned or not is_moderator(review.reviewer))
+    if lapsed or review.round != solution.review_round:
+        raise RuleError("Cette relecture a été confiée à quelqu'un d'autre.")
     if review.reviewer_id == review.solution.author_id:
         raise PermissionDenied("On ne relit pas sa propre solution.")
     if not can_review(review.reviewer, review.solution.exercise):
@@ -252,8 +262,10 @@ def submit_review(review, verdict, *, feedback="", now=None):
     review.verdict = verdict
     review.feedback = feedback
     review.submitted_at = now or timezone.now()
+    review.expired_at = None
     review.save()
-    solution = review.solution
+    if solution.status != Solution.Status.UNDER_REVIEW:
+        return _correct_decided(review, now=now)
     status = evaluate_solution(solution, now=now)
     # La dernière relecture conclut : la notification de validation ou de reprise suffit.
     if status == Solution.Status.UNDER_REVIEW:
@@ -278,7 +290,7 @@ def review_progress(solution):
     reviews = current_reviews(solution)
     assigned = reviews.filter(assigned=True, expired_at=None)
     done = reviews.exclude(submitted_at=None).count()
-    expected = max(assigned.count() + reviews.filter(assigned=False).count(), REVIEWERS_PER_SOLUTION)
+    expected = max(assigned.count() + reviews.filter(assigned=False, expired_at=None).count(), REVIEWERS_PER_SOLUTION)
     return done, expected
 
 
@@ -287,10 +299,10 @@ def current_reviews(solution):
     return solution.reviews.filter(round=solution.review_round)
 
 
-def team_verdicts(solution):
-    """Verdicts rendus par l'équipe du site sur le tour en cours."""
-    submitted = current_reviews(solution).exclude(submitted_at=None).select_related("reviewer")
-    return [review.verdict for review in submitted if is_moderator(review.reviewer)]
+def team_verdict(solution):
+    """Dernier verdict rendu par l'équipe du site sur le tour en cours ; None sans lui."""
+    submitted = current_reviews(solution).exclude(submitted_at=None).select_related("reviewer").order_by("-submitted_at")
+    return next((review.verdict for review in submitted if is_moderator(review.reviewer)), None)
 
 
 def evaluate_solution(solution, *, now=None):
@@ -303,9 +315,9 @@ def evaluate_solution(solution, *, now=None):
     Renvoie le statut de la solution."""
     if solution.status != Solution.Status.UNDER_REVIEW:
         return solution.status
-    team = team_verdicts(solution)
+    team = team_verdict(solution)
     if team:
-        if all(verdict in SOUND_VERDICTS for verdict in team):
+        if team in SOUND_VERDICTS:
             _validate(solution, now=now)
         else:
             _close_as_needs_work(solution, agreeing={Review.Verdict.INCORRECT}, now=now)
@@ -331,6 +343,40 @@ def evaluate_solution(solution, *, now=None):
     return solution.status
 
 
+def _correct_decided(review, *, now=None):
+    """L'équipe corrige une copie déjà décidée : son verdict remplace la décision. S'il la confirme,
+    rien ne bouge, et l'auteur a un commentaire de plus. Renvoie le statut de la solution."""
+    solution = review.solution
+    Status = Solution.Status
+    sound = review.verdict in SOUND_VERDICTS
+    if sound and solution.status == Status.NEEDS_WORK:
+        _validate(solution, now=now)
+    elif not sound and solution.status == Status.VALIDATED:
+        _close_as_needs_work(solution, agreeing={Review.Verdict.INCORRECT}, now=now)
+    else:
+        review.agrees_with_consensus = True
+        review.save(update_fields=["agrees_with_consensus"])
+        notify(
+            solution.author,
+            Kind.SOLUTION_REVIEWED,
+            "L'équipe a corrigé ta copie",
+            f"Ta copie de « {solution.exercise.title} » reste {'validée' if sound else 'à reprendre'}. "
+            "Son commentaire t'attend.",
+            f"/exercices/{solution.exercise_id}",
+            email=False,
+            now=now,
+        )
+    return solution.status
+
+
+def withdraw_validation(solution, *, now=None):
+    """Une copie validée ne l'est plus : ses points sont repris, et elle ne sert plus de modèle.
+    Le nouveau statut reste à choisir et à enregistrer, avec `validated_at` et `model_at`."""
+    reverse_points_from(solution, now=now)
+    solution.validated_at = None
+    solution.model_at = None
+
+
 def award_author_points(solution, *, now=None):
     """Points de l'auteur d'une solution validée : le barème libre, ou les 40 % restants
     d'un défi. Idempotent ; appelé aussi quand une question de compréhension est réussie."""
@@ -351,6 +397,7 @@ def award_author_points(solution, *, now=None):
             level=level,
             now=now,
         )
+        _give_back_points(solution, now=now)
         return
     if solution.ai_usage == Solution.AiUsage.GENERATED:
         return
@@ -367,6 +414,15 @@ def award_author_points(solution, *, now=None):
     ).exclude(pk=solution.pk)
     if not earlier.exists():
         award(solution.author, Reason.FIRST_VALIDATED, solution, level=level, now=now)
+    _give_back_points(solution, now=now)
+
+
+def _give_back_points(solution, *, now=None):
+    """Validée, renvoyée à reprendre, puis validée à nouveau : ses points, repris entre-temps
+    (withdraw_validation), reviennent. Sauf si un signalement confirmé les a repris (IA non
+    déclarée) : seul un appel accepté les rend."""
+    if not solution.reports.filter(status="confirme", reason="ia_non_declaree").exists():
+        restore_points_from(solution, now=now)
 
 
 def _validate(solution, *, now=None):
@@ -447,8 +503,10 @@ def _validate(solution, *, now=None):
 
 
 def _close_as_needs_work(solution, *, agreeing, email=None, now=None):
+    if solution.status == Solution.Status.VALIDATED:
+        withdraw_validation(solution, now=now)
     solution.status = Solution.Status.NEEDS_WORK
-    solution.save(update_fields=["status", "updated_at"])
+    solution.save(update_fields=["status", "validated_at", "model_at", "updated_at"])
     _settle_reviews(solution, agreeing=agreeing, now=now)
     notify(
         solution.author,
@@ -463,12 +521,19 @@ def _close_as_needs_work(solution, *, agreeing, email=None, now=None):
 
 
 def _settle_reviews(solution, *, agreeing, now=None):
-    """Marque la concordance de chaque relecture et rémunère les relecteurs concordants."""
+    """Marque la concordance de chaque relecture et rémunère les relecteurs concordants, une fois
+    par tour : l'équipe peut corriger plusieurs fois la même copie. Les relectures choisies que
+    personne n'a rendues à temps quittent les files."""
     level = solution.exercise.primary_level
-    for review in current_reviews(solution).exclude(submitted_at=None).select_related("reviewer"):
+    current_reviews(solution).filter(assigned=False, submitted_at=None, expired_at=None).update(
+        expired_at=now or timezone.now()
+    )
+    reviews = list(current_reviews(solution).exclude(submitted_at=None).select_related("reviewer"))
+    for review in reviews:
         review.agrees_with_consensus = review.verdict in agreeing
         review.save(update_fields=["agrees_with_consensus"])
-        if review.agrees_with_consensus:
+        others = [other for other in reviews if other.reviewer_id == review.reviewer_id and other.pk != review.pk]
+        if review.agrees_with_consensus and points_from(review.reviewer, Reason.REVIEW_AGREED, others) == 0:
             award(review.reviewer, Reason.REVIEW_AGREED, review, level=level, now=now)
         check_badges(review.reviewer, now=now)
         promote(review.reviewer, now=now)
@@ -645,8 +710,9 @@ def alert_team(*, now=None):
 @transaction.atomic
 def volunteer_review(solution, user):
     """Relecture choisie, sans tirage au sort : celle d'un relecteur s'ajoute aux relectures
-    tirées au sort ; celle de l'équipe du site vaut décision (evaluate_solution)."""
-    if solution.status != Solution.Status.UNDER_REVIEW:
+    tirées au sort ; celle de l'équipe du site vaut décision (evaluate_solution), à tout moment :
+    en relecture, mais aussi quand la copie est déjà validée ou à reprendre (_correct_decided)."""
+    if solution.status not in reviewable_statuses(user):
         raise RuleError("Cette solution n'est pas en relecture.")
     if solution.author_id == user.pk or are_linked(user, solution.author):
         raise PermissionDenied("On ne relit pas sa propre solution, ni celle d'un compte lié.")
@@ -654,14 +720,43 @@ def volunteer_review(solution, user):
         raise PermissionDenied(
             "Les relectures sont ouvertes à ceux dont le niveau déclaré atteint celui de l'exercice."
         )
-    review, created = Review.objects.get_or_create(
+    if reviewed_by(solution, user).exists():
+        raise RuleError("Tu relis déjà cette solution.")
+    review, _ = Review.objects.update_or_create(
         solution=solution,
         reviewer=user,
-        defaults={"assigned": False, "round": solution.review_round},
+        round=solution.review_round,
+        submitted_at=None,
+        # Une relecture de ce tour laissée passer redevient la sienne, avec un nouveau délai.
+        defaults={"assigned": False, "assigned_at": timezone.now(), "expired_at": None, "reminded_at": None},
     )
-    if not created:
-        raise RuleError("Tu relis déjà cette solution.")
     return review
+
+
+def reviewed_by(solution, user):
+    """Relectures de ce membre qui l'empêchent d'en prendre une nouvelle sur cette copie. Un pair n'en
+    fait qu'une, tous tours confondus : une copie reprise a besoin d'un regard neuf. L'équipe suit la
+    copie aussi longtemps qu'il le faut : seule compte celle qu'elle n'a pas encore rendue."""
+    mine = solution.reviews.filter(reviewer=user)
+    return mine.filter(TO_DO) if is_moderator(user) else mine
+
+
+# Une relecture encore à rendre, pour le tour en cours de la copie.
+TO_DO = Q(submitted_at=None, expired_at=None, round=F("solution__review_round"))
+# La copie a sa décision : seule l'équipe peut encore la corriger.
+DECIDED = (Solution.Status.NEEDS_WORK, Solution.Status.VALIDATED)
+
+
+def reviewable_statuses(user):
+    """Statuts où ce membre peut corriger une copie : l'équipe à tout moment, les autres tant
+    qu'elle est en relecture."""
+    return (Solution.Status.UNDER_REVIEW, *(DECIDED if is_moderator(user) else ()))
+
+
+def reviews_to_do(user):
+    """Relectures que ce membre a à rendre. Celles d'une copie décidée en sortent (_settle_reviews),
+    sauf si l'équipe l'a reprise depuis."""
+    return Review.objects.filter(TO_DO, reviewer=user, solution__status__in=reviewable_statuses(user))
 
 
 @transaction.atomic
@@ -685,7 +780,7 @@ def revise_solution(solution, body, *, upload=None, rng=None, now=None):
     solution.review_round += 1
     # Une copie révisée n'est plus celle que l'équipe avait choisie comme modèle.
     solution.model_at = None
-    solution.after_model = solution.after_model or saw_model_copy(solution)
+    solution.after_model = solution.after_model or saw_answer(solution)
     solution.save(
         update_fields=["body", "status", "validated_at", "review_round", "model_at", "after_model", "updated_at"]
     )

@@ -1,8 +1,8 @@
 """Dixième lot : les points du programme de première année que rien ne couvrait encore, et la
 statistique descriptive des BCPST et des ECG.
 
-Pas de corrigé : les solutions viennent des membres. Chaque réponse finale a été recalculée
-indépendamment (SymPy), et chaque affirmation à démontrer vérifiée sur des exemples.
+Chaque réponse finale a été recalculée indépendamment (SymPy), et chaque affirmation à démontrer
+vérifiée sur des exemples.
 """
 
 PREPA_1 = ["MPSI", "MP2I", "PCSI", "PTSI"]

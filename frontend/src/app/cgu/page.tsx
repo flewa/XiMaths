@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/Link";
 
 import { Bullets, ProseSection } from "@/components/Prose";
 
@@ -61,6 +61,12 @@ export default function TermsPage() {
           leur copie sur cet exercice. Tu peux retirer ton accord à tout moment ; elle n&apos;est alors plus montrée.
           Après avoir ouvert une copie modèle, tu peux encore envoyer une copie sur cet exercice, mais elle ne
           rapporte plus de points.
+        </p>
+        <p>
+          La plupart des exercices ont un corrigé, lisible avec un compte. L&apos;ouvrir est définitif : tu ne peux plus
+          envoyer de copie sur cet exercice, ni y gagner de points, y compris au défi du jour. Les points d&apos;une
+          copie déjà validée restent acquis. Il est interdit de le lire depuis un autre compte pour garder
+          l&apos;envoi ouvert sur le tien, ou de le donner à quelqu&apos;un d&apos;autre avant sa copie.
         </p>
         <p>
           La licence autorise aussi la réutilisation pour entraîner des modèles d&apos;IA, dans le
