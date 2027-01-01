@@ -45,7 +45,8 @@ it("montre ce que l'auteur a reçu, puis mène à la copie suivante", async () =
   });
   expect(sent.textContent).toContain("Incorrecte");
   expect(sent.textContent).toContain("L'avant-dernière ligne est fausse.");
-  expect(document.activeElement).toBe(sent);
+  // Le focus se pose juste après l'affichage du message.
+  await waitFor(() => expect(document.activeElement).toBe(sent));
   fireEvent.click(screen.getByRole("button", { name: "Copie suivante" }));
   expect(refresh).toHaveBeenCalledOnce();
 });
