@@ -45,9 +45,9 @@ jobs:
               exit 1
             fi
           fi
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: steps.secret.outputs.present == 'oui'
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         if: steps.secret.outputs.present == 'oui'
         with:
           python-version: "3.13"
@@ -57,7 +57,7 @@ jobs:
         env:
           GSC_SERVICE_ACCOUNT_JSON: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}
         run: python seo/search_console.py seo/donnees/search-console.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: steps.secret.outputs.present == 'oui' && (inputs.etape || 'releve') == 'releve'
         with:
           name: search-console
