@@ -147,12 +147,10 @@ def points_from(user, reason, sources):
     )
 
 
-@transaction.atomic
-def reverse_points_from(target, *, now=None):
-    """Annule les points nés d'un exercice ou d'une solution retirés : ceux de la
-    publication, des votes reçus et, pour une solution, de sa validation (y compris
-    les +3 de l'auteur de l'exercice). Pour un exercice, son auteur perd aussi les
-    +3 reçus par solution ; les solveurs, de bonne foi, gardent les leurs."""
+def _earned_from(target):
+    """Écritures nées d'un exercice ou d'une solution : la publication, les votes reçus et, pour une
+    solution, sa validation (y compris les +3 de l'auteur de l'exercice, et la justification d'un
+    défi). Pour un exercice, aussi les +3 que son auteur a reçus par solution."""
     source_type, source_id = source_key(target)
     vote_ids = list(target.votes.values_list("pk", flat=True))
     earned = Q(source_type=source_type, source_id=source_id) | Q(
@@ -165,12 +163,35 @@ def reverse_points_from(target, *, now=None):
             source_type="content.solution",
             source_id__in=list(target.solutions.values_list("pk", flat=True)),
         )
-    transactions = (
-        PointTransaction.objects.filter(earned)
-        .exclude(reason__in=[Reason.REVERSAL, Reason.PLAGIARISM_PENALTY])
-        .filter(reversed_by__isnull=True)
-    )
-    return [reverse(txn, now=now) for txn in transactions]
+    session = getattr(target, "timed_session", None) if source_type == "content.solution" else None
+    if session is not None:
+        session_type, session_id = source_key(session)
+        earned |= Q(reason=Reason.CHALLENGE_JUSTIFIED, source_type=session_type, source_id=session_id)
+    return PointTransaction.objects.filter(earned).exclude(reason__in=[Reason.REVERSAL, Reason.PLAGIARISM_PENALTY])
+
+
+def _standing(txn):
+    """(écriture, annulation) où en est une écriture : annulée puis rétablie, elle peut l'être encore.
+    L'annulation est None si les points sont acquis."""
+    while True:
+        reversal = PointTransaction.objects.filter(reverses=txn).first()
+        if reversal is None:
+            return txn, None
+        source_type, source_id = source_key(reversal)
+        restored = PointTransaction.objects.filter(
+            reason=Reason.APPEAL_RESTORED, source_type=source_type, source_id=source_id
+        ).first()
+        if restored is None:
+            return txn, reversal
+        txn = restored
+
+
+@transaction.atomic
+def reverse_points_from(target, *, now=None):
+    """Annule les points nés d'un exercice ou d'une solution retirés (_earned_from). Les
+    solveurs d'un exercice retiré, de bonne foi, gardent les leurs."""
+    standing = [_standing(txn) for txn in _earned_from(target)]
+    return [reverse(txn, now=now) for txn, reversal in standing if reversal is None]
 
 
 @transaction.atomic
@@ -189,28 +210,13 @@ def apply_plagiarism(solution, *, now=None):
 
 @transaction.atomic
 def restore_points_from(target, *, now=None):
-    """Appel accepté : rétablit les points annulés d'un contenu retiré, et lève la
-    pénalité de plagiat. Le ledger reste en ajout seul : on ajoute des écritures."""
+    """Appel accepté, ou copie validée à nouveau : rétablit les points annulés d'un contenu, et
+    lève la pénalité de plagiat. Le ledger reste en ajout seul : on ajoute des écritures."""
     source_type, source_id = source_key(target)
-    vote_ids = list(target.votes.values_list("pk", flat=True))
-    originals = Q(reverses__source_type=source_type, reverses__source_id=source_id) | Q(
-        reverses__source_type="content.vote", reverses__source_id__in=vote_ids
-    )
-    if source_type == "content.exercise" and target.author_id:
-        originals |= Q(
-            reverses__user_id=target.author_id,
-            reverses__reason=Reason.EXERCISE_SOLVED,
-            reverses__source_type="content.solution",
-            reverses__source_id__in=list(target.solutions.values_list("pk", flat=True)),
-        )
-    reversals = (
-        PointTransaction.objects.filter(reason=Reason.REVERSAL)
-        .filter(originals)
-        .exclude(reverses__reason=Reason.PLAGIARISM_PENALTY)
-    )
     restored = [
-        award(txn.user, Reason.APPEAL_RESTORED, txn, amount=-txn.amount, level=txn.level, now=now)
-        for txn in reversals
+        award(txn.user, Reason.APPEAL_RESTORED, reversal, amount=-reversal.amount, level=reversal.level, now=now)
+        for txn, reversal in map(_standing, _earned_from(target))
+        if reversal is not None
     ]
     penalty = PointTransaction.objects.filter(
         reason=Reason.PLAGIARISM_PENALTY, source_type=source_type, source_id=source_id, reversed_by__isnull=True

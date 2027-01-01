@@ -62,9 +62,27 @@ function Cadran({ vues, ouverte, choisir }: { vues: Vue[]; ouverte: Vue; choisir
 }
 
 /** Le poste de correction : la file à gauche (en haut sur téléphone), et ce qu'on y a choisi. Les
- * autres copies restent dans la page, cachées : un commentaire commencé n'est jamais perdu. */
-export function Poste({ tete, vues, vide, pied }: { tete: React.ReactNode; vues: Vue[]; vide: string | null; pied: React.ReactNode }) {
-  const [choisie, setChoisie] = useState<string | null>(null);
+ * autres copies restent dans la page, cachées : un commentaire commencé n'est jamais perdu.
+ * `demandee` : la copie que l'on vient de prendre, dans l'adresse de la page. */
+export function Poste({
+  tete,
+  vues,
+  vide,
+  pied,
+  demandee = null,
+}: {
+  tete: React.ReactNode;
+  vues: Vue[];
+  vide: string | null;
+  pied: React.ReactNode;
+  demandee?: string | null;
+}) {
+  const [choisie, setChoisie] = useState(demandee);
+  const [ouverte, setOuverte] = useState(demandee);
+  if (demandee !== ouverte) {
+    setOuverte(demandee);
+    setChoisie(demandee);
+  }
   // Une copie rendue quitte la file : on passe à la suivante.
   const vue = vues.find(({ id }) => id === choisie) ?? vues[0];
   const copies = vues.filter(({ copie }) => copie);

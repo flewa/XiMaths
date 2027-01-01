@@ -273,15 +273,19 @@ class Review(models.Model):
     round = models.PositiveSmallIntegerField(default=1, help_text="Tour de relecture de la solution.")
     reminded_at = models.DateTimeField(null=True, blank=True, help_text="Relance envoyée à 48 h.")
     expired_at = models.DateTimeField(
-        null=True, blank=True, help_text="Non rendue à 72 h : réattribuée à un autre relecteur."
+        null=True,
+        blank=True,
+        help_text="Non rendue à 72 h (réattribuée à un autre relecteur), ou avant la décision (volontaire).",
     )
 
     class Meta:
         constraints = [
-            # Une par tour : l'équipe peut suivre une copie renvoyée. Un pair n'en a qu'une, tous tours
-            # confondus (services.volunteer_review et eligible_reviewers).
+            # Une seule à rendre à la fois : l'équipe peut corriger la même copie plusieurs fois. Un pair
+            # n'en a qu'une, tous tours confondus (services.volunteer_review et eligible_reviewers).
             models.UniqueConstraint(
-                fields=["solution", "reviewer", "round"], name="review_unique_reviewer_per_round"
+                fields=["solution", "reviewer", "round"],
+                condition=models.Q(submitted_at=None),
+                name="review_one_to_do_per_round",
             ),
         ]
 

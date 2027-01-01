@@ -196,8 +196,7 @@ export function ReviewForm({ reviewId, more = false, due }: { reviewId: number; 
         </div>
         <FormMessage error={error} />
         <p id={`feedback-${reviewId}-aide`} className="mt-2.5 text-sm text-mute lg:text-xs">
-          {chosen?.advice ?? "Ce qui est juste, ce qui manque, ce qui est faux."} C&apos;est la seule correction qu&apos;il
-          recevra.
+          {chosen?.advice ?? "Ce qui est juste, ce qui manque, ce qui est faux."} Il le recevra tel quel.
         </p>
       </div>
     </form>
@@ -388,17 +387,27 @@ export function ReviseSolution({
 }
 
 /** Choisir de relire une copie en attente : elle rejoint « mes relectures ». */
+/** Prend une copie à relire, et l'ouvre aussitôt dans le poste de correction. */
 export function VolunteerButton({ solutionId, label = "Je relis" }: { solutionId: number; label?: string }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
   return (
     <span className="inline-flex items-center gap-2">
       <button
         type="button"
+        disabled={pending}
         onClick={async () => {
-          const result = await apiPost(`/solutions/${solutionId}/volunteer`);
-          if (result.ok) router.refresh();
-          else setError(result.error);
+          setPending(true);
+          setError(null);
+          const taken = await apiPost<{ id: number }>(`/solutions/${solutionId}/volunteer`);
+          if (taken.ok) {
+            router.push(`/relectures?copie=${taken.data.id}`);
+            // Le menu aussi : il compte les copies à relire.
+            return router.refresh();
+          }
+          setPending(false);
+          setError(taken.error);
         }}
         className={secondaryButtonClass}
       >

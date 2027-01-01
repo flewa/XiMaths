@@ -489,6 +489,8 @@ export type ReviewTask = {
   id: number;
   /** La copie relue, pour pouvoir la signaler ; son auteur reste anonyme. */
   solution_id: number;
+  /** Autre que « under_review » : l'équipe reprend une copie déjà décidée. */
+  solution_status: SolutionStatus;
   assigned_at: string;
   /** Tirée au sort : à rendre avant `due_at`, sinon réattribuée. Spontanée : pas d'échéance. */
   assigned: boolean;
@@ -832,6 +834,16 @@ export async function fetchOpenSolutions() {
   return (await get<OpenSolution[]>("/reviews/open")) ?? [];
 }
 
+/** Copie déjà validée ou à reprendre, que l'équipe peut corriger à nouveau. */
+export type DecidedSolution = Pick<OpenSolution, "solution_id" | "exercise_title" | "primary_level" | "topics"> & {
+  status: SolutionStatus;
+};
+
+/** Les dernières ; vide pour qui n'est pas de l'équipe. */
+export async function fetchDecidedSolutions() {
+  return (await get<DecidedSolution[]>("/reviews/decided")) ?? [];
+}
+
 /** Mes signalements ; null si le visiteur n'est pas connecté. */
 export function fetchMyReports() {
   return get<MyReport[]>("/reports/mine");
@@ -1079,6 +1091,7 @@ export type PanelOverview = {
 type PanelPage<T> = { total: number; page: number; pages: number; items: T[] };
 
 export type PanelReview = {
+  id: number;
   reviewer: string;
   team: boolean;
   assigned: boolean;

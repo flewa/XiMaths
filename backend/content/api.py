@@ -42,14 +42,17 @@ from .latex import forbidden_commands, plain_math, title_problems
 from .models import TEXT_MAX_LENGTH, Exercise, ExerciseRead, Review, Solution, SolutionPhoto, Vote
 from .search import fold, matcher
 from .services import (
+    DECIDED,
     REASSIGN_AFTER,
     REVIEWERS_PER_SOLUTION,
+    TO_DO,
     with_active_reviews,
     can_review,
     cast_vote,
     lateness,
     publish_solution,
     review_progress,
+    reviews_to_do,
     revise_solution,
     submit_review,
     volunteer_review,
@@ -532,6 +535,8 @@ class ReviewTaskOut(Schema):
     assigned: bool
     due_at: datetime | None
     solution_id: int
+    # Autre que « en relecture » : l'équipe reprend une copie déjà décidée, son verdict remplace la décision.
+    solution_status: str
     exercise_id: int
     exercise_title: str
     exercise_statement: str
@@ -550,6 +555,10 @@ class ReviewTaskOut(Schema):
     @staticmethod
     def resolve_exercise_id(obj):
         return obj.solution.exercise_id
+
+    @staticmethod
+    def resolve_solution_status(obj):
+        return obj.solution.status
 
     @staticmethod
     def resolve_due_at(obj):
@@ -945,13 +954,7 @@ def vote_for_exercise(request, exercise_id: int):
 @router.get("/reviews", response=list[ReviewTaskOut], auth=django_auth)
 def pending_reviews(request):
     return (
-        Review.objects.filter(
-            reviewer=request.auth,
-            submitted_at=None,
-            expired_at=None,
-            round=F("solution__review_round"),
-            solution__status=Solution.Status.UNDER_REVIEW,
-        )
+        reviews_to_do(request.auth)
         .select_related("solution__exercise__primary_level")
         .prefetch_related("solution__photos", "solution__exercise__topics")
         .order_by("assigned_at")
@@ -1033,15 +1036,11 @@ def review_solution(request, review_id: int, payload: ReviewIn):
         pk=review_id,
         reviewer=user,
     )
-    if review.solution.status != Solution.Status.UNDER_REVIEW:
-        raise HttpError(409, "Cette solution n'est plus en relecture.")
     feedback = payload.feedback.strip()
     if not feedback:
-        # C'est la seule correction que l'auteur recevra : aucune solution n'est publique.
         raise HttpError(
             422,
-            "Laisse un commentaire à l'auteur : ce qui est juste, ce qui manque ou ce qui est faux. "
-            "C'est la seule correction qu'il recevra.",
+            "Laisse un commentaire à l'auteur : ce qui est juste, ce qui manque ou ce qui est faux.",
         )
     status = submit_review(review, payload.verdict, feedback=feedback)
     return {"solution_status": status}
@@ -1086,10 +1085,10 @@ def open_for_review(request):
     # Chacun relit les copies de son niveau et en dessous ; l'équipe et les enseignants, toutes.
     if not (is_moderator(user) or user.verified_teacher):
         solutions = solutions.filter(exercise__primary_level__year__lte=user.declared_level.year)
-    # Un pair ne relit une copie qu'une fois ; l'équipe la retrouve à chaque tour (services.reviewed_by).
+    # Un pair ne relit une copie qu'une fois ; l'équipe, autant qu'il le faut (services.reviewed_by).
     mine = Review.objects.filter(reviewer=user)
     if is_moderator(user):
-        mine = mine.filter(round=F("solution__review_round"), expired_at=None)
+        mine = mine.filter(TO_DO)
     solutions = (
         solutions.exclude(author=user)
         .exclude(author_id__in=linked_ids(user))
@@ -1117,6 +1116,41 @@ def open_for_review(request):
             }
         )
     return items
+
+
+class DecidedSolutionOut(Schema):
+    """Copie déjà validée ou à reprendre, que l'équipe peut corriger à nouveau. Sans son auteur."""
+
+    solution_id: int = Field(alias="pk")
+    exercise_title: str = Field(alias="exercise.title")
+    primary_level: str = Field(alias="exercise.primary_level.code")
+    topics: list[str]
+    status: str
+
+    @staticmethod
+    def resolve_topics(obj):
+        return topic_names(obj.exercise)
+
+
+# Les dernières copies décidées, dans Relectures ; les autres se retrouvent dans la gestion du site.
+RECENTLY_DECIDED = 30
+
+
+@router.get("/reviews/decided", response=list[DecidedSolutionOut], auth=django_auth)
+def recently_decided(request):
+    """Dernières copies décidées : l'équipe peut corriger à tout moment, même après la décision."""
+    user = contributor(request)
+    if not is_moderator(user):
+        return []
+    return (
+        Solution.objects.filter(status__in=DECIDED)
+        .exclude(author=user)
+        .exclude(author_id__in=linked_ids(user))
+        .exclude(pk__in=Review.objects.filter(TO_DO, reviewer=user).values("solution_id"))
+        .select_related("exercise__primary_level")
+        .prefetch_related("exercise__topics")
+        .order_by("-updated_at")[:RECENTLY_DECIDED]
+    )
 
 
 @router.post("/solutions/{int:solution_id}/volunteer", response={201: ReviewTaskOut}, auth=django_auth)

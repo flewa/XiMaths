@@ -2,12 +2,13 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
-import { ReviewForm } from "./ContributionForms";
+import { ReviewForm, VolunteerButton } from "./ContributionForms";
 import { ExpectedAnswer } from "./CopyPhotos";
 
 const refresh = vi.fn();
+const push = vi.fn();
 const apiPost = vi.fn();
-vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh, push }) }));
 vi.mock("@/lib/client-api", () => ({ apiPost: (...args: unknown[]) => apiPost(...args) }));
 
 beforeEach(() => {
@@ -67,4 +68,22 @@ it("écrit le résultat attendu en maths, ou tel quel s'il ne se lit pas", () =>
   expect(screen.getByText("lambda")).toBeTruthy();
   rerender(<ExpectedAnswer value="" latex="" />);
   expect(container.textContent).toBe("");
+});
+
+it("prend une copie et l'ouvre aussitôt dans Relectures", async () => {
+  apiPost.mockResolvedValue({ ok: true, data: { id: 42 } });
+  render(<VolunteerButton solutionId={9} label="La corriger moi-même" />);
+  fireEvent.click(screen.getByRole("button", { name: "La corriger moi-même" }));
+  await waitFor(() => expect(push).toHaveBeenCalledWith("/relectures?copie=42"));
+  expect(apiPost).toHaveBeenCalledWith("/solutions/9/volunteer");
+});
+
+it("dit pourquoi une copie ne peut pas être prise, et rend le bouton", async () => {
+  apiPost.mockResolvedValue({ ok: false, error: "Cette solution n'est pas en relecture." });
+  render(<VolunteerButton solutionId={9} />);
+  const button = screen.getByRole<HTMLButtonElement>("button", { name: "Je relis" });
+  fireEvent.click(button);
+  await screen.findByText("Cette solution n'est pas en relecture.");
+  expect(button.disabled).toBe(false);
+  expect(push).not.toHaveBeenCalled();
 });

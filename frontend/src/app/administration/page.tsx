@@ -388,10 +388,17 @@ function pointsLabel(solution: PanelSolution) {
   return `${solution.points > 0 ? "+" : ""}${solution.points} points`;
 }
 
+/** Ce que change la correction de l'équipe, selon où en est la copie. */
+const TEAM_VERDICT: Partial<Record<PanelSolution["status"], string>> = {
+  under_review: "Ta relecture vaut décision, sans attendre les autres.",
+  validated: "Si tu la juges incorrecte, elle est à reprendre et ses points sont repris.",
+  needs_work: "Si tu la juges correcte, elle est validée et ses points sont accordés.",
+};
+
 function SolutionRow({ solution, me }: { solution: PanelSolution; me: string }) {
   const inReview = solution.status === "under_review";
   // Une relecture de l'administrateur est déjà ouverte sur cette copie.
-  const mine = inReview && solution.reviews.some((review) => review.reviewer === me && !review.submitted_at && !review.expired);
+  const mine = solution.reviews.find((review) => review.reviewer === me && !review.submitted_at && !review.expired);
   return (
     <li className="flex gap-2 py-4">
       {solution.author && solution.author !== me ? (
@@ -443,7 +450,7 @@ function SolutionRow({ solution, me }: { solution: PanelSolution; me: string }) 
           ) : (
             <ul className="mt-2 divide-y divide-hairline border-y border-hairline">
               {solution.reviews.map((review) => (
-                <ReviewLine key={`${review.reviewer}-${review.assigned_at}`} review={review} />
+                <ReviewLine key={review.id} review={review} />
               ))}
             </ul>
           )}
@@ -451,14 +458,14 @@ function SolutionRow({ solution, me }: { solution: PanelSolution; me: string }) 
         {solution.can_take && (
           <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-mute">
             <VolunteerButton solutionId={solution.id} label="La corriger moi-même" />
-            <span>Ta relecture vaut décision ; la copie t&apos;attend ensuite dans Relectures.</span>
+            <span>{TEAM_VERDICT[solution.status]}</span>
           </p>
         )}
         {solution.author && solution.author !== me && <SolutionDecision id={solution.id} status={solution.status} />}
         {mine && (
           <p className="mt-3 text-sm text-mute">
             Elle attend ta correction, qui vaut décision :{" "}
-            <Link href="/relectures" className="lien">
+            <Link href={`/relectures?copie=${mine.id}`} className="lien">
               la corriger dans Relectures
             </Link>
           </p>

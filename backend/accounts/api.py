@@ -13,7 +13,6 @@ from django.contrib.auth import authenticate, login, logout, update_session_auth
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
-from django.db.models import F
 from django.http import HttpResponse, HttpResponseRedirect
 from django.middleware.csrf import get_token
 from ninja import Router, Schema
@@ -25,7 +24,7 @@ from pydantic import Field
 from catalog.models import Level, Topic
 from config.errors import FieldError, RuleError
 from config.throttles import AnonRouteThrottle, AuthRouteThrottle
-from content.models import Review, Solution
+from content.services import reviews_to_do
 from moderation.models import ComprehensionQuestion
 from gamification.services import balance
 from gamification.skills import contributor_level
@@ -140,13 +139,7 @@ class MeOut(Schema):
 
     @staticmethod
     def resolve_pending_reviews(obj):
-        return Review.objects.filter(
-            reviewer=obj,
-            submitted_at=None,
-            expired_at=None,
-            round=F("solution__review_round"),
-            solution__status=Solution.Status.UNDER_REVIEW,
-        ).count()
+        return reviews_to_do(obj).count()
 
 
 class SignupIn(Schema):

@@ -16,12 +16,14 @@ import { PastilleChapitre, Signe } from "@/components/Signe";
 import { Tag } from "@/components/Tag";
 import { Verdict } from "@/components/Verdict";
 import {
+  type DecidedSolution,
   type OpenSolution,
   type ReviewDone,
   type ReviewTask,
   type Reviewer,
   type Topic,
   canReview,
+  fetchDecidedSolutions,
   fetchMe,
   fetchOpenSolutions,
   fetchReviewTasks,
@@ -66,6 +68,12 @@ function Vignette({ chapitre, level }: { chapitre: Chapitre | null; level: strin
   );
 }
 
+/** Où en est une copie déjà décidée, et ce que change le verdict de l'équipe. */
+const DEJA: Partial<Record<DecidedSolution["status"], { etat: string; effet: string }>> = {
+  validated: { etat: "Déjà validée", effet: "Si tu la juges incorrecte, elle est à reprendre et ses points sont repris." },
+  needs_work: { etat: "Déjà renvoyée à reprendre", effet: "Si tu la juges correcte, elle est validée et ses points sont accordés." },
+};
+
 /** Une copie dans la file : son chapitre, son titre, et le temps qu'il reste. */
 function QueueRow({ task, chapitre, now }: { task: ReviewTask; chapitre: Chapitre | null; now: Date }) {
   const hours = task.due_at ? hoursLeft(task.due_at, now) : null;
@@ -101,6 +109,7 @@ function Correction({ task, chapitre, more, now }: { task: ReviewTask; chapitre:
   const aiBadge = AI_USAGE_BADGES[task.ai_usage];
   const due = task.due_at && dueLabel(task.due_at, now);
   const pages = task.solution_photos.length;
+  const deja = DEJA[task.solution_status];
   return (
     <section aria-labelledby={`copie-${task.id}`} className="poste-correction">
       <header className="poste-titre">
@@ -137,6 +146,11 @@ function Correction({ task, chapitre, more, now }: { task: ReviewTask; chapitre:
       </Loupe>
       <div className="poste-marge">
         <ExpectedAnswer value={task.expected_answer} latex={task.expected_latex} />
+        {deja && (
+          <p className="mb-5 max-w-[56ch] text-sm text-body">
+            <strong className="font-semibold text-ink-deep">{deja.etat}.</strong> {deja.effet}
+          </p>
+        )}
         <ReviewForm
           reviewId={task.id}
           more={more}
@@ -180,6 +194,38 @@ function OpenList({ open, team, topics }: { open: OpenSolution[]; team: boolean;
               </p>
             </div>
             <VolunteerButton solutionId={item.solution_id} label={team ? "Corriger" : "Je relis"} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** Pour l'équipe : une copie se corrige encore une fois décidée. */
+function DecidedList({ decided, topics }: { decided: DecidedSolution[]; topics: Topic[] }) {
+  return (
+    <section aria-labelledby="decidees" className="poste-liste">
+      <header className="poste-titre">
+        <h2 id="decidees">Copies déjà décidées</h2>
+        <p className="max-w-[43ch] text-body">
+          Les dernières copies validées ou renvoyées à reprendre. Si tu n&apos;es pas d&apos;accord, corrige-les&nbsp;: ton
+          verdict remplace la décision.
+        </p>
+      </header>
+      <ul>
+        {decided.map((item) => (
+          <li key={item.solution_id}>
+            <Vignette chapitre={chapitreParmi(topics, item.topics)} level={item.primary_level} />
+            <div>
+              <h3>
+                <MathText>{item.exercise_title}</MathText>
+              </h3>
+              <p>
+                <span className="etiquette">{item.primary_level}</span>
+                <span>{item.status === "validated" ? "validée" : "à reprendre"}</span>
+              </p>
+            </div>
+            <VolunteerButton solutionId={item.solution_id} label="Corriger" />
           </li>
         ))}
       </ul>
@@ -234,11 +280,13 @@ function Rules() {
   );
 }
 
-export default async function ReviewsPage() {
-  const [me, tasks, open, reviewer, topics] = await Promise.all([
+export default async function ReviewsPage({ searchParams }: { searchParams: Promise<{ copie?: string }> }) {
+  const [{ copie }, me, tasks, open, decided, reviewer, topics] = await Promise.all([
+    searchParams,
     fetchMe(),
     fetchReviewTasks(),
     fetchOpenSolutions(),
+    fetchDecidedSolutions(),
     fetchReviewer(),
     fetchTopics(),
   ]);
@@ -325,6 +373,17 @@ export default async function ReviewsPage() {
           },
         ]
       : []),
+    ...(decided.length > 0
+      ? [
+          {
+            id: "decidees",
+            craie: null,
+            ligne: <ListRow label="Copies déjà décidées" count={decided.length} note="à corriger si besoin" />,
+            dessin: dessin(decided[0].topics),
+            contenu: <DecidedList decided={decided} topics={topics} />,
+          },
+        ]
+      : []),
     ...(recent.length > 0
       ? [
           {
@@ -360,6 +419,7 @@ export default async function ReviewsPage() {
   return (
     <Poste
       vues={vues}
+      demandee={copie ?? null}
       vide={team ? null : "Rien à relire. Une notification t'annoncera la prochaine copie."}
       tete={
         <>

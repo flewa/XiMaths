@@ -61,7 +61,8 @@ class PanelTests(ContentTestCase):
         self.assertEqual(done["points"], balance(self.student))
         self.assertGreater(done["points"], 0)
         self.assertEqual({review["verdict"] for review in done["reviews"]}, {"correcte"})
-        self.assertFalse(done["can_take"])
+        # L'équipe corrige à tout moment, même une copie déjà validée.
+        self.assertTrue(done["can_take"])
 
         waiting = by_id[pending.pk]
         self.assertEqual((waiting["reviews_done"], waiting["reviews_expected"], waiting["points"]), (1, 3, 0))
