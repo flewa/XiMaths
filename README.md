@@ -114,7 +114,7 @@ Clés VAPID : `uv run python manage.py generate_vapid_keys`, à copier dans `.en
 - **Consensus** : une fois toutes les relectures tirées au sort rendues, la copie est validée si tous les relecteurs la jugent juste (« correcte » ou « correcte avec lacunes »). Elle rapporte alors ses points ; sinon elle est à reprendre, et ne rapporte rien. Une copie envoyée ne rapporte rien en soi. Les relecteurs de la majorité gagnent leurs points de relecture.
 - Relecture volontaire possible depuis `/relectures` ; son verdict compte dans le consensus.
 - **Le filet : l'équipe du site.** Une relecture d'un membre de l'équipe (staff ou modérateur) vaut décision, sans attendre les autres : la copie est validée ou à reprendre aussitôt. Sur `/relectures`, l'équipe voit toutes les copies en attente, les plus anciennes d'abord. Elle est prévenue (notification et email, une fois par jour au plus) des copies en relecture depuis plus de 72 heures, et, dès l'envoi, d'une copie pour laquelle il n'y a pas assez de relecteurs possibles (au lancement, ils sont rares) : celle-ci apparaît aussitôt dans « Attendent l'équipe » de la gestion du site. Tant que les relecteurs manquent, aucune copie ne reste ainsi sans réponse.
-- Une solution validée puis modifiée de plus de 20 % repart en relecture, pour un nouveau tour.
+- Une solution validée puis modifiée de plus de 20 % repart en relecture, pour un nouveau tour. Un membre ne relit une copie qu'une fois, tous tours confondus : une copie reprise a besoin d'un regard neuf. L'équipe, elle, peut la corriger à chaque tour, y compris quand c'est elle qui l'a renvoyée.
 
 ## Photo de copie
 

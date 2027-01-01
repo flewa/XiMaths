@@ -1086,10 +1086,14 @@ def open_for_review(request):
     # Chacun relit les copies de son niveau et en dessous ; l'équipe et les enseignants, toutes.
     if not (is_moderator(user) or user.verified_teacher):
         solutions = solutions.filter(exercise__primary_level__year__lte=user.declared_level.year)
+    # Un pair ne relit une copie qu'une fois ; l'équipe la retrouve à chaque tour (services.reviewed_by).
+    mine = Review.objects.filter(reviewer=user)
+    if is_moderator(user):
+        mine = mine.filter(round=F("solution__review_round"), expired_at=None)
     solutions = (
         solutions.exclude(author=user)
         .exclude(author_id__in=linked_ids(user))
-        .exclude(reviews__reviewer=user)
+        .exclude(pk__in=mine.values("solution_id"))
         .select_related("exercise__primary_level")
         .prefetch_related("exercise__topics")
         .order_by("updated_at")[: OPEN_FOR_TEAM if is_moderator(user) else OPEN_FOR_REVIEWERS]

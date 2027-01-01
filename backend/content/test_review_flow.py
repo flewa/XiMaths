@@ -159,6 +159,46 @@ class TeamTests(ReviewFlowTestCase):
         self.assertEqual(result.json()["solution_status"], "validated")
         self.assertEqual(self.client.get("/api/reviews/open").json(), [])
 
+    def test_the_team_corrects_again_a_copy_it_sent_back(self):
+        solution = self.publish()
+        peer = make_user("volontaire", trust=TL.REVIEWER, email_verified_at=timezone.now())
+        submit_review(volunteer_review(solution, peer), Verdict.GAPS, feedback="À préciser.")
+        submit_review(volunteer_review(solution, self.team), Verdict.INCORRECT, feedback="Il manque un cas.")
+        solution.refresh_from_db()
+        self.assertEqual(solution.status, Solution.Status.NEEDS_WORK)
+        revise_solution(solution, "Une tout autre démarche, qui traite aussi le cas manquant.")
+
+        # Un pair n'y revient pas : la copie reprise a besoin d'un regard neuf.
+        with self.assertRaises(RuleError):
+            volunteer_review(solution, peer)
+        self.client.force_login(peer)
+        self.assertEqual(self.client.get("/api/reviews/open").json(), [])
+
+        # L'équipe, elle, la retrouve dans Relectures comme dans la gestion du site.
+        self.client.force_login(self.team)
+        self.assertEqual([item["solution_id"] for item in self.client.get("/api/reviews/open").json()], [solution.pk])
+        self.assertTrue(self.client.get("/api/panel/solutions").json()["items"][0]["can_take"])
+        task = self.client.post(f"/api/solutions/{solution.pk}/volunteer").json()
+        self.assertEqual(self.client.get("/api/reviews/open").json(), [])
+        self.assertFalse(self.client.get("/api/panel/solutions").json()["items"][0]["can_take"])
+        self.assertEqual(self.client.post(f"/api/solutions/{solution.pk}/volunteer").status_code, 409)
+        result = self.client.post(
+            f"/api/reviews/{task['id']}", {"verdict": "correcte", "feedback": "Juste."}, content_type="application/json"
+        )
+        self.assertEqual(result.json()["solution_status"], "validated")
+        # Son avis du premier tour reste dans l'historique.
+        self.assertEqual(
+            list(solution.reviews.filter(reviewer=self.team).order_by("round").values_list("round", "verdict")),
+            [(1, "incorrecte"), (2, "correcte")],
+        )
+
+    def test_a_review_the_team_let_pass_can_be_taken_again(self):
+        solution = self.publish()
+        expired = Review.objects.create(solution=solution, reviewer=self.team, expired_at=timezone.now())
+        review = volunteer_review(solution, self.team)
+        self.assertEqual((review.pk, review.expired_at, review.assigned), (expired.pk, None, False))
+        self.assertEqual(submit_review(review, Verdict.CORRECT, feedback="Juste."), Solution.Status.VALIDATED)
+
     def test_the_team_is_alerted_once_a_day_about_copies_waiting_three_days(self):
         solution = self.publish()
         sent = solution.updated_at

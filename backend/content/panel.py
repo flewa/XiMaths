@@ -317,7 +317,8 @@ def solutions(request, status: SolutionFilter = "", q: str = "", page: int = 1):
                 "after_model": solution.after_model,
                 "can_take": in_review
                 and solution.author_id != me.pk
-                and not any(review.reviewer_id == me.pk for review in reviews.get(solution.pk, [])),
+                # Celle d'un tour précédent ne compte pas : il suit la copie qu'il a renvoyée.
+                and not any(review.reviewer_id == me.pk and review.expired_at is None for review in current),
             }
         )
     return {"total": total, "page": page, "pages": pages, "items": out}

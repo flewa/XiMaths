@@ -278,8 +278,10 @@ class Review(models.Model):
 
     class Meta:
         constraints = [
+            # Une par tour : l'équipe peut suivre une copie renvoyée. Un pair n'en a qu'une, tous tours
+            # confondus (services.volunteer_review et eligible_reviewers).
             models.UniqueConstraint(
-                fields=["solution", "reviewer"], name="review_unique_reviewer"
+                fields=["solution", "reviewer", "round"], name="review_unique_reviewer_per_round"
             ),
         ]
 

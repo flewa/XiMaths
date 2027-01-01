@@ -661,14 +661,24 @@ def volunteer_review(solution, user):
         raise PermissionDenied(
             "Les relectures sont ouvertes à ceux dont le niveau déclaré atteint celui de l'exercice."
         )
-    review, created = Review.objects.get_or_create(
+    if reviewed_by(solution, user).exists():
+        raise RuleError("Tu relis déjà cette solution.")
+    review, _ = Review.objects.update_or_create(
         solution=solution,
         reviewer=user,
-        defaults={"assigned": False, "round": solution.review_round},
+        round=solution.review_round,
+        # Une relecture de ce tour laissée passer redevient la sienne, avec un nouveau délai.
+        defaults={"assigned": False, "assigned_at": timezone.now(), "expired_at": None, "reminded_at": None},
     )
-    if not created:
-        raise RuleError("Tu relis déjà cette solution.")
     return review
+
+
+def reviewed_by(solution, user):
+    """Relectures de ce membre qui l'empêchent d'en prendre une nouvelle sur cette copie. Un pair n'en
+    fait qu'une, tous tours confondus : une copie reprise a besoin d'un regard neuf. L'équipe suit la
+    copie d'un tour à l'autre : seule compte sa relecture du tour en cours."""
+    mine = solution.reviews.filter(reviewer=user)
+    return mine.filter(round=solution.review_round, expired_at=None) if is_moderator(user) else mine
 
 
 @transaction.atomic
