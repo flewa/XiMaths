@@ -26,13 +26,5 @@ export default defineConfig({
       reuseExistingServer: !process.env.CI,
       env: { API_URL: API },
     },
-    // Le même site avec le pixel d'OpenAI Ads, donc son bandeau : e2e/annonces.spec.ts.
-    {
-      command: "npx next start -p 3011",
-      url: "http://localhost:3011/cgu",
-      timeout: 60_000,
-      reuseExistingServer: !process.env.CI,
-      env: { API_URL: API, OPENAI_ADS_PIXEL_ID: "pixel-de-test" },
-    },
   ],
 });

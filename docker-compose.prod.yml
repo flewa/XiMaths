@@ -80,8 +80,6 @@ services:
       API_URL: http://backend:8000
       # Site déclaré dans Umami (deploy/statistiques.sh) : vide, pas de mesure d'audience.
       UMAMI_WEBSITE_ID: ${UMAMI_WEBSITE_ID:-}
-      # Pixel d'OpenAI Ads (public) : une ligne vide dans .env.prod le coupe, et sa question avec.
-      OPENAI_ADS_PIXEL_ID: ${OPENAI_ADS_PIXEL_ID-HBceeobkd6LezkC14KHsS2}
     depends_on:
       - backend
 

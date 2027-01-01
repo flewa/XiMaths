@@ -122,7 +122,7 @@ class GoogleTests(AccountTestCase):
         response = self.callback({"sub": "g-1", "email": "Marie.Curie@gmail.com", "email_verified": True}, self.start())
 
         # Google ne dit pas le niveau : on le demande, puis retour à la page de départ.
-        self.assertEqual(response["Location"], "http://localhost:3000/bienvenue?suivant=%2Fclassements&nouveau=1")
+        self.assertEqual(response["Location"], "http://localhost:3000/bienvenue?suivant=%2Fclassements")
         me = self.client.get("/api/auth/me").json()
         self.assertEqual((me["username"], me["email_verified"], me["has_password"]), ("marie.curie", True, False))
 

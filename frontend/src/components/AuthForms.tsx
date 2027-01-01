@@ -4,7 +4,6 @@ import Link from "@/components/Link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
-import { noterInscription } from "@/lib/annonces";
 import type { Level } from "@/lib/api";
 import { apiPost } from "@/lib/client-api";
 import { keptCopy } from "@/lib/kept-copy";
@@ -192,7 +191,6 @@ export function SignupForm({ levels, next = "/" }: { levels: Level[]; next?: str
       setPending(false);
       return failure.fail(result);
     }
-    noterInscription();
     router.push(next);
     router.refresh();
   }
