@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 
 import type { ExerciseSummary, FeedItem } from "@/lib/api";
 import { repere } from "@/lib/banques";

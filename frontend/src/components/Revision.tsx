@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 
 import { type CourseNoteSummary, type ExerciseSummary, fetchCourseNotes, fetchDemonstrations, fetchExercises } from "@/lib/api";
 import { anchorOf, frenchSpacing, notePath } from "@/lib/course-notes";

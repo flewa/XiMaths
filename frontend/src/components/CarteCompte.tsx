@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Link";
 
 import type { Progress } from "@/lib/api";
 import { profilePath } from "@/lib/labels";

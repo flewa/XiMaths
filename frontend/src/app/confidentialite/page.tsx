@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
-import Link from "next/link";
+import Link from "@/components/Link";
 
 import { ChoixAnnonces } from "@/components/Annonces";
 import { AudienceOptOut } from "@/components/Audience";

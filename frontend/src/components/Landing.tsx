@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/Link";
 
 import type { CourseNoteSummary, DailyChallenge, ExerciseDetail, ExerciseSummary, Level, Topic } from "@/lib/api";
 import { demonstrationPath, notePath } from "@/lib/course-notes";

@@ -321,6 +321,18 @@ test("sur téléphone, la page pivote pour laisser voir le menu, puis revient de
   expect(plaintes).toEqual([]);
 });
 
+test("aucun lien ne fait préparer sa page avant le clic : le serveur garde son temps pour la page ouverte", async ({ page }) => {
+  const avance: string[] = [];
+  page.on("request", (request) => {
+    if (request.headers()["next-router-prefetch"]) avance.push(new URL(request.url()).pathname);
+  });
+  await page.goto("/exercices", { waitUntil: "networkidle" });
+  await page.getByRole("navigation", { name: "Navigation principale" }).getByRole("link", { name: "Classements" }).click();
+  await expect(page).toHaveURL(/\/classements$/);
+  await page.waitForLoadState("networkidle");
+  expect(avance).toEqual([]);
+});
+
 test("un lien vers une partie des fiches PDF la trouve dépliée", async ({ page }) => {
   const plaintes = reproches(page);
   const partie = page.locator("details#demonstrations");

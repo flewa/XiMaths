@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/Link";
 
 import { secondaryButtonClass } from "@/components/Form";
 import { ProseSection } from "@/components/Prose";

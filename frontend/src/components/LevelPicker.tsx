@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 
 import type { Level } from "@/lib/api";
 import { LEVEL_TRACKS } from "@/lib/labels";

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/Link";
 
 import { Difficulty } from "@/components/ExerciseMeta";
 import { PAGE_STEP, PagedExerciseList, shownCount } from "@/components/ExerciseList";

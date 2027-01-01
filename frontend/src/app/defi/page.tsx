@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/Link";
 
 import { Cadran } from "@/components/Cadran";
 import { Difficulty } from "@/components/ExerciseMeta";

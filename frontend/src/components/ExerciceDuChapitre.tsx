@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 
 import { fetchExercises } from "@/lib/api";
 import { firstExercise } from "@/lib/home";

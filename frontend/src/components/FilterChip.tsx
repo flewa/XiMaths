@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useEffect, useRef } from "react";
 
 /** Barre d'onglets, dont le trait glisse de l'un à l'autre. Filet sous la barre, défilement
